@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VIEW, REVIEW_SHOTS, cameraPosition, clampAzimuth, stepAzimuth, atLimit, viewFor } from '../src/lib/atrani/view.mjs';
+import { VIEW, REVIEW_SHOTS, cameraPosition, clampAzimuth, stepAzimuth, atLimit, viewFor, orbitFor } from '../src/lib/atrani/view.mjs';
 
 test('camera orbits the centre with a fixed tilt; positive azimuth moves east', () => {
   const [x, y, z] = cameraPosition(0);
@@ -30,4 +30,13 @@ test('review shots exist only as a fixed debug list', () => {
   assert.deepEqual(REVIEW_SHOTS.map(s => s.id), ['front', 'left', 'right', 'collegiata', 'arcade']);
   assert.equal(REVIEW_SHOTS[0].azimuthDeg, VIEW.azimuthDefaultDeg);
   assert.ok(Object.isFrozen(VIEW));
+});
+
+test('narrow screens orbit a centre closer to the Collegiata', () => {
+  const narrow = orbitFor('narrow');
+  assert.ok(narrow.center[0] > VIEW.center[0]);
+  assert.equal(orbitFor('wide'), VIEW);
+  assert.deepEqual(VIEW.center, [56, 41, 10]);
+  assert.equal(VIEW.distance, 342);
+  assert.equal(VIEW.azimuthDefaultDeg, 8);
 });

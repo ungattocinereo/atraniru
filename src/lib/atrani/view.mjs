@@ -1,8 +1,10 @@
 // Camera of the hero figure: long-lens perspective, fixed tilt, horizontal turn within ±50° of the default view.
 export const VIEW = Object.freeze({
-  center: Object.freeze([62, 16, 8]),
+  center: Object.freeze([56, 41, 10]),
   elevationDeg: 22,
-  distance: 520,
+  distance: 342,
+  // Narrow screens frame a central fragment: the Collegiata and the eastern arches.
+  narrow: Object.freeze({ center: Object.freeze([92, 42, 18]), distance: 360 }),
   vfovWide: 20,
   vfovNarrow: 15,
   narrowMaxWidth: 600,
@@ -45,6 +47,11 @@ export function atLimit(deg, view = VIEW) {
   if (deg >= view.azimuthLimitDeg - 1e-3) return 1;
   if (deg <= -view.azimuthLimitDeg + 1e-3) return -1;
   return 0;
+}
+
+/** Orbit parameters (centre, distance) for a layout variant. */
+export function orbitFor(variant, view = VIEW) {
+  return variant === 'narrow' ? { ...view, center: view.narrow.center, distance: view.narrow.distance } : view;
 }
 
 export function viewFor(viewportWidth, view = VIEW) {

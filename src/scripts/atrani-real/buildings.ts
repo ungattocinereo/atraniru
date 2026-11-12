@@ -248,7 +248,7 @@ export interface BuildingsResult {
   windows: { glass: THREE.InstancedMesh | null; count: number };
 }
 
-export function createBuildings(footprints: Footprint[], heightfield: Heightfield, materials: BuildingMaterials, options: { detail?: 'full' | 'low' } = {}): BuildingsResult {
+export function createBuildings(footprints: Footprint[], heightfield: Heightfield, materials: BuildingMaterials, options: { detail?: 'full' | 'low'; palazzo?: boolean } = {}): BuildingsResult {
   const detail = options.detail ?? 'full';
   const group = new THREE.Group();
   group.name = 'buildings';
@@ -275,7 +275,9 @@ export function createBuildings(footprints: Footprint[], heightfield: Heightfiel
     anchors[`b${fp.id}.eave.e`] = [east[0], eaveY, east[1]];
     anchors[`b${fp.id}.base.w`] = [west[0], baseY, west[1]];
     anchors[`b${fp.id}.base.e`] = [east[0], baseY, east[1]];
-    if (fp.role === 'collegiata' || fp.role === 'palazzo') continue;
+    if (fp.role === 'collegiata') continue;
+    if ((fp.role === 'palazzo') !== !!options.palazzo) continue;
+    const palazzo = fp.role === 'palazzo';
 
     const variants = materials.plaster[fp.tint] ?? materials.plaster.white;
     const plaster = variants[fp.id % variants.length];
@@ -304,15 +306,27 @@ export function createBuildings(footprints: Footprint[], heightfield: Heightfiel
       const openings: Opening[] = [];
       const windowed = !edge.rear && L >= 3 && !isParty(fp.id, a, b);
       if (windowed) {
-        const bays = bayPositions(L, fp.bays ?? null);
-        const balconyFloor = (k: number) => fp.balconies && k >= 1 && n[1] > 0.2 && (k + fp.id) % 2 === 1;
+        // Fixed bay counts describe the main facade only; other walls get the default rhythm.
+        const main = L > 12 && n[1] > 0.2;
+        const bays = bayPositions(L, main ? fp.bays ?? null : null);
+        const balconyFloor = (k: number) => palazzo ? main && (k === 1 || k === 2) : fp.balconies && k >= 1 && n[1] > 0.2 && (k + fp.id) % 2 === 1;
+        if (palazzo && main && floors > 1 && detail !== 'low') {
+          // Continuous balcony along the first main floor, with a cornice band under the parapet.
+          const y = baseY + floorH;
+          const slab = new THREE.BoxGeometry(L - 0.6, 0.16, 0.95).translate(0, 0, 0);
+          ib.add(`palazzoSlab${fp.id}-${perimeter}`, boxGeometry(L - 0.6, 0.16, 0.95), materials.masonry, facadeMatrix(a, t, n, L / 2, y - 0.08, 0.47));
+          slab.dispose();
+          for (let s = 1.0; s < L - 0.9; s += 1.5) ib.add('railing', GEOMETRY.railing, materials.iron, facadeMatrix(a, t, n, s + 0.75, y, 0.9));
+          ib.add(`palazzoCornice${fp.id}-${perimeter}`, boxGeometry(L, 0.35, 0.3), materials.plinth, facadeMatrix(a, t, n, L / 2, eaveY - 0.2, 0.12));
+        }
         for (let k = 0; k < floors; k++) {
           const y = baseY + k * floorH;
           bays.forEach((s, i) => {
             if (s - 0.6 < 0.3 || s + 0.6 > L - 0.3) return;
             if (k === 0 && i % 3 === 1) openings.push({ s0: s - DOOR.width / 2, s1: s + DOOR.width / 2, y0: y, y1: y + DOOR.height, kind: 'door', centre: s, floor: k });
             else if (k === 0) openings.push({ s0: s - WINDOW.width / 2, s1: s + WINDOW.width / 2, y0: y + 1.1, y1: y + 2.3, kind: 'window', centre: s, floor: k });
-            else if (balconyFloor(k)) openings.push({ s0: s - WINDOW.width / 2, s1: s + WINDOW.width / 2, y0: y + 0.05, y1: y + 2.35, kind: 'french', centre: s, floor: k });
+            else if (balconyFloor(k) && !(palazzo && k === 1)) openings.push({ s0: s - WINDOW.width / 2, s1: s + WINDOW.width / 2, y0: y + 0.05, y1: y + 2.35, kind: 'french', centre: s, floor: k });
+            else if (palazzo && k === 1 && main) openings.push({ s0: s - WINDOW.width / 2, s1: s + WINDOW.width / 2, y0: y + 0.05, y1: y + 2.35, kind: 'french', centre: s, floor: k });
             else openings.push({ s0: s - WINDOW.width / 2, s1: s + WINDOW.width / 2, y0: y + WINDOW.sill, y1: y + WINDOW.sill + WINDOW.height, kind: 'window', centre: s, floor: k });
           });
         }
@@ -361,7 +375,7 @@ export function createBuildings(footprints: Footprint[], heightfield: Heightfiel
           if (!open) ib.add('shutterClosed', GEOMETRY.shutter, materials.shutter, facadeMatrix(a, t, n, o.centre + 0.23, midY, -0.04).multiply(new THREE.Matrix4().makeScale(1, (o.y1 - o.y0) / WINDOW.height, 1)));
         }
         if (o.kind === 'window') ib.add('sill', GEOMETRY.sill, materials.masonry, facadeMatrix(a, t, n, o.centre, o.y0 - 0.03, 0.04));
-        if (o.kind === 'french') {
+        if (o.kind === 'french' && !(palazzo && o.floor === 1)) {
           ib.add('slab', GEOMETRY.slab, materials.masonry, facadeMatrix(a, t, n, o.centre, o.y0 - 0.06, 0.37));
           ib.add('railing', GEOMETRY.railing, materials.iron, facadeMatrix(a, t, n, o.centre, o.y0, 0.7));
         }

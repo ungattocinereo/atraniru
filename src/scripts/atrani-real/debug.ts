@@ -63,8 +63,8 @@ export function installDebug(ctx: {
       camera.position.set(...pose.position);
       camera.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
         new THREE.Vector3(...right), new THREE.Vector3(...up), new THREE.Vector3(...forward).negate()));
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       camera.fov = pose.vfovDeg;
-      await new Promise(r => requestAnimationFrame(r));
       camera.aspect = viewport.clientWidth / viewport.clientHeight;
       camera.updateProjectionMatrix();
       overlay = new Image();

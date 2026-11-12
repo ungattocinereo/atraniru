@@ -1,9 +1,15 @@
 // Realistic Atrani figure: a transparent WebGPU (WebGL2 fallback) canvas over the hero wordmark.
 import * as THREE from 'three/webgpu';
-import { VIEW, REVIEW_SHOTS, cameraPosition, viewFor, clampAzimuth, stepAzimuth } from '../../lib/atrani/view.mjs';
+import { VIEW, REVIEW_SHOTS, cameraPosition, viewFor, orbitFor, clampAzimuth, stepAzimuth } from '../../lib/atrani/view.mjs';
 import { loadAtraniData } from './data';
 import { createTerrain } from './terrain';
-import { createBuildings, type BuildingMaterials } from './buildings';
+import { createBuildings } from './buildings';
+import { createMaterials } from './materials';
+import { createViaduct } from './landmarks/viaduct';
+import { createCollegiata } from './landmarks/collegiata';
+import { createPalazzo } from './landmarks/palazzo';
+import { createBeach } from './landmarks/beach';
+import { createLamps } from './landmarks/lamps';
 import { installDebug } from './debug';
 
 export interface AtraniHandle {
@@ -35,20 +41,23 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
-  const clay = new THREE.MeshStandardMaterial({ color: '#cfcac0', roughness: 1 });
-  const plinth = new THREE.MeshStandardMaterial({ color: '#d9d4c9', roughness: 0.95 });
-  const terrain = createTerrain(data.heightfield, data.plate, { ground: clay, plinth });
+  const materials = createMaterials();
+  const terrain = createTerrain(data.heightfield, data.plate, { ground: materials.ground, plinth: materials.plinth });
   scene.add(terrain.group);
-  const m = (color: string, roughness = 0.9) => new THREE.MeshStandardMaterial({ color, roughness });
-  const plasterClay = m('#e4ded2');
-  const buildingMaterials: BuildingMaterials = {
-    plaster: { white: [plasterClay], cream: [plasterClay], lime: [plasterClay], salmon: [plasterClay], ochre: [plasterClay], grey: [plasterClay] },
-    plinth, glass: m('#3a4348', 0.2), glassLit: m('#3a4348', 0.2), shutter: m('#9aa59a'), iron: m('#4a4a48', 0.6), timber: m('#8c7a66'),
-    terracotta: m('#c9a48c'), paving: m('#cfc8bb'), masonry: m('#d6d0c4'), fabricWhite: m('#f2efe8'), foliage: m('#9fae8e'),
-  };
-  const buildings = createBuildings(data.footprints, data.heightfield, buildingMaterials);
-  scene.add(buildings.group);
-  const anchors: Record<string, [number, number, number]> = { ...buildings.anchors };
+  const buildings = createBuildings(data.footprints, data.heightfield, materials);
+  const church = data.footprints.find(f => f.role === 'collegiata');
+  const palazzoFootprint = data.footprints.find(f => f.role === 'palazzo');
+  const viaduct = createViaduct(data.viaduct, data.heightfield, materials);
+  const parts = [
+    buildings,
+    viaduct,
+    ...(church ? [createCollegiata(church, data.heightfield, materials)] : []),
+    ...(palazzoFootprint ? [createPalazzo(palazzoFootprint, data.heightfield, materials)] : []),
+    createBeach(data.beach, data.rock, data.heightfield, materials, data.viaduct),
+    createLamps(data.viaduct, materials, viaduct.deck),
+  ];
+  parts.forEach(part => scene.add(part.group));
+  const anchors: Record<string, [number, number, number]> = Object.assign({}, ...parts.map(part => part.anchors));
 
   const hemi = new THREE.HemisphereLight('#dfe9ff', '#b3a58f', 1.4);
   scene.add(hemi);
@@ -73,7 +82,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
 
   function placeCamera() {
     if (cameraFrozen) return;
-    const view = shot ? { ...VIEW, center: shot.center, distance: shot.distance } : VIEW;
+    const view = shot ? { ...VIEW, center: shot.center, distance: shot.distance } : orbitFor(viewFor(window.innerWidth).variant);
     const [x, y, z] = cameraPosition(azimuth, view);
     camera.position.set(x, y, z);
     camera.lookAt(view.center[0], view.center[1], view.center[2]);
@@ -86,7 +95,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
     const budget = narrowScreen ? 900_000 : 2_200_000;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(budget / (width * height))));
     renderer.setSize(width, height, false);
-    camera.fov = viewFor(window.innerWidth).vfov;
+    if (!cameraFrozen) camera.fov = viewFor(window.innerWidth).vfov;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.shadowMap.needsUpdate = true;

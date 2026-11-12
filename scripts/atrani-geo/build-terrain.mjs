@@ -10,6 +10,7 @@ import { osmRing, viaductAxis, BEACH_WAY_ID } from '../../src/lib/atrani/footpri
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => a.startsWith('--') ? [a.slice(2), all[i + 1]] : null).filter(Boolean));
 const DECK = Number(args.deck ?? 11.5);
+const VAULT_FLOOR = 3.6;
 const GRID = { width: 271, height: 241, cell: 1, originX: -70, originZ: -90 };
 const root = new URL('../../', import.meta.url);
 const osm = JSON.parse(readFileSync(new URL('data/atrani-geo/osm-raw.json', root), 'utf8'));
@@ -144,9 +145,11 @@ for (let j = 0; j < GRID.height; j++) for (let i = 0; i < GRID.width; i++) {
     y = 0.2 + 3.3 * coast / Math.max(coast + back, 1e-3);                        // beach ramp to the back edge
   } else if (coast < 4) y = Math.min(y, 0.2 + coast);                           // no cliffs right at the water line
   const { off, atEnd } = axisOffset(p);
-  if (!atEnd && off > -4 && off < 10) {
+  if (!atEnd && off > -1 && off < 10) {
     const w = off <= 6 ? 1 : 1 - smooth(6, 10, off);                              // 6 m land-side strip at deck height
     y = y * (1 - w) + DECK * w;
+  } else if (!atEnd && off > -6 && off <= -1) {
+    y = Math.min(y, VAULT_FLOOR);                                                 // vaults under the road: open to the beach
   }
   heights[j * GRID.width + i] = y;
 }

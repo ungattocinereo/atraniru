@@ -1,0 +1,43 @@
+{
+  "photos": [
+    {
+      "file": "Images-for-hero/originals/atrani-01.jpg",
+      "width": 4032,
+      "height": 3024,
+      "prior": {
+        "lat": 40.6350972,
+        "lon": 14.6082972,
+        "alt": 11.22,
+        "headingDeg": 54.24,
+        "focal35": 26
+      },
+      "landmarks": []
+    },
+    {
+      "file": "Atrani-photovideo/IMG_0408.jpeg",
+      "width": 3024,
+      "height": 4032,
+      "prior": {
+        "lat": 40.6348278,
+        "lon": 14.6084417,
+        "alt": 4.66,
+        "headingDeg": 19.34,
+        "focal35": 24
+      },
+      "landmarks": []
+    },
+    {
+      "file": "Atrani-photovideo/IMG_0074.jpeg",
+      "width": 3024,
+      "height": 4032,
+      "prior": {
+        "lat": 40.6355389,
+        "lon": 14.6088694,
+        "alt": 24.3,
+        "headingDeg": 70.65,
+        "focal35": 26
+      },
+      "landmarks": []
+    }
+  ]
+}

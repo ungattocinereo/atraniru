@@ -43,3 +43,21 @@ test('real terrain: church on the rock, sea in front, deck over the arches, comp
   assert.ok(statSync(new URL('../public/atrani-real/terrain.bin', import.meta.url)).size < 150 * 1024);
   assert.ok(meta.license && meta.source);
 });
+
+test('real terrain: the sea floor leaves the water line gently (no sawtooth at the shore)', () => {
+  const meta = JSON.parse(readFileSync(new URL('../public/atrani-real/terrain.json', import.meta.url), 'utf8'));
+  const bin = readFileSync(new URL('../public/atrani-real/terrain.bin', import.meta.url));
+  const hf = decodeTerrain(meta, bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+  let checked = 0;
+  for (let x = 20; x <= 140; x += 5) {
+    let z = 0;
+    while (z < 148 && hf.sample(x, z) >= 0) z += 0.25;
+    if (z >= 148) continue;
+    // Steepest 1 m step within 4 m either side of the crossing, measured along z.
+    let steepest = 0;
+    for (let d = -4; d < 4; d += 0.5) steepest = Math.max(steepest, Math.abs(hf.sample(x, z + d + 1) - hf.sample(x, z + d)));
+    assert.ok(steepest < 0.6, `shore at x=${x}, z=${z}: ${steepest.toFixed(2)} m per m`);
+    checked++;
+  }
+  assert.ok(checked >= 15, `checked ${checked} transects`);
+});

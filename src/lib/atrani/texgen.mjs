@@ -320,3 +320,34 @@ export function generateTexture(kind, size = 1024) {
   }
   return { kind, size, map, roughness, normal, meanLinear: lumLinear / n };
 }
+
+/**
+ * Tileable capillary-ripple normal map for the sea (not one of the material sets): a sum of sines whose wave vectors are
+ * whole numbers of periods across the tile, so it wraps exactly. Returned as { size, normal } (tangent RGBA).
+ */
+export function generateRipples(size = 512, seed = 1201) {
+  const rnd = mulberry32(seed);
+  const waves = [];
+  for (let i = 0; i < 24; i++) {
+    const k = 3 + Math.floor(rnd() * 22), angle = rnd() * Math.PI * 2;
+    // Round to integer periods along x and y to stay periodic.
+    const kx = Math.round(Math.cos(angle) * k), ky = Math.round(Math.sin(angle) * k);
+    if (!kx && !ky) continue;
+    waves.push({ kx, ky, amp: 1 / Math.hypot(kx, ky), phase: rnd() * Math.PI * 2 });
+  }
+  const normal = new Uint8Array(size * size * 4);
+  const tau = Math.PI * 2;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    let dx = 0, dy = 0;
+    for (const w of waves) {
+      const c = Math.cos(tau * (w.kx * x + w.ky * y) / size + w.phase) * w.amp;
+      dx += c * w.kx; dy += c * w.ky;
+    }
+    // Slopes scaled to a gentle ±0.25 range.
+    let nx = -dx * 0.045, ny = -dy * 0.045, nz = 1;
+    const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    const o = (y * size + x) * 4;
+    normal[o] = Math.round((nx + 1) * 127.5); normal[o + 1] = Math.round((ny + 1) * 127.5); normal[o + 2] = Math.round((nz + 1) * 127.5); normal[o + 3] = 255;
+  }
+  return { size, normal };
+}

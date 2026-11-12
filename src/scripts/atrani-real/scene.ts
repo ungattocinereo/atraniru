@@ -15,6 +15,7 @@ import { createBeach } from './landmarks/beach';
 import { createLamps } from './landmarks/lamps';
 import { installDebug } from './debug';
 import { createLighting } from './lighting';
+import { createSea } from './water';
 
 export interface AtraniHandle {
   dispose(): void;
@@ -49,19 +50,21 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
   const materials = createMaterials();
   // Bands by height, cut exactly along the contours: wet sand at the water line, the dark beach up to the foot of the
   // arches, ground above (north of the road nothing lies that low).
-  const terrain = createTerrain(data.heightfield, data.plate, materials, [{ key: 'sandWet', maxY: 0.15 }, { key: 'sand', maxY: 3.8 }]);
+  const terrain = createTerrain(data.heightfield, data.plate, materials,
+    [{ key: 'sand', maxY: 0 }, { key: 'sandWet', maxY: 0.35 }, { key: 'sand', maxY: 3.8 }]);
   const figure = new THREE.Group();
   figure.add(terrain.group);
   const buildings = createBuildings(data.footprints, data.heightfield, materials);
   const church = data.footprints.find(f => f.role === 'collegiata');
   const palazzoFootprint = data.footprints.find(f => f.role === 'palazzo');
   const viaduct = createViaduct(data.viaduct, data.heightfield, materials);
+  const beach = createBeach(data.beach, data.rock, data.heightfield, materials, data.viaduct);
   const parts = [
     buildings,
     viaduct,
     ...(church ? [createCollegiata(church, data.heightfield, materials)] : []),
     ...(palazzoFootprint ? [createPalazzo(palazzoFootprint, data.heightfield, materials)] : []),
-    createBeach(data.beach, data.rock, data.heightfield, materials, data.viaduct),
+    beach,
     createLamps(data.viaduct, materials, viaduct.deck),
   ];
   parts.forEach(part => figure.add(part.group));
@@ -75,6 +78,13 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
   const merged = mergeByMaterial(figure, { name: 'atrani' });
   neutralOcclusion(merged);
   scene.add(merged);
+  const sea = createSea(data.heightfield, data.plate, materials);
+  scene.add(sea.mesh);
+  const boat = beach.boat;
+  const boatYaw = boat.rotation.y;
+  boat.rotation.order = 'YXZ';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clockStart = performance.now();
   const anchors: Record<string, [number, number, number]> = Object.assign({}, ...parts.map(part => part.anchors));
 
   const top = (anchors['campanile.top']?.[1] ?? 60) + 2;
@@ -119,6 +129,12 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
     azimuth += (desiredAzimuth - azimuth) * (1 - Math.exp(-dt * 6));
     if (Math.abs(desiredAzimuth - azimuth) < 0.01) azimuth = desiredAzimuth;
     placeCamera();
+    // Waves (and the boat riding them) stand still for prefers-reduced-motion.
+    const elapsed = reducedMotion.matches ? 0 : (time - clockStart) / 1000;
+    sea.update(elapsed, night ? 1 : 0);
+    const surface = sea.surfaceAt(boat.position.x, boat.position.z, elapsed);
+    boat.position.y = surface.height;
+    boat.rotation.set(Math.atan(surface.dz) * 0.8, boatYaw, -Math.atan(surface.dx) * 0.8);
     renderer.render(scene, camera);
     if (viewport.dataset.state !== 'ready') {
       viewport.dataset.state = 'ready';
@@ -127,7 +143,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
       if (status) status.textContent = 'Атрани готов. Город можно повернуть.';
       document.querySelectorAll<HTMLButtonElement>('[data-city-turn], [data-city-reset], [data-city-time]').forEach(b => { b.disabled = false; });
     }
-    if (azimuth !== desiredAzimuth || options.debug) wake();
+    if (azimuth !== desiredAzimuth || options.debug || !reducedMotion.matches) wake();
   }
 
   function wake() {

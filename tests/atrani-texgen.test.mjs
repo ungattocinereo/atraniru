@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { TEXTURE_KINDS, generateTexture, PLASTER_MEAN } from '../src/lib/atrani/texgen.mjs';
+import { TEXTURE_KINDS, generateTexture, generateRipples, PLASTER_MEAN } from '../src/lib/atrani/texgen.mjs';
 
 const SIZE = 128;
 const digest = t => createHash('sha256').update(t.map).update(t.roughness).update(t.normal).digest('hex');
@@ -82,4 +82,20 @@ test('roughness lives in the green channel and is not constant', () => {
     for (let i = 1; i < roughness.length; i += 4) { min = Math.min(min, roughness[i]); max = Math.max(max, roughness[i]); }
     assert.ok(max - min >= 8, `${kind} roughness ${min}…${max}`);
   }
+});
+
+test('the ripple normal map for the sea tiles and is unit length', () => {
+  const r = generateRipples(SIZE);
+  assert.equal(r.normal.length, SIZE * SIZE * 4);
+  const n = i => [0, 1, 2].map(k => r.normal[i * 4 + k] / 127.5 - 1);
+  let tilt = 0;
+  for (let i = 0; i < SIZE * SIZE; i++) { const v = n(i); assert.ok(Math.abs(Math.hypot(...v) - 1) < 0.05); tilt += Math.hypot(v[0], v[1]); }
+  assert.ok(tilt / (SIZE * SIZE) > 0.02, 'not flat');
+  // Periodic: the first column continues the last one.
+  let seam = 0, inner = 0;
+  for (let y = 0; y < SIZE; y++) {
+    seam += Math.abs(r.normal[(y * SIZE) * 4] - r.normal[(y * SIZE + SIZE - 1) * 4]);
+    inner = Math.max(inner, Math.abs(r.normal[(y * SIZE + 64) * 4] - r.normal[(y * SIZE + 63) * 4]));
+  }
+  assert.ok(seam / SIZE <= inner + 2);
 });

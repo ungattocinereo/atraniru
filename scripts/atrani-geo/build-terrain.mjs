@@ -112,8 +112,7 @@ const inside = ([x, z], poly) => {
   }
   return c;
 };
-const beachBack = beach.map((a, i) => [a, beach[(i + 1) % beach.length]])
-  .filter(([a, b]) => Math.abs(coastDistance([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])) > 3);
+const beachEdges = beach.map((a, i) => [a, beach[(i + 1) % beach.length]]);
 const axis = viaductAxis(osm);
 const axisSegments = axis.slice(1).map((b, i) => [axis[i], b]);
 /** Distance across the road axis: positive to the north (land side). */
@@ -139,11 +138,16 @@ for (let j = 0; j < GRID.height; j++) for (let i = 0; i < GRID.width; i++) {
   const p = [GRID.originX + i * GRID.cell, GRID.originZ + j * GRID.cell];
   let y = source(...toGeo(...p));
   const coast = coastDistance(p);
-  if (coast < 0) y = -6 * Math.min(1, Math.sqrt(-coast / 60));                  // sea floor
-  else if (inside(p, beach)) {
-    const back = Math.min(...beachBack.map(seg => segmentDistance(seg, p)[0]));
-    y = 0.2 + 3.3 * coast / Math.max(coast + back, 1e-3);                        // beach ramp to the back edge
-  } else if (coast < 4) y = Math.min(y, 0.2 + coast);                           // no cliffs right at the water line
+  // Gentle on both sides of the water line: a steep step there turns into a sawtooth on the 2 m render grid.
+  if (coast < 0) y = 0.2 - 6.2 * (1 - Math.exp(coast / 18));                    // sea floor: 0.34 m/m at the shore, −6 m offshore
+  else {
+    if (coast < 8) y = Math.min(y, 0.2 + 0.5 * coast);                          // no cliffs right at the water line
+    // Beach: a 12 % ramp from the water line up to 3.5 m, by distance to the shore only (the OSM polygon stops short of
+    // the water, so its seaward side must not count as a back edge), blended into the land within 12 m of the polygon.
+    const toBeach = inside(p, beach) ? 0 : Math.min(...beachEdges.map(seg => segmentDistance(seg, p)[0]));
+    const w = 1 - smooth(0, 12, toBeach);
+    if (w > 0) y = y * (1 - w) + (0.2 + Math.min(3.3, 0.12 * coast)) * w;
+  }
   const { off, atEnd } = axisOffset(p);
   if (!atEnd && off > -1 && off < 10) {
     const w = off <= 6 ? 1 : 1 - smooth(6, 10, off);                              // 6 m land-side strip at deck height

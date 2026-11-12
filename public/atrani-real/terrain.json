@@ -1,0 +1,12 @@
+{
+  "width": 271,
+  "height": 241,
+  "cell": 1,
+  "originX": -70,
+  "originZ": -90,
+  "minY": -6,
+  "maxY": 115,
+  "deck": 11.5,
+  "source": "TINITALY 1.1 w45095_s10.tif",
+  "license": "CC BY 4.0 — Tarquini S. et al. (2023), TINITALY 1.1, INGV, doi:10.13127/tinitaly/1.1"
+}

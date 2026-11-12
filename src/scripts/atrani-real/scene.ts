@@ -14,6 +14,7 @@ import { createPalazzo } from './landmarks/palazzo';
 import { createBeach } from './landmarks/beach';
 import { createLamps } from './landmarks/lamps';
 import { installDebug } from './debug';
+import { createLighting } from './lighting';
 
 export interface AtraniHandle {
   dispose(): void;
@@ -76,17 +77,8 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
   scene.add(merged);
   const anchors: Record<string, [number, number, number]> = Object.assign({}, ...parts.map(part => part.anchors));
 
-  const hemi = new THREE.HemisphereLight('#dfe9ff', '#b3a58f', 1.4);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight('#ffe2c0', 3.2);
-  sun.position.set(220, 140, 160);
-  sun.target.position.set(VIEW.center[0], 0, VIEW.center[2]);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 10, far: 700 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.6;
-  scene.add(sun, sun.target);
+  const top = (anchors['campanile.top']?.[1] ?? 60) + 2;
+  const lighting = createLighting(scene, data.plate, { renderer, top });
 
   const camera = new THREE.PerspectiveCamera(VIEW.vfovWide, VIEW.aspectWide, 10, 2500);
   let azimuth = VIEW.azimuthDefaultDeg;
@@ -115,7 +107,6 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
     if (!cameraFrozen) camera.fov = viewFor(window.innerWidth).vfov;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.shadowMap.needsUpdate = true;
     wake();
   }
 
@@ -145,6 +136,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
 
   function setNight(on: boolean) {
     night = on;
+    lighting.setNight(on ? 1 : 0);
     root.dataset.scene = on ? 'night' : 'day';
     wake();
   }
@@ -197,7 +189,8 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
       });
     });
     geometries.forEach(g => g.dispose()); textures.forEach(t => t.dispose()); materials.forEach(m => m.dispose());
-    sun.shadow.map?.dispose();
+    lighting.sun.shadow.map?.dispose();
+    lighting.environment.dispose();
     renderer.dispose();
   }
   window.addEventListener('pagehide', event => { if (!event.persisted) dispose(); }, { signal });
@@ -224,6 +217,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
         wake();
       },
       freezeCamera: (frozen: boolean) => { cameraFrozen = frozen; },
+      setHour: (hour: number) => { lighting.setHour(hour); wake(); },
       redraw: () => { renderer.render(scene, camera); },
     });
   }

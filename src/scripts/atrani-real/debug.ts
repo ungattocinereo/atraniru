@@ -18,7 +18,7 @@ export interface DebugApi {
   ptSamples(): number;
   waitSamples(n: number): Promise<void>;
   capture(opts: { variant: 'wide' | 'narrow'; night: boolean; spp: number }): Promise<string>;
-  meshes(): { name: string; triangles: number; instances: number; ao: number | null }[];
+  meshes(): { name: string; triangles: number; instances: number; ao: number | null; ny: number | null }[];
   /** Shows the baked AO attribute alone (grey = AO) instead of the shaded scene. */
   aoView(on: boolean): void;
 }
@@ -27,7 +27,7 @@ declare global { interface Window { __atrani?: DebugApi } }
 
 export function installDebug(ctx: {
   handle: AtraniHandle; renderer: THREE.WebGPURenderer; camera: THREE.PerspectiveCamera; viewport: HTMLElement; scene: THREE.Scene;
-  setAzimuth(deg: number): void; setReviewShot(id: string): void; freezeCamera(frozen: boolean): void; redraw(): void;
+  setAzimuth(deg: number): void; setReviewShot(id: string): void; freezeCamera(frozen: boolean): void; redraw(): void; setHour(hour: number): void;
 }): DebugApi {
   const { handle, camera, viewport } = ctx;
   const fps = document.createElement('output');
@@ -50,7 +50,7 @@ export function installDebug(ctx: {
     setNight: (on, immediate) => handle.setNight(on, immediate),
     setAzimuth: ctx.setAzimuth,
     setReviewShot: ctx.setReviewShot,
-    setHour: () => { /* filled in by the lighting task */ },
+    setHour: (hour: number) => ctx.setHour(hour),
     stats: handle.stats,
     anchors: handle.anchors,
     async photoMatch(file, pose, size) {
@@ -91,7 +91,7 @@ export function installDebug(ctx: {
     waitSamples: async () => { throw new Error('path tracing is not available yet'); },
     capture: async () => { throw new Error('capture is not available yet'); },
     meshes: () => {
-      const out: { name: string; triangles: number; instances: number; ao: number | null }[] = [];
+      const out: { name: string; triangles: number; instances: number; ao: number | null; ny: number | null }[] = [];
       ctx.scene.traverse(o => {
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh || !mesh.visible) return;
@@ -100,7 +100,10 @@ export function installDebug(ctx: {
         const aoAttr = g.getAttribute('bakedAO');
         let ao: number | null = null;
         if (aoAttr) { let sum = 0; for (let i = 0; i < aoAttr.count; i++) sum += aoAttr.getX(i); ao = Math.round(sum / aoAttr.count * 1000) / 1000; }
-        out.push({ name: mesh.name, triangles: per * instances, instances, ao });
+        const nAttr = g.getAttribute('normal');
+        let ny: number | null = null;
+        if (nAttr) { let sum = 0; for (let i = 0; i < nAttr.count; i++) sum += nAttr.getY(i); ny = Math.round(sum / nAttr.count * 1000) / 1000; }
+        out.push({ name: mesh.name, triangles: per * instances, instances, ao, ny });
       });
       return out.sort((a, b) => b.triangles - a.triangles);
     },

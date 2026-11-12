@@ -5,17 +5,6 @@
     "plateMargin": 10
   },
   "buildings": {
-    "121670102": {
-      "role": null,
-      "floors": 4,
-      "roof": "flat",
-      "tint": "cream",
-      "bays": null,
-      "balconies": false,
-      "baseY": null,
-      "eaveY": null,
-      "note": "Far left, behind the road. atrani-01.jpg"
-    },
     "121670306": {
       "role": "collegiata",
       "floors": 4,
@@ -25,7 +14,7 @@
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "Collegiata di Santa Maria Maddalena; geometry built by landmarks/collegiata. atrani-01.jpg, IMG_6050.JPG"
+      "note": "Collegiata di Santa Maria Maddalena"
     },
     "121670828": {
       "role": null,
@@ -36,7 +25,18 @@
       "balconies": true,
       "baseY": null,
       "eaveY": null,
-      "note": "Behind the arcade row, yellow facade. atrani-01.jpg, IMG_0408.jpeg"
+      "note": "East side of the piazza"
+    },
+    "121671232": {
+      "role": null,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Valley, Via Giacomo Matteotti"
     },
     "121672064": {
       "role": null,
@@ -47,7 +47,7 @@
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "Tall white block behind the church nave. atrani-01.jpg, IMG_6050.JPG"
+      "note": "East flank, behind the church"
     },
     "121672066": {
       "role": null,
@@ -58,7 +58,7 @@
       "balconies": true,
       "baseY": null,
       "eaveY": null,
-      "note": "Cream block with balconies left of the palazzo. atrani-01.jpg, IMG_0074.jpeg"
+      "note": "North side of the piazza"
     },
     "904159108": {
       "role": null,
@@ -69,40 +69,73 @@
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "Left upper row. atrani-01.jpg"
+      "note": "Valley, behind the piazza"
     },
-    "1062062549": {
+    "904159112": {
       "role": null,
-      "floors": 3,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Valley, Via Giardinelle"
+    },
+    "904563317": {
+      "role": null,
+      "floors": 4,
       "roof": "terrace",
       "tint": "white",
       "bays": null,
       "balconies": true,
       "baseY": null,
       "eaveY": null,
-      "note": "White building with balconies on the far left at road level. atrani-01.jpg"
+      "note": "East flank"
+    },
+    "1062062549": {
+      "role": null,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "West arm of the SS163, along the road"
+    },
+    "1062063357": {
+      "role": null,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "West flank"
     },
     "1062063358": {
       "role": null,
-      "floors": 3,
+      "floors": 4,
       "roof": "flat",
       "tint": "white",
       "bays": null,
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "Far left, road level. atrani-01.jpg"
+      "note": "West flank"
     },
     "1062078324": {
       "role": null,
-      "floors": 3,
+      "floors": 4,
       "roof": "flat",
       "tint": "white",
       "bays": null,
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "Left of the arcade, behind the road. atrani-01.jpg, IMG_0408.jpeg"
+      "note": "West flank"
     },
     "1062078325": {
       "role": null,
@@ -113,7 +146,7 @@
       "balconies": true,
       "baseY": null,
       "eaveY": null,
-      "note": "Left of the arcade, second row. atrani-01.jpg, IMG_0408.jpeg"
+      "note": "West side of the piazza"
     },
     "1062078332": {
       "role": null,
@@ -124,7 +157,7 @@
       "balconies": true,
       "baseY": null,
       "eaveY": null,
-      "note": "West end of the arcade (scaffolded in atrani-01). atrani-01.jpg, IMG_0408.jpeg"
+      "note": "West end of the arcade"
     },
     "1062628914": {
       "role": null,
@@ -135,7 +168,7 @@
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "Tall block west of the Collegiata. atrani-01.jpg, IMG_6050.JPG"
+      "note": "Next to the bastion"
     },
     "1062666858": {
       "role": null,
@@ -146,7 +179,7 @@
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "Step up towards the church. atrani-01.jpg, IMG_0408.jpeg, IMG_0074.jpeg"
+      "note": "Between the piazza and the church"
     },
     "1062666860": {
       "role": null,
@@ -157,7 +190,7 @@
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "Between palazzo and church. atrani-01.jpg, IMG_6050.JPG"
+      "note": "East flank"
     },
     "1062693781": {
       "role": null,
@@ -168,7 +201,51 @@
       "balconies": true,
       "baseY": null,
       "eaveY": null,
-      "note": "Left upper row. atrani-01.jpg, IMG_6050.JPG"
+      "note": "Valley, west side of Via dei Dogi"
+    },
+    "1062699191": {
+      "role": null,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "West arm"
+    },
+    "1062699192": {
+      "role": null,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "West arm"
+    },
+    "1062699194": {
+      "role": null,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "West arm"
+    },
+    "1062711690": {
+      "role": null,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Via Casa Vollaro"
     },
     "1062711691": {
       "role": null,
@@ -179,7 +256,7 @@
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "IMG_0074.jpeg"
+      "note": "Behind the palazzo"
     },
     "1062711692": {
       "role": null,
@@ -190,7 +267,7 @@
       "balconies": true,
       "baseY": null,
       "eaveY": null,
-      "note": "IMG_0074.jpeg, atrani-01.jpg"
+      "note": "Behind the palazzo"
     },
     "1062711693": {
       "role": "palazzo",
@@ -199,9 +276,9 @@
       "tint": "salmon",
       "bays": 7,
       "balconies": true,
-      "baseY": 24.4,
+      "baseY": null,
       "eaveY": null,
-      "note": "Pink palazzo with seven bays and a continuous balcony; bearings from atrani-01.jpg and IMG_0408.jpeg put it between OSM 904563317 and the church. IMG_0074.jpeg, IMG_6050.JPG Base raised to 24.4 m (terrace above the piazza; the 10 m DEM smooths it out) and 6 floors after the photo solve."
+      "note": "Salmon palazzo"
     },
     "1366632348": {
       "role": null,
@@ -212,7 +289,7 @@
       "balconies": false,
       "baseY": null,
       "eaveY": null,
-      "note": "San Salvatore de Birecto, on the piazza. IMG_0074.jpeg"
+      "note": "Covered parking on Via dei Dogi"
     },
     "1443108083": {
       "role": null,
@@ -223,7 +300,8 @@
       "balconies": true,
       "baseY": null,
       "eaveY": null,
-      "note": "Row directly behind the arcade at road level. atrani-01.jpg, IMG_0408.jpeg"
+      "note": "Front row between the viaduct and Piazza Umberto I"
     }
-  }
+  },
+  "note": "Plan outlines only (OpenStreetMap). Levels, splits into houses and styles of the hero picture live in tools/atrani-render/src/town.js."
 }

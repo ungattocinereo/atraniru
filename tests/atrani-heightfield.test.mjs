@@ -30,8 +30,8 @@ test('short buffers are rejected with a terrain error', () => {
 
 import { readFileSync, statSync } from 'node:fs';
 test('real terrain: church on the rock, sea in front, deck over the arches, compact file', () => {
-  const meta = JSON.parse(readFileSync(new URL('../public/atrani-real/terrain.json', import.meta.url), 'utf8'));
-  const bin = readFileSync(new URL('../public/atrani-real/terrain.bin', import.meta.url));
+  const meta = JSON.parse(readFileSync(new URL('../data/atrani-geo/terrain.json', import.meta.url), 'utf8'));
+  const bin = readFileSync(new URL('../data/atrani-geo/terrain.bin', import.meta.url));
   const hf = decodeTerrain(meta, bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
   const data = JSON.parse(readFileSync(new URL('../src/data/atrani/footprints.json', import.meta.url), 'utf8'));
   const church = data.footprints.find(f => f.role === 'collegiata');
@@ -40,13 +40,13 @@ test('real terrain: church on the rock, sea in front, deck over the arches, comp
   assert.ok(hf.sample(50, 140) < 0);
   const inner = data.viaduct.slice(2, -2);
   for (const [x, z] of inner) assert.ok(Math.abs(hf.sample(x, z) - meta.deck) < 0.5, `deck at ${x},${z}: ${hf.sample(x, z)}`);
-  assert.ok(statSync(new URL('../public/atrani-real/terrain.bin', import.meta.url)).size < 150 * 1024);
+  assert.ok(statSync(new URL('../data/atrani-geo/terrain.bin', import.meta.url)).size < 150 * 1024);
   assert.ok(meta.license && meta.source);
 });
 
 test('real terrain: the sea floor leaves the water line gently (no sawtooth at the shore)', () => {
-  const meta = JSON.parse(readFileSync(new URL('../public/atrani-real/terrain.json', import.meta.url), 'utf8'));
-  const bin = readFileSync(new URL('../public/atrani-real/terrain.bin', import.meta.url));
+  const meta = JSON.parse(readFileSync(new URL('../data/atrani-geo/terrain.json', import.meta.url), 'utf8'));
+  const bin = readFileSync(new URL('../data/atrani-geo/terrain.bin', import.meta.url));
   const hf = decodeTerrain(meta, bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
   let checked = 0;
   for (let x = 20; x <= 140; x += 5) {

@@ -1,4 +1,5 @@
-// Builds public/atrani-real/terrain.{json,bin}: a 1 m heightfield under the hero figure in local metres.
+// Builds data/atrani-geo/terrain.{json,bin}: a 1 m heightfield around Atrani in local metres. Since the hero picture
+// was rebuilt (see docs/concepts/atrani-real.md) it is only a hint for ground levels — nothing draws it, the site does not ship it.
 // Source by availability: data/atrani-geo/lidar/*.tif → TINITALY 1.1 tile in data/atrani-geo/dem/ → AWS Terrain Tiles.
 // Then the shore is shaped from OSM: beach ramp, sea floor, and the road strip over the arches flattened to the deck.
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
@@ -163,7 +164,7 @@ minY = Math.floor(minY); maxY = Math.ceil(maxY);
 const bin = Buffer.alloc(heights.length * 2);
 heights.forEach((y, k) => bin.writeUInt16LE(Math.round((y - minY) / (maxY - minY) * 65535), k * 2));
 const meta = { ...GRID, minY, maxY, deck: DECK, source: sourceName, license };
-mkdirSync(new URL('public/atrani-real/', root), { recursive: true });
-writeFileSync(new URL('public/atrani-real/terrain.bin', root), bin);
-writeFileSync(new URL('public/atrani-real/terrain.json', root), JSON.stringify(meta, null, 2) + '\n');
+mkdirSync(new URL('data/atrani-geo/', root), { recursive: true });
+writeFileSync(new URL('data/atrani-geo/terrain.bin', root), bin);
+writeFileSync(new URL('data/atrani-geo/terrain.json', root), JSON.stringify(meta, null, 2) + '\n');
 console.log(`terrain ${GRID.width}×${GRID.height}, y ${minY}…${maxY} m, ${bin.length} bytes, source: ${sourceName}`);

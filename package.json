@@ -15,7 +15,10 @@
     "astro": "astro",
     "atrani:data": "node scripts/atrani-geo/build-footprints.mjs && node scripts/atrani-geo/build-terrain.mjs",
     "atrani:solve": "node scripts/atrani-geo/solve-photos.mjs",
-    "atrani:shoot": "node scripts/atrani-geo/shoot.mjs"
+    "atrani:shoot": "node scripts/atrani-geo/shoot.mjs",
+    "atrani:bake": "node scripts/atrani-geo/bake.mjs",
+    "atrani:preview": "node scripts/atrani-geo/preview.mjs",
+    "atrani:verify": "node scripts/atrani-geo/verify-page.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",

@@ -1,15 +1,5 @@
-// Entry of /concept-atrani-real: menu, section reveal and the lazily mounted realistic Atrani figure.
-const viewport = document.querySelector<HTMLElement>('[data-city-viewport]');
-const sceneStatus = document.querySelector<HTMLElement>('[data-city-status]');
-const debug = new URLSearchParams(location.search).has('debug');
-if (viewport) {
-  import('./atrani-real/scene').then(({ mountAtrani }) => mountAtrani(viewport, { debug })).catch(error => {
-    console.error('Atrani scene unavailable:', error);
-    viewport.dataset.state = 'fallback';
-    if (sceneStatus) sceneStatus.textContent = 'Сейчас — открытка Атрани. Обновите страницу, чтобы оживить город.';
-    document.querySelectorAll<HTMLButtonElement>('[data-city-time], [data-city-turn], [data-city-reset]').forEach(button => { button.disabled = true; });
-  });
-}
+// Entry of /concept-atrani-real: menu, section reveal and the pre-rendered Atrani figure.
+import './atrani-figure';
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');

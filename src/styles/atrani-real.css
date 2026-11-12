@@ -1,3 +1,18 @@
-/* Adjustments on top of the 3D concept layout for the realistic Atrani figure. */
+/* The pre-rendered Atrani figure on top of the 3D concept layout (amalfi-gate-concept.css, amalfi-gate-3d.css). */
 .atr-attribution { opacity: .75; }
-.atr-page .ag3-canvas { touch-action: pan-y; }
+.atr-viewport { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.atr-viewport[data-dragging] { cursor: grabbing; }
+.atr-poster, .atr-frame { -webkit-user-drag: none; pointer-events: none; }
+.atr-page .atr-poster { transition: none; }
+.atr-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; opacity: 0; }
+.atr-frame:not([src]) { visibility: hidden; }
+.atr-veil { transition: opacity .6s ease; }
+.atr-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Without the script (or before it runs) there is only the poster: no dead controls. */
+.atr-city:not([data-ready]) .ag3-view-controls, .atr-city[data-save] .ag3-view-controls { visibility: hidden; }
+@media (max-width: 600px) {
+  .atr-frame { object-fit: cover; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atr-veil { transition: none; }
+}

@@ -1,42 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VIEW, REVIEW_SHOTS, cameraPosition, clampAzimuth, stepAzimuth, atLimit, viewFor, orbitFor } from '../src/lib/atrani/view.mjs';
+import { VIEW, VARIANTS, THEMES, HOME_FRAME, frameAzimuth, frameAzimuths, cameraPosition, variantFor, clampFrame } from '../src/lib/atrani/view.mjs';
 
-test('camera orbits the centre with a fixed tilt; positive azimuth moves east', () => {
-  const [x, y, z] = cameraPosition(0);
-  const el = VIEW.elevationDeg * Math.PI / 180;
-  assert.ok(Math.abs(x - VIEW.center[0]) < 1e-9);
-  assert.ok(Math.abs(y - (VIEW.center[1] + VIEW.distance * Math.sin(el))) < 0.1);
-  assert.ok(Math.abs(z - (VIEW.center[2] + VIEW.distance * Math.cos(el))) < 0.1);
-  assert.ok(cameraPosition(30)[0] > VIEW.center[0]);
-  const custom = cameraPosition(0, { ...VIEW, center: [62, 16, 8], distance: 520, elevationDeg: 22 });
-  assert.ok(Math.abs(custom[1] - 210.8) < 0.1 && Math.abs(custom[2] - 490.1) < 0.1);
+test('the camera stands low over the sea, south-east of the town', () => {
+  const [x, y, z] = cameraPosition(VIEW.azimuthDeg, 'wide');
+  const c = VIEW.wide.center;
+  assert.ok(x > c[0] && z > c[2], 'east and south of the centre');
+  assert.ok(VIEW.elevationDeg >= 10 && VIEW.elevationDeg <= 18, `elevation ${VIEW.elevationDeg}`);
+  assert.ok(Math.abs(Math.hypot(x - c[0], y - c[1], z - c[2]) - VIEW.wide.distance) < 1e-6);
+  assert.ok(Math.abs(y - (c[1] + VIEW.wide.distance * Math.sin(VIEW.elevationDeg * Math.PI / 180))) < 1e-6);
+  assert.ok(VIEW.vfovDeg <= 14, 'a long lens');
 });
 
-test('turn limits and steps', () => {
-  assert.equal(clampAzimuth(170), 50); assert.equal(clampAzimuth(-51), -50);
-  assert.equal(stepAzimuth(8, 1), 28); assert.equal(stepAzimuth(40, 1), 50); assert.equal(stepAzimuth(-45, -1), -50);
-  assert.equal(atLimit(50), 1); assert.equal(atLimit(-50), -1); assert.equal(atLimit(8), 0);
-  assert.equal(atLimit(49.9999), 1);
+test('positive azimuth moves the camera east; azimuth 0 looks due north', () => {
+  const south = cameraPosition(0, 'wide');
+  assert.ok(Math.abs(south[0] - VIEW.wide.center[0]) < 1e-9 && south[2] > VIEW.wide.center[2]);
+  assert.ok(cameraPosition(60, 'wide')[0] > cameraPosition(20, 'wide')[0]);
 });
 
-test('lens and frame per viewport width', () => {
-  assert.deepEqual(viewFor(390), { vfov: 15, aspect: 0.95, variant: 'narrow' });
-  assert.deepEqual(viewFor(600), { vfov: 15, aspect: 0.95, variant: 'narrow' });
-  assert.deepEqual(viewFor(1440), { vfov: 20, aspect: 1.85, variant: 'wide' });
+test('eleven frames fan ±15° around the default view, home in the middle', () => {
+  const az = frameAzimuths();
+  assert.equal(az.length, 11);
+  assert.equal(VIEW.frames, 11);
+  assert.equal(HOME_FRAME, 5);
+  assert.equal(az[HOME_FRAME], VIEW.azimuthDeg);
+  assert.equal(az[0], VIEW.azimuthDeg - 15);
+  assert.equal(az.at(-1), VIEW.azimuthDeg + 15);
+  for (let i = 1; i < az.length; i++) assert.ok(Math.abs(az[i] - az[i - 1] - 3) < 1e-9);
+  assert.equal(frameAzimuth(2), VIEW.azimuthDeg - 9);
 });
 
-test('review shots exist only as a fixed debug list', () => {
-  assert.deepEqual(REVIEW_SHOTS.map(s => s.id), ['front', 'left', 'right', 'collegiata', 'arcade']);
-  assert.equal(REVIEW_SHOTS[0].azimuthDeg, VIEW.azimuthDefaultDeg);
-  assert.ok(Object.isFrozen(VIEW));
+test('delivery sizes match the layout: 1.85 on wide screens, 0.95 up to 600 px', () => {
+  assert.deepEqual([...VIEW.wide.poster], [2200, 1190]);
+  assert.deepEqual([...VIEW.wide.frame], [1480, 800]);
+  assert.deepEqual([...VIEW.narrow.poster], [1200, 1264]);
+  assert.deepEqual([...VIEW.narrow.frame], [900, 948]);
+  for (const v of VARIANTS) for (const kind of ['poster', 'frame']) {
+    const [w, h] = VIEW[v][kind];
+    assert.ok(Math.abs(w / h - VIEW[v].aspect) < 0.01, `${v} ${kind}`);
+  }
+  assert.equal(variantFor(390), 'narrow'); assert.equal(variantFor(600), 'narrow'); assert.equal(variantFor(601), 'wide'); assert.equal(variantFor(1440), 'wide');
+  assert.deepEqual([...THEMES], ['day', 'night']);
 });
 
-test('narrow screens orbit a centre closer to the Collegiata', () => {
-  const narrow = orbitFor('narrow');
-  assert.ok(narrow.center[0] > VIEW.center[0]);
-  assert.equal(orbitFor('wide'), VIEW);
-  assert.deepEqual(VIEW.center, [56, 41, 10]);
-  assert.equal(VIEW.distance, 342);
-  assert.equal(VIEW.azimuthDefaultDeg, 8);
+test('narrow screens look closer at the Collegiata', () => {
+  assert.ok(VIEW.narrow.center[0] > VIEW.wide.center[0]);
+  assert.ok(Object.isFrozen(VIEW) && Object.isFrozen(VIEW.wide));
+  assert.equal(clampFrame(-3), 0); assert.equal(clampFrame(99), 10); assert.equal(clampFrame(4.5), 4.5);
 });

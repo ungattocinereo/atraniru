@@ -1,61 +1,50 @@
-// Camera of the hero figure: long-lens perspective, fixed tilt, horizontal turn within ±50° of the default view.
-export const VIEW = Object.freeze({
-  center: Object.freeze([56, 41, 10]),
-  elevationDeg: 22,
-  distance: 342,
-  // Narrow screens frame a central fragment: the Collegiata and the eastern arches.
-  narrow: Object.freeze({ center: Object.freeze([92, 42, 18]), distance: 360 }),
-  vfovWide: 20,
-  vfovNarrow: 15,
-  narrowMaxWidth: 600,
-  aspectWide: 1.85,
-  aspectNarrow: 0.95,
-  azimuthDefaultDeg: 8,
-  azimuthLimitDeg: 50,
-  stepDeg: 20,
-  holdDegPerSec: 30,
-});
-
-/** Debug and self-review shots only; the public UI exposes just left / reset / right. */
-export const REVIEW_SHOTS = Object.freeze([
-  { id: 'front', azimuthDeg: VIEW.azimuthDefaultDeg },
-  { id: 'left', azimuthDeg: -50 },
-  { id: 'right', azimuthDeg: 50 },
-  { id: 'collegiata', azimuthDeg: 25, center: [118, 22, 10], distance: 220 },
-  { id: 'arcade', azimuthDeg: -5, center: [50, 10, 25], distance: 200 },
-].map(Object.freeze));
-
+// Camera of the Atrani hero picture: a low long lens from the sea in the south-east — the open side of the bay, with
+// the church promontory nearest — and the fan of pre-rendered
+// frames around it. Shared by the bake (tools/atrani-render), the manifest and the tests; the site page only reads the
+// manifest.
 const RAD = Math.PI / 180;
 
-/** Azimuth 0 puts the camera due south of the centre looking north; positive azimuth moves it east. */
-export function cameraPosition(azimuthDeg, view = VIEW) {
-  const el = view.elevationDeg * RAD, az = azimuthDeg * RAD;
-  const r = view.distance * Math.cos(el);
-  return [view.center[0] + r * Math.sin(az), view.center[1] + view.distance * Math.sin(el), view.center[2] + r * Math.cos(az)];
+export const VIEW = Object.freeze({
+  /** Azimuth 0 looks due north from the sea; positive moves the camera east. */
+  azimuthDeg: 40,
+  elevationDeg: 15,
+  vfovDeg: 12,
+  /** Frames of the turn: FRAMES steps over ± SPAN degrees around the default azimuth. */
+  spanDeg: 15,
+  frames: 11,
+  wide: Object.freeze({ center: Object.freeze([42, 21, 36]), distance: 548, aspect: 1.85, poster: Object.freeze([2200, 1190]), frame: Object.freeze([1480, 800]) }),
+  // Narrow screens frame the Collegiata and the eastern arches.
+  narrow: Object.freeze({ center: Object.freeze([90, 33, 26]), distance: 520, aspect: 0.95, poster: Object.freeze([1200, 1264]), frame: Object.freeze([900, 948]) }),
+});
+
+export const VARIANTS = Object.freeze(['wide', 'narrow']);
+export const THEMES = Object.freeze(['day', 'night']);
+
+/** Index of the frame that shows the default view. */
+export const HOME_FRAME = (VIEW.frames - 1) / 2;
+
+/** Azimuth of frame `index` (0 … frames − 1): the first frame looks most from the west, the last most from the east. */
+export function frameAzimuth(index, view = VIEW) {
+  return view.azimuthDeg - view.spanDeg + (2 * view.spanDeg * index) / (view.frames - 1);
 }
 
-export function clampAzimuth(deg, view = VIEW) {
-  return Math.min(view.azimuthLimitDeg, Math.max(-view.azimuthLimitDeg, deg));
+export function frameAzimuths(view = VIEW) {
+  return Array.from({ length: view.frames }, (_, i) => Math.round(frameAzimuth(i, view) * 1000) / 1000);
 }
 
-export function stepAzimuth(current, dir, view = VIEW) {
-  return clampAzimuth(current + dir * view.stepDeg, view);
+/** Camera position on the orbit of a variant. */
+export function cameraPosition(azimuthDeg, variant = 'wide', view = VIEW) {
+  const orbit = view[variant], el = view.elevationDeg * RAD, az = azimuthDeg * RAD;
+  const r = orbit.distance * Math.cos(el);
+  return [orbit.center[0] + r * Math.sin(az), orbit.center[1] + orbit.distance * Math.sin(el), orbit.center[2] + r * Math.cos(az)];
 }
 
-/** −1 / 1 at (or within 1e-3° of) the left / right limit, else 0. */
-export function atLimit(deg, view = VIEW) {
-  if (deg >= view.azimuthLimitDeg - 1e-3) return 1;
-  if (deg <= -view.azimuthLimitDeg + 1e-3) return -1;
-  return 0;
+/** Which variant a viewport of this width shows (the layout switches at 600 px). */
+export function variantFor(viewportWidth) {
+  return viewportWidth <= 600 ? 'narrow' : 'wide';
 }
 
-/** Orbit parameters (centre, distance) for a layout variant. */
-export function orbitFor(variant, view = VIEW) {
-  return variant === 'narrow' ? { ...view, center: view.narrow.center, distance: view.narrow.distance } : view;
-}
-
-export function viewFor(viewportWidth, view = VIEW) {
-  return viewportWidth <= view.narrowMaxWidth
-    ? { vfov: view.vfovNarrow, aspect: view.aspectNarrow, variant: 'narrow' }
-    : { vfov: view.vfovWide, aspect: view.aspectWide, variant: 'wide' };
+/** Nearest frame for a fractional position, clamped to the fan. */
+export function clampFrame(position, view = VIEW) {
+  return Math.min(view.frames - 1, Math.max(0, position));
 }

@@ -1,0 +1,74 @@
+{
+  "note": "Approximate Christmas illumination of Atrani for the night picture, after the references in Atrani-photovideo/night/. Everything here is a real light source in the render scene (spot and point lights, emissive bulbs); the path tracer makes the glow, the colour spill and the reflections on the water. Edit and re-run `npm run atrani:bake -- --theme night`. Colours are sRGB hex; intensities are relative (1 = default strength of that kind of light).",
+  "exposure": 1.0,
+  "sky": { "color": "#1a2a66", "level": 0.03 },
+  "moon": { "color": "#9fb4ff", "intensity": 0.11, "azimuthDeg": 215, "elevationDeg": 38 },
+  "windows": { "color": "#ffb968", "intensity": 2.4, "share": 0.4 },
+  "lamps": { "color": "#ffc27a", "intensity": 1 },
+  "garlands": {
+    "arches": { "color": "#ffd9a0", "intensity": 1, "spacing": 0.45 },
+    "parapet": { "color": "#ffe6c0", "intensity": 1, "spacing": 0.7 }
+  },
+  "star": { "color": "#dff0ff", "intensity": 1, "near": [38, 0], "height": 22 },
+  "arches": {
+    "default": { "color": "#ff2d3d", "intensity": 1 },
+    "west": [
+      { "color": "#ff3040" }, { "color": "#ff3040" }, { "color": "#ff4a5e" }, { "color": "#ff3040" }, { "color": "#ff5a70" }
+    ],
+    "main": [
+      { "color": "#3f6bff" }, { "color": "#ffe2b0", "intensity": 1.2 }, { "color": "#ff2d3d" }, { "color": "#ff2d3d" }, { "color": "#ff3b5c" },
+      { "color": "#ff2d3d" }, { "color": "#ff4a6a" }, { "color": "#ff5a7a" }, { "color": "#ff7a3c" },
+      { "color": "#25d06a", "intensity": 1.6 }, { "color": "#ffb060" }
+    ]
+  },
+  "wall": [
+    { "comment": "Green wash on the promontory wall between the arcade and the big arch", "at": [91, 22], "color": "#1fd06a", "intensity": 1.2 }
+  ],
+  "facades": {
+    "default": { "color": "#ffd9a8", "intensity": 0.35 },
+    "byHouse": {
+      "1443108083.0": { "color": "#ffe9c8", "intensity": 0.8 },
+      "1443108083.1": { "color": "#ffd28a", "intensity": 0.9 },
+      "1443108083.2": { "color": "#5ad1ff", "intensity": 0.9 },
+      "1443108083.3": { "color": "#ff6fb0", "intensity": 0.9 },
+      "1062078332.0": { "color": "#8f5cff", "intensity": 1 },
+      "1062078332.1": { "color": "#ff3d55", "intensity": 1 },
+      "121670828.0": { "color": "#3be07a", "intensity": 0.9 },
+      "121672066.0": { "color": "#ff3d55", "intensity": 1.2 },
+      "1062078325.0": { "color": "#4f7dff", "intensity": 1 },
+      "1062078325.1": { "color": "#ff4f9a", "intensity": 1 },
+      "904159108.0": { "color": "#00c2ff", "intensity": 1 },
+      "1062693781.0": { "color": "#b04cff", "intensity": 1 },
+      "1062693781.1": { "color": "#ff3d55", "intensity": 1 },
+      "121671232.0": { "color": "#4f7dff", "intensity": 1.1 },
+      "904159112.0": { "color": "#3be07a", "intensity": 1.1 },
+      "1062711691.0": { "color": "#3be07a", "intensity": 1.2 },
+      "1062711692.0": { "color": "#00c2ff", "intensity": 1.1 },
+      "1062711690.0": { "color": "#b04cff", "intensity": 1.2 },
+      "1062711693.0": { "color": "#ff3d55", "intensity": 1.5 },
+      "1062666860.0": { "color": "#ff5a7a", "intensity": 1.2 },
+      "904563317.0": { "color": "#3be07a", "intensity": 1.2 },
+      "121672064.0": { "color": "#4f7dff", "intensity": 1.2 },
+      "121672064.1": { "color": "#ffd28a", "intensity": 1 },
+      "1062666858.0": { "color": "#ffe9c8", "intensity": 0.9 },
+      "1062666858.1": { "color": "#ffd28a", "intensity": 0.9 },
+      "1062628914.0": { "color": "#ffe9c8", "intensity": 0.8 },
+      "1062062549.0": { "color": "#b04cff", "intensity": 1.1 },
+      "1062062549.1": { "color": "#ff4f9a", "intensity": 1.1 },
+      "1062062549.2": { "color": "#4f7dff", "intensity": 1.1 },
+      "1062078324.0": { "color": "#8f5cff", "intensity": 1.1 },
+      "1062063358.0": { "color": "#ff3d55", "intensity": 1 },
+      "1062063357.0": { "color": "#00c2ff", "intensity": 1 },
+      "1062699191.0": { "color": "#ff4f9a", "intensity": 1 },
+      "1062699192.0": { "color": "#8f5cff", "intensity": 1 },
+      "1062699194.0": { "color": "#ffd28a", "intensity": 1 }
+    }
+  },
+  "church": {
+    "drum": { "color": "#a23cff", "intensity": 1.6 },
+    "nave": { "color": "#c05cff", "intensity": 1 },
+    "domes": { "color": "#ffe2b8", "intensity": 1.6 },
+    "campanile": { "color": "#ffd28a", "intensity": 2.6 },
+    "bastion": { "color": "#ffe2b8", "intensity": 0.9 }
+  }
+}

@@ -1,0 +1,83 @@
+// Debug-only tooling (?debug): window.__atrani for scripted shots and checks, an FPS counter and photo overlays.
+import * as THREE from 'three/webgpu';
+import { cameraBasis } from '../../lib/atrani/photo-solve.mjs';
+import type { AtraniHandle } from './scene';
+
+export interface Pose { position: [number, number, number]; yawDeg: number; pitchDeg: number; rollDeg: number; vfovDeg: number }
+
+export interface DebugApi {
+  ready: Promise<void>;
+  setNight(on: boolean, immediate?: boolean): void;
+  setAzimuth(deg: number): void;
+  setReviewShot(id: string): void;
+  setHour(hour: number): void;
+  stats: AtraniHandle['stats'];
+  anchors: AtraniHandle['anchors'];
+  photoMatch(file: string | null, pose?: Pose, size?: [number, number]): Promise<void>;
+  ptSamples(): number;
+  waitSamples(n: number): Promise<void>;
+  capture(opts: { variant: 'wide' | 'narrow'; night: boolean; spp: number }): Promise<string>;
+}
+
+declare global { interface Window { __atrani?: DebugApi } }
+
+export function installDebug(ctx: {
+  handle: AtraniHandle; renderer: THREE.WebGPURenderer; camera: THREE.PerspectiveCamera; viewport: HTMLElement;
+  setAzimuth(deg: number): void; setReviewShot(id: string): void; freezeCamera(frozen: boolean): void; redraw(): void;
+}): DebugApi {
+  const { handle, camera, viewport } = ctx;
+  const fps = document.createElement('output');
+  fps.className = 'atr-debug-fps';
+  fps.style.cssText = 'position:absolute;top:6px;left:6px;z-index:5;font:11px/1.2 ui-monospace,monospace;background:rgba(0,0,0,.55);color:#fff;padding:3px 6px;border-radius:3px;pointer-events:none';
+  viewport.append(fps);
+  const timer = setInterval(() => {
+    const s = handle.stats();
+    fps.textContent = `${(1000 / s.frameMs).toFixed(0)} fps · ${s.frameMs.toFixed(1)} ms · ${(s.triangles / 1000).toFixed(0)}k tris · ${s.calls} calls`;
+  }, 500);
+  addEventListener('pagehide', () => clearInterval(timer), { once: true });
+
+  let overlay: HTMLImageElement | null = null;
+  let savedAspect = '';
+  const api: DebugApi = {
+    ready: new Promise<void>(resolve => {
+      const check = () => (viewport.dataset.state === 'ready' ? resolve() : requestAnimationFrame(check));
+      check();
+    }),
+    setNight: (on, immediate) => handle.setNight(on, immediate),
+    setAzimuth: ctx.setAzimuth,
+    setReviewShot: ctx.setReviewShot,
+    setHour: () => { /* filled in by the lighting task */ },
+    stats: handle.stats,
+    anchors: handle.anchors,
+    async photoMatch(file, pose, size) {
+      overlay?.remove(); overlay = null;
+      if (!file || !pose) {
+        ctx.freezeCamera(false);
+        if (savedAspect !== '') { viewport.style.aspectRatio = savedAspect; savedAspect = ''; }
+        return;
+      }
+      if (size) { savedAspect = viewport.style.aspectRatio || ' '; viewport.style.aspectRatio = `${size[0]} / ${size[1]}`; }
+      ctx.freezeCamera(true);
+      const { forward, right, up } = cameraBasis(pose);
+      camera.position.set(...pose.position);
+      camera.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+        new THREE.Vector3(...right), new THREE.Vector3(...up), new THREE.Vector3(...forward).negate()));
+      camera.fov = pose.vfovDeg;
+      await new Promise(r => requestAnimationFrame(r));
+      camera.aspect = viewport.clientWidth / viewport.clientHeight;
+      camera.updateProjectionMatrix();
+      overlay = new Image();
+      overlay.src = file;
+      overlay.className = 'atr-debug-photo';
+      overlay.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none;z-index:4;object-fit:fill';
+      await overlay.decode().catch(() => undefined);
+      viewport.append(overlay);
+      ctx.redraw();
+    },
+    ptSamples: () => 0,
+    waitSamples: async () => { throw new Error('path tracing is not available yet'); },
+    capture: async () => { throw new Error('capture is not available yet'); },
+  };
+  window.__atrani = api;
+  return api;
+}

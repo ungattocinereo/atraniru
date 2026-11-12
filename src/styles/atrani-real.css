@@ -1,0 +1,3 @@
+/* Adjustments on top of the 3D concept layout for the realistic Atrani figure. */
+.atr-attribution { opacity: .75; }
+.atr-page .ag3-canvas { touch-action: pan-y; }

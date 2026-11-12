@@ -1,15 +1,140 @@
 ---
-// Temporary placeholder: the real page is assembled in Task 7.
+import Icon from '../components/Icon.astro';
+import Brand from '../components/Brand.astro';
+import AtraniFigure from '../components/AtraniFigure.astro';
+import '../styles/fonts.css';
+import '../styles/amalfi-gate-concept.css';
+import '../styles/amalfi-gate-3d.css';
+import '../styles/atrani-real.css';
+
+const services = [
+  { num: '01', icon: 'house', title: 'Жить у моря', note: 'Апартаменты в Атрани', href: '/apartments' },
+  { num: '02', icon: 'sailboat', title: 'Выйти в море', note: 'Лодки, бухты и купание', href: '/tours-boat' },
+  { num: '03', icon: 'camera', title: 'Сохранить момент', note: 'Фотопрогулки по побережью', href: '/photos' },
+  { num: '04', icon: 'wine', title: 'Попробовать юг', note: 'Вино и местная кухня', href: '/tours-gastronomy' },
+  { num: '05', icon: 'compass', title: 'Свернуть с маршрута', note: 'Поездки с местными', href: '/tours-car' },
+] as const;
+const stories = [
+  { category: 'Люди и места', title: 'Побережье в кадре «Орла и решки»', image: '/images/Orel-and-reshka-Amalfi-2018-2.webp', alt: 'Съёмки передачи на Амальфитанском побережье', href: '/orel-i-reshka-amalfi' },
+  { category: 'Практика путешествий', title: 'По побережью — на автобусе или по морю?', image: '/images/transport/bus-amalfi-atrani-salerno.webp', alt: 'Автобус на дороге Амальфитанского побережья', href: '/transport' },
+  { category: 'Вкус места', title: 'Знакомство с Кампанией начинается за столом', image: '/index/gastronomy.jpg', alt: 'Местная кухня и гастрономические путешествия', href: '/tours-gastronomy' },
+];
 ---
+
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-scene="day">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Атрани — реалистичная фигура</title>
+    <meta name="theme-color" content="#f5f8ff" />
+    <meta name="description" content="АМАЛЬФИГЕТЬ — путешествия по Амальфитанскому побережью с теми, кто здесь живёт." />
+    <title>АМАЛЬФИГЕТЬ — Атрани в объёме</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
-  <body>
-    <canvas aria-hidden="true"></canvas>
+  <body class="ag-page ag3-page atr-page">
+    <a class="ag-skip" href="#main">Перейти к содержимому</a>
+    <header class="ag-header ag-wrap">
+      <Brand class="ag-brand" />
+      <nav class="ag-desktop-nav" aria-label="Основная навигация">
+        <a href="#experiences">Впечатления</a><a href="#stay">Где жить</a><a href="#locals">Мы местные</a><a href="#journal">Журнал</a>
+      </nav>
+      <a class="ag-header-contact" href="/contacts">Обсудим поездку <Icon name="arrow-up-right" size={17} /></a>
+      <button class="ag-menu-button" aria-label="Открыть меню" aria-expanded="false" aria-controls="ag-menu" type="button"><Icon name="list" size={25} /></button>
+    </header>
+
+    <main id="main">
+      <section class="ag-hero ag-wrap" aria-labelledby="hero-title">
+        <div class="ag-hero-rail ag-micro"><span>Италия. Амальфитанское побережье.</span><a class="ag3-compare" href="/concept-amalfi-gate-3d">Сравнить с миниатюрой <Icon name="arrow-up-right" size={13} /></a></div>
+        <div class="ag-hero-stage">
+        <div class="ag-title-row"><h1 id="hero-title" aria-label="АМАЛЬФИГЕТЬ"><span>АМАЛЬ</span><span>ФИГЕТЬ</span></h1></div>
+        <div class="ag-hero-scene">
+          <div class="ag-hero-note">
+            <span class="ag-note-line" aria-hidden="true"></span>
+            <p>Побережье,<br /><em>как для своих.</em></p>
+            <span class="ag-note-body">Мы живём в Атрани.<br />И знаем, с чего начинается<br />ваша любовь к югу Италии.</span>
+            <a class="ag-text-link" href="#experiences">Начать путешествие <Icon name="arrow-down" size={17} /></a>
+          </div>
+          <AtraniFigure />
+          <div class="ag-scene-control">
+            <p class="ag-scene-word">La vita sul mare</p>
+            <div class="ag-time-toggle" role="group" aria-label="Освещение города">
+              <button type="button" data-city-time="day" disabled aria-pressed="true"><Icon name="sun" size={16} /><span>День</span></button>
+              <button type="button" data-city-time="night" disabled aria-pressed="false" aria-label="Ночь — огни Атрани"><Icon name="moon" size={15} /><span>Ночь</span></button>
+            </div>
+            <p class="ag-time-hint" role="status" aria-live="polite">Ночью город зажигает огни</p>
+          </div>
+        </div>
+        </div>
+        <nav class="ag-services" aria-label="Что мы предлагаем">
+          {services.map(service => <a href={service.href}><span class="ag-service-top"><Icon name={service.icon} size={25} /><span class="ag-micro">{service.num}</span></span><span class="ag-service-title">{service.title}<Icon name="arrow-up-right" size={16} /></span><span class="ag-service-note">{service.note}</span></a>)}
+        </nav>
+        <div class="ag-hero-foot ag-micro"><span>С любовью из Атрани</span><a href="#experiences">Дальше — только интереснее <Icon name="arrow-down" size={14} /></a></div>
+      </section>
+
+      <section class="ag-experiences ag-wrap ag-section" id="experiences" aria-labelledby="experiences-title">
+        <div class="ag-section-rail ag-micro"><span>01 / Впечатления</span><span>Почувствовать место</span></div>
+        <div class="ag-section-heading" data-reveal>
+          <h2 id="experiences-title">Планы, ради которых<br /><em>можно забыть о планах.</em></h2>
+          <p>Море до самого горизонта. Стол, за которым не спешат. Улицы, где вас уже узнают. Выбирайте, какой будет ваша Италия.</p>
+        </div>
+        <a class="ag-feature ag-feature-sea" href="/tours-boat" data-reveal>
+          <div class="ag-photo-frame"><img src="/index/boat.jpg" alt="Морская прогулка вдоль Амальфитанского побережья" width="1080" height="1080" loading="lazy" decoding="async" /></div>
+          <span class="ag-feature-kicker ag-micro">01 — Il mare</span>
+          <div class="ag-feature-copy"><span class="ag-micro">Лодочные прогулки</span><h3>У побережья есть<br /><em>другая сторона.</em></h3><p>Бухты, в которые не ведут дороги.<br />И день, который принадлежит только вам.</p></div>
+          <span class="ag-round-arrow" aria-hidden="true"><Icon name="arrow-up-right" size={28} /></span>
+        </a>
+        <div class="ag-feature-pair">
+          <a class="ag-editorial-card" href="/photos" data-reveal>
+            <div class="ag-photo-frame ag-photo-tall"><img src="/images/photosessions/hero-atrani.webp" alt="Фотопрогулка у моря и арок набережной Атрани" width="2000" height="1333" loading="lazy" decoding="async" /><span class="ag-image-label ag-micro">02 — Ricordi</span><span class="ag-round-arrow" aria-hidden="true"><Icon name="arrow-up-right" size={24} /></span></div>
+            <div class="ag-card-meta ag-micro"><span>Фотопрогулки</span><span>Атрани · Амальфи · Равелло</span></div><h3>Ваша история.<br /><em>Италия в каждом кадре.</em></h3>
+          </a>
+          <a class="ag-editorial-card ag-card-offset" href="/tours-gastronomy" data-reveal>
+            <div class="ag-photo-frame ag-photo-square"><img src="/images/gastronomy-wine.webp" alt="Дегустация красного вина в Кампании" width="2000" height="2000" loading="lazy" decoding="async" /><span class="ag-image-label ag-micro">03 — A tavola</span><span class="ag-round-arrow" aria-hidden="true"><Icon name="arrow-up-right" size={24} /></span></div>
+            <div class="ag-card-meta ag-micro"><span>Гастрономия</span><span>За столом с местными</span></div><h3>Самый короткий путь<br /><em>к сердцу юга.</em></h3><p class="ag-card-description">Семейные винодельни, домашняя паста и разговоры, которые хочется продолжить.</p>
+          </a>
+        </div>
+        <a class="ag-all-link" href="/experience"><span>И ещё столько всего</span><span>Все впечатления <Icon name="arrow-up-right" size={19} /></span></a>
+      </section>
+
+      <section class="ag-stay" id="stay" aria-labelledby="stay-title">
+        <div class="ag-wrap ag-stay-grid">
+          <div class="ag-stay-copy" data-reveal><p class="ag-micro">02 / Остаться подольше</p><h2 id="stay-title">Не просто вид.<br /><em>Ваше утро.</em></h2><p>Открыть ставни. Услышать море. Спуститься за кофе на знакомую площадь.</p><p>Подберём апартаменты в Атрани и поможем устроиться так, чтобы чувствовать себя дома.</p><a class="ag-button" href="/apartments">Найти свой дом у моря <Icon name="arrow-up-right" size={19} /></a><span class="ag-stay-sign">Ci vediamo ad Atrani.</span></div>
+          <figure class="ag-stay-photo" data-reveal><div class="ag-photo-frame"><img src="/apartments/3-view-from-cristall-Pont.jpg" alt="Белые дома Атрани за окном апартаментов" width="1200" height="900" loading="lazy" decoding="async" /></div><figcaption class="ag-micro"><span>Атрани, Италия</span><span>Море — часть вашего дня</span></figcaption></figure>
+        </div>
+      </section>
+
+      <section class="ag-locals ag-wrap ag-section" id="locals" aria-labelledby="locals-title">
+        <div class="ag-section-rail ag-micro"><span>03 / Мы местные</span><span>Личные рекомендации. Личное знакомство.</span></div>
+        <div class="ag-locals-grid" data-reveal><div class="ag-locals-portrait"><img src="/images/founder.webp" alt="Гриша — фотограф и ваш знакомый на побережье" width="600" height="800" loading="lazy" decoding="async" /><span class="ag-portrait-note">Piacere!<br /><small>Будем знакомы.</small></span></div><div class="ag-locals-copy"><span class="ag-quote-mark" aria-hidden="true">“</span><h2 id="locals-title">Однажды мы приехали<br />сюда в гости.<br /><em>И остались дома.</em></h2><p>Теперь показываем побережье тем, кто хочет увидеть его нашими глазами. Я фотограф, а Атрани — место, где живёт наша семья. Знаем, куда пойти, к кому заглянуть и где задержаться подольше.</p><div class="ag-signature"><strong>Гриша и семья</strong><span>Ваши люди на Амальфитанском побережье</span></div><a class="ag-text-link" href="/contacts">Давайте знакомиться <Icon name="arrow-up-right" size={18} /></a></div></div>
+      </section>
+
+      <section class="ag-journal ag-wrap ag-section" id="journal" aria-labelledby="journal-title">
+        <div class="ag-section-rail ag-micro"><span>04 / Журнал побережья</span><span>Заметки из нашей жизни</span></div>
+        <div class="ag-journal-heading" data-reveal><h2 id="journal-title">Письма <em>с юга.</em></h2><a class="ag-text-link" href="/blog">Весь журнал <Icon name="arrow-up-right" size={18} /></a></div>
+        <div class="ag-journal-grid">{stories.map((story,i) => <article data-reveal><a href={story.href}><div class="ag-photo-frame"><img src={story.image} alt={story.alt} width="800" height="600" loading="lazy" decoding="async" /></div><div class="ag-card-meta ag-micro"><span>{story.category}</span><span>0{i+1}</span></div><h3>{story.title}</h3><span class="ag-journal-more">Читать историю <Icon name="arrow-up-right" size={16} /></span></a></article>)}</div>
+      </section>
+    </main>
+
+    <footer class="ag-footer">
+      <div class="ag-wrap">
+        <div class="ag-footer-top ag-micro"><span>Следующая история может быть вашей.</span><span>Ci vediamo presto</span></div>
+        <div class="ag-footer-invite"><h2>Увидимся<br /><em>на побережье.</em></h2><a class="ag-footer-cta" href="/contacts" aria-label="Обсудить вашу поездку"><Icon name="arrow-up-right" size={52} /></a></div>
+        <div class="ag-footer-links"><div><Brand class="ag-brand" /><p>Живём здесь.<br />Показываем своим.</p></div><nav aria-label="Впечатления в подвале"><a href="/apartments">Апартаменты</a><a href="/tours-boat">Прогулки по морю</a><a href="/photos">Фотопрогулки</a><a href="/tours-gastronomy">Гастрономия</a></nav><nav aria-label="Полезные разделы"><a href="/blog">Журнал</a><a href="/transport">Как добраться</a><a href="/parking">Где припарковаться</a><a href="/contacts">Контакты</a></nav><div class="ag-footer-social"><a href="https://wa.me/393270972329" target="_blank" rel="noopener noreferrer"><Icon name="whatsapp-logo" size={17} />WhatsApp <Icon name="arrow-up-right" size={16} /></a><a href="https://t.me/atraniru" target="_blank" rel="noopener noreferrer"><Icon name="telegram-logo" size={17} />Telegram <Icon name="arrow-up-right" size={16} /></a><a href="mailto:hello@atrani.ru"><Icon name="envelope" size={17} />hello@atrani.ru</a></div></div>
+        <p class="ag-footer-wordmark" aria-hidden="true"><span>АМАЛЬ</span><span>ФИГЕТЬ</span></p>
+        <div class="ag-footer-bottom ag-micro"><span>© {new Date().getFullYear()} Atrani.ru · Сделано с любовью к месту</span><span class="atr-attribution">Контуры зданий: © OpenStreetMap contributors · Рельеф: TINITALY/INGV</span><a href="/privacy-policy">Конфиденциальность</a><a href="#main">Наверх <Icon name="arrow-up" size={13} /></a></div>
+      </div>
+    </footer>
+    <dialog class="ag-menu" id="ag-menu" aria-label="Меню">
+      <div class="ag-menu-top"><span class="ag-micro">АМАЛЬФИГЕТЬ / Atrani.ru</span><button type="button" data-close-menu aria-label="Закрыть меню"><Icon name="x" size={25} /></button></div>
+      <nav aria-label="Мобильная навигация"><a href="#experiences">Впечатления <span>01</span></a><a href="#stay">Где жить <span>02</span></a><a href="#locals">Мы местные <span>03</span></a><a href="#journal">Журнал <span>04</span></a><a href="/contacts">Обсудим поездку <Icon name="arrow-up-right" size={24} /></a></nav><p>С любовью из Атрани.</p>
+    </dialog>
+    <script src="../scripts/atrani-real.ts"></script>
   </body>
 </html>

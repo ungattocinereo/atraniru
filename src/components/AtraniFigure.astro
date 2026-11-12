@@ -1,0 +1,23 @@
+---
+// The realistic Atrani figure of the hero: poster first (LCP), transparent canvas above the wordmark, simple turn buttons.
+import Icon from './Icon.astro';
+---
+<figure class="ag-city ag3-city atr-city" aria-label="Атрани в объёме: виадук с арками, пляж, Collegiata и дома над морем">
+  <div class="ag3-viewport" data-city-viewport>
+    <picture>
+      <source media="(max-width: 600px)" srcset="/images/concept-amalfi-gate-3d/poster-mobile.webp" />
+      <img class="ag3-poster" src="/images/concept-amalfi-gate-3d/poster-day.webp" alt="Атрани с моря: арки набережной, церковь с куполами и дома над пляжем" width="1280" height="692" fetchpriority="high" />
+    </picture>
+    <canvas class="ag3-canvas" data-city-canvas aria-hidden="true" aria-label="Объёмный Атрани. Для поворота используйте кнопки под городом." role="img"></canvas>
+    <p class="ag3-loading" data-city-status role="status">Собираем Атрани…</p>
+    <noscript><style>.ag3-loading { display: none; }</style><p class="ag3-noscript">Атрани в объёме. Для смены света и поворота включите JavaScript.</p></noscript>
+  </div>
+  <figcaption class="ag3-caption">
+    <span class="ag-micro">Atrani, Costiera Amalfitana <span class="ag3-coordinates">40°38′ N / 14°36′ E</span></span>
+    <div class="ag3-view-controls" role="group" aria-label="Ракурс города">
+      <button type="button" data-city-turn="left" aria-label="Повернуть город влево" disabled><Icon name="arrow-left" size={14} /></button>
+      <button type="button" data-city-reset aria-label="Вернуть исходный ракурс" disabled>Ракурс</button>
+      <button type="button" data-city-turn="right" aria-label="Повернуть город вправо" disabled><Icon name="arrow-right" size={14} /></button>
+    </div>
+  </figcaption>
+</figure>

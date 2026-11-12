@@ -1,7 +1,7 @@
 // Pinhole projection and camera-pose fitting against hand-marked photo landmarks (local metres, see frame.mjs).
 const RAD = Math.PI / 180;
 
-function basis({ yawDeg, pitchDeg, rollDeg = 0 }) {
+export function cameraBasis({ yawDeg, pitchDeg, rollDeg = 0 }) {
   const yaw = yawDeg * RAD, pitch = pitchDeg * RAD, roll = rollDeg * RAD;
   const forward = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
   const right0 = [Math.cos(yaw), 0, Math.sin(yaw)];
@@ -20,7 +20,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** @returns {[number, number] | null} pixel coordinates, or null for points behind the camera */
 export function projectPoint(pose, world, width, height) {
-  const { forward, right, up } = basis(pose);
+  const { forward, right, up } = cameraBasis(pose);
   const d = [world[0] - pose.position[0], world[1] - pose.position[1], world[2] - pose.position[2]];
   const cz = dot(d, forward);
   if (cz <= 1e-6) return null;

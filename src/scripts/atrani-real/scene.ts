@@ -16,6 +16,7 @@ import { createLamps } from './landmarks/lamps';
 import { installDebug } from './debug';
 import { createLighting } from './lighting';
 import { createSea } from './water';
+import { createPost } from './post';
 
 export interface AtraniHandle {
   dispose(): void;
@@ -38,7 +39,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
   const data = await loadAtraniData();
   const textures = loadTextures();
 
-  const renderer = new THREE.WebGPURenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGPURenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
   await renderer.init();
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -91,6 +92,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
   const lighting = createLighting(scene, data.plate, { renderer, top });
 
   const camera = new THREE.PerspectiveCamera(VIEW.vfovWide, VIEW.aspectWide, 10, 2500);
+  const post = createPost(renderer, scene, camera);
   let azimuth = VIEW.azimuthDefaultDeg;
   let desiredAzimuth = azimuth;
   let shot: ShotView | null = null;
@@ -117,6 +119,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
     if (!cameraFrozen) camera.fov = viewFor(window.innerWidth).vfov;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    post.setSize(width, height);
     wake();
   }
 
@@ -135,7 +138,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
     const surface = sea.surfaceAt(boat.position.x, boat.position.z, elapsed);
     boat.position.y = surface.height;
     boat.rotation.set(Math.atan(surface.dz) * 0.8, boatYaw, -Math.atan(surface.dx) * 0.8);
-    renderer.render(scene, camera);
+    post.render();
     if (viewport.dataset.state !== 'ready') {
       viewport.dataset.state = 'ready';
       canvas.removeAttribute('aria-hidden');
@@ -153,6 +156,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
   function setNight(on: boolean) {
     night = on;
     lighting.setNight(on ? 1 : 0);
+    post.setNight(on ? 1 : 0);
     root.dataset.scene = on ? 'night' : 'day';
     wake();
   }
@@ -207,6 +211,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
     geometries.forEach(g => g.dispose()); textures.forEach(t => t.dispose()); materials.forEach(m => m.dispose());
     lighting.sun.shadow.map?.dispose();
     lighting.environment.dispose();
+    post.dispose();
     renderer.dispose();
   }
   window.addEventListener('pagehide', event => { if (!event.persisted) dispose(); }, { signal });
@@ -234,7 +239,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
       },
       freezeCamera: (frozen: boolean) => { cameraFrozen = frozen; },
       setHour: (hour: number) => { lighting.setHour(hour); wake(); },
-      redraw: () => { renderer.render(scene, camera); },
+      redraw: () => { post.render(); },
     });
   }
   return handle;

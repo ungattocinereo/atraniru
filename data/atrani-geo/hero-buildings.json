@@ -1,0 +1,284 @@
+{
+  "defaults": {
+    "floorHeight": 3.2,
+    "parapet": 1,
+    "plateMargin": 10
+  },
+  "buildings": {
+    "121670102": {
+      "role": null,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "cream",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Far left, behind the road. atrani-01.jpg"
+    },
+    "121670306": {
+      "role": "collegiata",
+      "floors": 4,
+      "roof": "gable",
+      "tint": "cream",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Collegiata di Santa Maria Maddalena; geometry built by landmarks/collegiata. atrani-01.jpg, IMG_6050.JPG"
+    },
+    "121670828": {
+      "role": null,
+      "floors": 4,
+      "roof": "terrace",
+      "tint": "cream",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Behind the arcade row, yellow facade. atrani-01.jpg, IMG_0408.jpeg"
+    },
+    "121672064": {
+      "role": null,
+      "floors": 6,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Tall white block behind the church nave. atrani-01.jpg, IMG_6050.JPG"
+    },
+    "121672066": {
+      "role": null,
+      "floors": 5,
+      "roof": "terrace",
+      "tint": "cream",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Cream block with balconies left of the palazzo. atrani-01.jpg, IMG_0074.jpeg"
+    },
+    "904159108": {
+      "role": null,
+      "floors": 5,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Left upper row. atrani-01.jpg"
+    },
+    "904159112": {
+      "role": null,
+      "floors": 6,
+      "roof": "flat",
+      "tint": "cream",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "IMG_0074.jpeg, IMG_6050.JPG"
+    },
+    "904159116": {
+      "role": null,
+      "floors": 6,
+      "roof": "terrace",
+      "tint": "white",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Upper block behind the palazzo. atrani-01.jpg, IMG_0074.jpeg"
+    },
+    "904563317": {
+      "role": "palazzo",
+      "floors": 5,
+      "roof": "terrace",
+      "tint": "salmon",
+      "bays": 7,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Pink palazzo above the piazza, long SW facade. atrani-01.jpg, IMG_0074.jpeg, IMG_6050.JPG"
+    },
+    "1062062549": {
+      "role": null,
+      "floors": 3,
+      "roof": "terrace",
+      "tint": "white",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "White building with balconies on the far left at road level. atrani-01.jpg"
+    },
+    "1062063358": {
+      "role": null,
+      "floors": 3,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Far left, road level. atrani-01.jpg"
+    },
+    "1062078324": {
+      "role": null,
+      "floors": 3,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Left of the arcade, behind the road. atrani-01.jpg, IMG_0408.jpeg"
+    },
+    "1062078325": {
+      "role": null,
+      "floors": 4,
+      "roof": "terrace",
+      "tint": "white",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Left of the arcade, second row. atrani-01.jpg, IMG_0408.jpeg"
+    },
+    "1062078332": {
+      "role": null,
+      "floors": 4,
+      "roof": "flat",
+      "tint": "cream",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "West end of the arcade (scaffolded in atrani-01). atrani-01.jpg, IMG_0408.jpeg"
+    },
+    "1062628914": {
+      "role": null,
+      "floors": 6,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Tall block west of the Collegiata. atrani-01.jpg, IMG_6050.JPG"
+    },
+    "1062662557": {
+      "role": null,
+      "floors": 6,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Highest white block above the church. atrani-01.jpg, IMG_6050.JPG"
+    },
+    "1062666858": {
+      "role": null,
+      "floors": 5,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Step up towards the church. atrani-01.jpg, IMG_0408.jpeg, IMG_0074.jpeg"
+    },
+    "1062666860": {
+      "role": null,
+      "floors": 6,
+      "roof": "terrace",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Between palazzo and church. atrani-01.jpg, IMG_6050.JPG"
+    },
+    "1062693781": {
+      "role": null,
+      "floors": 5,
+      "roof": "terrace",
+      "tint": "lime",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Left upper row. atrani-01.jpg, IMG_6050.JPG"
+    },
+    "1062711690": {
+      "role": null,
+      "floors": 6,
+      "roof": "terrace",
+      "tint": "white",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "IMG_0074.jpeg, IMG_6050.JPG"
+    },
+    "1062711691": {
+      "role": null,
+      "floors": 5,
+      "roof": "flat",
+      "tint": "ochre",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "IMG_0074.jpeg"
+    },
+    "1062711692": {
+      "role": null,
+      "floors": 5,
+      "roof": "flat",
+      "tint": "lime",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "IMG_0074.jpeg, atrani-01.jpg"
+    },
+    "1062711693": {
+      "role": null,
+      "floors": 5,
+      "roof": "flat",
+      "tint": "white",
+      "bays": null,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "White block below the palazzo. atrani-01.jpg, IMG_0074.jpeg"
+    },
+    "1366632348": {
+      "role": null,
+      "floors": 3,
+      "roof": "gable",
+      "tint": "cream",
+      "bays": 3,
+      "balconies": false,
+      "baseY": null,
+      "eaveY": null,
+      "note": "San Salvatore de Birecto, on the piazza. IMG_0074.jpeg"
+    },
+    "1443108083": {
+      "role": null,
+      "floors": 3,
+      "roof": "terrace",
+      "tint": "white",
+      "bays": null,
+      "balconies": true,
+      "baseY": null,
+      "eaveY": null,
+      "note": "Row directly behind the arcade at road level. atrani-01.jpg, IMG_0408.jpeg"
+    }
+  }
+}

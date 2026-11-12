@@ -28,11 +28,13 @@ export function hash(...values: number[]): number {
 
 /** Collects plain triangles per material and merges them into one mesh per material. */
 export class MeshBuilder {
-  private buckets = new Map<THREE.Material, { p: number[]; n: number[]; uv: number[]; extra: Record<string, number[]> }>();
+  private buckets = new Map<THREE.Material, { p: number[]; n: number[]; uv: number[]; c: number[] }>();
+  /** Tint proxies (plaster) are filed under their shared base material, their tint going into the vertex colour. */
   bucket(material: THREE.Material) {
-    let b = this.buckets.get(material);
-    if (!b) { b = { p: [], n: [], uv: [], extra: {} }; this.buckets.set(material, b); }
-    return b;
+    const base: THREE.Material = material.userData.base ?? material;
+    let b = this.buckets.get(base);
+    if (!b) { b = { p: [], n: [], uv: [], c: [] }; this.buckets.set(base, b); }
+    return { ...b, tint: (material.userData.tint as number[] | undefined) ?? [1, 1, 1] };
   }
   /** Quad a-b-c-d counter-clockwise seen from the front; uvs per corner. */
   quad(material: THREE.Material, a: number[], b: number[], c: number[], d: number[], uv: number[][]) {
@@ -45,7 +47,7 @@ export class MeshBuilder {
     const normal = n ?? new THREE.Vector3(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2])
       .cross(new THREE.Vector3(pts[2][0] - pts[0][0], pts[2][1] - pts[0][1], pts[2][2] - pts[0][2])).normalize();
     const b = this.bucket(material);
-    for (let i = 0; i < 3; i++) { b.p.push(...pts[i]); b.n.push(normal.x, normal.y, normal.z); b.uv.push(...uvs[i]); }
+    for (let i = 0; i < 3; i++) { b.p.push(...pts[i]); b.n.push(normal.x, normal.y, normal.z); b.uv.push(...uvs[i]); b.c.push(...b.tint); }
   }
   geometry(geometry: THREE.BufferGeometry, material: THREE.Material, matrix?: THREE.Matrix4) {
     const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
@@ -56,6 +58,7 @@ export class MeshBuilder {
       b.p.push(p.getX(i), p.getY(i), p.getZ(i));
       b.n.push(n.getX(i), n.getY(i), n.getZ(i));
       b.uv.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0);
+      b.c.push(...b.tint);
     }
     g.dispose();
   }
@@ -66,6 +69,7 @@ export class MeshBuilder {
       g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3));
       const mesh = new THREE.Mesh(g, material);
       mesh.name = `${name}:${material.name || material.uuid.slice(0, 6)}`;
       mesh.castShadow = true; mesh.receiveShadow = true;
@@ -216,6 +220,18 @@ function triangulate(ring: XZ[]): number[][] {
   return THREE.ShapeUtils.triangulateShape(contour, []);
 }
 
+/** Longest-edge bisection until every edge is under `maxEdge` m: per-vertex AO needs vertices inside large roofs. */
+function subdivide(pts: number[][], uvs: number[][], maxEdge: number, emit: (p: number[][], uv: number[][]) => void, depth = 0) {
+  const len = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const edges = [len(pts[0], pts[1]), len(pts[1], pts[2]), len(pts[2], pts[0])];
+  const k = edges.indexOf(Math.max(...edges));
+  if (edges[k] <= maxEdge || depth > 12) { emit(pts, uvs); return; }
+  const a = k, b = (k + 1) % 3, c = (k + 2) % 3;
+  const mid = pts[a].map((v, i) => (v + pts[b][i]) / 2), muv = uvs[a].map((v, i) => (v + uvs[b][i]) / 2);
+  subdivide([pts[a], mid, pts[c]], [uvs[a], muv, uvs[c]], maxEdge, emit, depth + 1);
+  subdivide([mid, pts[b], pts[c]], [muv, uvs[b], uvs[c]], maxEdge, emit, depth + 1);
+}
+
 /** Horizontal polygon at height y; faces up (or down with `down`). */
 function horizontal(mb: MeshBuilder, material: THREE.Material, ring: XZ[], y: number | ((p: XZ) => number), down = false) {
   const height = typeof y === 'number' ? () => y : y;
@@ -224,7 +240,7 @@ function horizontal(mb: MeshBuilder, material: THREE.Material, ring: XZ[], y: nu
     const uvs = [ring[i], ring[j], ring[k]].map(p => [p[0] / UV_METRES, -p[1] / UV_METRES]);
     const n = new THREE.Vector3(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]).cross(new THREE.Vector3(pts[2][0] - pts[0][0], pts[2][1] - pts[0][1], pts[2][2] - pts[0][2]));
     if ((n.y < 0) !== down) { pts.reverse(); uvs.reverse(); }
-    mb.tri(material, pts, uvs);
+    subdivide(pts, uvs, 2.2, (p, uv) => mb.tri(material, p, uv));
   }
 }
 

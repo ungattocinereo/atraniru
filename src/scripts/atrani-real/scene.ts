@@ -4,7 +4,10 @@ import { VIEW, REVIEW_SHOTS, cameraPosition, viewFor, orbitFor, clampAzimuth, st
 import { loadAtraniData } from './data';
 import { createTerrain } from './terrain';
 import { createBuildings } from './buildings';
-import { createMaterials } from './materials';
+import { createMaterials, applyTextures } from './materials';
+import { loadTextures } from './textures';
+import { bakeOcclusion, neutralOcclusion } from './occlusion';
+import { mergeByMaterial } from '../../lib/atrani/merge.mjs';
 import { createViaduct } from './landmarks/viaduct';
 import { createCollegiata } from './landmarks/collegiata';
 import { createPalazzo } from './landmarks/palazzo';
@@ -31,6 +34,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
   const { signal } = events;
 
   const data = await loadAtraniData();
+  const textures = loadTextures();
 
   const renderer = new THREE.WebGPURenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   await renderer.init();
@@ -42,8 +46,11 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
 
   const scene = new THREE.Scene();
   const materials = createMaterials();
-  const terrain = createTerrain(data.heightfield, data.plate, { ground: materials.ground, plinth: materials.plinth });
-  scene.add(terrain.group);
+  // Bands by height, cut exactly along the contours: wet sand at the water line, the dark beach up to the foot of the
+  // arches, ground above (north of the road nothing lies that low).
+  const terrain = createTerrain(data.heightfield, data.plate, materials, [{ key: 'sandWet', maxY: 0.15 }, { key: 'sand', maxY: 3.8 }]);
+  const figure = new THREE.Group();
+  figure.add(terrain.group);
   const buildings = createBuildings(data.footprints, data.heightfield, materials);
   const church = data.footprints.find(f => f.role === 'collegiata');
   const palazzoFootprint = data.footprints.find(f => f.role === 'palazzo');
@@ -56,7 +63,17 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
     createBeach(data.beach, data.rock, data.heightfield, materials, data.viaduct),
     createLamps(data.viaduct, materials, viaduct.deck),
   ];
-  parts.forEach(part => scene.add(part.group));
+  parts.forEach(part => figure.add(part.group));
+  // Raster-only AO and the texture sets are both made in workers; then everything collapses to one mesh per material.
+  const bakeStart = performance.now();
+  const [library] = await Promise.all([
+    textures.then(t => { performance.measure('atrani:textures', { start: bakeStart }); return t; }),
+    bakeOcclusion(figure).then(() => performance.measure('atrani:ao', { start: bakeStart })),
+  ]);
+  applyTextures(materials, library);
+  const merged = mergeByMaterial(figure, { name: 'atrani' });
+  neutralOcclusion(merged);
+  scene.add(merged);
   const anchors: Record<string, [number, number, number]> = Object.assign({}, ...parts.map(part => part.anchors));
 
   const hemi = new THREE.HemisphereLight('#dfe9ff', '#b3a58f', 1.4);

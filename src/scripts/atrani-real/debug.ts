@@ -1,5 +1,6 @@
 // Debug-only tooling (?debug): window.__atrani for scripted shots and checks, an FPS counter and photo overlays.
 import * as THREE from 'three/webgpu';
+import { attribute, vec3, vec4 } from 'three/tsl';
 import { cameraBasis } from '../../lib/atrani/photo-solve.mjs';
 import type { AtraniHandle } from './scene';
 
@@ -17,7 +18,9 @@ export interface DebugApi {
   ptSamples(): number;
   waitSamples(n: number): Promise<void>;
   capture(opts: { variant: 'wide' | 'narrow'; night: boolean; spp: number }): Promise<string>;
-  meshes(): { name: string; triangles: number; instances: number }[];
+  meshes(): { name: string; triangles: number; instances: number; ao: number | null }[];
+  /** Shows the baked AO attribute alone (grey = AO) instead of the shaded scene. */
+  aoView(on: boolean): void;
 }
 
 declare global { interface Window { __atrani?: DebugApi } }
@@ -75,17 +78,29 @@ export function installDebug(ctx: {
       viewport.append(overlay);
       ctx.redraw();
     },
+    aoView: (on: boolean) => {
+      if (on) {
+        const m = new THREE.MeshBasicNodeMaterial();
+        m.colorNode = vec4(vec3(attribute('bakedAO', 'float')), 1);
+        m.toneMapped = false;
+        ctx.scene.overrideMaterial = m;
+      } else ctx.scene.overrideMaterial = null;
+      ctx.redraw();
+    },
     ptSamples: () => 0,
     waitSamples: async () => { throw new Error('path tracing is not available yet'); },
     capture: async () => { throw new Error('capture is not available yet'); },
     meshes: () => {
-      const out: { name: string; triangles: number; instances: number }[] = [];
+      const out: { name: string; triangles: number; instances: number; ao: number | null }[] = [];
       ctx.scene.traverse(o => {
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh || !mesh.visible) return;
         const g = mesh.geometry, per = (g.index ? g.index.count : g.getAttribute('position').count) / 3;
         const instances = (mesh as THREE.InstancedMesh).isInstancedMesh ? (mesh as THREE.InstancedMesh).count : 1;
-        out.push({ name: mesh.name, triangles: per * instances, instances });
+        const aoAttr = g.getAttribute('bakedAO');
+        let ao: number | null = null;
+        if (aoAttr) { let sum = 0; for (let i = 0; i < aoAttr.count; i++) sum += aoAttr.getX(i); ao = Math.round(sum / aoAttr.count * 1000) / 1000; }
+        out.push({ name: mesh.name, triangles: per * instances, instances, ao });
       });
       return out.sort((a, b) => b.triangles - a.triangles);
     },

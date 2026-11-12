@@ -53,6 +53,7 @@ export function createBeach(beachRing: XZ[], rockRing: XZ[], heightfield: Height
   hullGeo.rotateX(-Math.PI / 2).translate(0, -0.35, 0);
   const boat = new THREE.Mesh(worldUV(hullGeo), materials.fabricWhite);
   boat.name = 'beach:boat';
+  boat.userData.keep = true; // bobs on the waves (Task 12): stays its own object
   boat.castShadow = true; boat.receiveShadow = true;
   const mid: XZ = [(a[0] + b[0]) / 2 + n[0] * 70, (a[1] + b[1]) / 2 + n[1] * 70];
   boat.position.set(mid[0], 0, mid[1]);

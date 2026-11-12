@@ -124,14 +124,74 @@ function ensureOutward(geometry: THREE.BufferGeometry, plate: XZ[]) {
   }
 }
 
-export function createTerrain(heightfield: Heightfield, plate: XZ[], materials: { ground: THREE.Material; plinth: THREE.Material }) {
+export type TerrainZone = 'ground' | 'sand' | 'sandWet';
+export interface TerrainBand { key: TerrainZone; maxY: number }
+
+type V = { p: number[]; n: number[]; uv: number[] };
+const lerpV = (a: V, b: V, t: number): V => ({
+  p: a.p.map((v, i) => v + (b.p[i] - v) * t), n: a.n.map((v, i) => v + (b.n[i] - v) * t), uv: a.uv.map((v, i) => v + (b.uv[i] - v) * t),
+});
+/** Splits a convex polygon by the plane y = h into the part below and the part above. */
+function splitPolygon(poly: V[], h: number): [V[], V[]] {
+  const below: V[] = [], above: V[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const da = a.p[1] - h, db = b.p[1] - h;
+    (da < 0 ? below : above).push(a);
+    if ((da < 0) !== (db < 0)) { const m = lerpV(a, b, da / (da - db)); below.push(m); above.push(m); }
+  }
+  return [below, above];
+}
+
+/**
+ * The plate as meshes: the cap cut exactly along height contours into bands (e.g. wet sand under 0.15 m, beach sand
+ * under 3.8 m, ground above), so material boundaries follow the terrain instead of the 2 m grid; and the smooth plinth.
+ */
+export function createTerrain(
+  heightfield: Heightfield, plate: XZ[],
+  materials: { ground: THREE.Material; plinth: THREE.Material; sand?: THREE.Material; sandWet?: THREE.Material },
+  bands: TerrainBand[] = [],
+) {
   const { cap, skirt } = buildTerrainGeometry(heightfield, plate);
   const group = new THREE.Group();
   group.name = 'terrain';
-  const ground = new THREE.Mesh(cap, materials.ground);
-  ground.receiveShadow = true; ground.castShadow = true;
+  const order = [...bands].filter(b => materials[b.key]).sort((a, b) => a.maxY - b.maxY);
+  const pos = cap.getAttribute('position'), nor = cap.getAttribute('normal'), uv = cap.getAttribute('uv'), idx = cap.getIndex()!;
+  const vertex = (i: number): V => ({ p: [pos.getX(i), pos.getY(i), pos.getZ(i)], n: [nor.getX(i), nor.getY(i), nor.getZ(i)], uv: [uv.getX(i), uv.getY(i)] });
+  const out = new Map<TerrainZone, { p: number[]; n: number[]; uv: number[] }>();
+  const emit = (key: TerrainZone, poly: V[]) => {
+    if (poly.length < 3) return;
+    let o = out.get(key);
+    if (!o) { o = { p: [], n: [], uv: [] }; out.set(key, o); }
+    for (let k = 1; k < poly.length - 1; k++) for (const v of [poly[0], poly[k], poly[k + 1]]) {
+      const l = Math.hypot(v.n[0], v.n[1], v.n[2]) || 1;
+      o.p.push(...v.p); o.n.push(v.n[0] / l, v.n[1] / l, v.n[2] / l); o.uv.push(...v.uv);
+    }
+  };
+  for (let t = 0; t < idx.count; t += 3) {
+    let rest: V[] = [vertex(idx.getX(t)), vertex(idx.getX(t + 1)), vertex(idx.getX(t + 2))];
+    for (const band of order) {
+      if (rest.length < 3) break;
+      const [below, above] = splitPolygon(rest, band.maxY);
+      emit(band.key, below);
+      rest = above;
+    }
+    emit('ground', rest);
+  }
+  for (const [key, o] of out) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(o.uv, 2));
+    const mesh = new THREE.Mesh(g, materials[key]!);
+    mesh.name = `terrain:${key}`;
+    mesh.receiveShadow = true; mesh.castShadow = key === 'ground';
+    group.add(mesh);
+  }
+  cap.dispose();
   const cut = new THREE.Mesh(skirt, materials.plinth);
+  cut.name = 'terrain:plinth';
   cut.receiveShadow = true;
-  group.add(ground, cut);
+  group.add(cut);
   return { group };
 }

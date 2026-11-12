@@ -17,12 +17,13 @@ export interface DebugApi {
   ptSamples(): number;
   waitSamples(n: number): Promise<void>;
   capture(opts: { variant: 'wide' | 'narrow'; night: boolean; spp: number }): Promise<string>;
+  meshes(): { name: string; triangles: number; instances: number }[];
 }
 
 declare global { interface Window { __atrani?: DebugApi } }
 
 export function installDebug(ctx: {
-  handle: AtraniHandle; renderer: THREE.WebGPURenderer; camera: THREE.PerspectiveCamera; viewport: HTMLElement;
+  handle: AtraniHandle; renderer: THREE.WebGPURenderer; camera: THREE.PerspectiveCamera; viewport: HTMLElement; scene: THREE.Scene;
   setAzimuth(deg: number): void; setReviewShot(id: string): void; freezeCamera(frozen: boolean): void; redraw(): void;
 }): DebugApi {
   const { handle, camera, viewport } = ctx;
@@ -37,7 +38,7 @@ export function installDebug(ctx: {
   addEventListener('pagehide', () => clearInterval(timer), { once: true });
 
   let overlay: HTMLImageElement | null = null;
-  let savedAspect = '';
+  let savedAspect: string | null = null;
   const api: DebugApi = {
     ready: new Promise<void>(resolve => {
       const check = () => (viewport.dataset.state === 'ready' ? resolve() : requestAnimationFrame(check));
@@ -53,10 +54,10 @@ export function installDebug(ctx: {
       overlay?.remove(); overlay = null;
       if (!file || !pose) {
         ctx.freezeCamera(false);
-        if (savedAspect !== '') { viewport.style.aspectRatio = savedAspect; savedAspect = ''; }
+        if (savedAspect !== null) { viewport.style.aspectRatio = savedAspect; savedAspect = null; }
         return;
       }
-      if (size) { savedAspect = viewport.style.aspectRatio || ' '; viewport.style.aspectRatio = `${size[0]} / ${size[1]}`; }
+      if (size) { savedAspect ??= viewport.style.aspectRatio; viewport.style.aspectRatio = `${size[0]} / ${size[1]}`; }
       ctx.freezeCamera(true);
       const { forward, right, up } = cameraBasis(pose);
       camera.position.set(...pose.position);
@@ -77,6 +78,17 @@ export function installDebug(ctx: {
     ptSamples: () => 0,
     waitSamples: async () => { throw new Error('path tracing is not available yet'); },
     capture: async () => { throw new Error('capture is not available yet'); },
+    meshes: () => {
+      const out: { name: string; triangles: number; instances: number }[] = [];
+      ctx.scene.traverse(o => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.visible) return;
+        const g = mesh.geometry, per = (g.index ? g.index.count : g.getAttribute('position').count) / 3;
+        const instances = (mesh as THREE.InstancedMesh).isInstancedMesh ? (mesh as THREE.InstancedMesh).count : 1;
+        out.push({ name: mesh.name, triangles: per * instances, instances });
+      });
+      return out.sort((a, b) => b.triangles - a.triangles);
+    },
   };
   window.__atrani = api;
   return api;

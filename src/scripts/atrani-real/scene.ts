@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { VIEW, REVIEW_SHOTS, cameraPosition, viewFor, clampAzimuth, stepAzimuth } from '../../lib/atrani/view.mjs';
 import { loadAtraniData } from './data';
 import { createTerrain } from './terrain';
+import { createBuildings, type BuildingMaterials } from './buildings';
 import { installDebug } from './debug';
 
 export interface AtraniHandle {
@@ -34,11 +35,20 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
-  const anchors: Record<string, [number, number, number]> = {};
   const clay = new THREE.MeshStandardMaterial({ color: '#cfcac0', roughness: 1 });
   const plinth = new THREE.MeshStandardMaterial({ color: '#d9d4c9', roughness: 0.95 });
   const terrain = createTerrain(data.heightfield, data.plate, { ground: clay, plinth });
   scene.add(terrain.group);
+  const m = (color: string, roughness = 0.9) => new THREE.MeshStandardMaterial({ color, roughness });
+  const plasterClay = m('#e4ded2');
+  const buildingMaterials: BuildingMaterials = {
+    plaster: { white: [plasterClay], cream: [plasterClay], lime: [plasterClay], salmon: [plasterClay], ochre: [plasterClay], grey: [plasterClay] },
+    plinth, glass: m('#3a4348', 0.2), glassLit: m('#3a4348', 0.2), shutter: m('#9aa59a'), iron: m('#4a4a48', 0.6), timber: m('#8c7a66'),
+    terracotta: m('#c9a48c'), paving: m('#cfc8bb'), masonry: m('#d6d0c4'), fabricWhite: m('#f2efe8'), foliage: m('#9fae8e'),
+  };
+  const buildings = createBuildings(data.footprints, data.heightfield, buildingMaterials);
+  scene.add(buildings.group);
+  const anchors: Record<string, [number, number, number]> = { ...buildings.anchors };
 
   const hemi = new THREE.HemisphereLight('#dfe9ff', '#b3a58f', 1.4);
   scene.add(hemi);
@@ -178,7 +188,7 @@ export async function mountAtrani(viewport: HTMLElement, options: { debug: boole
 
   if (options.debug) {
     installDebug({
-      handle, renderer, camera, viewport,
+      handle, renderer, camera, viewport, scene,
       setAzimuth: (deg: number) => { shot = null; setAzimuth(deg, true); },
       setReviewShot: (id: string) => {
         const s = REVIEW_SHOTS.find(r => r.id === id);

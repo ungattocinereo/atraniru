@@ -12,13 +12,7 @@
     "compress": "gzipper compress ./dist --brotli --gzip --include html,css,js,svg,json,xml,woff,woff2",
     "build:prod": "npm run build && npm run compress",
     "preview": "astro preview",
-    "astro": "astro",
-    "atrani:data": "node scripts/atrani-geo/build-footprints.mjs && node scripts/atrani-geo/build-terrain.mjs",
-    "atrani:solve": "node scripts/atrani-geo/solve-photos.mjs",
-    "atrani:shoot": "node scripts/atrani-geo/shoot.mjs",
-    "atrani:bake": "node scripts/atrani-geo/bake.mjs",
-    "atrani:preview": "node scripts/atrani-geo/preview.mjs",
-    "atrani:verify": "node scripts/atrani-geo/verify-page.mjs"
+    "astro": "astro"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",

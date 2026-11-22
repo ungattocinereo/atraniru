@@ -16,6 +16,8 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.env.*
+!.env.example
 
 # macOS-specific files
 .DS_Store
@@ -41,3 +43,14 @@ screenshots/
 
 # isolated Codex development worktrees
 .worktrees/
+
+# VPS release pointers and temporary staging
+current
+previous
+.deploy-build.*/
+.current-next.*
+
+# Atrani Blender pipeline: scratch output and the rebuilt working copy
+build/atrani-blender/
+blender/Atrani-web.blend
+blender/Atrani-web.blend1

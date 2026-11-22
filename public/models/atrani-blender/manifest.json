@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "quality": "final",
+  "lightScale": 1.5,
+  "nightScale": 0.25,
+  "lightEncoding": "sqrt",
+  "bounds": {
+    "min": [
+      -560,
+      -3.028,
+      -760.001
+    ],
+    "max": [
+      520,
+      400.061,
+      360
+    ]
+  },
+  "focus": [
+    16.916,
+    20,
+    -8.578
+  ],
+  "heroCamera": {
+    "position": [
+      88,
+      96,
+      303
+    ],
+    "target": [
+      16.916,
+      20,
+      -8.578
+    ],
+    "fovDeg": 25.5
+  },
+  "seaLevel": 0,
+  "limits": {
+    "azimuthDeg": [
+      -45,
+      65
+    ],
+    "polarDeg": [
+      8,
+      60
+    ]
+  },
+  "triangles": 341794,
+  "files": {
+    "light-day-far.m.webp": 26526,
+    "light-day-far.webp": 63580,
+    "light-day-near.m.webp": 535706,
+    "light-day-near.webp": 1084256,
+    "light-night-far.m.webp": 22678,
+    "light-night-far.webp": 58420,
+    "light-night-near.m.webp": 582566,
+    "light-night-near.webp": 1292046,
+    "town.glb": 3378152
+  },
+  "transfer": {
+    "light-day-far.m.webp": 26526,
+    "light-day-far.webp": 63580,
+    "light-day-near.m.webp": 535706,
+    "light-day-near.webp": 1084256,
+    "light-night-far.m.webp": 22678,
+    "light-night-far.webp": 58420,
+    "light-night-near.m.webp": 582566,
+    "light-night-near.webp": 1292046,
+    "town.glb": 1987394
+  }
+}

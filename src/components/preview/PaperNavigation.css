@@ -172,3 +172,21 @@
 @media (prefers-reduced-motion: reduce) {
   .paper-menu-popup { transition: none; }
 }
+
+:root[data-theme="dark"] .paper-header {
+  color: var(--text-main);
+  background: var(--glass);
+  border-color: var(--glass-edge);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 38%), inset 0 0 0 1px rgb(255 255 255 / 8%);
+}
+:root[data-theme="dark"] .paper-header .paper-wordmark { color: var(--link-tone); }
+:root[data-theme="dark"] .paper-header .paper-wordmark:hover,
+:root[data-theme="dark"] .paper-header .paper-disclosure:hover { background: var(--glass-hover); }
+:root[data-theme="dark"] .paper-header .paper-shortcut img { filter: var(--icon-filter); }
+:root[data-theme="dark"] .paper-header :is(a, button, summary):focus-visible { outline-color: var(--link-tone); }
+:root[data-theme="dark"] .paper-menu-list {
+  --tab-pill-fill: color-mix(in srgb, var(--coast-blue) 21%, var(--page-panel));
+  --tab-pill-line: color-mix(in srgb, var(--link-tone) 58%, transparent);
+}
+:root[data-theme="dark"] .paper-menu-popup { box-shadow: 0 8px 24px rgb(0 0 0 / 42%); }
+:root[data-theme="dark"] .paper-menu-routes a:hover { background: var(--glass-hover); }

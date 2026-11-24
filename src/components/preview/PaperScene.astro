@@ -16,7 +16,6 @@ const directions = [
 ];
 ---
 <section id="panorama" class="paper-scene atrani-hero model-stage" data-paper-scene={variant} style={getScenePosterStyles()} aria-label={home ? undefined : 'Панорама Атрани'} aria-labelledby={home ? 'panorama-heading' : undefined}>
-  {home && <h1 id="panorama-heading" class="paper-visually-hidden">Атрани</h1>}
   <div class="paper-crop">
     <div class="paper-viewport" data-blender-viewport data-custom-frame data-state="fallback">
       <script is:inline>
@@ -47,6 +46,10 @@ const directions = [
   <span class="paper-visually-hidden" data-light-status role="status"></span>
 
   <div class="paper-scene-edge">
+    {home && <div class="paper-scene-caption">
+      <h1 id="panorama-heading">Атрани</h1>
+      <p class="paper-location">Амальфитанское побережье, Италия</p>
+    </div>}
     {!home && <button data-liquid="icon" type="button" class="paper-panel-toggle" aria-label="Управление панорамой" title="Управление панорамой" aria-controls="paper-dock-about" aria-expanded="false">
       <CityControlIcon name="orbit"/>
     </button>}

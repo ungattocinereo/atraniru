@@ -108,7 +108,10 @@ if [[ "$MODE" == "deploy" ]]; then
   log "Installing locked dependencies"
   npm ci
   log "Validating shared Caddy configuration"
-  sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+  caddy_flags=(--config /etc/caddy/Caddyfile --adapter caddyfile)
+  caddy_env_file="${ATRANI_CADDY_ENV_FILE:-/etc/caddy/cloudflare.env}"
+  if [[ -f "$caddy_env_file" ]]; then caddy_flags+=(--envfile "$caddy_env_file"); fi
+  sudo caddy validate "${caddy_flags[@]}"
 else
   [[ -d node_modules ]] || die "node_modules is missing; run a full deploy first"
 fi

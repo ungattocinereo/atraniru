@@ -66,8 +66,8 @@ test('the sun band is gone at night and stays broad', () => {
   assert.equal(glintStrength(0), 1); assert.equal(glintStrength(0.5), 0); assert.equal(glintStrength(1), 0);
   assert.ok(GLINT_WIDTH >= 0.15);
 });
-import { planVolley } from '../src/scripts/atrani-blender/volley.ts';
-test('a volley is deterministic, bounded and stays over the bay', () => {
+import { planVolley, SMOKE_PIGMENTS } from '../src/scripts/atrani-blender/volley.ts';
+test('a volley is deterministic, bounded and has staggered launches', () => {
   for (const mode of ['day', 'night']) {
     const a = planVolley(mode, 7), b = planVolley(mode, 7);
     assert.deepEqual(a, b);
@@ -81,7 +81,10 @@ test('a volley is deterministic, bounded and stays over the bay', () => {
     assert.ok(a.reduce((n, s) => n + s.count, 0) <= 2400);
   }
 });
-test('day volleys are pale, night volleys are coloured', () => {
-  assert.ok(planVolley('day', 1).every(s => s.hue === -1));
+test('every day volley includes all five smoke pigments and night sparks span the palette', () => {
+  for (const seed of [0, 1, 7, 514, 999999]) {
+    const hues = planVolley('day', seed).map(s => SMOKE_PIGMENTS[Math.floor(s.hue * SMOKE_PIGMENTS.length)]);
+    assert.deepEqual(new Set(hues), new Set(SMOKE_PIGMENTS));
+  }
   assert.ok(new Set(planVolley('night', 1).map(s => Math.round(s.hue * 6))).size >= 3);
 });

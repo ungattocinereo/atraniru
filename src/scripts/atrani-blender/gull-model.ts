@@ -22,7 +22,8 @@ export function gullModel(inFlight: boolean) {
     if (mesh !== geometry) mesh.dispose();
   }
   function oval(x: number, y: number, z: number, width: number, height: number, length: number, col: string, tilt = 0) {
-    add(new THREE.SphereGeometry(1, width > 0.09 ? 8 : 6, height > 0.1 ? 5 : 3).scale(width, height, length).rotateX(tilt).translate(x, y, z), col);
+    const shape = inFlight ? new THREE.OctahedronGeometry(1) : new THREE.SphereGeometry(1, width > 0.09 ? 8 : 6, height > 0.1 ? 5 : 3);
+    add(shape.scale(width, height, length).rotateX(tilt).translate(x, y, z), col);
   }
   function plate(points: number[][], tint: string, wing = 0) {
     const plate = new THREE.BufferGeometry();
@@ -41,8 +42,8 @@ export function gullModel(inFlight: boolean) {
   oval(0, head - 0.035, 0.66, 0.073, 0.049, 0.15, OCHRE, 0.12);
   oval(0, height + 0.06, -0.61, 0.16, 0.05, 0.24, IVORY, 0.13);
   for (const side of [-1, 1]) {
-    oval(side * 0.128, head + 0.025, 0.57, 0.027, 0.027, 0.027, PRIMARY);
     if (!inFlight) {
+      oval(side * 0.128, head + 0.025, 0.57, 0.027, 0.027, 0.027, PRIMARY);
       oval(side * 0.147, height + 0.135, -0.23, 0.13, 0.10, 0.46, GREY, 0.20);
       oval(side * 0.123, height + 0.10, -0.60, 0.09, 0.053, 0.20, PRIMARY, 0.22);
       oval(side * 0.105, 0.15, 0.02, 0.035, 0.14, 0.038, OCHRE, 0.11);

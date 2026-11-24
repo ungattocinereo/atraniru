@@ -416,8 +416,7 @@ if (wantMeasure) {
     const totals = { triangles: 0, vertices: 0, terrainTriangles: 0 };
     const town = window.__atraniBlender.town;
     town.traverse(node => {
-      // The terrain depth prepass reuses the original GLB geometry.
-      if (!node.geometry || node.userData.edgePrepass) return;
+      if (!node.geometry) return;
       const { attributes, index } = node.geometry;
       const positions = attributes.position.count;
       const triangles = (index?.count ?? positions) / 3;

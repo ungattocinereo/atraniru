@@ -1,6 +1,7 @@
 ---
 import CityControlIcon from '../CityControlIcon.astro';
 import { blenderCopy as copy } from '../../scripts/atrani-blender/copy';
+import { getScenePosterStyles } from '../../lib/scene-posters';
 import './paper-scene.css';
 
 interface Props { variant?: 'home' | 'about' }
@@ -14,7 +15,7 @@ const directions = [
   { name: 'right', label: copy.turnRight },
 ];
 ---
-<section class="paper-scene atrani-hero model-stage" data-paper-scene={variant} aria-label={home ? undefined : 'Панорама Атрани'} aria-labelledby={home ? 'paper-scene-title' : undefined}>
+<section class="paper-scene atrani-hero model-stage" data-paper-scene={variant} style={getScenePosterStyles()} aria-label={home ? undefined : 'Панорама Атрани'} aria-labelledby={home ? 'paper-scene-title' : undefined}>
   <div class="paper-crop">
     <div class="paper-viewport" data-blender-viewport data-custom-frame data-state="fallback">
       <script is:inline>

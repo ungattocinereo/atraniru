@@ -36,11 +36,11 @@
   transform: translateY(-51%);
 }
 .paper-poster {
-  --panorama-poster: url('/images/atrani-blender/poster-day.avif');
+  --panorama-poster: var(--poster-day);
   pointer-events: none;
   background: var(--panorama-poster) center / cover no-repeat;
 }
-[data-theme="dark"] .paper-poster { --panorama-poster: url('/images/atrani-blender/poster-night.avif'); }
+[data-theme="dark"] .paper-poster { --panorama-poster: var(--poster-night); }
 .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-panorama-day.avif'); }
 [data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-panorama-night.avif'); }
 .paper-scene canvas {
@@ -195,7 +195,7 @@
   height: 100%;
   border-block: 3px solid var(--white);
   background: linear-gradient(90deg, rgb(0 0 0 / 17%), transparent 30%),
-    url('/images/atrani-blender/poster-day.avif') left center / 300% 100% no-repeat;
+    var(--poster-day) left center / 300% 100% no-repeat;
   background-size: 100% 100%, 300% 100%;
 }
 .paper-fold span:nth-child(2) { --fold-direction: alternate-reverse; background-position: left, center; transform: skewY(8deg); }
@@ -223,8 +223,8 @@
   }
   .paper-scene-edge { align-items: flex-start; flex-direction: column; gap: 10px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
   .paper-scene[data-paper-scene="about"] .paper-scene-edge { align-items: flex-end; }
-  .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('/images/atrani-blender/poster-day-mobile.avif'); }
-  [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('/images/atrani-blender/poster-night-mobile.avif'); }
+  .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-day-mobile); }
+  [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-night-mobile); }
   .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-short-panorama-day.avif'); }
   [data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-short-panorama-night.avif'); }
   .paper-scene-caption h1 { font-size: clamp(76px, 18vw, 110px); margin-bottom: 0; }

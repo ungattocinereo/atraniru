@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import type { Layer, SceneContext } from './scene';
 import type { Manifest } from './load';
 import { blenderCopy } from './copy';
-import { mulberry32, planVolley as planVolleyPure } from './volley';
+import { mulberry32, planVolley as planVolleyPure, SMOKE_PIGMENTS } from './volley';
 import { bargeLocation, BEACH_LAUNCH } from './seatraffic';
 import { createFireworksPlacement } from './fireworks-placement';
 
 export { planVolley } from './volley';
 export { RADIUS_FRAC, RADIUS_FRAC_WATER } from './fireworks-placement';
 
-// Fireworks by night, "fuochi" (smoke and confetti) by day.
+// Fireworks by night, coloured smoke over the rooftops by day.
 //
 // One instanced-quad pool (a single draw call). Every particle's motion is analytic and runs in
 // the vertex shader from its birth time, so the CPU only writes a volley once, when it is launched.
@@ -33,6 +33,7 @@ export type FireworksOptions = {
   view?: () => { heightPx: number; fovDeg: number };
   // Maps two 0..1 fractions to a burst centre in the sky and its radius in metres, from the current camera.
   place?: (a: number, b: number) => { x: number; y: number; z: number; R: number };
+  smokeOrigin?: (index: number) => Site;
   wake?: () => void;
   // Where rockets leave from: the barge offshore and the beach (world metres). Defaults: the barge, 6 m up.
   sites?: { barge: Site; beach: Site };
@@ -53,7 +54,7 @@ export type Fireworks = Layer & {
   readonly object: THREE.Object3D;
 };
 
-const KIND = { trail: 0, head: 1, ember: 2, flash: 3, smoke: 4, confetti: 5 } as const;
+const KIND = { trail: 0, head: 1, ember: 2, flash: 3, smoke: 4 } as const;
 
 const vertex = /* glsl */ `
   attribute vec2 corner;
@@ -69,7 +70,6 @@ const vertex = /* glsl */ `
   varying float vKind;
   varying float vSeed;
   varying float vU;
-  varying float vAge;
 
   void main() {
     float age = uNow - aA.w;
@@ -82,7 +82,7 @@ const vertex = /* glsl */ `
     float slide = k > 0.001 ? (1.0 - exp(-k * age)) / k : age;
     vec3 pos = aA.xyz + aB.xyz * slide;
     pos.y -= aD.w * (k > 0.001 ? (age / k - (1.0 - exp(-k * age)) / (k * k)) : 0.5 * age * age);
-    if (kind > 3.5 && kind < 4.5) pos += uWind * age;
+    if (kind > 3.5) pos += uWind * age;
 
     float size = aC.w;
     float alpha = 1.0;
@@ -93,8 +93,7 @@ const vertex = /* glsl */ `
       alpha = pow(1.0 - u, 1.35) * (0.78 + 0.22 * sin(age * 24.0 + seed * 40.0)) * smoothstep(0.0, 0.04, u);
     }
     else if (kind < 3.5) { size *= 0.35 + 1.65 * sqrt(u); alpha = pow(1.0 - u, 2.0); }
-    else if (kind < 4.5) { size *= 0.5 + 1.3 * sqrt(u); alpha = smoothstep(0.0, 0.07, u) * pow(1.0 - u, 1.25); }
-    else { alpha = 1.0 - smoothstep(0.8, 1.0, u); }
+    else { size *= 0.5 + 1.3 * sqrt(u); alpha = smoothstep(0.0, 0.07, u) * pow(1.0 - u, 1.25); }
 
     vec4 mv = viewMatrix * vec4(pos, 1.0);
     // On-screen size never drops under uMinPx pixels (that follows the canvas height and the pixel ratio).
@@ -102,8 +101,7 @@ const vertex = /* glsl */ `
     size *= max(1.0, uMinPx / max(px, 0.001));
 
     float ang = 0.0;
-    if (kind > 3.5 && kind < 4.5) ang = seed * 6.2831853 + (seed - 0.5) * 0.5 * age;
-    else if (kind > 4.5) ang = seed * 6.2831853 + age * (1.5 + seed * 2.5);
+    if (kind > 3.5) ang = seed * 6.2831853 + (seed - 0.5) * 0.5 * age;
     float c = cos(ang), s = sin(ang);
     vec2 q = vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y);
     if (kind > 0.5 && kind < 2.5) {
@@ -127,43 +125,32 @@ const vertex = /* glsl */ `
     vKind = kind;
     vSeed = seed;
     vU = u;
-    vAge = age;
   }
 `;
 
 const fragment = /* glsl */ `
   uniform sampler2D uSmoke;
-  uniform float uDay;
   varying vec2 vUv;
   varying vec2 vUv0;
   varying vec4 vColor;
   varying float vKind;
   varying float vSeed;
   varying float vU;
-  varying float vAge;
 
   void main() {
     float kind = vKind;
     vec3 col = vColor.rgb;
     float a = vColor.a;
     float outAlpha;
-    if (kind > 3.5 && kind < 4.5) {
+    if (kind > 3.5) {
       // Smoke: soft irregular puffs, warm grey underneath and light on top (reads on sky and on hills).
       float cellId = floor(vSeed * 4.0);
       vec2 off = vec2(mod(cellId, 2.0), floor(cellId / 2.0)) * 0.5;
-      vec4 t = texture2D(uSmoke, (vUv * 0.5 + 0.5) * 0.48 + off + 0.01);
-      vec3 shade = mix(vec3(0.62, 0.60, 0.60), vec3(1.0, 0.985, 0.955), smoothstep(-0.9, 0.7, vUv0.y));
+      vec4 t = texture2D(uSmoke, (vUv0 * 0.5 + 0.5) * 0.48 + off + 0.01);
+      vec3 shade = mix(vec3(0.62, 0.60, 0.60), vec3(1.0, 0.985, 0.955), smoothstep(-0.9, 0.7, vUv.y));
       col = col * shade * (0.8 + 0.2 * t.r);
-      a *= t.a * 2.2;
-      outAlpha = a;
-    } else if (kind > 4.5) {
-      // Confetti: a small soft-edged fleck that tumbles (its width breathes with time).
-      float h = 0.14 + 0.5 * abs(cos(vAge * (5.0 + vSeed * 4.0) + vSeed * 9.0));
-      // An oval with a wide soft rim (Task 10: the box-shaped mask read as hard rectangles).
-      float e = length(vec2(vUv.x / 0.95, vUv.y / h));
-      float m = smoothstep(1.0, 0.3, e);
-      col *= 0.75 + 0.45 * h;
-      a *= m;
+      col = mix(col, vec3(0.86, 0.87, 0.85), 0.06 + 0.10 * vSeed + 0.30 * vU);
+      a = min(0.87, a * t.a * 1.7);
       outAlpha = a;
     } else {
       float r = length(vUv);
@@ -232,15 +219,13 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
     quad.setAttribute(name, attr);
     return attr;
   });
-  // Every slot starts "dead": birth far in the future.
-  for (let i = 0; i < CAPACITY; i++) { data.a[i * 4 + 3] = 1e9; data.b[i * 4 + 3] = 1; }
-  quad.instanceCount = CAPACITY;
+  quad.instanceCount = 0;
 
   const smoke = makeSmokeTexture();
   const uniforms = {
     uNow: { value: 0 }, uHide: { value: 0 }, uProj: { value: 1500 }, uMinPx: { value: 3 },
     uWind: { value: new THREE.Vector3(3.2, 0.9, -0.6) },
-    uSmoke: { value: smoke }, uDay: { value: 0 },
+    uSmoke: { value: smoke },
   };
   const material = new THREE.ShaderMaterial({
     uniforms, vertexShader: vertex, fragmentShader: fragment,
@@ -276,9 +261,8 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
     ox: number, oy: number, oz: number, birth: number, vx: number, vy: number, vz: number, life: number,
     c: THREE.Color, size: number, kind: number, seed: number, drag: number, grav: number,
   ) {
-    const i = cursor;
-    cursor = (cursor + 1) % CAPACITY;
-    const o = i * 4;
+    if (cursor >= CAPACITY) return;
+    const o = cursor++ * 4;
     data.a[o] = ox; data.a[o + 1] = oy; data.a[o + 2] = oz; data.a[o + 3] = birth;
     data.b[o] = vx; data.b[o + 1] = vy; data.b[o + 2] = vz; data.b[o + 3] = life;
     data.c[o] = c.r; data.c[o + 1] = c.g; data.c[o + 2] = c.b; data.c[o + 3] = size;
@@ -287,8 +271,31 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
 
   const tmp = new THREE.Color();
   const WHITE = new THREE.Color(1, 1, 1);
-  const SMOKE = new THREE.Color(0.93, 0.94, 0.97);
-  const CONFETTI = [new THREE.Color('#2fa84f'), new THREE.Color('#fbfbf6'), new THREE.Color('#e0332d')];
+  const pigments = SMOKE_PIGMENTS.map(c => new THREE.Color(c));
+
+  function writeSmokeTrail(index: number, seed: number, shot: ReturnType<typeof planVolleyPure>[number], still: boolean) {
+    const rnd = mulberry32(seed + index * 977);
+    const lane = (seed + index * 2) % pigments.length;
+    const origin = opts.smokeOrigin?.(lane) ?? sites.beach;
+    const colour = pigments[Math.floor(shot.hue * pigments.length)];
+    const rise = 1.4 + 0.4 * rnd(), height = 45 + rnd() * 20;
+    const tilt = (lane - 2) * 5.0, bend = 2.2 + 2.5 * rnd();
+    const start = still ? now - rise - 0.32 : now + shot.delay;
+    const count = 32;
+    let endAt = start;
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const x = origin.x + tilt * t * t + bend * Math.sin(5.2 * t + lane) * t + 0.7 * (rnd() - 0.5);
+      const y = origin.y + height * t;
+      const z = origin.z + 3.8 * Math.sin(t * 5 + lane) * t;
+      const birth = start + rise * t, life = 2.9 + rnd() * 0.8;
+      put(x, y, z, birth, 0.8 * Math.sin(t * 7 + lane), 1.0 + rnd(), 0, life,
+        colour, (6.5 + 2.8 * Math.sin(t * Math.PI)) * (0.78 + rnd() * 0.42), KIND.smoke, rnd(), 0.4, 0);
+      endAt = Math.max(endAt, birth + life);
+      if (i === count - 1) bursts.push({ x, y, z });
+    }
+    shots.push({ launchAt: start, burstAt: start + rise, endAt, trail: count, count });
+  }
 
   // Direction on a unit sphere (Fibonacci spiral with a little jitter) or a tilted ring.
   function direction(i: number, n: number, ring: boolean, tilt: number, rnd: () => number, out: THREE.Vector3) {
@@ -312,8 +319,8 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
     return { x: -50 + a * 200, y: 80 + b * 40, z: 100 + b * 90, R: 30 };
   };
 
-  function writeShot(
-    mode: Mode, shot: ReturnType<typeof planVolleyPure>[number], index: number, t0: number, seed: number,
+  function writeNightShot(
+    shot: ReturnType<typeof planVolleyPure>[number], index: number, t0: number, seed: number,
     still: boolean, spot: Spot, emberCap: number, from: Site & { site: 'barge' | 'beach' } = { x: 160, y: 2.6, z: -38, site: 'barge' },
   ) {
     const rnd = mulberry32(seed * 131 + index * 977 + 5);
@@ -321,8 +328,7 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
     const sc = R / 17; // sizes are tuned for a 17 m burst
     const launchAt = t0 + shot.delay;
     const burstAt = launchAt + RISE;
-    const color = new THREE.Color();
-    if (mode === 'night') color.copy(PALETTE[Math.floor(shot.hue * PALETTE.length * 0.999) % PALETTE.length]); else color.copy(WHITE);
+    const color = PALETTE[Math.floor(shot.hue * PALETTE.length * 0.999) % PALETTE.length];
     let trail = 0;
     let count = 0;
     let endAt = burstAt;
@@ -355,91 +361,63 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
     // At extreme zooms the waterfront can leave the frame. Keep the burst and its light,
     // but don't paint a rocket through the town when none of the routes has clearance.
     if (!still && (route || !opts.rocketPath)) {
-      const headColor = mode === 'night' ? tmp.copy(color).lerp(WHITE, 0.55) : new THREE.Color(1.0, 0.8, 0.4);
+      const headColor = tmp.copy(color).lerp(WHITE, 0.55);
       // The head is a chain of short straight pieces along the bow.
       const N = 6, seg = RISE / N;
       const pa = [0, 0, 0], pb = [0, 0, 0];
       for (let j = 0; j < N; j++) {
         at(frac(j * seg), pa); at(frac((j + 1) * seg), pb);
         put(pa[0], pa[1], pa[2], launchAt + j * seg, (pb[0] - pa[0]) / seg, (pb[1] - pa[1]) / seg, (pb[2] - pa[2]) / seg, seg * 1.3,
-          headColor, (mode === 'night' ? 8.0 : 6.5) * sc, KIND.head, rnd(), 0, 0);
+          headColor, 8.0 * sc, KIND.head, rnd(), 0, 0);
         trail++;
       }
-      // Muzzle: a small flash (night) or puff of smoke (day) at the launch point.
-      if (mode === 'night') put(lx, ly + 0.6, lz, launchAt, 0, 0, 0, 0.3, tmp.set(1.0, 0.8, 0.5), 8 * sc, KIND.flash, rnd(), 0, 0);
-      else put(lx, ly + 0.6, lz, launchAt, 0.8, 1.2, 0, 2.2, tmp.set(0.74, 0.7, 0.72), 4.5 * sc, KIND.smoke, rnd(), 0.5, 0);
+      put(lx, ly + 0.6, lz, launchAt, 0, 0, 0, 0.3, tmp.set(1.0, 0.8, 0.5), 8 * sc, KIND.flash, rnd(), 0, 0);
       trail++;
-      const n = mode === 'night' ? 18 : 10;
+      const n = 18;
       for (let j = 0; j < n; j++) {
         const tau = (j / n) * RISE, f = frac(tau);
         at(f, pa);
         const jitter = (rnd() - 0.5) * 0.5 * sc;
-        if (mode === 'night') {
-          put(pa[0] + jitter, pa[1], pa[2], launchAt + tau, 0, -2, 0, 0.55 + rnd() * 0.2,
-            tmp.set(1.0, 0.72, 0.36), 5.0 * sc, KIND.trail, rnd(), 0, 4);
-        } else {
-          // A thin smoke line, soon gone.
-          put(pa[0] + jitter, pa[1], pa[2], launchAt + tau, 0.4, 0.5, 0, 2.2 + rnd() * 0.6,
-            tmp.set(0.66, 0.62, 0.64), (2.4 + rnd() * 0.8) * sc, KIND.smoke, rnd(), 0.6, 0);
-        }
+        put(pa[0] + jitter, pa[1], pa[2], launchAt + tau, 0, -2, 0, 0.55 + rnd() * 0.2,
+          tmp.set(1.0, 0.72, 0.36), 5.0 * sc, KIND.trail, rnd(), 0, 4);
         trail++;
       }
     }
 
-    const age0 = still ? (mode === 'night' ? 0.55 : 1.0) : 0;
+    const age0 = still ? 0.55 : 0;
     const bt = still ? t0 - age0 : burstAt;
-    if (mode === 'night') {
-      const n = Math.min(shot.count, emberCap);
-      const second = new THREE.Color().copy(color).lerp(WHITE, 0.5);
-      const life0 = 1.3 + rnd() * 0.3;
-      const kk = 2.2;
-      for (let j = 0; j < n; j++) {
-        direction(j, n, false, 0, rnd, dir);
-        const life = life0 * (0.85 + 0.3 * rnd());
-        // Final reach about R: fast ones travel the full radius, slower ones fill the sphere.
-        const sp = ((0.55 + 0.45 * rnd()) * R * kk) / (1 - Math.exp(-kk * life));
-        const c = rnd() < 0.25 ? second : color;
-        put(x, y, z, bt, dir.x * sp, dir.y * sp, dir.z * sp, life, c, (2.2 + rnd() * 1.8) * sc, KIND.ember, rnd(), kk, 10);
+    const n = Math.min(shot.count, emberCap);
+    const second = new THREE.Color().copy(color).lerp(WHITE, 0.5);
+    const life0 = 1.3 + rnd() * 0.3;
+    const kk = 2.2;
+    for (let j = 0; j < n; j++) {
+      direction(j, n, false, 0, rnd, dir);
+      const life = life0 * (0.85 + 0.3 * rnd());
+      // Final reach about R: fast ones travel the full radius, slower ones fill the sphere.
+      const sp = ((0.55 + 0.45 * rnd()) * R * kk) / (1 - Math.exp(-kk * life));
+      const c = rnd() < 0.25 ? second : color;
+      put(x, y, z, bt, dir.x * sp, dir.y * sp, dir.z * sp, life, c, (2.2 + rnd() * 1.8) * sc, KIND.ember, rnd(), kk, 10);
+    }
+    count = n;
+    // A few shots get a second, slower "crackle" ring of white-gold sparks.
+    if (index % 3 === 0) {
+      const tilt = rnd() * 1.2, m = 44;
+      for (let j = 0; j < m; j++) {
+        direction(j, m, true, tilt, rnd, dir);
+        const life = 1.1;
+        const sp = (0.5 * R * kk) / (1 - Math.exp(-kk * life));
+        put(x, y, z, bt + (still ? 0 : 0.3), dir.x * sp, dir.y * sp, dir.z * sp, life, second, 2.0 * sc, KIND.ember, rnd(), kk, 10);
       }
-      count = n;
-      // A few shots get a second, slower "crackle" ring of white-gold sparks.
-      if (index % 3 === 0) {
-        const tilt = rnd() * 1.2, m = 44;
-        for (let j = 0; j < m; j++) {
-          direction(j, m, true, tilt, rnd, dir);
-          const life = 1.1;
-          const sp = (0.5 * R * kk) / (1 - Math.exp(-kk * life));
-          put(x, y, z, bt + (still ? 0 : 0.3), dir.x * sp, dir.y * sp, dir.z * sp, life, second, 2.0 * sc, KIND.ember, rnd(), kk, 10);
-        }
-        count += m;
-        endAt = burstAt + 2.2;
-      } else endAt = burstAt + 2.0;
-      if (!still) {
-        put(x, y, z, burstAt, 0, 0, 0, 0.5, tmp.copy(color).lerp(WHITE, 0.5), R * 1.7, KIND.flash, rnd(), 0, 0);
-        count++;
-      }
-    } else {
-      const nSmoke = 16 + Math.floor(shot.count / 30);
-      const nConf = Math.max(60, Math.min(100, Math.round(shot.count * 0.4)));
-      if (!still) { put(x, y, z, burstAt, 0, 0, 0, 0.3, WHITE, R * 1.7, KIND.flash, rnd(), 0, 0); count++; }
-      put(x, y, z, bt, 0, 0, 0, 3.4, SMOKE, R * 1.0, KIND.smoke, rnd(), 0, 0);
-      for (let j = 0; j < nSmoke; j++) {
-        direction(j, nSmoke, false, 0, rnd, dir);
-        const life = 3.0 + rnd() * 0.9, kk = 1.5;
-        const sp = ((0.25 + 0.6 * rnd()) * R * kk) / (1 - Math.exp(-kk * life));
-        put(x, y, z, bt + rnd() * 0.15, dir.x * sp, dir.y * sp, dir.z * sp, life, SMOKE, R * (0.5 + 0.8 * rnd()), KIND.smoke, rnd(), kk, 0);
-      }
-      for (let j = 0; j < nConf; j++) {
-        direction(j, nConf, false, 0, rnd, dir);
-        const sp = ((0.4 + 0.6 * rnd()) * R * 1.5) / (1 - Math.exp(-1.5 * 2.6));
-        put(x, y, z, bt, dir.x * sp, dir.y * sp, dir.z * sp, 2.4 + rnd() * 0.7, CONFETTI[j % 3], (0.9 + rnd() * 0.7) * sc, KIND.confetti, rnd(), 1.5, 3.2 * sc);
-      }
-      count += nSmoke + nConf + 1;
-      endAt = burstAt + 3.9;
+      count += m;
+      endAt = burstAt + 2.2;
+    } else endAt = burstAt + 2.0;
+    if (!still) {
+      put(x, y, z, burstAt, 0, 0, 0, 0.5, tmp.copy(color).lerp(WHITE, 0.5), R * 1.7, KIND.flash, rnd(), 0, 0);
+      count++;
     }
     shots.push({ launchAt, burstAt, endAt, trail, count });
     bursts.push({ x, y, z });
-    if (!still) pending.push({ at: burstAt, color, x, y, z, strength: mode === 'night' ? 1 : 0 });
+    if (!still) pending.push({ at: burstAt, color, x, y, z, strength: 1 });
   }
 
   function setStatus(text: string) {
@@ -452,7 +430,11 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
 
   function launch(mode: Mode, forced?: 'barge' | 'beach') {
     const seed = Math.floor(Math.random() * 1e9);
-    uniforms.uDay.value = mode === 'day' ? 1 : 0;
+    cursor = 0;
+    shots.length = pending.length = 0;
+    if (wasLit) facade?.(lit.color, 0, lit.at);
+    lit.strength = 0;
+    wasLit = false;
     const plan = planVolleyPure(mode, seed);
     uniforms.uHide.value = 0;
     bursts.length = 0;
@@ -462,23 +444,26 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
     const siteName: 'barge' | 'beach' = forced ?? (((seed >>> 3) % 10) < 3 ? 'beach' : 'barge');
     site.set(sites[siteName].x, sites[siteName].y, sites[siteName].z);
     const from = { x: site.x, y: site.y, z: site.z, site: siteName };
-    if (reducedMotion) {
-      // One still frame of a burst for 1.5 s: the particle clock stands still, nothing moves.
-      frozen = true;
-      staticLeft = STATIC_SECONDS;
-      shots.length = 0;
-      pending.length = 0;
-      writeShot(mode, { ...plan[0], delay: 0 }, 0, now, seed, true, spotOf(0.7, 0.5), 300, from);
+    frozen = reducedMotion;
+    staticLeft = frozen ? STATIC_SECONDS : 0;
+    if (mode === 'day') {
+      // In reduced motion the five pigments form a single, stationary tableau.
+      const trails = frozen ? plan.slice(0, pigments.length) : plan;
+      trails.forEach((shot, i) => writeSmokeTrail(i, seed, shot, frozen));
+    } else if (frozen) {
+      writeNightShot({ ...plan[0], delay: 0 }, 0, now, seed, true, spotOf(0.7, 0.5), 300, from);
     } else {
-      frozen = false;
-      // Budget: the whole volley, trails and flashes included, stays inside the pool.
       const cap = Math.max(60, Math.floor(CAPACITY / plan.length) - 70);
       plan.forEach((shot, i) => {
-        // The plan's fractions (x 0.2-0.8, z 0.1-0.6) become the two sky coordinates.
-        writeShot(mode, shot, i, now, seed, false, spotOf((shot.x - 0.2) / 0.6, (shot.z - 0.1) / 0.5), cap, from);
+        writeNightShot(shot, i, now, seed, false, spotOf((shot.x - 0.2) / 0.6, (shot.z - 0.1) / 0.5), cap, from);
       });
     }
-    for (const attr of attrs) attr.needsUpdate = true;
+    quad.instanceCount = cursor;
+    for (const attr of attrs) {
+      attr.clearUpdateRanges();
+      attr.addUpdateRange(0, cursor * 4);
+      attr.needsUpdate = true;
+    }
     setStatus(mode === 'night' ? blenderCopy.statusNight : blenderCopy.statusDay);
     opts.wake?.();
   }
@@ -493,6 +478,7 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
       if (!reduced) return;
       frozen = false;
       alive = 0;
+      quad.instanceCount = 0;
       uniforms.uHide.value = 1;
       shots.length = 0;
       pending.length = 0;
@@ -516,10 +502,11 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
         uniforms.uNow.value = now;
         if (staticLeft <= 0) {
           frozen = false;
+          quad.instanceCount = 0;
           uniforms.uHide.value = 1;
           shots.length = 0;
         }
-        alive = shots.length ? shots[0].count : 0;
+        alive = quad.instanceCount;
         return;
       }
       now += dt;
@@ -545,6 +532,7 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
         else if (now >= s.launchAt) n += s.trail;
       }
       alive = n;
+      if (!shots.length) quad.instanceCount = 0;
       if (facade) {
         if (lit.strength > 0.002) {
           lit.strength *= Math.exp(-dt / 0.3);
@@ -564,7 +552,7 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
       }
     },
     active() {
-      return alive > 0 || pending.length > 0 || frozen || lit.strength > 0.002;
+      return shots.length > 0 || frozen || lit.strength > 0.002;
     },
     dispose() {
       clearTimeoutStatus();

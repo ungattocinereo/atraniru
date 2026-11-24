@@ -163,7 +163,9 @@ export const EDGE_GLSL = /* glsl */ `
   float edgeFade(vec2 p) {
     vec2 d = p - uEdgeCenter;
     d.y *= d.y > 0.0 ? uEdgeShape.x : uEdgeShape.y;
-    float t = clamp((length(d) - uEdgeRadius.x) / max(uEdgeRadius.y - uEdgeRadius.x, 1.0), 0.0, 1.0);
+    float dist2 = dot(d, d);
+    if (dist2 <= uEdgeRadius.x * uEdgeRadius.x) return 1.0;
+    float t = clamp((sqrt(dist2) - uEdgeRadius.x) / max(uEdgeRadius.y - uEdgeRadius.x, 1.0), 0.0, 1.0);
     return 1.0 - t * t * (3.0 - 2.0 * t);
   }
   // Fade before a cut line, with a slow wobble (4-16 m) so the dissolve never reads as a straight
@@ -175,6 +177,9 @@ export const EDGE_GLSL = /* glsl */ `
   // The front cut (maxZ) has its own width (uEdgeShape.w).
   float cutFade(vec2 p) {
     float w = uEdgeBounds.w;
+    // The maximum wobble inset is 16 metres. Interior pixels are fully opaque.
+    if (p.x >= uEdgeBounds.x + w + 16.0 && p.x <= uEdgeBounds.y - w - 16.0 &&
+        p.y <= uEdgeBounds.z - uEdgeShape.w - 16.0) return 1.0;
     return cutSide(p.x - uEdgeBounds.x, p.y, w) * cutSide(uEdgeBounds.y - p.x, p.y, w)
       * cutSide(uEdgeBounds.z - p.y, p.x, uEdgeShape.w);
   }
@@ -244,6 +249,11 @@ const vertex = /* glsl */ `
   varying vec2 vLightUv;
   #endif
   varying vec3 vWorld;
+  #ifdef PAPER_TERRAIN
+  uniform sampler2D uDay, uNight;
+  uniform float uLightScale, uNightScale, uMix;
+  varying vec3 vPaperDay, vPaperNight;
+  #endif
   #ifdef CLAY_DETAIL
   varying float vClaySurface;
   varying vec3 vClayLocal;
@@ -261,6 +271,16 @@ const vertex = /* glsl */ `
     vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
     #ifdef LIGHTMAP
     vLightUv = uv;
+    #endif
+    #ifdef PAPER_TERRAIN
+    // Only broad light and the point swatches for planted trees survive the bake.
+    vec3 day = texture2D(uDay, uv).rgb;
+    vPaperDay = day * day * uLightScale;
+    vPaperNight = vec3(0.0);
+    if (uMix > 0.0) {
+      vec3 night = texture2D(uNight, uv).rgb;
+      vPaperNight = night * night * uNightScale;
+    }
     #endif
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vViewPos = mv.xyz;
@@ -295,6 +315,47 @@ const fragment = /* glsl */ `
   varying vec3 vViewPos;
   #ifdef CLAY_DETAIL
   ${CLAY_DETAIL_GLSL}
+  #endif
+
+  #ifdef PAPER_TERRAIN
+  varying vec3 vPaperDay, vPaperNight;
+  vec3 paperDaylight(vec3 normal) {
+    // Actual terrace walls and limestone facets expose the cut edge of the paper.
+    // Quantised orientation gives neighbouring faces the same ink on broad slopes.
+    float up = abs(normal.y);
+    float stone = 1.0 - smoothstep(0.56, 0.84, up);
+    float fold = dot(normal, vec3(-0.62, 0.69, 0.37));
+    float shade = floor(clamp(fold * 0.5 + 0.5, 0.0, 0.999) * 7.0) / 6.0;
+    vec2 p = vWorld.xz;
+    float field = dot(p, vec2(0.019, -0.012)) + 0.68 * abs(fract(p.y * 0.009 + p.x * 0.005) - 0.5);
+    // Contiguous sage and olive fields, with a narrow antialiased, straight-cut boundary.
+    float edge = abs(fract(field) - 0.5) - 0.22;
+    float fieldTint = smoothstep(-fwidth(field) - 0.002, fwidth(field) + 0.002, edge);
+    vec3 grass = mix(vec3(0.174, 0.249, 0.113), vec3(0.218, 0.283, 0.142), fieldTint);
+    // The four-metre terrace cuts in the mesh carry a darker toe and a warm exposed rim.
+    // On steeper rock, longer oblique seams bring several facets into the same stone layer.
+    float tier = vWorld.y * 0.25;
+    float course = tier + 0.06 * abs(fract(p.x * 0.073 + p.y * 0.031) - 0.5);
+    float lip = fract(course);
+    float aa = min(0.13, fwidth(course)) + 0.008;
+    float strata = smoothstep(0.33 - aa, 0.33 + aa, lip) - smoothstep(0.83 - aa, 0.83 + aa, lip);
+    vec3 limestone = mix(vec3(0.315, 0.263, 0.211), vec3(0.465, 0.385, 0.292), shade);
+    limestone *= 0.95 + 0.10 * strata;
+    float moss = vPaperDay.g / max(0.03, vPaperDay.r);
+    float verge = smoothstep(1.03, 1.36, moss);
+    limestone = mix(limestone, grass, 0.32 * verge);
+    float sun = dot(vPaperDay, vec3(0.25, 0.62, 0.13));
+    vec3 paper = mix(grass, limestone, stone) * (0.57 + 0.52 * shade + 0.19 * smoothstep(0.04, 0.52, sun));
+    // Keep the warm sand at sea level and the authored colours of individual plants.
+    float shore = smoothstep(0.6, 2.4, vWorld.y);
+    float outerCoast = smoothstep(58.0, 88.0, abs(p.x - 4.0));
+    vec3 sand = mix(vec3(0.34, 0.275, 0.21), vec3(0.49, 0.405, 0.29), shade);
+    vec3 foot = mix(vPaperDay, sand, outerCoast);
+    float cut = smoothstep(0.43, 0.58, shore);
+    paper = mix(foot, paper, cut);
+    float relief = step(0.99, min(vColor.r, min(vColor.g, vColor.b)));
+    return mix(vColor * vPaperDay, paper, relief);
+  }
   #endif
 
   // The model has no normals: a flat one comes from screen-space derivatives.
@@ -374,6 +435,16 @@ const fragment = /* glsl */ `
     colour = clayDetail(colour, vWorld, groundLevel);
     #endif
     #ifdef LIGHTMAP
+    #ifdef PAPER_TERRAIN
+    vec3 paperNormal = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+    vec3 dayLight = paperDaylight(paperNormal);
+    // Moonlight picks out the same cut faces. Retain the local bounce from the town
+    // and the individual night swatches for trees and shrubs.
+    vec3 moon = dayLight * vec3(0.062, 0.077, 0.218) + vec3(0.0008, 0.0013, 0.003);
+    float relief = step(0.99, min(vColor.r, min(vColor.g, vColor.b)));
+    vec3 nightLight = mix(vColor * vPaperNight, moon, 0.88 * relief);
+    colour = mix(dayLight, nightLight, uMix);
+    #else
     vec3 day = texture2D(uDay, vLightUv).rgb;
     vec3 night = texture2D(uNight, vLightUv).rgb;
     vec3 dayLight = day * day * uLightScale;
@@ -383,6 +454,7 @@ const fragment = /* glsl */ `
     #endif
     vec3 light = mix(dayLight, nightLight, uMix);
     colour *= light;
+    #endif
     if (uGlintDay > 0.001) colour = sunGlint(colour, dayLight);
     float dayWeight = 1.0 - uMix;
     #ifndef EDGE
@@ -413,13 +485,7 @@ const fragment = /* glsl */ `
     float alpha = 1.0;
     #ifdef EDGE
     alpha = edgeFade(vWorld.xz) * cutFade(vWorld.xz);
-    #ifdef DEPTH_ONLY
-    // Prepass: the mostly opaque terrain writes depth (Task 10: was only alpha 1, which let clouds
-    // and gulls behind a slightly faded hillside show through it as pale ghosts).
-    if (alpha < 0.5) discard;
-    #else
     if (alpha < 0.002) discard;
-    #endif
     #endif
     gl_FragColor = vec4(colour, alpha);
     #include <colorspace_fragment>
@@ -444,19 +510,15 @@ function make(lightMap: boolean, shared: SharedUniforms): THREE.ShaderMaterial {
 
 // Light-mapped, unlit material: colour = COLOR_0 x light atlas (day/night mix).
 // edge = true: the soft scene edge fades it (only the terrain uses this).
-// Draw order of the terrain (transparent pass, after the opaque town):
-//   1 sea (water.ts, writes depth), 2 terrain depth prepass (only the fully opaque part),
-//   3 terrain colour (no depth write, LessEqual): mostly opaque terrain hides what is behind it, while the
-//   fading parts blend over whatever is there without the triangle-order holes of a depth-writing blend.
-// Straight (non-premultiplied) alpha into the cleared transparent canvas leaves premultiplied colour,
-// which is what the page compositor expects: no halos.
+// Render after the water. A terrain fragment writes colour and depth together so that
+// an independently rasterised copy cannot mask part of the same face on another GPU.
 export function createLitMaterial(shared: SharedUniforms = createSharedUniforms(), edge = false): THREE.ShaderMaterial {
   const mat = make(true, shared);
   if (edge) {
+    mat.defines.PAPER_TERRAIN = '';
     mat.defines.EDGE = '';
     mat.transparent = true;
-    mat.depthWrite = false;
-    mat.depthFunc = THREE.LessEqualDepth;
+    mat.depthWrite = true;
   }
   return mat;
 }
@@ -470,17 +532,6 @@ export function createNearMaterial(shared: SharedUniforms, seaLevel = 0): THREE.
   mat.defines.CLAY_DETAIL = '';
   mat.uniforms.uClayGrain = { value: createClayGrain() };
   mat.uniforms.uClaySeaLevel = { value: seaLevel };
-  return mat;
-}
-
-// Depth-only prepass for the fading terrain (see above).
-export function createEdgeDepthMaterial(shared: SharedUniforms): THREE.ShaderMaterial {
-  const mat = make(true, shared);
-  mat.defines.EDGE = '';
-  mat.defines.DEPTH_ONLY = '';
-  mat.transparent = true;
-  mat.colorWrite = false;
-  mat.depthWrite = true;
   return mat;
 }
 
@@ -524,7 +575,6 @@ export type TownMaterials = {
   flat: THREE.ShaderMaterial;
   glass: THREE.ShaderMaterial;
   lamps: THREE.ShaderMaterial;
-  terrainDepth: THREE.ShaderMaterial;
 };
 
 export function createTownMaterials(lightScale: number, nightScale: number, seaLevel = 0): TownMaterials {
@@ -534,7 +584,6 @@ export function createTownMaterials(lightScale: number, nightScale: number, seaL
     shared, glow,
     near: createNearMaterial(shared, seaLevel), far: createLitMaterial(shared, true), flat: createFlatMaterial(shared),
     glass: createGlowMaterial('glass', shared, glow), lamps: createGlowMaterial('lamps', shared, glow),
-    terrainDepth: createEdgeDepthMaterial(shared),
   };
 }
 
@@ -545,7 +594,6 @@ export function setAtlas(
 ): void {
   mats.near.uniforms[slot].value = atlas.near;
   mats.far.uniforms[slot].value = atlas.far;
-  mats.terrainDepth.uniforms[slot].value = atlas.far;
   if (slot === 'uNight' && atlas.flood) {
     mats.near.uniforms.uFlood.value = atlas.flood;
     mats.shared.uFloodOn.value = 1;
@@ -561,21 +609,10 @@ export function applyTownMaterials(town: THREE.Object3D, mats: TownMaterials): v
       const glowing = top === 'glass' || top === 'lamps';
       mesh.material = glowing && mesh.geometry.getAttribute('_phase') ? mats[top as 'glass' | 'lamps']
         : top === 'terrain' && hasUv ? mats.far : hasUv ? mats.near : mats.flat;
+      if (mesh.material === mats.far) mesh.renderOrder = 3;
       mesh.frustumCulled = true;
     }
     node.children.forEach(c => walk(c, top));
   };
   town.children.forEach(c => walk(c, c.name));
-  // The fading terrain: depth prepass (renderOrder 2), then colour (3), both after the sea (1).
-  const terrain: THREE.Mesh[] = [];
-  town.getObjectByName('terrain')?.traverse(o => { if ((o as THREE.Mesh).isMesh && o.userData.edgePrepass !== true) terrain.push(o as THREE.Mesh); });
-  for (const mesh of terrain) {
-    mesh.renderOrder = 3;
-    if (mesh.material !== mats.far) continue;
-    const pre = new THREE.Mesh(mesh.geometry, mats.terrainDepth);
-    pre.name = `${mesh.name}-depth`;
-    pre.userData.edgePrepass = true;
-    pre.renderOrder = 2;
-    mesh.add(pre);
-  }
 }

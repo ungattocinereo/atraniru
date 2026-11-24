@@ -12,13 +12,7 @@
 .paper-home a, .paper-home button { -webkit-tap-highlight-color: transparent; }
 .paper-home :is(a, button, input):focus-visible { outline: 2px solid var(--link-tone); outline-offset: 4px; }
 .paper-folio { max-width: 1540px; margin: auto; border-inline: 1px solid var(--rule); }
-.paper-folio > section { border-top: 1px solid var(--rule); position: relative; }
-.paper-folio > section::before, .paper-folio > section::after {
-  content: ''; position: absolute; z-index: 1; top: -4px; width: 7px; height: 7px; pointer-events: none;
-  background: linear-gradient(var(--link-tone),var(--link-tone)) center / 7px 1px no-repeat, linear-gradient(var(--link-tone),var(--link-tone)) center / 1px 7px no-repeat;
-}
-.paper-folio > section::before { left: -4px; }
-.paper-folio > section::after { right: -4px; }
+.paper-folio > section { border-top: 1px solid var(--rule); }
 .paper-home h2, .paper-home h3, .paper-home p { margin: 0; }
 .paper-home h2, .paper-home h3 { text-transform: none; color: inherit; font-family: Onest, Arial, sans-serif; font-weight: 720; }
 .paper-home h2 { font-size: var(--h2); letter-spacing: -.042em; line-height: 1.02; text-wrap: balance; }

@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 # Linux VPS only. Never replaces the server-wide Caddyfile.
 # ./deploy.sh                 fetch main, build/verify, activate, restart webhook
+# ./deploy.sh --from-commit SHA   deploy the candidate sent directly to sweden
 # ./deploy.sh --rebuild-only  build committed HEAD, activate; no service restart
 # ./deploy.sh --rollback      swap current and previous static releases
 APP_DIR="${ATRANI_APP_DIR:-/srv/atraniru}"
@@ -65,8 +66,12 @@ wait_for_webhook() {
 }
 
 case "$MODE" in
-  deploy|--rebuild-only|--rollback) ;;
-  *) die "Usage: $0 [--rebuild-only|--rollback]" ;;
+  deploy) full_release=1 ;;
+  --from-commit)
+    [[ "$#" -eq 2 && "$2" =~ ^[a-f0-9]{40}$ ]] || die "--from-commit requires a full Git commit SHA"
+    full_release=1 ;;
+  --rebuild-only|--rollback) full_release=0 ;;
+  *) die "Usage: $0 [--from-commit SHA|--rebuild-only|--rollback]" ;;
 esac
 command -v flock >/dev/null 2>&1 || die "flock is required (Linux VPS)"
 exec 9>"$LOCK_FILE"
@@ -99,12 +104,18 @@ if [[ "$MODE" == "--rollback" ]]; then
 fi
 
 [[ -f .env ]] || die ".env is missing"
-if [[ "$MODE" == "deploy" ]]; then
+if [[ "$full_release" -eq 1 ]]; then
   [[ -z "$(git status --porcelain --untracked-files=all)" ]] || die "working tree is not clean; preserve or commit server changes first"
   [[ "$(git branch --show-current)" == "main" ]] || die "full deployment must run from main"
-  log "Fetching origin/main"
-  git fetch origin main
-  git merge --ff-only origin/main
+  if [[ "$MODE" == "--from-commit" ]]; then
+    [[ "$(git rev-parse --verify refs/heads/codex/atrani-release-candidate)" == "$2" ]] || die "candidate changed, rerun the local publication"
+    git merge-base --is-ancestor HEAD "$2" || die "candidate does not include server main"
+    git merge --ff-only "$2"
+  else
+    log "Fetching origin/main"
+    git fetch origin main
+    git merge --ff-only origin/main
+  fi
   log "Installing locked dependencies"
   npm ci
   log "Validating shared Caddy configuration"
@@ -130,7 +141,7 @@ log "Building and checking production release"
 (cd "$BUILD_DIR" && npm run build:release)
 # A full site update must preserve the URLs of the live edition. A normal
 # Ghost-only rebuild may deliberately remove an article that was unpublished.
-if [[ "$MODE" == "deploy" && -n "$PREVIOUS_DIST" ]]; then
+if [[ "$full_release" -eq 1 && -n "$PREVIOUS_DIST" ]]; then
   (cd "$BUILD_DIR" && node scripts/verify-route-migration.mjs "$PREVIOUS_DIST/sitemap-0.xml" dist)
 fi
 for required_file in dist/index.html dist/sitemap-index.xml dist/llms.txt; do
@@ -147,7 +158,7 @@ DIST_ACTIVATED=1
 atomic_link "$release_dir" current
 [[ -s current/index.html ]] || die "activated release is not readable"
 
-if [[ "$MODE" == "deploy" ]]; then
+if [[ "$full_release" -eq 1 ]]; then
   log "Installing and restarting webhook service"
   sudo install -m 0644 "$APP_DIR/atraniru-webhook.service" /etc/systemd/system/atraniru-webhook.service
   sudo systemctl daemon-reload

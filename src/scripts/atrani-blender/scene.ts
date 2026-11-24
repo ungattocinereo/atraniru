@@ -250,7 +250,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       if (m.isMesh) m.geometry.dispose();
     });
     if (materials) {
-      for (const mat of [materials.near, materials.far, materials.flat, materials.glass, materials.lamps, materials.terrainDepth]) {
+      for (const mat of [materials.near, materials.far, materials.flat, materials.glass, materials.lamps]) {
         for (const u of Object.values(mat.uniforms)) if ((u.value as THREE.Texture | null)?.isTexture) (u.value as THREE.Texture).dispose();
         mat.dispose();
       }

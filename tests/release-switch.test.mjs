@@ -22,7 +22,7 @@ function sandbox() {
   assert.equal(tar.status, 0);
   const shim = (name, content) => writeFileSync(join(bin, name), content, { mode: 0o755 });
   shim('flock', '#!/bin/sh\nexit 0\n');
-  shim('git', '#!/bin/sh\ncase "$1" in\n archive) cat "$TEST_ARCHIVE" ;;\n rev-parse) echo abc123 ;;\n branch) echo main ;;\n *) exit 0 ;;\nesac\n');
+  shim('git', '#!/bin/sh\ncase "$1" in\n archive) cat "$TEST_ARCHIVE" ;;\n rev-parse) echo "${TEST_REVISION:-abc123}" ;;\n branch) echo main ;;\n *) exit 0 ;;\nesac\n');
   shim('npm', '#!/bin/sh\n[ "$1" = ci ] && exit 0\n[ "$TEST_BUILD_FAIL" = 1 ] && exit 7\nmkdir -p dist\necho new > dist/index.html\necho sitemap > dist/sitemap-index.xml\necho discovery > dist/llms.txt\n');
   shim('sudo', '#!/bin/sh\n[ "$TEST_RESTART_FAIL" = 1 ] && [ "$1" = systemctl ] && [ "$2" = restart ] && exit 9\nexit 0\n');
   shim('curl', '#!/bin/sh\nexit 0\n');
@@ -30,7 +30,7 @@ function sandbox() {
   shim('mv', `#!${process.execPath}\nconst fs=require('node:fs');const a=process.argv.slice(2).filter(v=>!v.startsWith('-'));fs.renameSync(a[0],a[1]);\n`);
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, ATRANI_APP_DIR: app,
     ATRANI_BACKUP_DIR: join(root, 'releases'), ATRANI_DEPLOY_LOCK: join(root, 'lock'), TEST_ARCHIVE: archive };
-  const run = (mode = '--rebuild-only', overrides = {}) => spawnSync('bash', [new URL('../deploy.sh', import.meta.url).pathname, mode], { env: { ...env, ...overrides }, encoding: 'utf8' });
+  const run = (mode = '--rebuild-only', overrides = {}) => spawnSync('bash', [new URL('../deploy.sh', import.meta.url).pathname, ...[mode].flat()], { env: { ...env, ...overrides }, encoding: 'utf8' });
   return { root, app, run, dispose: () => rmSync(root, { recursive: true, force: true }) };
 }
 
@@ -75,5 +75,22 @@ test('a full deploy keeps the live release when a published address would disapp
   try {
     assert.equal(s.run('deploy', { TEST_MISSING_URL: '1' }).status, 4);
     assert.equal(readFileSync(join(s.app, 'current/index.html'), 'utf8'), 'old');
+  } finally { s.dispose(); }
+});
+
+test('direct publication pins the candidate and runs the full URL migration check', () => {
+  const s = sandbox();
+  const revision = 'a'.repeat(40);
+  const mode = ['--from-commit', revision];
+  try {
+    const stale = s.run(mode);
+    assert.equal(stale.status, 1);
+    assert.match(stale.stdout, /candidate changed/);
+    const blocked = s.run(mode, { TEST_REVISION: revision, TEST_MISSING_URL: '1' });
+    assert.equal(blocked.status, 4);
+    assert.equal(readlinkSync(join(s.app, 'current')), join(s.app, 'dist'));
+    const accepted = s.run(mode, { TEST_REVISION: revision });
+    assert.equal(accepted.status, 0, accepted.stdout + accepted.stderr);
+    assert.equal(readFileSync(join(s.app, 'current/index.html'), 'utf8').trim(), 'new');
   } finally { s.dispose(); }
 });

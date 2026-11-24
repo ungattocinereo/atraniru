@@ -5,13 +5,14 @@ import test from 'node:test';
 
 const deployPath = new URL('../deploy.sh', import.meta.url);
 const rebuildPath = new URL('../rebuild.sh', import.meta.url);
+const publishPath = new URL('../scripts/publish-sweden.sh', import.meta.url);
 const [deploy, rebuild] = await Promise.all([
   readFile(deployPath, 'utf8'),
   readFile(rebuildPath, 'utf8'),
 ]);
 
 test('deployment scripts have valid Bash syntax', () => {
-  for (const path of [deployPath, rebuildPath]) {
+  for (const path of [deployPath, rebuildPath, publishPath]) {
     const result = spawnSync('bash', ['-n', path.pathname], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
   }

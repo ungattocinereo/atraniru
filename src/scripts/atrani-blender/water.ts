@@ -365,7 +365,7 @@ export function createWater(manifest: Manifest, options: WaterOptions = {}): Wat
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'water';
-  // Drawn after the opaque town and before the fading terrain (renderOrder 2).
+  // Drawn after the opaque town and before the fading terrain (renderOrder 3).
   mesh.renderOrder = 1;
   mesh.frustumCulled = false;
 

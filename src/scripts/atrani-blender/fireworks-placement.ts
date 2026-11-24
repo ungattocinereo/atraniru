@@ -125,5 +125,11 @@ export function createFireworksPlacement(ctx: SceneContext, barge: Pick<Site, 'x
     }
     return undefined;
   };
-  return { place, rocketPath };
+  // Five launch sites across the town, rooted on the model even as the camera turns.
+  const rooftops = [[-43, 9], [-27, -18], [-9, 2], [12, -16], [32, -8]];
+  function smokeOrigin(index: number): Site {
+    const [x, z] = rooftops[index % rooftops.length];
+    return { x, z, y: ctx.surface.top(x, z) ?? ctx.manifest.focus[1] };
+  }
+  return { place, rocketPath, smokeOrigin };
 }

@@ -12,7 +12,9 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-// x and z are fractions of the bounds (0..1); y is in metres; hue is -1 for day (pale).
+export const SMOKE_PIGMENTS = ['#54bf79', '#fff9e8', '#ef81ab', '#689ee7', '#b693d0'] as const;
+
+// x and z are fractions of the bounds. Hue selects a pigment or a spark colour in [0, 1).
 export function planVolley(mode: 'day' | 'night', seed: number): Shot[] {
   const rnd = mulberry32(seed);
   const n = 5 + Math.floor(rnd() * 5);
@@ -27,7 +29,7 @@ export function planVolley(mode: 'day' | 'night', seed: number): Shot[] {
     // Hues are spread evenly around the wheel with a little jitter per shot.
     const hue = mode === 'night'
       ? ((i + 0.25 + rnd() * 0.5) / n + hueOffset) % 1
-      : -1;
+      : (((seed >>> 0) + i) % SMOKE_PIGMENTS.length + 0.5) / SMOKE_PIGMENTS.length;
     shots.push({ delay, x, y, z, hue, count });
   }
   return shots;

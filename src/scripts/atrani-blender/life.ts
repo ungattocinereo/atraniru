@@ -112,6 +112,13 @@ export function createBoats(town: THREE.Group, reducedMotion: boolean, ground?: 
 export const GULLS_FLYING = true;
 export const GULL_PERCH_KINDS = ['groyne', 'rock', 'beach', 'boat', 'lamp', 'roof'] as const;
 export const GULL_PERCHED_MAX = 8;
+// Horizontal ellipses in world metres. The first follows the beach, the second crosses
+// the open bay, and the third follows the outside of the breakwater.
+const GULL_CIRCUITS = [
+  { x: 4, z: 58, rx: 26, rz: 9, y: 11, speed: 0.20, phase: 0.8, scale: 0.65 },
+  { x: 16, z: 96, rx: 35, rz: 14, y: 15, speed: -0.17, phase: 2.1, scale: 0.61 },
+  { x: -12, z: 130, rx: 24, rz: 17, y: 9, speed: 0.18, phase: 4.4, scale: 0.56 },
+];
 const FLIGHT_START = 23;
 const FLIGHT_SECONDS = 4.8;
 const FLIGHT_GAP = 39;
@@ -127,7 +134,10 @@ const gullVertex = /* glsl */ `
     vec3 p = position;
     vec3 n = normal;
     if (abs(aWing) > 0.5) {
-      float angle = uFlap * aWing * (0.65 + 0.25 * smoothstep(0.5, 1.6, abs(p.x)));
+      float phase = float(gl_InstanceID) * 2.4;
+      float glide = smoothstep(-0.2, 0.8, sin(uFlap * 0.9 + phase));
+      float beat = 0.12 + 0.75 * glide * sin(uFlap * 7.5 + phase);
+      float angle = beat * aWing * (0.65 + 0.25 * smoothstep(0.5, 1.6, abs(p.x)));
       mat2 bend = mat2(cos(angle), sin(angle), -sin(angle), cos(angle));
       vec2 shoulder = vec2(0.13 * aWing, 0.25);
       p.xy = shoulder + bend * (p.xy - shoulder);
@@ -218,7 +228,8 @@ export function createGullLayer(ctx: SceneContext): Layer {
   const uniforms = { uMix: ctx.materials.shared.uMix, uFlap: { value: 0 } };
   const material = new THREE.ShaderMaterial({ uniforms, vertexShader: gullVertex, fragmentShader: gullFragment, side: THREE.DoubleSide });
   const sitting = new THREE.InstancedMesh(gullModel(false), material, perches.length);
-  const flying = new THREE.InstancedMesh(gullModel(true), material, 1);
+  const circuits = GULLS_FLYING ? GULL_CIRCUITS.slice(0, ctx.small ? 2 : 3) : [];
+  const flying = new THREE.InstancedMesh(gullModel(true), material, 1 + circuits.length);
   sitting.name = 'gulls-perched';
   flying.name = 'gulls';
   sitting.frustumCulled = flying.frustumCulled = false;
@@ -231,7 +242,9 @@ export function createGullLayer(ctx: SceneContext): Layer {
     const period = sinceStart < 0 ? -1 : Math.floor(sinceStart / FLIGHT_GAP);
     const u = (sinceStart - period * FLIGHT_GAP) / FLIGHT_SECONDS;
     const airborne = canFly && period >= 0 && u < 1;
-    let count = 0;
+    let count = 0, flyingCount = 0;
+    pose.scale.setScalar(1);
+    uniforms.uFlap.value = time;
     for (let i = 0; i < perches.length; i++) {
       const commuting = canFly && sourceIndex === i && period >= 0;
       const from = commuting && neighbor && period % 2 !== 0 ? neighbor : perches[i];
@@ -244,8 +257,7 @@ export function createGullLayer(ctx: SceneContext): Layer {
         pose.position.set(x, y, z);
         pose.rotation.set(-0.28 * Math.cos(Math.PI * u), Math.atan2(to.x - from.x, to.z - from.z), 0, 'YXZ');
         pose.updateMatrix();
-        flying.setMatrixAt(0, pose.matrix);
-        uniforms.uFlap.value = Math.sin(u * Math.PI * 13) * (0.34 + 0.6 * Math.abs(2 * u - 1));
+        flying.setMatrixAt(flyingCount++, pose.matrix);
         poses[i] = { x, y, z, kind: 'air', mode: 'flying', ground: 0 };
       } else {
         const p = commuting && to ? to : from;
@@ -257,7 +269,22 @@ export function createGullLayer(ctx: SceneContext): Layer {
         poses[i] = { ...p, mode: 'perched', ground: p.y };
       }
     }
-    flying.visible = airborne;
+    if (!ctx.motion.reduced) {
+      for (const [i, route] of circuits.entries()) {
+        const t = time * route.speed + route.phase, c = Math.cos(t), s = Math.sin(t);
+        const x = route.x + route.rx * c, z = route.z + route.rz * s;
+        const y = route.y + 1.6 * Math.sin(2 * t);
+        pose.position.set(x, y, z);
+        pose.rotation.set(-0.08 * Math.cos(2 * t), Math.atan2(-route.rx * s * route.speed, route.rz * c * route.speed),
+          Math.sign(route.speed) * (0.12 + 0.28 * c * c), 'YXZ');
+        pose.scale.setScalar(route.scale);
+        pose.updateMatrix();
+        flying.setMatrixAt(flyingCount++, pose.matrix);
+        poses[perches.length + i] = { x, y, z, kind: i === 0 ? 'beach' : 'bay', mode: 'flying', ground: 0 };
+      }
+    }
+    flying.count = flyingCount;
+    flying.visible = flyingCount > 0;
     sitting.count = count;
     flying.instanceMatrix.needsUpdate = sitting.instanceMatrix.needsUpdate = true;
   }
@@ -330,7 +357,7 @@ const cloudFragment = /* glsl */ `
 // Cloud tracks: x at time 0, y, z, scale. Placed by eye against the start view: above and beside the
 // town, in front of the far hills, never over the church or the centre of the town.
 const CLOUDS: Array<[number, number, number, number]> = [
-  [-300, 150, -60, 0.9], [-175, 125, -60, 0.8], [-45, 160, -60, 0.7], [85, 135, -60, 0.9], [215, 150, -60, 0.8], [335, 125, -60, 0.7],
+  [-300, 136, -60, 0.9], [-175, 111, -60, 0.8], [-45, 146, -60, 0.7], [85, 121, -60, 0.9], [215, 136, -60, 0.8], [335, 111, -60, 0.7],
 ];
 // The phone frame is taller and the camera farther: the same sky sits higher.
 const SMALL_LIFT = 60;

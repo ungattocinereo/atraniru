@@ -111,12 +111,13 @@ export async function loadLight(
   const requests = new AbortController();
   const combined = AbortSignal.any([signal, requests.signal]);
   const suffix = small ? '.m' : '';
-  const names = [`light-${theme}-near`, `light-${theme}-far`];
-  const avif = names.some(name => manifest.files[`${name}${suffix}.avif`]) && await supportsAvif();
+  const compactFar = `light-${theme}-far.m`;
+  const farName = manifest.files[`${compactFar}.webp`] ? compactFar : `light-${theme}-far`;
+  const names = [`light-${theme}-near${suffix}`, farName];
+  const avif = names.some(name => manifest.files[`${name}.avif`]) && await supportsAvif();
   combined.throwIfAborted();
   const textures: THREE.Texture[] = [];
-  const get = async (name: string) => {
-    const base = `${name}${suffix}`;
+  const get = async (base: string) => {
     let texture: THREE.Texture | undefined;
     if (avif && manifest.files[`${base}.avif`]) {
       try {
@@ -137,8 +138,13 @@ export async function loadLight(
     const wantFlood = theme === 'night' && !!manifest.files['light-flood-near.webp'];
     const [near, far, flood] = await Promise.all([
       get(names[0]), get(names[1]),
-      wantFlood ? get('light-flood-near') : undefined,
+      wantFlood ? get(`light-flood-near${suffix}`) : undefined,
     ]);
+    // The terrain samples level zero at mesh vertices. Extra mip levels and anisotropy
+    // would consume texture memory without contributing to a rendered pixel.
+    far.generateMipmaps = false;
+    far.minFilter = THREE.LinearFilter;
+    far.anisotropy = 1;
     return { near, far, flood };
   } catch (error) {
     requests.abort();

@@ -29,8 +29,20 @@ export function mountCookieBite(banner: HTMLElement) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let activeChoice: Choice | null = null;
   let generation = 0;
+  const panorama = main?.querySelector<HTMLElement>('[data-paper-scene="home"]');
+  let detachAt = 0;
+  const positionBanner = () => {
+    banner.toggleAttribute('data-at-panorama', !!panorama && window.scrollY < detachAt);
+  };
   const reserveSpace = () => {
-    if (activeChoice === null && !banner.hidden) main?.style.setProperty('--cookie-bite-offset', `${banner.offsetHeight + 12}px`);
+    if (activeChoice !== null || banner.hidden) return;
+    const height = banner.offsetHeight;
+    main?.style.setProperty('--cookie-bite-offset', `${height + 12}px`);
+    if (panorama) {
+      // Return to the viewport corner once the whole notice fits below the scene.
+      detachAt = panorama.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + height + 32;
+      positionBanner();
+    }
   };
   const resize = new ResizeObserver(reserveSpace);
 
@@ -40,6 +52,8 @@ export function mountCookieBite(banner: HTMLElement) {
     }
     banner.hidden = true;
     resize.disconnect();
+    window.removeEventListener('scroll', positionBanner);
+    window.removeEventListener('resize', reserveSpace);
     main?.style.removeProperty('--cookie-bite-offset');
   }
 
@@ -67,6 +81,11 @@ export function mountCookieBite(banner: HTMLElement) {
     banner.hidden = false;
     reserveSpace();
     resize.observe(banner);
+    if (panorama) {
+      resize.observe(panorama);
+      window.addEventListener('scroll', positionBanner, { passive: true });
+      window.addEventListener('resize', reserveSpace);
+    }
   }
 
   settleFromStorage();

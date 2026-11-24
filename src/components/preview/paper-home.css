@@ -70,6 +70,8 @@
 .paper-home .host-photo img { aspect-ratio: 4/5; object-position: 50% 30%; }
 .paper-home .host-copy { padding: var(--chapter) clamp(1.2rem,4.7vw,5.2rem); display: flex; flex-direction: column; justify-content: center; }
 .paper-home .host-copy h2 { margin: 0 0 1.3rem; }
+:root:not([data-theme="dark"]) .host-greeting-night,
+:root[data-theme="dark"] .host-greeting-day { display: none; }
 .paper-home .host-intro { font: 310 clamp(1.4rem,2.15vw,2.45rem)/1.24 Onest, Arial, sans-serif; letter-spacing: -.035em; max-width: 25ch; }
 .paper-home .host-copy .body-copy { max-width: 47ch; margin-top: 1rem; }
 .paper-home .host-facts { display: flex; flex-wrap: wrap; margin: clamp(1.35rem,2.8vw,2.8rem) 0 .8rem; gap: .75rem 1.2rem; }

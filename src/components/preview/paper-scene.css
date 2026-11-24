@@ -83,17 +83,9 @@ main:has(> [data-paper-scene="home"] .paper-directions[open]) { --panorama-steer
 .paper-scene[data-paper-scene="about"] .paper-scene-edge { justify-content: flex-end; padding-bottom: clamp(10px, 1.8vw, 26px); }
 .paper-scene-caption {
   position: relative;
-  isolation: isolate;
   width: max-content;
   max-width: 100%;
   margin-inline-end: auto;
-}
-[data-theme="dark"] .paper-scene-caption::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -40% -24% -65% calc(-2 * var(--panorama-edge));
-  background: radial-gradient(ellipse farthest-side at 35% 60%, rgb(0 0 0 / 70%) 28%, rgb(0 0 0 / 52%) 68%, transparent);
 }
 .paper-scene-caption h1 {
   margin: 0 0 0 -.04em;

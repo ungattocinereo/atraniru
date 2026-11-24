@@ -54,7 +54,7 @@ test('Ghost logging never prints upstream request details and fails a strict rel
 test('artifact guard understands compressed HTML and catches missing anchors, files and secrets', () => {
   const dir = mkdtempSync(join(tmpdir(), 'atrani-artifact-test-'));
   const put = (name, content) => { const path = join(dir, name); mkdirSync(join(path, '..'), { recursive: true }); writeFileSync(path, content); };
-  const html = '<html><head><meta name=description content="A useful page"><link rel=canonical href=https://atrani.ru/></head><body><h1>Page</h1><div id=details></div><a href=/#details>Details</a></body></html>';
+  const html = '<html><head><meta name=description content="Routes > timetables"><link rel=canonical href=https://atrani.ru/></head><body><h1>Page</h1><div id=details></div><a href=/#details>Details</a></body></html>';
   try {
     for (const name of ['index.html', 'apartments/index.html', 'contacts/index.html', 'experience/index.html', 'transport/index.html', 'tours-moto/index.html', 'blog/index.html', '404.html']) put(name, html);
     for (const name of ['robots.txt', 'llms.txt', 'sitemap-index.xml', 'sitemap-0.xml', 'data/availability.json']) put(name, '{}');

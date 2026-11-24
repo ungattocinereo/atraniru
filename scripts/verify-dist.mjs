@@ -45,16 +45,16 @@ export function verifyDist(directory, { env = {}, requireBlog = true } = {}) {
       issues.push(`Embedded credential in artifact: ${label}`);
     }
     if (!path.endsWith('.html')) continue;
-    const metas = [...source.matchAll(/<meta\b[^>]*>/gi)].map((match) => attrs(match[0]));
+    const metas = [...source.matchAll(/<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)].map((match) => attrs(match[0]));
     if (metas.some((meta) => meta['http-equiv']?.toLowerCase() === 'refresh')) continue;
     if ((source.match(/<h1\b/gi) || []).length !== 1) issues.push(`Expected one main heading: ${label}`);
     if (!metas.some((meta) => meta.name === 'description' && meta.content?.trim())) issues.push(`Missing description: ${label}`);
     if (metas.some((meta) => meta.property === 'og:type' && meta.content === 'article')) articles++;
-    const canonical = [...source.matchAll(/<link\b[^>]*>/gi)].map((match) => attrs(match[0]))
+    const canonical = [...source.matchAll(/<link\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)].map((match) => attrs(match[0]))
       .find((link) => link.rel === 'canonical')?.href;
     if (!canonical?.startsWith('https://atrani.ru/')) issues.push(`Invalid canonical URL: ${label}`);
     if (/(?:https?:)?\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?/i.test(source)) issues.push(`Local URL in public HTML: ${label}`);
-    for (const match of source.matchAll(/<(?:a|img|script|link|source|video)\b[^>]*>/gi)) {
+    for (const match of source.matchAll(/<(?:a|img|script|link|source|video)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)) {
       const attributes = attrs(match[0]);
       for (const attribute of ['href', 'src', 'poster']) {
         const value = attributes[attribute];

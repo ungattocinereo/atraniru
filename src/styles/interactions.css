@@ -83,6 +83,3 @@ body.coastal-site #main .contact-info-card a:hover { color: var(--accent-text); 
 @media (prefers-reduced-motion: reduce) {
   body.coastal-site #main :is(.pop-button, .btn-primary, .btn-white, .button-dark, .button-light, .newsletter-submit, .newsletter-btn, .telegram-cta) { transition: none; }
 }
-/* A failed calendar feed must not show an all-free calendar or its legend. */
-.calendar-legend.is-unavailable { display: none; }
-.calendar-unavailable { font-size: 15px; line-height: 1.6; color: var(--muted); }

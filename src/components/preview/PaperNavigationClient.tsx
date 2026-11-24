@@ -1,16 +1,8 @@
 /** @jsxImportSource react */
 import * as React from 'react';
-import { preload } from 'react-dom';
-import { NavigationMenu } from '@animate-ui/react/primitives/base-ui/navigation-menu';
+import { NavigationMenu } from '@base-ui/react/navigation-menu';
 import { getMenuSections } from './PaperNavigationData';
 import { NavLabel, PaperNavigationPanel } from './PaperNavigationPanel';
-
-const panelTransition = { type: 'tween', duration: 0.28, ease: [0.22, 0.72, 0.32, 1] } as const;
-const panelExit = { type: 'tween', duration: 0.14, ease: 'easeOut' } as const;
-
-function warmPhoto(src?: string) {
-  if (src) preload(src, { as: 'image' });
-}
 
 function PageLink(props: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
   return <NavigationMenu.Link {...props} closeOnClick />;
@@ -26,14 +18,19 @@ export function PaperMenu({ preview, path }: { preview: boolean; path: string })
       const hovered = element?.querySelector<HTMLElement>('[data-section]:hover');
       if (hovered) setOpen(hovered.dataset.section ?? null);
     }
-    element?.setAttribute('data-interactive', '');
   }, []);
   return (
-    <NavigationMenu.Root ref={nav} aria-label="Основные разделы" value={open} onValueChange={setOpen} delay={95} closeDelay={150}>
+    <NavigationMenu.Root ref={nav} aria-label="Основные разделы" value={open} delay={80} closeDelay={190}
+      onValueChange={(value, details) => {
+        if (value === null && details.reason === 'escape-key') {
+          // Move focus before WebKit blurs the focused link when the popup becomes inert.
+          nav.current?.querySelector<HTMLElement>('.paper-shortcut[data-popup-open]')?.focus({ preventScroll: true });
+        }
+        setOpen(value);
+      }}>
       <NavigationMenu.List className="paper-menu-list">
         {sections.map(section => (
-          <NavigationMenu.Item key={section.id} value={section.id} className="paper-nav-item" data-section={section.id}
-            onPointerEnter={() => warmPhoto(section.image?.src)} onFocus={() => warmPhoto(section.image?.src)}>
+          <NavigationMenu.Item key={section.id} value={section.id} className="paper-nav-item" data-section={section.id}>
             <NavigationMenu.Trigger className="paper-shortcut" aria-label={section.label} title={section.label}
               nativeButton={false} render={<a href={section.href ?? '#site-directory'} role="link"
                 aria-current={path === section.href ? 'page' : undefined} />}
@@ -45,7 +42,7 @@ export function PaperMenu({ preview, path }: { preview: boolean; path: string })
               onClick={event => { event.preventDefault(); setOpen(value => value === section.id ? null : section.id); }}>
               <span className="paper-caret" />
             </a>}
-            <NavigationMenu.Content>
+            <NavigationMenu.Content className="paper-menu-content">
               <PaperNavigationPanel section={section} link={PageLink} />
             </NavigationMenu.Content>
           </NavigationMenu.Item>
@@ -53,8 +50,8 @@ export function PaperMenu({ preview, path }: { preview: boolean; path: string })
       </NavigationMenu.List>
       <NavigationMenu.Portal>
         <NavigationMenu.Positioner className="paper-menu-positioner" side="bottom" align="center"
-          anchor={() => nav.current?.closest('header') ?? null} sideOffset={8} collisionPadding={8} positionMethod="absolute">
-          <NavigationMenu.Popup className="paper-menu-popup" transition={panelTransition} exitTransition={panelExit}>
+          anchor={() => nav.current?.closest('header') ?? null} collisionPadding={8} positionMethod="absolute">
+          <NavigationMenu.Popup className="paper-menu-popup" render={<div />}>
             <NavigationMenu.Viewport className="paper-menu-viewport" />
           </NavigationMenu.Popup>
         </NavigationMenu.Positioner>

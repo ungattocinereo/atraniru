@@ -133,4 +133,7 @@ import '../styles/guides.css';
   li::marker { color: var(--price-ink); }
   li a { color: var(--link-tone); text-decoration: underline; }
   .privacy-back { margin-top: 36px; }
+  @media (max-width: 420px) {
+    .privacy-page :global(.guide-header h1) { font-size: clamp(1.65rem, 8.5vw, 2.25rem); }
+  }
 </style>

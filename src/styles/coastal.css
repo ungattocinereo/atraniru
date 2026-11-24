@@ -238,12 +238,12 @@ body.coastal-site .button-dark:hover { background: var(--accent); }
 .home-composition .cta-actions { display: flex; gap: 14px; }
 
 /* Every internal page shares the geometry, typography and photographic hero. */
-body.coastal-site #main :is(.btn, .contact-card, .experience-card, .apt-card, .detail-card, .info-box, .package-card, .pricing-card, .story-card, .blog-card, .form-panel, .contact-form) { border-radius: 0; }
+body.coastal-site #main :is(.btn, .contact-card, .experience-card, .detail-card, .info-box, .package-card, .pricing-card, .story-card, .blog-card, .form-panel, .contact-form) { border-radius: 0; }
 body.coastal-site #main .btn { font-family: var(--font-body); font-size: 14px; font-weight: 600; letter-spacing: .01em; text-transform: none; min-height: 50px; padding: 14px 24px; border-width: 1px; }
 body.coastal-site #main .btn:hover { transform: none; }
 body.coastal-site #main .section-label { font-family: var(--font-mono); font-weight: 400; letter-spacing: .06em; }
-body.coastal-site #main .section-title { letter-spacing: -.05em; text-transform: none; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
-body.coastal-site #main :is(h2, h3) { overflow-wrap: anywhere; hyphens: auto; }
+body.coastal-site #main .section-title { letter-spacing: -.05em; text-transform: none; line-height: 1.2; overflow-wrap: normal; hyphens: none; }
+body.coastal-site #main :is(h2, h3) { overflow-wrap: normal; hyphens: none; }
 body.coastal-site #main :is(.ps-packages-grid, .ps-included-grid, .stats-grid) > * { min-width: 0; }
 body.coastal-site #main .hero { min-height: 650px; height: min(82svh, 880px); padding: 100px var(--page-gutter) 85px; align-items: flex-start; justify-content: flex-end; background: linear-gradient(90deg, rgb(0 0 0 / .62), rgb(0 0 0 / .18)), url('/images/atrani-with-3-bikes-no-plates.webp') center / cover; }
 body.coastal-site #main .hero .hero-bg-text { display: none; }
@@ -261,9 +261,6 @@ body.coastal-site #main .stats { background: var(--surface-inverse); border: 0; 
 body.coastal-site #main .stats .stat-number { font-weight: 800; letter-spacing: -.06em; }
 body.coastal-site #main .experience-card { border: 1px solid var(--line); box-shadow: none; }
 body.coastal-site #main .experience-card:hover { transform: translateY(-4px); box-shadow: none; }
-body.coastal-site #main .apt-card { border: 1px solid var(--line); box-shadow: none; }
-body.coastal-site #main .apt-card:hover { transform: none; box-shadow: none; }
-body.coastal-site #main .apt-card-image img { filter: none; }
 body.coastal-site #main :is(.tour-hero, .photos-hero, .case-hero) { margin-top: 0; }
 body.coastal-site #main .tour-hero { min-height: 72svh; padding: 90px var(--page-gutter); }
 body.coastal-site #main .tour-hero-content h1 { letter-spacing: -.055em; font-size: clamp(40px, 6vw, 88px); }
@@ -295,9 +292,7 @@ body.coastal-site #main .cs-title { letter-spacing: -.055em; }
 body.coastal-site #main .cs-hero { padding-block: 35px 65px; }
 body.coastal-site #main .manifesto-content { grid-template-columns: auto minmax(0, 1fr); }
 body.coastal-site #main .manifesto-content > * { min-width: 0; }
-body.coastal-site #main .manifesto-lead { overflow-wrap: anywhere; }
 body.coastal-site #main .privacy-hero-content { width: 100%; min-width: 0; }
-body.coastal-site #main .privacy-hero-content h1 { overflow-wrap: anywhere; }
 
 @media (min-width: 1800px) { .coastal-hero-main, .coastal-hero-bottom { width: 100%; max-width: 1650px; margin-inline: auto; } }
 @media (max-width: 1100px) {
@@ -394,7 +389,7 @@ body.coastal-site #main .privacy-hero-content h1 { overflow-wrap: anywhere; }
   .home-composition .cta .section-title { font-size: 31px; }
   .home-composition .cta-content > p { font-size: 14px; }
   body.coastal-site #main .hero { min-height: 580px; height: 80svh; padding: 65px 22px 55px; }
-  body.coastal-site #main .hero h1 { font-size: clamp(33px, 7.3vw, 58px); overflow-wrap: break-word; }
+  body.coastal-site #main .hero h1 { font-size: clamp(33px, 7.3vw, 58px); overflow-wrap: normal; }
   body.coastal-site #main .hero .hero-subtitle { font-size: 15px; }
   body.coastal-site #main .hero .hero-actions { gap: 10px; }
   body.coastal-site #main .blog-hero { min-height: 580px; height: 80svh; padding: 70px 22px 55px; }
@@ -408,10 +403,10 @@ body.coastal-site #main .privacy-hero-content h1 { overflow-wrap: anywhere; }
   body.coastal-site #main .tour-hero-content h1 { font-size: 35px; }
   body.coastal-site:not([data-section='home']) #main .section-title { font-size: clamp(26px, 6.5vw, 36px); }
   body.coastal-site #main .story-content blockquote { padding: 28px 22px; }
-  body.coastal-site #main .story-content blockquote p { font-family: var(--font-body); font-size: 22px; overflow-wrap: break-word; }
+  body.coastal-site #main .story-content blockquote p { font-family: var(--font-body); font-size: 22px; overflow-wrap: normal; }
   body.coastal-site #main .story-content blockquote::after { right: 10px; }
   body.coastal-site #main .manifesto-content { grid-template-columns: minmax(0, 1fr); }
-  body.coastal-site #main .manifesto-lead { font-family: var(--font-body); font-size: 26px; line-height: 1.4; }
+  body.coastal-site #main .manifesto-lead { font-family: var(--font-body); font-size: clamp(20px, 6vw, 26px); line-height: 1.4; }
   body.coastal-site #main .privacy-hero-content h1 { font-size: clamp(18px, 5.6vw, 26px); line-height: 1.35; letter-spacing: -.04em; }
   body.coastal-site #main :is(.ps-packages-grid, .ps-included-grid) { grid-template-columns: minmax(0, 1fr); }
   body.coastal-site #main .ps-package-price { flex-wrap: wrap; }

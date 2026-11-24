@@ -106,7 +106,6 @@
     font-weight: 690;
     line-height: 1.17;
     letter-spacing: -.03em;
-    overflow-wrap: anywhere;
     text-wrap: pretty;
 }
 
@@ -284,7 +283,6 @@
     font-size: clamp(2.05rem, 5.2vw, 5.9rem);
     letter-spacing: -.055em;
     text-wrap: pretty;
-    overflow-wrap: anywhere;
 }
 
 .entry-meta {
@@ -336,8 +334,9 @@
     padding-block: clamp(36px, 7vw, 90px) clamp(20px, 4vw, 45px);
     font-size: clamp(1rem, 1.5vw, 1.17rem);
     line-height: 1.75;
-    overflow-wrap: anywhere;
 }
+
+.article-content :is(a, code) { overflow-wrap: anywhere; }
 
 .article-content :is(p, ul, ol) {
     margin-bottom: 1.3em;

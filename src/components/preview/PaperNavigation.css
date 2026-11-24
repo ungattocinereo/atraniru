@@ -10,16 +10,16 @@
   max-width: calc(100% - 16px);
   padding: 4px;
   color: var(--charcoal);
-  background: var(--white);
-  border: 1px solid rgb(0 0 0 / 12%);
-  border-radius: 12px;
-  box-shadow: var(--glass-shadow);
+  background: rgb(255 255 255 / 86%);
+  border: 1px solid rgb(0 0 0 / 13%);
+  border-radius: 999px;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 9%), inset 0 0 0 1px rgb(255 255 255 / 65%);
+  backdrop-filter: blur(16px);
 }
 .coastal-site .paper-header {
   position: sticky; top: 12px; left: auto; transform: none;
   margin: 12px auto; z-index: 45;
 }
-.paper-header .paper-shortcut[aria-current="page"] { color: var(--coast-deep-blue); }
 .paper-wordmark, .paper-header .paper-shortcut, .paper-header .paper-disclosure {
   display: inline-flex;
   align-items: center;
@@ -29,7 +29,7 @@
   min-height: 44px;
   padding: 0 11px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 999px;
   background: transparent;
   color: inherit;
   font: 550 14px/1.2 'Onest', sans-serif;
@@ -37,9 +37,10 @@
   white-space: nowrap;
   list-style: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.paper-header .paper-wordmark { color: var(--on-blue); background: var(--coast-blue); font-size: 14px; font-weight: 650; letter-spacing: .025em; }
-.paper-header .paper-wordmark:hover { background: var(--coast-deep-blue); }
+.paper-header .paper-wordmark { color: var(--coast-deep-blue); font-size: 14px; font-weight: 650; letter-spacing: .025em; }
+.paper-header .paper-wordmark:hover { background: rgb(0 0 0 / 4%); }
 .paper-wordmark-arches {
   width: 30px;
   height: 21px;
@@ -52,42 +53,58 @@
 .paper-nav-item { display: flex; align-items: center; pointer-events: auto; }
 .paper-shortcut img, .paper-menu-routes img { flex: none; }
 .paper-menu-routes img { filter: var(--icon-filter); }
-.paper-header :is(.paper-shortcut, .paper-disclosure):is(:hover, [data-popup-open], [aria-expanded="true"]) { background: var(--header-hover); }
+.paper-header :is(.paper-shortcut, .paper-disclosure):hover {
+  background: rgb(0 0 0 / 4%);
+}
+.paper-header :is(.paper-shortcut, .paper-disclosure):is([data-popup-open], [aria-expanded="true"], [aria-current="page"]) {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 16%);
+}
 .paper-header :is(a, button, summary):focus-visible, .paper-menu-sheet a:focus-visible {
   outline: 2px solid var(--link-tone);
   outline-offset: -2px;
 }
 .paper-header :is(a, button):focus-visible { outline-color: var(--coast-deep-blue); }
-.paper-header .paper-wordmark:focus-visible { outline-color: white; }
-.paper-header .paper-disclosure { width: 26px; padding: 0; }
+.paper-header .paper-disclosure { width: 36px; padding: 0; }
 .paper-header .paper-touch-disclosure { display: none; }
 .paper-caret { width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
 [aria-expanded="true"] > .paper-caret { transform: translateY(2px) rotate(225deg); }
 
-.paper-menu-positioner { z-index: 60; width: var(--positioner-width); height: var(--positioner-height); }
+/* Put the visual gap inside the pointer target so slow diagonal travel stays in the menu. */
+.paper-menu-positioner {
+  z-index: 60;
+  width: min(680px, calc(100vw - 24px));
+  padding-top: 8px;
+}
 .paper-menu-popup {
+  position: relative;
+  width: 100%;
+  height: min(332px, calc(100svh - 100px));
+  overflow: hidden;
   color: var(--text-main);
   background: var(--page-panel);
   border: 1px solid var(--rule);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
-  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 11%);
+  transition: opacity 110ms ease-out;
 }
-.paper-menu-popup:not(:has(.paper-menu-sheet)) { visibility: hidden; }
-.paper-menu-popup { position: relative; width: var(--popup-width); height: var(--popup-height); box-sizing: content-box; transform-origin: var(--transform-origin); }
-.paper-menu-viewport { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.paper-menu-popup[data-starting-style],
+.paper-menu-popup[data-ending-style] { opacity: 0; }
+.paper-menu-viewport { position: relative; width: 100%; height: 100%; }
+.paper-menu-content { width: 100%; height: 100%; }
+.paper-menu-content[data-ending-style] { visibility: hidden; }
 .paper-menu-sheet {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 12px;
   padding: 12px;
-  width: min(585px, calc(100vw - 24px));
-  max-height: calc(100svh - max(16px, env(safe-area-inset-top)) - 76px);
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
   font: 400 15px/1.35 'Onest', sans-serif;
 }
-.paper-menu-sheet[data-panel="apartments"] { width: min(780px, calc(100vw - 24px)); grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.paper-menu-sheet[data-panel="apartments"] { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 .paper-panel-photo { position: relative; isolation: isolate; min-height: 230px; overflow: hidden; border-radius: var(--photo-radius); background-color: var(--page-tint); background-position: center; background-size: cover; }
 .paper-panel-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .paper-panel-photo::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 76%)); }
@@ -97,21 +114,15 @@
 .paper-menu-routes a {
   display: flex; align-items: center; gap: 10px; min-height: 44px;
   padding: 7px 10px; border-radius: 5px; color: inherit; text-decoration: none; font-size: 14px;
+  -webkit-tap-highlight-color: transparent;
 }
-.paper-menu-routes a:hover { background: var(--page-tint); color: var(--link-tone); }
+.paper-menu-routes a:hover { background: color-mix(in srgb, var(--text-main) 6%, transparent); }
 [data-panel="apartments"] .paper-menu-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-panel="more"] { width: min(480px, calc(100vw - 24px)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-panel="more"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-panel="more"] .paper-menu-group { align-self: start; }
 [data-panel="more"] .paper-menu-group + .paper-menu-group { padding-left: 12px; border-left: 1px solid var(--rule); }
 [data-panel="more"] h2 { margin: 5px 10px 8px; font: 650 18px/1.2 'Onest', sans-serif; }
-/* Keep the frame still as Animate UI exchanges the contents. Short windows can scroll each sheet. */
 @media (min-width: 900px) {
-  .paper-menu-viewport .paper-menu-sheet {
-    width: 680px;
-    height: min(332px, calc(100svh - 100px));
-    min-height: 0;
-    box-sizing: border-box;
-  }
   .paper-panel-photo { min-height: 0; }
 }
 @media (max-width: 899px) {
@@ -127,10 +138,15 @@
   .paper-header .paper-shortcut, .paper-wordmark { width: 40px; }
 }
 @media (max-width: 580px) {
+  .paper-menu-popup { height: min(390px, calc(100svh - 80px)); }
   .paper-menu-sheet, .paper-menu-sheet[data-panel="apartments"] { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; }
   .paper-panel-photo { min-height: clamp(115px, 30vw, 170px); }
   .paper-panel-photo > img { object-position: 50% 55%; }
   .paper-menu-routes a { padding-inline: 8px; }
   .paper-menu-sheet[data-panel="more"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-panel="more"] .paper-menu-group + .paper-menu-group { padding-left: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-menu-popup { transition: none; }
 }

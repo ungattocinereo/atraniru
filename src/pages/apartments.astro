@@ -3,6 +3,7 @@ import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ApartmentHero from '../components/ApartmentHero.astro';
+import AvailabilityCalendar from '../components/AvailabilityCalendar.astro';
 import { apartments } from '../data/apartments.mjs';
 
 const SITE = 'https://atrani.ru';
@@ -69,95 +70,39 @@ const apartmentsListSchema = {
   <!-- Hero Section -->
   <ApartmentHero />
 
-  <!-- Stats -->
-  <section class="stats apartment-stats">
-    <div class="stats-grid reveal">
-      <div class="stat-item">
-        <div class="stat-number">10</div>
-        <div class="stat-label">апартаментов</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">2</div>
-        <div class="stat-label">города</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">500+</div>
-        <div class="stat-label">довольных гостей</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">15+</div>
-        <div class="stat-label">лет опыта</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Apartments List -->
-  <section id="apartments-list" class="apartments-section">
-    <div class="section-header reveal">
-
-      <h2 class="section-title">Где остановиться</h2>
-    </div>
-
-    <div class="apartments-list">
-      {apartments.map((apt) => (
-        <article class="apt-card reveal" id={`apt-${apt.id}`}>
-          <div class="apt-card-image">
-            <img src={apt.image} alt={`${apt.title} — апартаменты в ${apt.id === 'villa-ravello' ? 'Равелло' : 'Атрани'} от Atrani.ru`} width="1200" height="800" loading="lazy" decoding="async" />
-
-          </div>
-          <div class="apt-card-body">
-            <div class="apt-card-info">
-              <h3 class="apt-card-title">{apt.title}</h3>
-              <p class="apt-card-desc">{apt.description}</p>
-              <div class="apt-card-meta">
-                <span class="apt-meta-item">
-                  <Icon name="users" size={16} />
-                  {apt.guests} {apt.guests === 1 ? 'гость' : apt.guests < 5 ? 'гостя' : 'гостей'}
-                </span>
-                <span class="apt-meta-item">
-                  <Icon name="bed" size={16} />
-                  {apt.beds} {apt.beds === 1 ? 'кровать' : 'кровати'}
-                </span>
-              </div>
+  <div class="stay-folio">
+    <section class="stay-facts" aria-label="Об апартаментах Atrani.ru">
+      <dl>
+        <div><dt>Апартаментов</dt><dd>{apartments.length}</dd></div>
+        <div><dt>Довольных гостей</dt><dd><small>более</small> 2&nbsp;тыс.</dd></div>
+        <div><dt>Лет опыта</dt><dd>15</dd></div>
+        <div><dt>С этого года мы на побережье</dt><dd>2006</dd></div>
+      </dl>
+    </section>
+    <section id="apartments-list" class="stay-list" aria-labelledby="stay-heading">
+      <h2 id="stay-heading">Где <span>остановиться</span></h2>
+      {apartments.map(apt => (
+        <article class="stay-entry" id={`apt-${apt.id}`} aria-labelledby={`name-${apt.id}`}>
+          <div class="stay-photo"><img src={apt.image} alt={apt.title} width="1200" height="800" loading="lazy" decoding="async" /></div>
+          <div class="stay-copy">
+            <h3 id={`name-${apt.id}`}>{apt.title}</h3>
+            <p>{apt.description}</p>
+            <div class="stay-meta">
+              <span><Icon name="users" size={17}/>{apt.guests} {apt.guests === 1 ? 'гость' : apt.guests < 5 ? 'гостя' : 'гостей'}</span>
+              <span><Icon name="bed" size={17}/>{apt.beds} {apt.beds === 1 ? 'кровать' : 'кровати'}</span>
             </div>
-            {apt.inquiryOnly ? (
-              <div class="apt-calendar-wrapper apt-inquiry">
-                <div class="apt-calendar-header">
-                  <p class="calendar-label">Бронирование</p>
-                </div>
-                <p class="apt-inquiry-headline">Даты по запросу</p>
-                <p class="apt-inquiry-sub">Эта комната бронируется напрямую: уточним свободные даты и условия в переписке.</p>
-                <a href="/contacts" class="apt-inquiry-cta btn btn-primary">
-                  Уточнить даты
-                  <Icon name="arrow-right" size={14} />
-                </a>
-              </div>
-            ) : (
-              <div class="apt-calendar-wrapper">
-                <div class="apt-calendar-header">
-                  <p class="calendar-label">Календарь занятости</p>
-                </div>
-                <div class="apt-calendar" data-apartment-id={apt.id}>
-                  <div class="calendar-loading">Загрузка...</div>
-                </div>
-                <div class="calendar-legend">
-                  <span class="legend-item legend-available">
-                    <span class="legend-dot"></span> Свободно
-                  </span>
-                  <span class="legend-item legend-booked">
-                    <span class="legend-dot"></span> Занято
-                  </span>
-                  <span class="legend-item legend-today">
-                    <span class="legend-dot"></span> Сегодня
-                  </span>
-                </div>
-              </div>
-            )}
+          </div>
+          <div class:list={['stay-dates', { 'by-inquiry': apt.inquiryOnly }]}>
+            {apt.inquiryOnly ? <>
+              <h4>Даты по запросу</h4>
+              <p>Уточним свободные даты и условия в переписке.</p>
+              <a href="/contacts">Уточнить даты <Icon name="arrow-right" size={16}/></a>
+            </> : <AvailabilityCalendar id={apt.id} title={apt.title}/>}
           </div>
         </article>
       ))}
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- CTA -->
   <section class="cta">
@@ -174,577 +119,52 @@ const apartmentsListSchema = {
 </Layout>
 
 <style>
-  /* Apartments Page Styles */
-
-  /* Apartments Section */
-  .apartments-section {
-    padding: 120px 40px;
-    margin: 0 auto;
+  .stay-folio {
+    --stay-inset: clamp(1rem, 2vw, 2.15rem);
+    max-width: 1440px;
+    width: calc(100% - 2 * var(--page-gutter));
+    margin: 0 auto clamp(3rem,6vw,7rem);
+    border-inline: 1px solid var(--rule);
+    color: var(--text-main);
   }
-
-  .apartments-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  /* Apartment Card */
-  .apt-card {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    background: var(--surface-raised);
-    overflow: hidden;
-    border: 1px solid var(--rule);
-  }
-
-  .apt-card:nth-child(even) {
-    direction: rtl;
-  }
-
-  .apt-card:nth-child(even) > * {
-    direction: ltr;
-  }
-
-
-  /* Card Image */
-  .apt-card-image {
-    position: relative;
-    overflow: hidden;
-    min-height: 100%;
-  }
-
-  .apt-card-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-
-  }
-
-
-
-  /* Card Body */
-  .apt-card-body {
-    padding: 48px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 32px;
-  }
-
-  .apt-card-title {
-    font-family: var(--font-body);
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    color: var(--color-navy);
-    margin-bottom: 16px;
-  }
-
-  .apt-card-desc {
-    font-size: 16px;
-    line-height: 1.6;
-    color: var(--color-gray-dark);
-    margin-bottom: 16px;
-  }
-
-  .apt-card-meta {
-    display: flex;
-    gap: 24px;
-  }
-
-  .apt-meta-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--color-gray);
-  }
-
-  .apt-meta-item svg {
-    width: 16px;
-    height: 16px;
-    color: var(--color-orange);
-  }
-
-  /* Calendar Wrapper - compact */
-  .apt-calendar-wrapper {
-    background: var(--color-bg-light);
-    padding: 16px;
-    border-left: 3px solid var(--color-orange);
-  }
-
-  .apt-calendar-header {
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .calendar-label {
-    font-family: var(--font-body);
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--color-orange);
-  }
-
-  .apt-calendar {
-    min-height: 80px;
-  }
-
-  .calendar-loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 80px;
-    font-size: 14px;
-    color: var(--color-gray);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-
-  .calendar-legend {
-    display: flex;
-    gap: 12px;
-    margin-top: 10px;
-    flex-wrap: wrap;
-  }
-
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--color-gray-dark);
-  }
-
-  .legend-dot {
-    width: 8px;
-    height: 8px;
-    display: block;
-  }
-
-  .legend-available .legend-dot {
-    background: var(--surface-raised);
-    border: 1px solid var(--color-gray-light);
-  }
-
-  .legend-booked .legend-dot {
-    background: var(--surface-inverse-soft);
-  }
-
-  .legend-today .legend-dot {
-    background: var(--color-orange);
-  }
-
-  /* Inquiry-only block (rooms without a connected calendar) */
-  .apt-inquiry {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-height: 180px;
-    justify-content: center;
-  }
-
-  .apt-inquiry-headline {
-    font-family: var(--font-body);
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: var(--color-navy);
-    line-height: 1.15;
-  }
-
-  .apt-inquiry-sub {
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--color-gray-dark);
-    max-width: 38ch;
-  }
-
-  .apt-inquiry-cta {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    background: var(--surface-inverse);
-    color: white;
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    text-decoration: none;
-    transition: background 0.2s var(--ease-out), transform 0.2s var(--ease-out);
-  }
-
-  .apt-inquiry-cta:hover {
-    background: var(--color-orange);
-    transform: translateX(2px);
-  }
-
-  .apt-inquiry-cta svg {
-    transition: transform 0.2s var(--ease-out);
-  }
-
-  .apt-inquiry-cta:hover svg {
-    transform: translateX(3px);
-  }
-
-  /* Responsive */
-  @media (max-width: 1024px) {
-    .apt-card {
-      grid-template-columns: 1fr;
-    }
-
-    .apt-card:nth-child(even) {
-      direction: ltr;
-    }
-
-    .apt-card-image {
-      aspect-ratio: 16/9;
-      min-height: 0;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .apartments-section {
-      padding: 80px 20px;
-    }
-
-    .apt-card-body {
-      padding: 24px;
-    }
-
-    .apt-card-title {
-      font-size: 22px;
-    }
-
-    .apt-card-meta {
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .apt-calendar-wrapper {
-      padding: 12px;
-    }
-
-  }
-
-  .apartments-section { padding: clamp(34px, 6vw, 90px) var(--page-gutter); }
-  .apartments-section .section-header { max-width: 1440px; margin: 0 auto 24px; }
-  .apartments-list { max-width: 1440px; }
-  .apt-card-image, .apt-card-image img { border-radius: var(--photo-radius); }
-  .apt-calendar-wrapper { background: var(--page-bg); border: 1px solid var(--rule); border-radius: var(--photo-radius); }
-  .calendar-label, .apt-meta-item svg { color: var(--text-muted); }
+  .stay-facts dl { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0; border-block: 1px solid var(--rule); }
+  .stay-facts dl > div { display: flex; flex-direction: column-reverse; justify-content: end; align-items: start; padding: clamp(1.3rem,3.5vw,3.5rem) var(--stay-inset); }
+  .stay-facts dl > div + div { border-inline-start: 1px solid var(--rule); }
+  .stay-facts dd { margin: 0; font-size: clamp(2.25rem,5vw,5.25rem); font-weight: 660; line-height: 1; letter-spacing: -.065em; white-space: nowrap; }
+  .stay-facts dl > div:nth-child(2) dd { color: var(--price-ink); }
+  .stay-facts small { font-size: .33em; font-weight: 530; letter-spacing: -.02em; }
+  .stay-facts dt { color: var(--text-muted); line-height: 1.3; font-size: clamp(.85rem,1.2vw,1.1rem); margin-top: .75rem; }
+  .stay-list > h2 { font-weight: 720; font-size: clamp(2rem,4.4vw,5rem); line-height: 1.08; letter-spacing: -.055em; padding: clamp(2rem,5vw,5rem) var(--stay-inset) clamp(1.25rem,3vw,3rem); margin: 0; }
+  .stay-list > h2 span { font-weight: 270; }
+  .stay-entry { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.82fr) minmax(0,1.4fr); grid-template-areas: "photo description dates"; border-top: 1px solid var(--rule); scroll-margin-top: 6rem; }
+  .stay-entry:last-child { border-bottom: 1px solid var(--rule); }
+  .stay-photo, .stay-copy, .stay-dates { min-width: 0; padding: var(--stay-inset); }
+  .stay-photo { grid-area: photo; }
+  .stay-photo img { display: block; width: 100%; height: 100%; min-height: 0; max-height: 26rem; object-fit: cover; border-radius: var(--photo-radius); }
+  .stay-copy { grid-area: description; border-inline-start: 1px solid var(--rule); }
+  .stay-copy h3, .by-inquiry h4 { font-size: clamp(1.65rem,2.35vw,2.75rem); font-weight: 680; line-height: 1.09; letter-spacing: -.045em; margin: 0; }
+  .stay-copy p, .by-inquiry p { color: var(--text-muted); margin: .8rem 0 1rem; line-height: 1.55; max-width: 45ch; }
+  .stay-meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--text-muted); font-size: .85rem; font-weight: 550; }
+  .stay-meta span, .by-inquiry a { display: inline-flex; gap: .4rem; align-items: center; white-space: nowrap; }
+  .stay-dates { grid-area: dates; align-content: center; border-inline-start: 1px solid var(--rule); background: var(--page-panel); }
+  .by-inquiry h4 { font-size: 1.4rem; }
+  .by-inquiry a { min-height: 44px; color: var(--link-tone); font-weight: 620; }
+  .by-inquiry a:hover { text-decoration: underline; }
   .cta { background: var(--coast-deep-blue); color: var(--coast-cream); }
-  .apartment-stats .stat-label { color: var(--coast-cream); }
-  @media (min-width: 1025px) {
-    .apt-card-body { border-inline-start: 1px solid var(--rule); }
-    .apt-card:nth-child(even) .apt-card-body { border-inline-start: 0; border-inline-end: 1px solid var(--rule); }
+  @media (min-width: 721px) and (max-width: 1150px) {
+    .stay-entry { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); grid-template-areas: "photo dates" "description dates"; }
+    .stay-photo { padding-bottom: 0; }
+    .stay-photo img { height: auto; aspect-ratio: 2 / 1; }
+    .stay-copy { border-inline-start: 0; }
+  }
+  @media (max-width: 720px) {
+    .stay-facts dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .stay-facts dl > div:nth-child(odd) { border-inline-start: 0; }
+    .stay-facts dl > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .stay-entry { grid-template-columns: minmax(0,1fr); grid-template-areas: "photo" "description" "dates"; }
+    .stay-photo { padding-bottom: 0; }
+    .stay-photo img { height: auto; aspect-ratio: 3 / 2; }
+    .stay-copy, .stay-dates { border-inline-start: 0; }
+    .stay-dates { border-top: 1px solid var(--rule); }
   }
 </style>
-
-<style is:global>
-  /* ==========================================================================
-     Calendar Styles (global — these elements are generated by JavaScript)
-     ========================================================================== */
-
-  /* Two-column month layout */
-  .apt-calendar .calendar-months-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-
-  .apt-calendar .calendar-month-title {
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--color-navy);
-    margin-bottom: 8px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-
-  .apt-calendar .calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 1px;
-  }
-
-  .apt-calendar .calendar-weekday {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--color-gray);
-    text-align: center;
-    padding: 2px 0;
-  }
-
-  .apt-calendar .calendar-day {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--color-navy);
-    background: var(--surface-raised);
-    padding: 4px 0;
-    transition: background 0.15s;
-  }
-
-  .apt-calendar .calendar-day.empty {
-    background: transparent;
-  }
-
-  .apt-calendar .calendar-day.past {
-    color: var(--text-muted);
-    background: transparent;
-  }
-
-  .apt-calendar .calendar-day.today {
-    background: var(--color-orange);
-    color: var(--on-orange);
-    font-weight: 700;
-  }
-
-  .apt-calendar .calendar-day.booked {
-    background: var(--surface-inverse-soft);
-    color: var(--coast-cream);
-    text-decoration: line-through;
-    font-weight: 600;
-  }
-
-  .apt-calendar .calendar-day.available {
-    background: var(--surface-raised);
-    color: var(--color-navy);
-  }
-
-  .apt-calendar .calendar-day.available:hover {
-    background: var(--color-orange);
-    color: var(--on-orange);
-  }
-
-  /* Calendar Navigation (JS-generated) */
-  .apt-calendar .calendar-nav {
-    display: flex;
-    gap: 4px;
-  }
-
-  .apt-calendar .calendar-nav-btn {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--surface-raised);
-    border: 1px solid var(--color-navy);
-    color: var(--color-navy);
-    cursor: pointer;
-    transition: all 0.3s var(--ease-out);
-    padding: 0;
-  }
-
-  .apt-calendar .calendar-nav-btn:disabled {
-    cursor: default;
-    color: var(--text-muted);
-    border-color: var(--rule);
-  }
-
-  .apt-calendar .calendar-nav-btn:focus-visible {
-    outline: 2px solid var(--link-tone);
-    outline-offset: 2px;
-  }
-
-  .apt-calendar .calendar-nav-btn:not(:disabled):hover {
-    background: var(--surface-inverse-soft);
-    color: white;
-  }
-
-  .apt-calendar .calendar-nav-btn svg {
-    width: 12px;
-    height: 12px;
-  }
-
-  .apt-calendar .apt-calendar-header {
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-  }
-
-  @media (max-width: 768px) {
-    .apt-calendar .calendar-months-grid {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .apt-calendar .calendar-day {
-      font-size: 12px;
-      padding: 3px 0;
-    }
-  }
-</style>
-
-<script>
-  import { usableAvailability } from '../lib/availabilitySafety.mjs';
-  import caretLeft from '@phosphor-icons/core/assets/fill/caret-left-fill.svg?raw';
-  import caretRight from '@phosphor-icons/core/assets/fill/caret-right-fill.svg?raw';
-  // Availability Calendar Script
-  const MONTHS_RU = [
-    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
-  ];
-
-  const WEEKDAYS_RU = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-
-  const MONTHS_TO_SHOW = 2;
-
-  interface AvailabilityData {
-    generated: string;
-    apartments: Record<string, {
-      name: string;
-      bookedDates: string[];
-      feedsFailed: number;
-      totalFeeds: number;
-      eventsCount: number;
-    }>;
-  }
-
-  function formatDateKey(year: number, month: number, day: number): string {
-    return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  }
-
-  function renderCalendar(
-    container: HTMLElement,
-    bookedDates: Set<string>,
-    startMonthOffset: number,
-    focusDirection?: 'prev' | 'next'
-  ) {
-    const today = new Date();
-    const todayStr = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
-
-    let html = '';
-
-    // Navigation buttons
-    html += `<div class="apt-calendar-header" style="margin-bottom: 0;">`;
-    html += `<div class="calendar-nav">`;
-    html += `<button class="calendar-nav-btn" type="button" data-dir="prev" aria-label="Назад"${startMonthOffset === 0 ? " disabled" : ""}>`;
-    html += caretLeft.replace('<svg ', '<svg data-weight="fill" width="12" height="12" aria-hidden="true" focusable="false" ');
-    html += `</button>`;
-    html += `<button class="calendar-nav-btn" type="button" data-dir="next" aria-label="Вперёд">`;
-    html += caretRight.replace('<svg ', '<svg data-weight="fill" width="12" height="12" aria-hidden="true" focusable="false" ');
-    html += `</button>`;
-    html += `</div>`;
-    html += `</div>`;
-
-    html += `<div class="calendar-months-grid">`;
-    for (let i = 0; i < MONTHS_TO_SHOW; i++) {
-      const date = new Date(today.getFullYear(), today.getMonth() + startMonthOffset + i, 1);
-      const year = date.getFullYear();
-      const month = date.getMonth();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-      // Monday=0 based first day offset
-      let firstDayOfWeek = date.getDay() - 1;
-      if (firstDayOfWeek < 0) firstDayOfWeek = 6;
-
-      html += `<div class="calendar-month">`;
-      html += `<div class="calendar-month-title">${MONTHS_RU[month]} ${year}</div>`;
-      html += `<div class="calendar-grid">`;
-
-      // Weekday headers
-      for (const wd of WEEKDAYS_RU) {
-        html += `<div class="calendar-weekday">${wd}</div>`;
-      }
-
-      // Empty cells before first day
-      for (let e = 0; e < firstDayOfWeek; e++) {
-        html += `<div class="calendar-day empty"></div>`;
-      }
-
-      // Days
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = formatDateKey(year, month, d);
-        const isToday = dateStr === todayStr;
-        const isPast = new Date(Date.UTC(year, month, d)) < new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
-        const isBooked = bookedDates.has(dateStr);
-
-        let cls = 'calendar-day';
-        if (isToday) cls += ' today';
-        else if (isPast) cls += ' past';
-        else if (isBooked) cls += ' booked';
-        else cls += ' available';
-
-        html += `<div class="${cls}">${d}</div>`;
-      }
-
-      html += `</div></div>`;
-    }
-    html += `</div>`; // close calendar-months-grid
-
-    container.innerHTML = html;
-
-    // Attach navigation event listeners
-    container.querySelectorAll<HTMLButtonElement>('.calendar-nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const dir = btn.dataset.dir === 'next' ? 'next' : 'prev';
-        const newOffset = dir === 'next' ? startMonthOffset + MONTHS_TO_SHOW : startMonthOffset - MONTHS_TO_SHOW;
-        renderCalendar(container, bookedDates, newOffset, newOffset === 0 ? 'next' : dir);
-      });
-    });
-    if (focusDirection) container.querySelector<HTMLButtonElement>(`[data-dir="${focusDirection}"]`)?.focus();
-  }
-
-  // Load availability data and render calendars
-  async function initCalendars() {
-    try {
-      const response = await fetch('/data/availability.json');
-      if (!response.ok) throw new Error('Failed to load availability data');
-
-      const data: AvailabilityData = await response.json();
-
-      document.querySelectorAll<HTMLElement>('.apt-calendar').forEach(container => {
-        const aptId = container.dataset.apartmentId;
-        if (!aptId) return;
-
-        const aptData = usableAvailability(data, aptId);
-        if (!aptData) {
-          container.textContent = 'Актуальные свободные даты уточним в переписке. Напишите нам — подберём варианты.';
-          container.classList.add('calendar-unavailable');
-          container.parentElement?.querySelector('.calendar-legend')?.classList.add('is-unavailable');
-          return;
-        }
-        const bookedDates = new Set<string>(aptData.bookedDates);
-
-        renderCalendar(container, bookedDates, 0);
-      });
-    } catch (err) {
-      console.error('Failed to load availability:', err);
-      document.querySelectorAll('.calendar-loading').forEach(el => {
-        el.textContent = 'Свободные даты уточним в переписке.';
-      });
-      document.querySelectorAll('.calendar-legend').forEach(el => el.classList.add('is-unavailable'));
-    }
-  }
-
-  // Run when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCalendars);
-  } else {
-    initCalendars();
-  }
-</script>

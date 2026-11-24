@@ -13,9 +13,8 @@
   padding-block: var(--guide-spacing);
 }
 
-.paper-guide p,
-.paper-guide li {
-  overflow-wrap: anywhere;
+.paper-guide a {
+  overflow-wrap: break-word;
 }
 
 .paper-guide .guide-link {

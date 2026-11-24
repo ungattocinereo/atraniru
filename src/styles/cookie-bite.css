@@ -198,3 +198,15 @@ main:has(.cookie-bite:not([hidden])) .section-hero--home .section-hero__meta {
     inset-inline-end: min(130px, 24vw);
   }
 }
+
+@media (orientation: landscape) and (max-height: 440px) and (max-width: 520px) {
+  .cookie-bite-intro { display: block; position: relative; }
+  .cookie-bite-plate { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
+  .cookie-bite h2 {
+    display: grid;
+    align-items: center;
+    min-height: 32px;
+    padding-inline-start: 40px;
+  }
+  .cookie-bite-intro p { font-size: .8125rem; }
+}

@@ -128,12 +128,12 @@ const apartmentsListSchema = {
     color: var(--text-main);
   }
   .stay-facts dl { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0; border-block: 1px solid var(--rule); }
-  .stay-facts dl > div { display: flex; flex-direction: column-reverse; justify-content: end; align-items: start; padding: clamp(1.3rem,3.5vw,3.5rem) var(--stay-inset); }
+  .stay-facts dl > div { display: grid; grid-template-rows: auto 1fr; align-items: start; padding: clamp(1.3rem,3.5vw,3.5rem) var(--stay-inset); }
   .stay-facts dl > div + div { border-inline-start: 1px solid var(--rule); }
-  .stay-facts dd { margin: 0; font-size: clamp(2.25rem,5vw,5.25rem); font-weight: 660; line-height: 1; letter-spacing: -.065em; white-space: nowrap; }
+  .stay-facts dd { grid-row: 1; margin: 0; font-size: clamp(2.25rem,5vw,5.25rem); font-weight: 660; line-height: 1; letter-spacing: -.065em; white-space: nowrap; }
   .stay-facts dl > div:nth-child(2) dd { color: var(--price-ink); }
   .stay-facts small { font-size: .33em; font-weight: 530; letter-spacing: -.02em; }
-  .stay-facts dt { color: var(--text-muted); line-height: 1.3; font-size: clamp(.85rem,1.2vw,1.1rem); margin-top: .75rem; }
+  .stay-facts dt { grid-row: 2; color: var(--text-muted); line-height: 1.3; font-size: clamp(.85rem,1.2vw,1.1rem); margin-top: .75rem; }
   .stay-list > h2 { font-weight: 720; font-size: clamp(2rem,4.4vw,5rem); line-height: 1.08; letter-spacing: -.055em; padding: clamp(2rem,5vw,5rem) var(--stay-inset) clamp(1.25rem,3vw,3rem); margin: 0; }
   .stay-list > h2 span { font-weight: 270; }
   .stay-entry { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.82fr) minmax(0,1.4fr); grid-template-areas: "photo description dates"; border-top: 1px solid var(--rule); scroll-margin-top: 6rem; }

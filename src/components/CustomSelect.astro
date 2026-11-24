@@ -15,7 +15,7 @@ const { id, name, label, options } = Astro.props;
   <select id={id} name={name} aria-labelledby={`${id}-label`}>
     {options.map(option => <option value={option.value}>{option.label}</option>)}
   </select>
-  <button id={`${id}-trigger`} class="select-trigger" type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls={`${id}-listbox`} aria-labelledby={`${id}-label ${id}-value`} hidden>
+  <button id={`${id}-trigger`} class="select-trigger" data-liquid="field" type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls={`${id}-listbox`} aria-labelledby={`${id}-label ${id}-value`} hidden>
     <span id={`${id}-value`} data-select-value>{options[0].label}</span>
     <Icon name="caret-down" size={16} class="select-chevron" />
   </button>

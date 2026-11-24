@@ -17,8 +17,8 @@ import CldImage from '../components/CldImage.astro';
       photo={{ src: "/images/Orel-and-reshka-Amalfi-Kolya-Serga-1.webp", alt: "Съемки Орел и Решка в Амальфи", width: 1500, height: 1000 }}
     >
       <span slot="title-tail"> решка</span>
-      <a href="#video" class="guide-link guide-link--primary">Смотреть видео</a>
-      <a href="#story" class="guide-link">Читать историю</a>
+      <a href="#video" class="guide-link guide-link--primary" data-liquid="accent">Смотреть видео</a>
+      <a href="#story" class="guide-link" data-liquid>Читать историю</a>
     </GuideHeader>
 
   <!-- Video Section -->
@@ -42,7 +42,7 @@ import CldImage from '../components/CldImage.astro';
           ></iframe>
         </div>
         <div class="video-link">
-          <a href="https://orelireshka.tv/sea/episode-31/sorrento/" target="_blank" rel="noopener" class="btn btn-primary">
+          <a href="https://orelireshka.tv/sea/episode-31/sorrento/" target="_blank" rel="noopener" class="btn btn-primary" data-liquid="accent">
             Смотреть на orelireshka.tv
             <Icon name="arrow-up-right" size={16} />
           </a>
@@ -307,8 +307,8 @@ import CldImage from '../components/CldImage.astro';
       <h2 class="section-title">Хотите побывать на побережье?</h2>
       <p>Мы поможем организовать незабываемое путешествие по Амальфитанскому побережью</p>
       <div class="guide-cta-actions">
-        <a href="/experience" class="guide-link guide-link--primary">Экскурсии</a>
-        <a href="/apartments" class="guide-link">Апартаменты</a>
+        <a href="/experience" class="guide-link guide-link--primary" data-liquid="accent">Экскурсии</a>
+        <a href="/apartments" class="guide-link" data-liquid>Апартаменты</a>
       </div>
     </div>
   </section>

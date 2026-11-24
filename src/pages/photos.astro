@@ -22,8 +22,8 @@ import CldImage from '../components/CldImage.astro';
     imageWidth={2400}
     imageHeight={1600}
   >
-    <a href="#pakety" class="btn btn-primary">Выбрать пакет</a>
-    <a href="/contacts#contact-form" class="btn btn-outline">Забронировать съёмку</a>
+    <a href="#pakety" class="btn btn-primary" data-liquid="accent">Выбрать пакет</a>
+    <a href="/contacts#contact-form" class="btn btn-outline" data-liquid>Забронировать съёмку</a>
   </AtlasIntro>
 
   <!-- Manifesto -->
@@ -51,10 +51,10 @@ import CldImage from '../components/CldImage.astro';
         <p class="showcase-sub">От тихих улочек до драматических панорам — каждый кадр рождается там, где свет ложится правильно</p>
       </div>
       <div class="showcase-dots" role="group" aria-label="Выбор локации">
-        <button class="showcase-dot" type="button" aria-pressed="true">Атрани</button>
-        <button class="showcase-dot" type="button" aria-pressed="false">Равелло</button>
-        <button class="showcase-dot" type="button" aria-pressed="false">Амальфи</button>
-        <button class="showcase-dot" type="button" aria-pressed="false">Трамонти</button>
+        <button class="showcase-dot" data-liquid type="button" aria-pressed="true">Атрани</button>
+        <button class="showcase-dot" data-liquid type="button" aria-pressed="false">Равелло</button>
+        <button class="showcase-dot" data-liquid type="button" aria-pressed="false">Амальфи</button>
+        <button class="showcase-dot" data-liquid type="button" aria-pressed="false">Трамонти</button>
       </div>
     </div>
   </section>
@@ -143,8 +143,8 @@ import CldImage from '../components/CldImage.astro';
     </div>
 
     <div class="ps-package-cta reveal">
-      <a href="/contacts#contact-form" class="btn btn-primary">Забронировать сессию</a>
-      <a href="https://wa.me/393270972329" target="_blank" rel="noopener" class="btn btn-outline">Спросить в WhatsApp</a>
+      <a href="/contacts#contact-form" class="btn btn-primary" data-liquid="accent">Забронировать сессию</a>
+      <a href="https://wa.me/393270972329" target="_blank" rel="noopener" class="btn btn-outline" data-liquid>Спросить в WhatsApp</a>
     </div>
   </section>
 
@@ -722,8 +722,8 @@ import CldImage from '../components/CldImage.astro';
       <h2 class="section-title">Напишите даты, настроение<br>и идею — остальное я возьму на себя.</h2>
       <p class="ps-cta-sub">План можно скинуть за пару минут. Говорю по-английски, по-итальянски и по-русски.</p>
       <div class="ps-cta-actions">
-        <a href="/contacts#contact-form" class="btn btn-white">Написать</a>
-        <a href="https://wa.me/393270972329" target="_blank" rel="noopener" class="btn btn-outline ps-btn-whatsapp">WhatsApp</a>
+        <a href="/contacts#contact-form" class="btn btn-white" data-liquid="on-dark">Написать</a>
+        <a href="https://wa.me/393270972329" target="_blank" rel="noopener" class="btn btn-outline ps-btn-whatsapp" data-liquid="on-dark">WhatsApp</a>
       </div>
     </div>
   </section>

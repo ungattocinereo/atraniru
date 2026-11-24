@@ -78,27 +78,27 @@ const articleHtml = normalizeArticleHeadings(rewriteGhostHtml(post.html));
       <div class="share-buttons">
         <a
           href={`https://t.me/share/url?url=${encodeURIComponent(postUrl)}&text=${encodeURIComponent(post.title)}`}
-          class="share-btn"
+          class="share-btn" data-liquid="icon"
           target="_blank"
           rel="noopener"
           aria-label="Поделиться в Telegram"
         ><Icon name="telegram-logo" /></a>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(post.title + ' ' + postUrl)}`}
-          class="share-btn"
+          class="share-btn" data-liquid="icon"
           target="_blank"
           rel="noopener"
           aria-label="Поделиться в WhatsApp"
         ><Icon name="whatsapp-logo" /></a>
         <a
           href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(postUrl)}`}
-          class="share-btn"
+          class="share-btn" data-liquid="icon"
           target="_blank"
           rel="noopener"
           aria-label="Поделиться в Facebook"
         ><Icon name="facebook-logo" /></a>
         <button
-          class="share-btn"
+          class="share-btn" data-liquid
           type="button" aria-label="Скопировать ссылку"
           data-copy-url={postUrl}
         >Ссылка</button>

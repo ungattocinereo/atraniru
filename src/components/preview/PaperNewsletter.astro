@@ -10,7 +10,7 @@ const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.
     <p class="newsletter-text">Присылаем истории с побережья и маршруты для следующей поездки.</p>
     <form class="newsletter-form" action="/hooks/subscribe-atrani-newsletter" method="post">
       <input type="email" name="email" autocomplete="email" aria-label="Электронная почта" class="newsletter-input" placeholder="Ваш email" required />
-      <button class="newsletter-btn" type="submit">Подписаться</button>
+      <button class="newsletter-btn" data-liquid="accent" type="submit">Подписаться</button>
     </form>
     <p class="newsletter-error" aria-live="polite"></p>
     </> : <p class="newsletter-text">Подписка по почте временно закрыта. Новые истории и маршруты можно читать <a href="/blog/rss/">в RSS-ленте</a>.</p>}

@@ -12,8 +12,8 @@ const slides = [
     <h1 id="apartments-title">Апартаменты <span>на побережье</span></h1>
     <p>Уютные комнаты и апартаменты в Атрани, вилла с террасой над морем в Равелло.</p>
     <div class="apartment-actions">
-      <a href="#apartments-list" class="btn btn-primary">Смотреть жильё</a>
-      <a href="/contacts" class="btn btn-outline">Связаться с нами</a>
+      <a href="#apartments-list" class="btn btn-primary" data-liquid="accent">Смотреть жильё</a>
+      <a href="/contacts" class="btn btn-outline" data-liquid>Связаться с нами</a>
     </div>
   </div>
   <div class="apartment-hero-gallery">
@@ -28,11 +28,11 @@ const slides = [
       <div class="apartment-slide-caption"><span class="apartment-slide-count" data-slide-count>01 / 03</span><div><p data-slide-caption>{slides[0].title}</p><span data-slide-location>{slides[0].location}</span></div></div>
       <div class="apartment-slider-controls" role="group" aria-label="Фотографии апартаментов" hidden>
         <div class="apartment-slide-tabs">
-          {slides.map((slide, index) => <button type="button" class="apartment-slide-tab" data-slide-to={index} aria-label={`Фото ${index + 1}: ${slide.title}`} aria-pressed={index === 0 ? 'true' : 'false'}><span></span></button>)}
+          {slides.map((slide, index) => <button type="button" class="apartment-slide-tab" data-liquid="icon" data-slide-to={index} aria-label={`Фото ${index + 1}: ${slide.title}`} aria-pressed={index === 0 ? 'true' : 'false'}><span></span></button>)}
         </div>
-        <button class="apartment-slider-arrow" type="button" data-slide-prev aria-label="Предыдущее фото"><Icon name="arrow-left" size={21} /></button>
-        <button class="apartment-slider-arrow" type="button" data-slide-next aria-label="Следующее фото"><Icon name="arrow-right" size={21} /></button>
-        <button class="apartment-slider-pause" type="button" data-slide-pause aria-label="Приостановить смену фото" aria-pressed="false"><Icon name="pause" size={17} class="slider-pause" /><Icon name="play" size={17} class="slider-play" /></button>
+        <button class="apartment-slider-arrow" data-liquid="icon" type="button" data-slide-prev aria-label="Предыдущее фото"><Icon name="arrow-left" size={21} /></button>
+        <button class="apartment-slider-arrow" data-liquid="icon" type="button" data-slide-next aria-label="Следующее фото"><Icon name="arrow-right" size={21} /></button>
+        <button class="apartment-slider-pause" data-liquid="icon" type="button" data-slide-pause aria-label="Приостановить смену фото" aria-pressed="false"><Icon name="pause" size={17} class="slider-pause" /><Icon name="play" size={17} class="slider-play" /></button>
       </div>
     </div>
   </div>

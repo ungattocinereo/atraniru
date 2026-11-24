@@ -13,8 +13,8 @@ const { id, title } = Astro.props;
       <span><i class="today"></i>Сегодня</span>
     </div>
     <div class="calendar-nav">
-      <button type="button" data-dir="prev" aria-label="Предыдущие два месяца" disabled><Icon name="arrow-left" size={16}/></button>
-      <button type="button" data-dir="next" aria-label="Следующие два месяца"><Icon name="arrow-right" size={16}/></button>
+      <button data-liquid="icon" type="button" data-dir="prev" aria-label="Предыдущие два месяца" disabled><Icon name="arrow-left" size={16}/></button>
+      <button data-liquid="icon" type="button" data-dir="next" aria-label="Следующие два месяца"><Icon name="arrow-right" size={16}/></button>
     </div>
   </div>
 </div>

@@ -1,5 +1,6 @@
 ---
 import PaperLayout from '../layouts/PaperLayout.astro';
+import CookieBite from '../components/CookieBite.astro';
 import PaperScene from '../components/preview/PaperScene.astro';
 import PaperHomeContent from '../components/preview/PaperHomeContent.astro';
 
@@ -71,4 +72,5 @@ const travelAgencySchema = {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(travelAgencySchema)} />
   <PaperScene />
   <PaperHomeContent />
+  <CookieBite />
 </PaperLayout>

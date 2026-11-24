@@ -62,8 +62,8 @@ const faqSchema = {
       photo={{ src: "/images/transport/sitasud-amalfi-bus-amalfi-1350x770.webp", alt: "Автобус SITA на побережье Амальфи", width: 1350, height: 770 }}
     >
       <span slot="title-tail"> на Амальфи</span>
-      <a href="#buses" class="guide-link guide-link--primary">Расписание</a>
-      <a href="#tickets" class="guide-link">Как купить билет</a>
+      <a href="#buses" class="guide-link guide-link--primary" data-liquid="accent">Расписание</a>
+      <a href="#tickets" class="guide-link" data-liquid>Как купить билет</a>
     </GuideHeader>
 
 
@@ -108,7 +108,7 @@ const faqSchema = {
                         Amalfi → Atrani → Minori → Maiori → Cetara → Vietri sul Mare → Salerno
                     </div>
                 </div>
-                <a href="https://amalfi.day/files/BUS-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+                <a href="https://amalfi.day/files/BUS-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
@@ -125,7 +125,7 @@ const faqSchema = {
                         Scala → Minuta → San Pietro → Sambuco → Ravello → Pontone → Ravello → Amalfi
                     </div>
                 </div>
-                <a href="https://amalfi.day/files/BUS-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+                <a href="https://amalfi.day/files/BUS-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
@@ -142,7 +142,7 @@ const faqSchema = {
                         Amalfi → Conca → Furore → Agerola → Pimonte → Gragnano → Castellammare → Napoli
                     </div>
                 </div>
-                <a href="https://amalfi.day/files/BUS-5080-AMALFI-AGEROLA-GRAGNANO-CASTELLAMMARE-NAPOLI.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+                <a href="https://amalfi.day/files/BUS-5080-AMALFI-AGEROLA-GRAGNANO-CASTELLAMMARE-NAPOLI.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
@@ -159,7 +159,7 @@ const faqSchema = {
                         Amalfi → Atrani → Minori → Maiori → Cetara → Vietri sul Mare → Cava de' Tirreni → Nocera → Napoli
                     </div>
                 </div>
-                <a href="https://amalfi.day/files/BUS-5020-AMALFI-NAPOLI.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+                <a href="https://amalfi.day/files/BUS-5020-AMALFI-NAPOLI.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
@@ -176,7 +176,7 @@ const faqSchema = {
                         Maiori → Tramonti → Corbara → San Egidio → Pagani → Nocera → Cava de' Tirreni → Salerno
                     </div>
                 </div>
-                <a href="https://amalfi.day/files/BUS-5010-MAIORI-TRAMONTI-NOCERA-INFERIORE-CAVA-SALERNO.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+                <a href="https://amalfi.day/files/BUS-5010-MAIORI-TRAMONTI-NOCERA-INFERIORE-CAVA-SALERNO.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
@@ -193,7 +193,7 @@ const faqSchema = {
                         Amalfi → Conca → Praiano → Positano → Colli San Pietro → Meta → San Agnello → Sorrento → Piano di Sorrento
                     </div>
                 </div>
-                <a href="https://amalfi.day/files/BUS-5070-AMALFI-POSITANO-SORRENTO.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+                <a href="https://amalfi.day/files/BUS-5070-AMALFI-POSITANO-SORRENTO.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
@@ -216,8 +216,8 @@ const faqSchema = {
                     </div>
                 </div>
                 <div class="shuttle-actions">
-                    <a href="https://www.amicoshuttle.com/en/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small">Купить билет онлайн</a>
-                    <a href="https://cnr.pw/amico" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">Расписание</a>
+                    <a href="https://www.amicoshuttle.com/en/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">Купить билет онлайн</a>
+                    <a href="https://cnr.pw/amico" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>Расписание</a>
                 </div>
                 <p class="shuttle-note">Дети 0-3 лет бесплатно. Багаж не разрешён.</p>
             </div>
@@ -239,14 +239,14 @@ const faqSchema = {
                     Для тех, у кого есть электронный билет, требуется активация через приложение перед поездкой.
                 </p>
                 <div class="app-links">
-                    <a href="https://apps.apple.com/it/app/unico-campania-app/id1504055273" target="_blank" rel="noopener noreferrer" class="app-link">
+                    <a href="https://apps.apple.com/it/app/unico-campania-app/id1504055273" target="_blank" rel="noopener noreferrer" class="app-link" data-liquid>
                         <Icon name="apple-logo" size={24} />
                         <span>
                             <small>Скачать для</small>
                             <strong>iPhone</strong>
                         </span>
                     </a>
-                    <a href="https://play.google.com/store/apps/details?id=net.pluservice.unicoc&gl=IT" target="_blank" rel="noopener noreferrer" class="app-link">
+                    <a href="https://play.google.com/store/apps/details?id=net.pluservice.unicoc&gl=IT" target="_blank" rel="noopener noreferrer" class="app-link" data-liquid>
                         <Icon name="google-play-logo" size={24} />
                         <span>
                             <small>Скачать для</small>
@@ -287,7 +287,7 @@ const faqSchema = {
                     <div class="ferry-route">
                         <strong>Маршрут:</strong> Salerno → Cetara → Maiori → Minori → Vietri sul Mare → Amalfi
                     </div>
-                    <a href="https://amalfi.day/files/FERRY-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small">
+                    <a href="https://amalfi.day/files/FERRY-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">
                         Скачать расписание
                     </a>
                 </div>
@@ -313,8 +313,8 @@ const faqSchema = {
                         </ul>
                     </div>
                     <div class="ferry-actions">
-                        <a href="https://positanojet.nefesy.com/b2c/b2c.php?LANG=en" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small">Забронировать</a>
-                        <a href="https://amalfi.day/files/orari-positano-jet-2025.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">Расписание</a>
+                        <a href="https://positanojet.nefesy.com/b2c/b2c.php?LANG=en" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">Забронировать</a>
+                        <a href="https://amalfi.day/files/orari-positano-jet-2025.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>Расписание</a>
                     </div>
                 </div>
             </article>
@@ -337,7 +337,7 @@ const faqSchema = {
                             <li>Налог Салерно: <strong class="fare">+1,50€</strong></li>
                         </ul>
                     </div>
-                    <a href="https://amalfi.day/files/orari-positano-jet-2025.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small">
+                    <a href="https://amalfi.day/files/orari-positano-jet-2025.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">
                         Скачать расписание
                     </a>
                 </div>
@@ -362,7 +362,7 @@ const faqSchema = {
                     Шаттлы PinTourBus курсируют из аэропорта Неаполя в Амальфи. 6 рейсов ежедневно.
                     Удобное бронирование онлайн.
                 </p>
-                <a href="https://cnr.pw/shuttle" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+                <a href="https://cnr.pw/shuttle" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Забронировать шаттл
                 </a>
             </article>
@@ -387,7 +387,7 @@ const faqSchema = {
                         <strong>~100€</strong>
                     </div>
                 </div>
-                <a href="https://radiotaxisalerno.it/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+                <a href="https://radiotaxisalerno.it/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Заказать такси
                 </a>
             </article>
@@ -419,8 +419,8 @@ const faqSchema = {
             <h2 class="section-title">Готовы исследовать побережье?</h2>
             <p>Забронируйте апартаменты и начните своё приключение на Амальфитанском побережье</p>
             <div class="guide-cta-actions">
-                <a href="/apartments" class="guide-link guide-link--primary">Апартаменты</a>
-                <a href="/contacts" class="guide-link">Связаться</a>
+                <a href="/apartments" class="guide-link guide-link--primary" data-liquid="accent">Апартаменты</a>
+                <a href="/contacts" class="guide-link" data-liquid>Связаться</a>
             </div>
         </div>
     </section>

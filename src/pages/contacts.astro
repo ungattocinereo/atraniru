@@ -50,8 +50,8 @@ const localBusinessSchema = {
         srcset: "/images/paper-preview/atrani-from-sea-780.webp 780w, /images/paper-preview/atrani-from-sea.webp 1500w" }}
     >
       <span slot="title-tail"> люди</span>
-      <a href="#contact-form" class="guide-link guide-link--primary">Написать нам</a>
-      <a href="#contact-info" class="guide-link">Способы связи</a>
+      <a href="#contact-form" class="guide-link guide-link--primary" data-liquid="accent">Написать нам</a>
+      <a href="#contact-info" class="guide-link" data-liquid>Способы связи</a>
     </GuideHeader>
 
   <!-- Intro Section -->
@@ -68,7 +68,7 @@ const localBusinessSchema = {
         <p>
           Мы можем показать вам намного больше, чем вы сможете увидеть самостоятельно. Узкие улочки, пустынные набережные, прекрасный вид на море и потрясающие закаты — всё это ждёт вас в Атрани.
         </p>
-        <a href="/experience" class="btn btn-primary">Смотреть экскурсии</a>
+        <a href="/experience" class="btn btn-primary" data-liquid="accent">Смотреть экскурсии</a>
       </div>
     </div>
   </section>
@@ -222,7 +222,7 @@ const localBusinessSchema = {
           </div>
           <input type="hidden" id="formStartedAt" name="_form_started_at" value="0">
 
-          <button type="submit" class="btn btn-primary btn-submit">
+          <button type="submit" class="btn btn-primary btn-submit" data-liquid="accent">
             <span class="btn-text">Отправить сообщение</span>
             <Icon name="paper-plane-tilt" class="btn-icon" />
           </button>
@@ -240,7 +240,7 @@ const localBusinessSchema = {
             Ваше сообщение принято и будет доставлено.<br>
             Мы свяжемся с вами в ближайшее время.
           </p>
-          <button type="button" class="btn btn-outline btn-small" id="sendAnother">
+          <button type="button" class="btn btn-outline btn-small" data-liquid id="sendAnother">
             Отправить ещё сообщение
           </button>
         </div>

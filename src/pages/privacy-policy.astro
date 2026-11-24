@@ -37,6 +37,12 @@ import '../styles/guides.css';
         </ul>
       </div>
 
+      <aside class="privacy-section" aria-labelledby="analytics-settings">
+        <h2 id="analytics-settings">Настройки аналитики</h2>
+        <p>С вашего разрешения Google Analytics собирает статистику посещений Atrani.ru. Выбор сохраняется в этом браузере.</p>
+        <p><a class="guide-link" data-liquid href="/" data-review-cookies>Изменить выбор на главной</a></p>
+      </aside>
+
       <div class="privacy-section">
         <h2>3. Цели обработки персональных данных</h2>
         <p>
@@ -90,12 +96,17 @@ import '../styles/guides.css';
       </div>
 
       <div class="privacy-back">
-        <a href="/contacts" class="guide-link">Вернуться к контактам</a>
+        <a href="/contacts" class="guide-link" data-liquid>Вернуться к контактам</a>
       </div>
     </div>
   </section>
   </article>
 </Layout>
+
+<script>
+  import { setCookiePreference } from '../lib/cookiePreferences';
+  document.querySelector('[data-review-cookies]')?.addEventListener('click', () => setCookiePreference(null));
+</script>
 
 <style>
   .privacy-page :global(.guide-header) {

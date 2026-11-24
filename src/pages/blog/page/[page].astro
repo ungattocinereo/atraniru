@@ -83,13 +83,13 @@ const archiveModified = posts
     </section>
 
     <nav class="archive-pagination" aria-label="Страницы блога">
-      <a href={previousUrl} rel="prev"><Icon name="arrow-left" /> Предыдущая</a>
+      <a href={previousUrl} rel="prev" data-liquid><Icon name="arrow-left" /> Предыдущая</a>
       {Array.from({ length: totalPages }, (_, index) => index + 1).map(page => (
         page === currentPage
           ? <span aria-current="page">{page}</span>
-          : <a href={page === 1 ? '/blog' : `/blog/page/${page}`}>{page}</a>
+          : <a href={page === 1 ? '/blog' : `/blog/page/${page}`} data-liquid>{page}</a>
       ))}
-      {nextUrl && <a href={nextUrl} rel="next">Следующая <Icon name="arrow-right" /></a>}
+      {nextUrl && <a href={nextUrl} rel="next" data-liquid>Следующая <Icon name="arrow-right" /></a>}
     </nav>
   </div>
 </Layout>

@@ -1,4 +1,5 @@
 ---
+import '../styles/liquid-buttons.css';
 import themeInit from '../scripts/theme-init.js?raw';
 
 interface Props {
@@ -50,18 +51,49 @@ const absoluteTwitterImage = twitterImage
 {(noindex || import.meta.env.MODE === 'blog-preview') && <meta name="robots" content="noindex, nofollow" />}
 
 <link rel="preload" href="/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
-{import.meta.env.PROD && <script is:inline>
-  if (location.hostname === 'atrani.ru') {
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){ window.dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-GDX9EM6E0R');
-    const tag = document.createElement('script');
-    tag.async = true;
-    tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-GDX9EM6E0R';
-    document.head.append(tag);
+<script>
+  import '../scripts/liquid-buttons';
+  import { getCookiePreference, preferenceChanged, preferenceKey } from '../lib/cookiePreferences';
+
+  if (import.meta.env.PROD && location.hostname === 'atrani.ru') {
+    const measurementId = 'G-GDX9EM6E0R';
+    const analytics = window as Window & {
+      dataLayer?: IArguments[];
+      'ga-disable-G-GDX9EM6E0R'?: boolean;
+    };
+    let started = false;
+
+    function syncAnalytics() {
+      const allowed = getCookiePreference() === 'optional';
+      analytics['ga-disable-G-GDX9EM6E0R'] = !allowed;
+      if (!allowed) {
+        for (const name of ['_ga', '_ga_GDX9EM6E0R']) {
+          if (!document.cookie.split('; ').some(pair => pair.startsWith(name + '='))) continue;
+          document.cookie = name + '=; Max-Age=0; Path=/';
+          document.cookie = name + '=; Max-Age=0; Path=/; Domain=atrani.ru';
+        }
+        return;
+      }
+      if (started) return;
+      started = true;
+      const queue = analytics.dataLayer ??= [];
+      function gtag(..._args: unknown[]) { queue.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', measurementId);
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+      document.head.append(tag);
+    }
+
+    syncAnalytics();
+    window.addEventListener(preferenceChanged, syncAnalytics);
+    window.addEventListener('pageshow', syncAnalytics);
+    window.addEventListener('storage', event => {
+      if (event.key === preferenceKey || event.key === null) syncAnalytics();
+    });
   }
-</script>}
+</script>
 
 <!-- Canonical -->
 <link rel="canonical" href={canonicalUrl} />

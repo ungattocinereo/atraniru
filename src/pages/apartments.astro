@@ -96,7 +96,7 @@ const apartmentsListSchema = {
             {apt.inquiryOnly ? <>
               <h4>Даты по запросу</h4>
               <p>Уточним свободные даты и условия в переписке.</p>
-              <a href="/contacts">Уточнить даты <Icon name="arrow-right" size={16}/></a>
+              <a href="/contacts" data-liquid>Уточнить даты <Icon name="arrow-right" size={16}/></a>
             </> : <AvailabilityCalendar id={apt.id} title={apt.title}/>}
           </div>
         </article>
@@ -111,8 +111,8 @@ const apartmentsListSchema = {
       <h2 class="section-title">Готовы к отдыху?</h2>
       <p>Напишите нам — мы поможем выбрать идеальное жильё и организуем ваш отдых от А до Я.</p>
       <div class="cta-actions">
-        <a href="/contacts" class="btn btn-white">Связаться с нами</a>
-        <a href="https://wa.me/393270972329" class="btn btn-outline" style="border-color: white; color: white;" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="/contacts" class="btn btn-white" data-liquid="on-dark">Связаться с нами</a>
+        <a href="https://wa.me/393270972329" class="btn btn-outline" data-liquid="on-dark" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
   </section>

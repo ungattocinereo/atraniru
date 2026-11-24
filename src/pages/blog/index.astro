@@ -62,7 +62,7 @@ const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
         {regularPosts.length > 0 && (
           <div class="journal-filters" role="group" aria-label="Фильтр публикаций на этой странице">
             {filterOptions.map(({ value, label, count }) => (
-              <button type="button" data-filter={value} aria-pressed={value === 'all'} aria-controls="journal-posts" disabled={count === 0}>
+              <button type="button" data-liquid data-filter={value} aria-pressed={value === 'all'} aria-controls="journal-posts" disabled={count === 0}>
                 {label}
               </button>
             ))}
@@ -78,9 +78,9 @@ const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
         <nav class="archive-pagination" aria-label="Страницы блога">
           <span aria-current="page">1</span>
           {Array.from({ length: totalPages - 1 }, (_, index) => index + 2).map(page => (
-            <a href={`/blog/page/${page}`}>{page}</a>
+            <a href={`/blog/page/${page}`} data-liquid>{page}</a>
           ))}
-          <a class="archive-pagination-next" href="/blog/page/2" rel="next">Следующая <Icon name="arrow-right" /></a>
+          <a class="archive-pagination-next" data-liquid href="/blog/page/2" rel="next">Следующая <Icon name="arrow-right" /></a>
         </nav>
       )}
     </section>

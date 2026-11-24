@@ -75,7 +75,7 @@ if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
 }
 
 if (!GHOST_ADMIN_URL || !GHOST_ADMIN_API_KEY) {
-  console.warn('[webhook] GHOST_ADMIN_URL / GHOST_ADMIN_API_KEY not set — newsletter form will return 500');
+  console.warn('[webhook] GHOST_ADMIN_URL / GHOST_ADMIN_API_KEY not set — newsletter signup is paused');
 }
 
 // ---- Public form constants, rate limit, helpers ----
@@ -249,6 +249,11 @@ async function createGhostMember(email) {
 
 async function handleNewsletterSignup(req, res) {
   setCors(res);
+  if (!GHOST_ADMIN_URL || !GHOST_ADMIN_API_KEY) {
+    res.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ error: 'Email subscription is temporarily unavailable' }));
+    return;
+  }
 
   const body = await collectBody(req);
   let payload = {};

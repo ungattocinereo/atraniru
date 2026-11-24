@@ -26,6 +26,7 @@ test('missing, failed or stale calendar feeds never imply that every day is free
 
 test('production guard rejects missing credentials and local public URLs without disclosing values', () => {
   assert.deepEqual(productionIssues(env), []);
+  assert.deepEqual(productionIssues({ ...env, GHOST_ADMIN_API_KEY: undefined }), []);
   const privateValue = 'private-value-123';
   const issues = productionIssues({ ...env, GHOST_PUBLIC_URL: 'http://localhost:40002/blog', GHOST_ADMIN_API_KEY: privateValue, WEBHOOK_SECRET: '' });
   assert.ok(issues.some((issue) => issue.includes('GHOST_PUBLIC_URL')));

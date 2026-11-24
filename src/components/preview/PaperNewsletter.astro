@@ -1,15 +1,19 @@
 ---
 import Icon from '../Icon.astro';
+
+const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.env.GHOST_ADMIN_API_KEY || process.env.GHOST_ADMIN_API_KEY);
 ---
 <section class="newsletter" data-paper-newsletter aria-label="Письма из Атрани">
   <div class="newsletter-form-wrap">
     <h2 id="news-title" class="newsletter-title">Письма <span class="light-type">из Атрани</span></h2>
+    {signupEnabled ? <>
     <p class="newsletter-text">Присылаем истории с побережья и маршруты для следующей поездки.</p>
     <form class="newsletter-form" action="/hooks/subscribe-atrani-newsletter" method="post">
       <input type="email" name="email" autocomplete="email" aria-label="Электронная почта" class="newsletter-input" placeholder="Ваш email" required />
       <button class="newsletter-btn" type="submit">Подписаться</button>
     </form>
     <p class="newsletter-error" aria-live="polite"></p>
+    </> : <p class="newsletter-text">Подписка по почте временно закрыта. Новые истории и маршруты можно читать <a href="/blog/rss/">в RSS-ленте</a>.</p>}
   </div>
   <div class="newsletter-success" role="status" tabindex="-1">
     <span class="newsletter-success-check" aria-hidden="true"><Icon name="check-circle" size={32}/></span>
@@ -19,7 +23,8 @@ import Icon from '../Icon.astro';
 </section>
 <script>
   for (const section of document.querySelectorAll('[data-paper-newsletter]')) {
-    const form = section.querySelector('form')!;
+    const form = section.querySelector('form');
+    if (!form) continue;
     const button = form.querySelector('button')!;
     const email = form.querySelector('input')!;
     const message = section.querySelector('.newsletter-error')!;

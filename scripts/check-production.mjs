@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export function productionIssues(env) {
-  const required = ['GHOST_URL', 'GHOST_PUBLIC_URL', 'CONTENT_API_KEY', 'GHOST_ADMIN_API_KEY',
+  const required = ['GHOST_URL', 'GHOST_PUBLIC_URL', 'CONTENT_API_KEY',
     'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'WEBHOOK_SECRET'];
   const issues = required.filter((name) => !env[name] || /^(your_|generate_|replace_|change_me)/i.test(env[name]))
     .map((name) => `${name}: required production value is missing`);
@@ -44,6 +44,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     process.exitCode = 1;
   } else {
     try {
+      if (!process.env.GHOST_ADMIN_API_KEY) console.log('[production] Email subscription is paused. The public site offers the RSS feed.');
       await checkGhostContent(process.env);
       console.log('[production] Environment and published Ghost content verified.');
     } catch (error) {

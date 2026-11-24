@@ -17,8 +17,8 @@
   backdrop-filter: blur(16px);
 }
 .coastal-site .paper-header {
-  position: sticky; top: 12px; left: auto; transform: none;
-  margin: 12px auto; z-index: 45;
+  position: fixed;
+  z-index: 45;
 }
 .paper-wordmark, .paper-header .paper-shortcut, .paper-header .paper-disclosure {
   display: inline-flex;

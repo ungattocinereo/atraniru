@@ -1,5 +1,6 @@
 ---
 import CldImage from './CldImage.astro';
+import SectionHero from './SectionHero.astro';
 
 interface Props {
   title: string;
@@ -9,74 +10,18 @@ interface Props {
   imageAlt: string;
   imageWidth?: number;
   imageHeight?: number;
+  position?: string;
 }
 
-const { title, accent, description, image, imageAlt, imageWidth = 2400, imageHeight = 1600 } = Astro.props;
+const { title, accent, description, image, imageAlt, imageWidth = 2400, imageHeight = 1600, position } = Astro.props;
 ---
 
-<section class="atlas-intro" aria-labelledby="atlas-title">
-  <div class="atlas-copy">
-    <h1 id="atlas-title">{title}{accent && <> <span>{accent}</span></>}</h1>
-    <p>{description}</p>
-    <div class="atlas-actions"><slot /></div>
-  </div>
-  <figure class="atlas-photo">
-    <CldImage src={image} alt={imageAlt} width={imageWidth} height={imageHeight} sizes="(max-width: 740px) 100vw, 55vw" priority />
-  </figure>
-</section>
-
-<style>
-  .atlas-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
-    align-items: stretch;
-    width: min(1440px, 100% - 2 * var(--page-gutter));
-    margin: clamp(24px, 5vw, 76px) auto clamp(16px, 3vw, 42px);
-    border-block: 1px solid var(--rule);
-  }
-
-  .atlas-copy {
-    align-self: center;
-    padding: clamp(28px, 5vw, 80px) clamp(20px, 4vw, 60px) clamp(28px, 5vw, 80px) 0;
-    color: var(--text-main);
-  }
-
-  h1 {
-    margin: 0;
-    font-family: var(--font-body);
-    font-size: clamp(36px, 5.6vw, 84px);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -.065em;
-    hyphens: none;
-    overflow-wrap: normal;
-  }
-
-  h1 span { display: block; font-weight: 300; }
-  p { color: var(--text-muted); font-size: clamp(16px, 1.55vw, 22px); max-width: 44ch; margin: 24px 0; }
-  .atlas-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
-  .atlas-photo {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    margin: 0;
-    padding: 12px 0 12px 12px;
-    border-inline-start: 1px solid var(--rule);
-  }
-
-  .atlas-photo > :global(img) {
-    width: 100%;
-    height: 100%;
-    min-height: clamp(330px, 35vw, 570px);
-    object-fit: cover;
-    border-radius: var(--photo-radius);
-  }
-
-  @media (max-width: 740px) {
-    .atlas-intro { grid-template-columns: minmax(0, 1fr); }
-    .atlas-copy { padding-inline: 0; }
-    .atlas-photo { border-inline-start: 0; border-top: 1px solid var(--rule); padding: 10px 0; }
-    .atlas-photo > :global(img) { min-height: 0; aspect-ratio: 4 / 3; }
-  }
-</style>
+<SectionHero {position} titleId="atlas-title">
+  <Fragment slot="title">{title}{accent && <> <span>{accent}</span></>}</Fragment>
+  <p slot="description">{description}</p>
+  <Fragment slot="actions"><slot /></Fragment>
+  <Fragment slot="meta"><slot name="meta"><a href="/experience">Все впечатления</a></slot></Fragment>
+  <Fragment slot="media">
+    <CldImage src={image} alt={imageAlt} width={imageWidth} height={imageHeight} sizes="100vw" priority />
+  </Fragment>
+</SectionHero>

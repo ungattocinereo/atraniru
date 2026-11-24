@@ -10,7 +10,6 @@
   .journal-grid > .journal-card, .journal-side, .journal-side > .journal-card,
   .experience-grid > .experience-card, .journal-articles > article, .paper-home :is(.trip-card, .featured-room, .host-photo),
   .paper-home .coast-spread > .paper-gallery,
-  .atlas-intro > .atlas-photo, .apartments-hero > .apartment-hero-gallery, .cs-hero > .cs-hero-image,
   .tours-grid > .tour-card, .details-grid > .detail-card,
   .ps-packages-grid > .ps-package, .ps-included-grid > .ps-included-item,
   .ps-addons-grid > .ps-addon, .ps-gallery:not(.ps-gallery-2col) > .ps-gallery-item
@@ -109,15 +108,8 @@
 }
 
 @media (width > 740px) {
-  :is(.atlas-photo, .apartment-hero-gallery, .cs-hero-image, .paper-home .coast-spread > .paper-gallery)::before {
+  .paper-home .coast-spread > .paper-gallery::before {
     content: '';
-    inset-inline-start: -4px;
-  }
-
-  :is(.atlas-photo, .apartment-hero-gallery, .cs-hero-image)::after {
-    content: '';
-    --paper-cross-start: auto;
-    inset-block-end: -4px;
     inset-inline-start: -4px;
   }
 

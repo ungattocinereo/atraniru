@@ -1,66 +1,25 @@
 ---
 import CldImage from './CldImage.astro';
+import SectionHero from './SectionHero.astro';
 
 interface Props {
   title: string;
   lead?: string;
   photo?: { src: string; alt: string; width: number; height: number; srcset?: string };
+  position?: string;
+  compactTitle?: boolean;
 }
-const { title, lead, photo } = Astro.props;
-const sizes = '(max-width: 760px) 95vw, (max-width: 1240px) 48vw, 590px';
+const { title, lead, photo, position, compactTitle } = Astro.props;
 ---
 
-<header class:list={['guide-header', { 'guide-header--photo': photo }]}>
-  <div class="guide-heading">
-    <h1>{title}<slot name="title-tail" /></h1>
-    {lead && <p>{lead}</p>}
-    {Astro.slots.has('default') && <div class="guide-actions"><slot /></div>}
-  </div>
-  {photo && (
-    <div class="guide-photo">
-      {photo.srcset
-        ? <img {...photo} sizes={sizes} decoding="async" fetchpriority="high" />
-        : <CldImage {...photo} sizes={sizes} priority />}
-    </div>
-  )}
-</header>
-
-<style>
-  .guide-header {
-    display: grid;
-    align-items: center;
-    max-width: 1240px;
-    margin-inline: auto;
-    padding: clamp(36px, 6vw, 90px) var(--page-gutter, 24px);
-    gap: clamp(24px, 4vw, 56px);
-  }
-  .guide-header--photo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .guide-heading { min-width: 0; }
-  h1 {
-    max-width: 19ch;
-    font-size: clamp(2.1rem, 1.4rem + 4.1vw, 5.25rem);
-    font-weight: 800;
-    letter-spacing: -.06em;
-    line-height: 1.03;
-    overflow-wrap: normal;
-    hyphens: none;
-    text-wrap: balance;
-  }
-  h1 :global(span) { font-weight: 300; }
-  p {
-    max-width: 40ch;
-    margin-top: 1rem;
-    color: var(--text-muted);
-    font-size: clamp(1rem, .95rem + .45vw, 1.25rem);
-    line-height: 1.55;
-  }
-  .guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 1.5rem; }
-  .guide-photo { min-width: 0; border-inline-start: 1px solid var(--rule); padding-inline-start: clamp(18px, 3vw, 38px); }
-  .guide-photo :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--photo-radius, 4px); }
-
-  @media (max-width: 760px) {
-    .guide-header--photo { grid-template-columns: minmax(0, 1fr); }
-    .guide-photo { border-inline-start: none; padding-inline-start: 0; }
-    .guide-photo :global(img) { aspect-ratio: 16 / 10; }
-  }
-</style>
+<SectionHero class="guide-header" {position} {compactTitle}>
+  <Fragment slot="title">{title}<slot name="title-tail" /></Fragment>
+  <Fragment slot="description">{lead && <p>{lead}</p>}</Fragment>
+  <Fragment slot="actions"><slot /></Fragment>
+  <Fragment slot="meta"><slot name="meta" /></Fragment>
+  <Fragment slot="media">
+    {photo && (photo.srcset
+      ? <img {...photo} sizes="100vw" loading="eager" decoding="async" fetchpriority="high" />
+      : <CldImage {...photo} sizes="100vw" priority />)}
+  </Fragment>
+</SectionHero>

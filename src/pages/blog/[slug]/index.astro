@@ -2,6 +2,7 @@
 import BlogLayout from '../../../layouts/BlogLayout.astro';
 import PaperNewsletter from '../../../components/preview/PaperNewsletter.astro';
 import GhostImage from '../../../components/GhostImage.astro';
+import SectionHero from '../../../components/SectionHero.astro';
 import BlogCard from '../../../components/BlogCard.astro';
 import Icon from '../../../components/Icon.astro';
 import { getAllPosts, getSinglePost, getRelatedPosts, formatDate, calculateReadingTime } from '../../../lib/ghostApi';
@@ -27,48 +28,49 @@ const tagSlugs = post.tags?.map(t => t.slug) || [];
 const relatedPosts = await getRelatedPosts(post.id, tagSlugs, 3);
 const postUrl = `https://atrani.ru/blog/${post.slug}`;
 const articleHtml = normalizeArticleHeadings(rewriteGhostHtml(post.html));
+const cover = rewriteGhostUrl(post.feature_image);
+const fallbackCover = '/images/index/atrani-4-index.webp';
+const excerpt = post.custom_excerpt || post.excerpt;
+const otherTags = post.tags?.filter(tag => tag.slug !== post.primary_tag?.slug) ?? [];
 ---
 
 <BlogLayout post={post}>
   <article class="journal-entry">
-    <header class="journal-shell entry-header">
-      <a class="journal-back" href="/blog"><Icon name="arrow-left" /> Бложенька</a>
-      <div class="entry-heading">
-        <h1>{post.title}</h1>
-        {(post.custom_excerpt || post.excerpt) && (
-          <p class="entry-excerpt">{post.custom_excerpt || post.excerpt}</p>
-        )}
-      </div>
-      <div class="entry-meta">
-        {post.primary_author && <span class="entry-author">{post.primary_author.name}</span>}
+    <SectionHero image={cover ? undefined : fallbackCover} compactTitle>
+      <Fragment slot="title">{post.title}</Fragment>
+      {excerpt && <p class="journal-hero-lead" slot="description">{excerpt}</p>}
+      {cover && (
+        <GhostImage
+          slot="media"
+          src={cover}
+          alt={post.feature_image_alt || post.title}
+          loading="eager"
+          fetchpriority="high"
+          sizes="100vw"
+          widths={[600, 960, 1200, 1600, 2000, 2400]}
+          data-fallback-cover={fallbackCover}
+          onerror="if(this.hasAttribute('srcset')){this.removeAttribute('srcset');return;}this.onerror=null;this.alt='';this.src=this.dataset.fallbackCover;"
+        />
+      )}
+      <a slot="actions" href="#article-content" data-liquid="on-dark">Читать статью <Icon name="arrow-down" /></a>
+      <div slot="meta" class="journal-hero-meta">
+        {post.primary_author && <span>{post.primary_author.name}</span>}
         <time datetime={post.published_at}>{formatDate(post.published_at)}</time>
         <span>{readingTime} мин чтения</span>
-        {post.primary_tag && <a href="/blog">{post.primary_tag.name}</a>}
+        {post.primary_tag && <span>{post.primary_tag.name}</span>}
+        <a class="journal-hero-back" href="/blog"><Icon name="arrow-left" /> К журналу</a>
       </div>
-      {post.feature_image && (
-        <figure class="entry-cover">
-          <GhostImage
-            src={rewriteGhostUrl(post.feature_image)}
-            alt={post.feature_image_alt || post.title}
-            loading="eager"
-            fetchpriority="high"
-            sizes="(max-width: 1400px) 92vw, 1280px"
-            widths={[600, 960, 1200, 1600, 2000, 2400]}
-          />
-          {post.feature_image_caption && <figcaption set:html={post.feature_image_caption} />}
-        </figure>
-      )}
-    </header>
+    </SectionHero>
+    {cover && post.feature_image_caption && <div class="entry-cover-caption" set:html={post.feature_image_caption} />}
 
-    <!-- Article Content -->
-    <div class="article-content" set:html={articleHtml} />
+    <div class="article-content" id="article-content" tabindex="-1">
+      {excerpt && <p class="journal-article-lead">{excerpt}</p>}
+      <div set:html={articleHtml} />
+    </div>
 
-    <!-- Tags -->
-    {post.tags && post.tags.length > 0 && (
+    {otherTags.length > 0 && (
       <div class="article-tags">
-        {post.tags.map((tag) => (
-          <a href={`/blog`} class="tag">{tag.name}</a>
-        ))}
+        {otherTags.map(tag => <span class="tag">{tag.name}</span>)}
       </div>
     )}
 

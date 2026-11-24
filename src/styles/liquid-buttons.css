@@ -33,7 +33,7 @@
   [data-liquid="accent"] { --liquid-ink: var(--link-tone); }
   [data-liquid="field"] { border-radius: var(--field-radius, 8px) !important; }
 
-  [data-liquid="on-dark"], :is(.paper-footer, .paper-lightbox) [data-liquid] {
+  [data-liquid="on-dark"], :is(.paper-footer, .paper-lightbox, .section-hero) [data-liquid] {
     --liquid-ink: var(--white);
     --liquid-active-text: var(--charcoal);
   }

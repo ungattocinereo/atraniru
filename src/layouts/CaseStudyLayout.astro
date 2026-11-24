@@ -1,5 +1,6 @@
 ---
 import Icon from '../components/Icon.astro';
+import SectionHero from '../components/SectionHero.astro';
 import Layout from './Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 
@@ -58,25 +59,15 @@ const imageGallerySchema = {
     hideVisually={true}
   />
   <article class="cs">
-    <nav class="cs-back" aria-label="Фотопортфолио">
-      <a href="/photos"><Icon name="arrow-left" /> Все фотосессии</a>
-    </nav>
-
-    <header class="cs-hero">
-      <div class="cs-hero-content">
-        <h1 class="cs-title">
-          {heroTitle}{heroAccent && (
-            <>
-              {' '}<span class="cs-accent">{heroAccent}</span>
-            </>
-          )}
-        </h1>
-        <p class="cs-location">{location}</p>
-      </div>
-      <div class="cs-hero-image">
-        <img src={heroImage} alt={galleryName} loading="eager" fetchpriority="high" decoding="async" />
-      </div>
-    </header>
+    <SectionHero image={heroImage} alt={galleryName} compactTitle>
+      <Fragment slot="title">
+        {heroTitle}{heroAccent && <> <span class="cs-accent">{heroAccent}</span></>}
+      </Fragment>
+      <p slot="description">{location}</p>
+      <nav slot="meta" class="cs-back" aria-label="Фотопортфолио">
+        <a href="/photos"><Icon name="arrow-left" /> Все фотосессии</a>
+      </nav>
+    </SectionHero>
 
     <div class="cs-body">
       <slot />
@@ -97,15 +88,9 @@ const imageGallerySchema = {
 </Layout>
 
 <style>
-  .cs-back, .cs-hero, .cs-cta { width: min(1440px, 100% - 2 * var(--page-gutter)); margin-inline: auto; }
-  .cs-back a { display: inline-flex; align-items: center; gap: 6px; color: var(--link-tone); padding-block: 10px; }
-  .cs-hero { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); border-block: 1px solid var(--rule); }
-  .cs-hero-content { align-self: center; padding: clamp(20px, 5vw, 72px) clamp(24px, 4vw, 60px) clamp(20px, 5vw, 72px) 0; }
-  .cs-title { font-size: clamp(36px, 5.6vw, 84px); font-weight: 800; line-height: 1; letter-spacing: -.065em; hyphens: none; overflow-wrap: normal; }
-  .cs-title .cs-accent { font-weight: 300; display: block; }
-  .cs-location { color: var(--text-muted); margin-top: 20px; }
-  .cs-hero-image { padding: 12px 0 12px 12px; border-inline-start: 1px solid var(--rule); min-width: 0; }
-  .cs-hero-image img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--photo-radius); display: block; }
+  .cs-cta { width: min(1440px, 100% - 2 * var(--page-gutter)); margin-inline: auto; }
+  .cs-back a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; }
+  .cs-accent { font-weight: 300; }
   .cs-body { width: min(1440px, 100% - 2 * var(--page-gutter)); margin: clamp(36px, 6vw, 96px) auto; }
   .cs-body > :global(:is(h2, p, blockquote)) { max-width: 72ch; margin-inline: auto; }
   .cs-body :global(h2) { width: min(100%, 760px); font-size: clamp(26px, 3.8vw, 45px); font-weight: 750; line-height: 1.1; margin-top: 45px; margin-bottom: 18px; }
@@ -122,9 +107,6 @@ const imageGallerySchema = {
   .cs-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px; }
   .cs-cta-meta a { color: var(--link-tone); }
   @media (max-width: 740px) {
-    .cs-hero { grid-template-columns: minmax(0, 1fr); }
-    .cs-hero-content { padding-inline: 0; }
-    .cs-hero-image { border-inline-start: 0; border-top: 1px solid var(--rule); padding: 10px 0; }
     .cs-body :global(.cs-gallery) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

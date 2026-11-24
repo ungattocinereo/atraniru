@@ -99,3 +99,102 @@ main:has(.cookie-bite:not([hidden])) [data-paper-scene="home"] .paper-dock {
     margin-block-end: 0;
   }
 }
+
+/* Keep the 3D link reachable above the notice on a first visit. */
+main:has(.cookie-bite:not([hidden])) .section-hero--home .section-hero__meta {
+  margin-block-end: var(--cookie-bite-offset, 0px);
+}
+
+/* Keep both the notice and the first-screen links usable in tight viewports. */
+@media (max-width: 400px) and (max-height: 660px), (orientation: landscape) and (max-height: 440px) {
+  .cookie-bite:not([data-cookie-folded]) {
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    inset-block-end: max(12px, env(safe-area-inset-bottom));
+    max-width: calc(100% - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)));
+  }
+  .cookie-bite-content { padding: 10px; }
+  .cookie-bite-intro { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; }
+  .cookie-bite-plate { width: 32px; }
+  .cookie-bite h2 { font-size: .9375rem; }
+  .cookie-bite-intro p { margin-block: 3px; }
+  .cookie-bite-actions { margin-block-start: 8px; gap: 6px; }
+  .cookie-bite-actions button { font-size: .875rem; }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home {
+    row-gap: 12px;
+  }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home .section-hero__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 330px);
+    gap: 6px;
+    margin-block-start: 12px;
+  }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home .section-hero__actions > a[data-liquid] {
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: .4rem !important;
+    font-size: .875rem;
+    gap: .25rem;
+  }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home .section-hero__actions svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+}
+
+@media (max-width: 400px) and (max-height: 660px) and (orientation: portrait) {
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home {
+    padding-block-end: max(12px, env(safe-area-inset-bottom));
+  }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home .section-hero__description {
+    margin-block-start: 12px;
+    font-size: .9375rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 440px) and (min-width: 460px) {
+  .cookie-bite:not([data-cookie-folded]) { width: clamp(205px, 46vw, 316px); }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home {
+    grid-template: minmax(min-content, 1fr) / minmax(0, 1fr) clamp(205px, 46vw, 316px);
+    column-gap: 12px;
+    padding-block: max(68px, calc(env(safe-area-inset-top) + 64px)) max(12px, env(safe-area-inset-bottom));
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home .section-hero__copy {
+    grid-area: 1 / 1;
+    max-width: 100%;
+  }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home .section-hero__description {
+    margin-block-start: 8px;
+    font-size: .9375rem;
+  }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) .section-hero--home .section-hero__meta {
+    grid-area: 1 / 2;
+  }
+}
+
+/* The panorama has a 360px minimum height, even on a shorter landscape screen. */
+@media (orientation: landscape) and (max-height: 440px) {
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) [data-paper-scene="home"] .paper-scene-edge {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: calc(var(--cookie-bite-offset, 0px) + max(14px, env(safe-area-inset-bottom)) + max(0px, 360px - 100svh));
+  }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) [data-paper-scene="home"] .paper-dock {
+    margin-block-end: 0;
+  }
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) [data-paper-scene="home"] .paper-scene-caption h2 {
+    font-size: clamp(32px, 10svh, 44px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 440px) and (min-width: 460px) {
+  main:has(.cookie-bite:not([hidden], [data-cookie-folded])) [data-paper-scene="home"] .paper-steering {
+    inset-block: calc(100% + 8px) auto;
+    inset-inline-end: min(130px, 24vw);
+  }
+}

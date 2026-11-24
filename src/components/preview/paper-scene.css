@@ -14,6 +14,7 @@
 }
 
 [data-theme="dark"] .paper-scene { --blender-night: 1; }
+.paper-scene[data-paper-scene="home"] { height: clamp(360px, 72svh, 940px); }
 .paper-scene[data-paper-scene="about"] { height: min(59svh, 38vw); }
 .paper-scene .paper-crop,
 .paper-scene .paper-viewport,
@@ -74,21 +75,11 @@
 }
 .paper-scene[data-paper-scene="about"] .paper-scene-edge { justify-content: flex-end; padding-bottom: clamp(10px, 1.8vw, 26px); }
 .paper-scene-caption { position: relative; width: max-content; max-width: 100%; }
-.paper-scene-caption h1 {
+.paper-scene-caption h2 {
   margin: 0 0 0 -.04em;
   color: inherit;
-  font: 720 clamp(84px, 11.7vw, 185px)/.98 Onest, system-ui, sans-serif;
+  font: 720 clamp(40px, 6vw, 96px)/.98 Onest, system-ui, sans-serif;
   letter-spacing: -.037em;
-}
-.paper-location {
-  position: absolute;
-  right: .04em;
-  bottom: 76%;
-  margin: 0;
-  color: inherit;
-  font: 400 clamp(14px, 1.85vw, 29px)/1.12 Onest, system-ui, sans-serif;
-  letter-spacing: -.015em;
-  white-space: nowrap;
 }
 
 .paper-dock {
@@ -227,7 +218,7 @@
   [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-night-mobile); }
   .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-short-panorama-day.avif'); }
   [data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-short-panorama-night.avif'); }
-  .paper-scene-caption h1 { font-size: clamp(76px, 18vw, 110px); margin-bottom: 0; }
+  .paper-scene-caption h2 { font-size: clamp(36px, 9vw, 68px); margin-bottom: 0; }
   .paper-scene[data-paper-scene="home"]::after { inset: 46% 0 0; }
   .paper-dock { --control-gap: clamp(3px, 1.25vw, 8px); }
   .paper-scene[data-paper-scene="home"] .paper-dock { max-width: 100%; }
@@ -256,10 +247,19 @@
   .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-portrait-day.avif'); }
   [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-portrait-night.avif'); }
 }
+@media (max-width: 360px) {
+  .paper-scene[data-paper-scene="home"] .paper-dock {
+    --control-gap: 2px;
+    align-self: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: calc(100% + 2 * var(--panorama-edge) - 8px);
+    max-width: none;
+  }
+}
 @media (max-height: 480px) and (orientation: landscape) {
-  .paper-scene-caption h1 { font-size: clamp(54px, 15vh, 78px); }
+  .paper-scene-caption h2 { font-size: clamp(54px, 15vh, 78px); }
   .paper-scene-edge { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-  .paper-location { font-size: 12px; bottom: 84%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-scene *, .paper-scene *::before, .paper-scene *::after {

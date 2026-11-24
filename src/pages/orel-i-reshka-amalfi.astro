@@ -13,12 +13,13 @@ import CldImage from '../components/CldImage.astro';
   <div class="paper-guide">
     <GuideHeader
       title="Орёл и"
+      position="68% 48%"
       lead="Как мы помогали снимать Морской сезон на побережье Амальфи"
       photo={{ src: "/images/Orel-and-reshka-Amalfi-Kolya-Serga-1.webp", alt: "Съемки Орел и Решка в Амальфи", width: 1500, height: 1000 }}
     >
       <span slot="title-tail"> решка</span>
-      <a href="#video" class="guide-link guide-link--primary" data-liquid="accent">Смотреть видео</a>
-      <a href="#story" class="guide-link" data-liquid>Читать историю</a>
+      <a href="#video" data-liquid="accent">Смотреть видео</a>
+      <a slot="meta" href="#story">Читать историю</a>
     </GuideHeader>
 
   <!-- Video Section -->

@@ -1,6 +1,6 @@
 ---
 import PaperLayout from '../../layouts/PaperLayout.astro';
-import PaperScene from '../../components/preview/PaperScene.astro';
+import CoastHero from '../../components/preview/CoastHero.astro';
 import PaperHomeContent from '../../components/preview/PaperHomeContent.astro';
 import PaperAbout from '../../components/preview/PaperAbout.astro';
 
@@ -14,6 +14,6 @@ export function getStaticPaths() {
 const about = Astro.params.page === 'about';
 ---
 <PaperLayout preview title={about ? 'О нас | Atrani.ru' : 'Атрани на Амальфитанском побережье'}>
-  <PaperScene variant={about ? 'about' : 'home'} />
+  <CoastHero about={about} />
   {about ? <PaperAbout /> : <PaperHomeContent aboutHref="/preview/about" />}
 </PaperLayout>

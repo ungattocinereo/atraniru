@@ -1,0 +1,29 @@
+---
+import SectionHero from '../SectionHero.astro';
+import Icon from '../Icon.astro';
+import CldImage from '../CldImage.astro';
+
+interface Props { about?: boolean }
+const { about = false } = Astro.props;
+---
+<SectionHero class={about ? 'section-hero--about' : 'section-hero--home'}
+  titleId={about ? 'about-title' : 'paper-scene-title'} position={about ? '57% 53%' : '60% 48%'}>
+  <Fragment slot="media">
+    {about
+      ? <img src="/images/paper-preview/atrani-from-sea.webp"
+          srcset="/images/paper-preview/atrani-from-sea-780.webp 780w, /images/paper-preview/atrani-from-sea.webp 1500w"
+          sizes="100vw" width="1500" height="1125" alt="Дома и арки набережной Атрани со стороны моря"
+          loading="eager" fetchpriority="high" decoding="async" />
+      : <CldImage src="/images/index/imagehero.webp" alt="Вечерний свет над домами и лодками у берега"
+          width={2000} height={2500} sizes="100vw" priority />}
+  </Fragment>
+  <Fragment slot="title">{about ? <>Мы живём <span>в Атрани</span></> : 'Атрани'}</Fragment>
+  <p slot="description">{about ? 'Меня зовут Гриша Смирнов. Я фотограф, по образованию эногастроном.' : 'Апартаменты у моря и прогулки по Амальфитанскому побережью с местными жителями.'}</p>
+  <Fragment slot="actions">
+    {about ? <a href="/contacts" data-liquid="on-dark">Написать Грише <Icon name="arrow-up-right" size={17} /></a> : <>
+      <a href="/apartments" data-liquid="on-dark">Апартаменты <Icon name="arrow-up-right" size={17} /></a>
+      <a href="/experience" data-liquid="on-dark">Впечатления <Icon name="arrow-up-right" size={17} /></a>
+    </>}
+  </Fragment>
+  <a slot="meta" class="section-hero__back" href="#panorama">3D-панорама Атрани <Icon name="arrow-down" size={17} /></a>
+</SectionHero>

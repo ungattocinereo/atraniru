@@ -1,7 +1,7 @@
 ---
 import PaperLayout from '../layouts/PaperLayout.astro';
 import CookieBite from '../components/CookieBite.astro';
-import PaperScene from '../components/preview/PaperScene.astro';
+import CoastHero from '../components/preview/CoastHero.astro';
 import PaperHomeContent from '../components/preview/PaperHomeContent.astro';
 
 const travelAgencySchema = {
@@ -70,7 +70,7 @@ const travelAgencySchema = {
   ogImageAlt="Солнечный Атрани — самый маленький город Италии на Амальфитанском побережье"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(travelAgencySchema)} />
-  <PaperScene />
+  <CoastHero />
   <PaperHomeContent />
   <CookieBite />
 </PaperLayout>

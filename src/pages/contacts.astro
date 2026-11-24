@@ -45,13 +45,14 @@ const localBusinessSchema = {
   <div class="paper-guide">
     <GuideHeader
       title="Наши"
+      position="65% center"
       lead="Быстрее и надёжнее любого Пинтереста"
       photo={{ src: "/images/paper-preview/atrani-from-sea.webp", alt: "Вид на Атрани с моря", width: 1500, height: 1125,
         srcset: "/images/paper-preview/atrani-from-sea-780.webp 780w, /images/paper-preview/atrani-from-sea.webp 1500w" }}
     >
       <span slot="title-tail"> люди</span>
-      <a href="#contact-form" class="guide-link guide-link--primary" data-liquid="accent">Написать нам</a>
-      <a href="#contact-info" class="guide-link" data-liquid>Способы связи</a>
+      <a href="#contact-form" data-liquid="accent">Написать нам</a>
+      <a slot="meta" href="#contact-info">Способы связи</a>
     </GuideHeader>
 
   <!-- Intro Section -->

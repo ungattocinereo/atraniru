@@ -13,14 +13,19 @@ import '../styles/guides.css';
   <div class="paper-guide">
     <GuideHeader
       title="Ошибка 404."
+      position="72% 42%"
+      photo={{ src: "/images/index/imagehero.webp", alt: "Набережная Атрани в золотой час", width: 2000, height: 2500 }}
       lead="Этот уголок Амальфи мы ещё не открыли. Но не беда, в Атрани и без него есть куда пойти. Выберите направление ниже."
     >
       <span slot="title-tail"> Страница не найдена</span>
-      <a href="/" class="guide-link guide-link--primary" data-liquid="accent">Вернуться на главную</a>
-      <a href="/contacts" class="guide-link" data-liquid>Написать нам</a>
+      <a href="/" data-liquid="accent">Вернуться на главную</a>
+      <nav slot="meta" aria-label="Помощь с навигацией">
+        <a href="#sections">Куда дальше</a>
+        <a href="/contacts">Написать нам</a>
+      </nav>
     </GuideHeader>
 
-  <section class="nf-nav" aria-label="Основные разделы">
+  <section class="nf-nav" id="sections" aria-label="Основные разделы">
     <div class="nf-nav-header">
       <h2 class="section-title">Куда дальше</h2>
     </div>

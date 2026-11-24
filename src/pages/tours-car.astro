@@ -127,9 +127,11 @@ const toursCarSchema = {
     imageAlt="Дорога вдоль Амальфитанского побережья"
     imageWidth={2200}
     imageHeight={1467}
+    position="61% center"
   >
-    <a href="#tours" class="btn btn-primary" data-liquid="accent">Выбрать маршрут</a>
-    <a href="/contacts?service=car-tour#contact-form" class="btn btn-outline" data-liquid>Задать вопрос</a>
+    <a href="#tours" class="btn btn-primary" data-liquid="on-dark">Выбрать маршрут</a>
+    <a href="/contacts?service=car-tour#contact-form" class="btn btn-outline" data-liquid="on-dark">Задать вопрос</a>
+    <p class="hero-price" slot="meta">От €400 за экскурсию</p>
   </AtlasIntro>
 
   <!-- Story -->
@@ -269,6 +271,7 @@ const toursCarSchema = {
 </Layout>
 
 <style>
+  .hero-price { margin: 0; color: var(--coast-orange); font-weight: 800; }
   .story, .tours, .cta-content { width: min(1440px, 100% - 2 * var(--page-gutter)); margin-inline: auto; }
   .story, .tours { padding: clamp(30px, 6vw, 88px) 0; }
   .tours { scroll-margin-top: 90px; border-top: 1px solid var(--rule); }

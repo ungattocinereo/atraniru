@@ -25,6 +25,7 @@ interface Props {
   offerPrice?: string;
   imageWidth?: number;
   imageHeight?: number;
+  position?: string;
 }
 
 const {
@@ -44,6 +45,7 @@ const {
   offerPrice,
   imageWidth = 2400,
   imageHeight = 1600,
+  position,
 } = Astro.props;
 
 const canonicalUrl = `https://atrani.ru${Astro.url.pathname}`;
@@ -90,15 +92,15 @@ const schema = {
     { name: serviceName, url: Astro.url.pathname },
   ]} hideVisually={true} />
 
-  <AtlasIntro title={heading} accent={headingAccent} description={intro} image={image} imageAlt={imageAlt} imageWidth={imageWidth} imageHeight={imageHeight}>
-    <a class="btn btn-primary" data-liquid="accent" href={contactUrl}>Узнать доступность</a>
+  <AtlasIntro title={heading} accent={headingAccent} description={intro} image={image} imageAlt={imageAlt} imageWidth={imageWidth} imageHeight={imageHeight} position={position}>
+    <a class="btn btn-primary" data-liquid="on-dark" href={contactUrl}>Узнать доступность</a>
+    <p class:list={['tour-hero-price', { 'tour-hero-price--numeric': offerPrice }]} slot="meta">{priceLabel}</p>
   </AtlasIntro>
 
   <section class="tour-content">
     <div class="summary">
       <h2>Что вас ждёт</h2>
       <p>{description}</p>
-      <div class:list={['price', { 'price-on-request': !offerPrice }]}>{priceLabel}</div>
     </div>
 
     <div class="details-grid">
@@ -131,13 +133,13 @@ const schema = {
   .tour-content {
     width: min(1440px, 100% - 2 * var(--page-gutter));
     margin-inline: auto;
-    padding-bottom: clamp(35px, 6vw, 96px);
+    padding-block: clamp(32px, 5vw, 72px) clamp(35px, 6vw, 96px);
   }
   .summary { max-width: 75ch; padding-bottom: 26px; }
   h2 { font-size: clamp(29px, 4.2vw, 60px); line-height: 1.1; font-weight: 750; margin-bottom: 16px; }
   .summary p, .booking p { max-width: 65ch; color: var(--text-muted); }
-  .price { color: var(--price-ink); font-size: clamp(18px, 2vw, 28px); font-weight: 800; margin-top: 18px; }
-  .price-on-request { color: var(--text-main); }
+  .tour-hero-price { margin: 0; font-weight: 650; }
+  .tour-hero-price--numeric { color: var(--coast-orange); font-weight: 800; }
   .details-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; padding: 1px; background: var(--rule); }
   .details-grid .detail-card { padding: clamp(18px, 2.7vw, 40px); background: var(--page-panel); border: 0; }
   h3 { font-size: clamp(21px, 2vw, 29px); line-height: 1.2; margin-bottom: 12px; }

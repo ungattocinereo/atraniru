@@ -5,7 +5,7 @@
   color: var(--text-main);
 }
 
-.paper-guide > section {
+.paper-guide > section:not(.guide-header) {
   border-block-start: 1px solid var(--rule);
 }
 

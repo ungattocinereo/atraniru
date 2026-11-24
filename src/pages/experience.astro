@@ -1,10 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SectionHero from '../components/SectionHero.astro';
 import Icon from '../components/Icon.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CldImage from '../components/CldImage.astro';
 
 const SITE = 'https://atrani.ru';
+const coastPhoto = '/index/gastronomy.jpg';
+const coastPhotoAlt = 'Гостья с десертом на смотровой площадке над Амальфитанским побережьем';
 
 const provider = {
   "@type": "TravelAgency",
@@ -124,21 +127,23 @@ const experiencesSchema = {
 <Layout
   title="Необычные экскурсии на Амальфи от местных | Atrani.ru"
   description="Экскурсии на машине и катере, фотосессии, винные дегустации и кулинарные мастер-классы. Индивидуальные впечатления от местных жителей Атрани."
-  ogImage="/images/index/photoshootings.webp"
-  ogImageAlt="Впечатления на Амальфитанском побережье"
+  ogImage={coastPhoto}
+  ogImageAlt={coastPhotoAlt}
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(experiencesSchema)} />
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Впечатления', url: '/experience' }]} hideVisually={true} />
+  <SectionHero image={coastPhoto} alt={coastPhotoAlt} position="66% 42%">
+    <Fragment slot="title">Впечатления <span>на Амальфи</span></Fragment>
+    <p slot="description">По побережью на машине, катере и мотоцикле. Снимаем фотосессии и ездим на дегустации в горы.</p>
+    <Fragment slot="actions">
+      <a class="experience-link" data-liquid="on-dark" href="#experiences">Выбрать впечатление <Icon name="arrow-down" size={17} /></a>
+      <a class="experience-link" data-liquid="on-dark" href="/contacts#contact-form">Задать вопрос <Icon name="arrow-up-right" size={17} /></a>
+    </Fragment>
+    <span slot="meta">Атрани на закате</span>
+  </SectionHero>
   <div class="experience-folio">
-    <section class="experience-index" id="experiences" aria-labelledby="experience-heading">
-      <header class="experience-heading">
-        <h1 id="experience-heading">Впечатления <span>на Амальфи</span></h1>
-        <div>
-          <p>По побережью на машине, катере и мотоцикле. Снимаем фотосессии и ездим на дегустации в горы.</p>
-          <a class="experience-link" data-liquid href="/contacts#contact-form">Задать вопрос <Icon name="arrow-up-right" size={17} /></a>
-        </div>
-      </header>
-
+    <section class="experience-index" id="experiences" aria-labelledby="experience-list-title">
+      <h2 class="experience-list-title" id="experience-list-title">Выберите впечатление</h2>
       <div class="experience-grid">
         <!-- Card 1: Экскурсии на машине -->
         <a class="experience-card reveal" href="/tours-car" aria-label="Подробнее: На машине по побережью">
@@ -280,7 +285,7 @@ const experiencesSchema = {
 
   .experience-folio > section { border-top: 1px solid var(--rule); }
   .experience-index { scroll-margin-top: 90px; }
-  .experience-heading, .story, .experience-contact {
+  .story, .experience-contact {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
     align-items: end;
@@ -288,16 +293,16 @@ const experiencesSchema = {
     padding: var(--experience-chapter) var(--experience-inset);
   }
 
-  .experience-heading h1 {
-    max-width: 12ch;
-    font-size: clamp(2.35rem, 5.9vw, 6rem);
-    line-height: 1.01;
-    font-weight: 800;
-    letter-spacing: -.055em;
+  .experience-list-title {
+    margin: 0;
+    padding: var(--experience-chapter) var(--experience-inset) clamp(16px, 2.5vw, 34px);
+    font-size: clamp(1.8rem, 4vw, 4rem);
+    line-height: 1.08;
+    letter-spacing: -.04em;
+    font-weight: 720;
   }
 
-  .experience-heading h1 span { display: block; font-weight: 280; }
-  .experience-heading p, .experience-contact p {
+  .experience-contact p {
     max-width: 42ch;
     margin-bottom: 12px;
     color: var(--text-muted);
@@ -381,7 +386,7 @@ const experiencesSchema = {
   }
 
   @media (max-width: 700px) {
-    .experience-heading, .story, .experience-contact { grid-template-columns: minmax(0, 1fr); }
+    .story, .experience-contact { grid-template-columns: minmax(0, 1fr); }
   }
 
   @media (max-width: 580px) {

@@ -1,6 +1,7 @@
 ---
 import Icon from '../../../components/Icon.astro';
 import Layout from '../../../layouts/Layout.astro';
+import SectionHero from '../../../components/SectionHero.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BlogCard from '../../../components/BlogCard.astro';
 import { blogSnapshot } from '../../../lib/blogSnapshot';
@@ -73,11 +74,12 @@ const archiveModified = posts
     { name: `Страница ${currentPage}`, url: `/blog/page/${currentPage}` },
   ]} hideVisually={true} />
 
-  <div class="journal-shell">
-    <header class="journal-heading">
-      <h1>Бложенька <span>Страница {currentPage}</span></h1>
-      <a class="journal-back" href="/blog"><Icon name="arrow-left" /> К свежим публикациям</a>
-    </header>
+  <SectionHero image="/images/index/atrani-4-index.webp" alt="Вид на Атрани с моря" compactTitle>
+    <Fragment slot="title">Бложенька <span class="journal-hero-page">Страница {currentPage}</span></Fragment>
+    <a slot="meta" class="journal-hero-back" href="/blog"><Icon name="arrow-left" /> К свежим публикациям</a>
+  </SectionHero>
+
+  <div class="journal-shell journal-archive">
     <section class="journal-grid" aria-label="Статьи">
       {posts.map(post => <BlogCard post={post} />)}
     </section>

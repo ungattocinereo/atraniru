@@ -58,12 +58,16 @@ const faqSchema = {
   <div class="paper-guide">
     <GuideHeader
       title="Транспорт"
-      lead="Автобусы, паромы и шаттлы. всё, что нужно для комфортного путешествия по побережью"
+      lead="Автобусы, паромы и шаттлы. Всё, что нужно для комфортного путешествия по побережью."
+      position="62% center"
       photo={{ src: "/images/transport/sitasud-amalfi-bus-amalfi-1350x770.webp", alt: "Автобус SITA на побережье Амальфи", width: 1350, height: 770 }}
     >
       <span slot="title-tail"> на Амальфи</span>
-      <a href="#buses" class="guide-link guide-link--primary" data-liquid="accent">Расписание</a>
-      <a href="#tickets" class="guide-link" data-liquid>Как купить билет</a>
+      <a href="#buses" data-liquid="accent">Расписание</a>
+      <nav slot="meta" aria-label="Другие разделы справочника">
+        <a href="#tickets">Как купить билет</a>
+        <a href="#a">Паромы</a>
+      </nav>
     </GuideHeader>
 
 

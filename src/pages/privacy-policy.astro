@@ -10,8 +10,16 @@ import '../styles/guides.css';
   noindex={true}
 >
   <article class="paper-guide privacy-page">
-    <GuideHeader title="Политика" lead="Действует с 6 февраля 2026">
+    <GuideHeader
+      title="Политика"
+      lead="Действует с 6 февраля 2026"
+      position="42% center"
+      photo={{ src: "/images/index/atrani-4-index.webp", alt: "Вечерние огни Атрани над морем", width: 2400, height: 1600 }}
+      compactTitle
+    >
       <span slot="title-tail"> конфиденциальности</span>
+      <a href="#analytics-settings" data-liquid="accent">Настройки аналитики</a>
+      <a slot="meta" href="/contacts">К контактам</a>
     </GuideHeader>
 
   <section class="privacy-content">
@@ -109,10 +117,6 @@ import '../styles/guides.css';
 </script>
 
 <style>
-  .privacy-page :global(.guide-header) {
-    max-width: 940px;
-  }
-
   .privacy-content {
     padding-inline: var(--guide-gutter);
   }
@@ -144,7 +148,10 @@ import '../styles/guides.css';
   li::marker { color: var(--price-ink); }
   li a { color: var(--link-tone); text-decoration: underline; }
   .privacy-back { margin-top: 36px; }
-  @media (max-width: 420px) {
-    .privacy-page :global(.guide-header h1) { font-size: clamp(1.65rem, 8.5vw, 2.25rem); }
+
+  @media (max-width: 390px) {
+    .privacy-page :global(.section-hero--compact .section-hero__title) {
+      font-size: clamp(1.55rem, 8.5vw, 2rem);
+    }
   }
 </style>

@@ -1,6 +1,7 @@
 ---
 import Icon from '../../components/Icon.astro';
 import Layout from '../../layouts/Layout.astro';
+import SectionHero from '../../components/SectionHero.astro';
 import PaperNewsletter from '../../components/preview/PaperNewsletter.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogCard from '../../components/BlogCard.astro';
@@ -38,12 +39,13 @@ const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
   noindex={Boolean(blogSnapshot)}
 >
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Блог', url: '/blog' }]} hideVisually={true} />
-  <div class="journal-shell">
-    <header class="journal-heading">
-      <h1>Бложенька</h1>
-      <p>Истории из Атрани, новости побережья и советы для поездки в Амальфи.</p>
-    </header>
+  <SectionHero image="/images/index/atrani-4-index.webp" alt="Вид на Атрани с моря">
+    <Fragment slot="title">Бложенька</Fragment>
+    <p slot="description">Истории из Атрани, новости побережья и советы для поездки в Амальфи.</p>
+    <a slot="actions" href="#journal-latest" data-liquid="on-dark">К публикациям <Icon name="arrow-down" /></a>
+  </SectionHero>
 
+  <div class="journal-shell">
     {featuredPosts.length > 0 && (
       <section class="journal-featured" aria-labelledby="journal-featured-title">
         <h2 id="journal-featured-title" class="journal-section-title">Избранное</h2>
@@ -56,7 +58,7 @@ const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
       </section>
     )}
 
-    <section class="journal-latest" aria-labelledby="journal-latest-title">
+    <section id="journal-latest" class="journal-latest" aria-labelledby="journal-latest-title">
       <header class="journal-section-header">
         <h2 id="journal-latest-title" class="journal-section-title">Последние публикации</h2>
         {regularPosts.length > 0 && (

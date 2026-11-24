@@ -81,7 +81,6 @@ body main .section-hero__media img {
 }
 .section-hero__meta a { color: inherit; text-underline-offset: .2em; }
 .section-hero__back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-.section-hero--home .section-hero__back,
 .section-hero--about .section-hero__back {
   padding-inline: 14px;
   border-radius: 999px;

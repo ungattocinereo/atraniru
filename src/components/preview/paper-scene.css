@@ -14,7 +14,6 @@
 }
 
 [data-theme="dark"] .paper-scene { --blender-night: 1; }
-.paper-scene[data-paper-scene="home"] { height: clamp(360px, 72svh, 940px); }
 .paper-scene[data-paper-scene="about"] { height: min(59svh, 38vw); }
 .paper-scene .paper-crop,
 .paper-scene .paper-viewport,
@@ -61,27 +60,12 @@
   z-index: 1;
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   padding: 0 var(--panorama-edge) max(clamp(25px, 4.2vh, 55px), env(safe-area-inset-bottom));
   pointer-events: none;
 }
-.paper-scene[data-paper-scene="home"]::after {
-  content: '';
-  position: absolute;
-  inset: 33% 0 0;
-  background: linear-gradient(0deg, rgb(0 0 0 / 78%), rgb(0 0 0 / 34%) 37%, transparent 77%);
-  pointer-events: none;
-}
 .paper-scene[data-paper-scene="about"] .paper-scene-edge { justify-content: flex-end; padding-bottom: clamp(10px, 1.8vw, 26px); }
-.paper-scene-caption { position: relative; width: max-content; max-width: 100%; }
-.paper-scene-caption h2 {
-  margin: 0 0 0 -.04em;
-  color: inherit;
-  font: 720 clamp(40px, 6vw, 96px)/.98 Onest, system-ui, sans-serif;
-  letter-spacing: -.037em;
-}
-
 .paper-dock {
   display: none;
   flex: 0 0 auto;
@@ -218,8 +202,6 @@
   [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-night-mobile); }
   .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-short-panorama-day.avif'); }
   [data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-short-panorama-night.avif'); }
-  .paper-scene-caption h2 { font-size: clamp(36px, 9vw, 68px); margin-bottom: 0; }
-  .paper-scene[data-paper-scene="home"]::after { inset: 46% 0 0; }
   .paper-dock { --control-gap: clamp(3px, 1.25vw, 8px); }
   .paper-scene[data-paper-scene="home"] .paper-dock { max-width: 100%; }
   .paper-scene[data-paper-scene="about"] .paper-steering {
@@ -258,7 +240,6 @@
   }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .paper-scene-caption h2 { font-size: clamp(54px, 15vh, 78px); }
   .paper-scene-edge { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {

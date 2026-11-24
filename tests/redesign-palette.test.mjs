@@ -10,6 +10,12 @@ const swatches = {
   '--coast-orange': '#ff8040',
   '--coast-cream': '#f5f1dc',
 };
+const cookieButtonColors = {
+  '--cookie-button-fill': 'rgb(23 24 26/7%)',
+  '--cookie-button-text': '#17181a',
+  '--cookie-button-inverse': '#0e0f11',
+  '--cookie-button-on-inverse': '#f4f3f1',
+};
 
 test('the brand tokens match the four Color Hunt swatches', () => {
   const found = {};
@@ -57,6 +63,8 @@ test('visitor-facing UI styles take chromatic paint from the brand palette', () 
       const property = this.declaration.property;
       if (file === palette && swatches[property] === color) return;
       const selector = this.rule && generate(this.rule.prelude);
+      // The consent buttons retain the original Cookie Bite light-theme colors.
+      if (file === 'src/styles/cookie-bite.css' && selector === '.cookie-bite-actions' && cookieButtonColors[property] === color) return;
       // These literal colors depict real objects, independently of interface theming.
       if (file === 'src/pages/parking.astro' && selector === '.legend-yellow .legend-bar' && property === 'background' && color === '#facc15') return;
       if (file === 'src/components/preview/paper-scene.css' && selector === '.paper-scene[data-paper-scene="home"] .paper-viewport' && property === 'background' && ['#071324', '#3b888e'].includes(color)) return;

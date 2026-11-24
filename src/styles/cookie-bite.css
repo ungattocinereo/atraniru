@@ -47,27 +47,38 @@
   background: var(--cookie-crust);
 }
 .cookie-bite-crumbs i:nth-child(even) { background: var(--cookie-dough); }
-.cookie-bite-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+/* Cookie Bite's original button colors, scoped to this prompt. */
+.cookie-bite-actions {
+  --cookie-button-fill: rgb(23 24 26 / 7%);
+  --cookie-button-text: #17181a;
+  --cookie-button-inverse: #0e0f11;
+  --cookie-button-on-inverse: #f4f3f1;
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+[data-theme="dark"] .cookie-bite-actions {
+  --cookie-button-fill: rgb(255 255 255 / 9%);
+  --cookie-button-text: var(--white);
+  --cookie-button-inverse: var(--white);
+  --cookie-button-on-inverse: black;
+}
 .cookie-bite-actions button {
+  flex: 1;
   min-height: 44px;
-  padding: 6px 8px;
-  border: 1px solid var(--rule);
+  padding: 0 8px;
+  border: 0;
   border-radius: 999px;
-  background: var(--page-panel);
-  color: var(--text-main);
-  font: 620 .875rem/1.2 Onest, Arial, sans-serif;
+  background: var(--cookie-button-fill);
+  color: var(--cookie-button-text);
+  font: 600 .9375rem/1.2 Onest, Arial, sans-serif;
+  letter-spacing: -.01em;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .cookie-bite-actions button[data-cookie-choice="optional"] {
-  border-color: var(--coast-blue);
-  background: var(--coast-blue);
-  color: var(--on-blue);
-}
-.cookie-bite-actions button[data-cookie-choice="optional"]:hover {
-  background: var(--coast-deep-blue);
-}
-.cookie-bite-actions button[data-cookie-choice="essential"]:hover {
-  background: var(--page-tint);
+  background: var(--cookie-button-inverse);
+  color: var(--cookie-button-on-inverse);
 }
 .cookie-bite-actions button:disabled { cursor: default; }
 .cookie-bite :is(button, a):focus-visible { outline: 2px solid var(--link-tone); outline-offset: 2px; }

@@ -1,20 +1,23 @@
-/* The fluid sits over the existing label so its contrast reverses wherever the ink passes. */
+@import './liquid-motion.css';
+
 @layer atrani-liquid {
   [data-liquid] {
-    --liquid-face: var(--page-panel);
-    --liquid-type: var(--text-main);
-    --liquid-edge: color-mix(in srgb, var(--liquid-type) 76%, var(--liquid-face));
-    --liquid-pigment: var(--coast-cream);
+    --liquid-ink: var(--text-main);
+    --liquid-active-text: var(--page-panel);
+    --liquid-type: var(--liquid-ink);
+    --liquid-face: transparent;
+    --liquid-edge: var(--liquid-ink);
     position: relative;
     isolation: isolate;
     overflow: hidden !important;
     border: 1.5px solid var(--liquid-edge) !important;
     border-radius: 999px !important;
-    background-color: var(--liquid-face) !important;
+    background: var(--liquid-face) !important;
     color: var(--liquid-type) !important;
     text-decoration: none !important;
     -webkit-tap-highlight-color: transparent;
   }
+
   [data-liquid]:not([data-liquid="field"], [data-liquid="icon"]) {
     display: inline-flex;
     justify-content: center;
@@ -26,81 +29,46 @@
     line-height: 1.25;
     text-align: center;
   }
-  [data-liquid="accent"] {
-    --liquid-type: color-mix(in srgb, var(--text-main) 64%, var(--link-tone));
-    --liquid-edge: var(--link-tone);
-    --liquid-pigment: color-mix(in srgb, var(--coast-cream) 68%, var(--white));
-  }
-  [data-liquid="on-dark"] {
-    --liquid-face: var(--charcoal);
-    --liquid-type: var(--white);
-    --liquid-edge: var(--coast-cream);
-  }
-  [data-liquid="icon"], [data-liquid="field"] {
-    --liquid-edge: color-mix(in srgb, var(--liquid-type) 35%, var(--liquid-face));
-  }
+
+  [data-liquid="accent"] { --liquid-ink: var(--link-tone); }
   [data-liquid="field"] { border-radius: var(--field-radius, 8px) !important; }
-  [data-liquid]:is([aria-pressed="true"], [aria-current="page"], [aria-selected="true"]) {
-    --liquid-face: var(--coast-orange);
-    --liquid-type: var(--on-orange);
-    --liquid-edge: var(--orange-ink);
+
+  [data-liquid="on-dark"], :is(.paper-footer, .paper-lightbox) [data-liquid] {
+    --liquid-ink: var(--white);
+    --liquid-active-text: var(--charcoal);
   }
+
+  /* Over the panorama an opaque resting surface keeps each glyph legible. */
+  .paper-scene [data-liquid] {
+    --liquid-face: var(--page-panel);
+    --liquid-edge: var(--liquid-face);
+  }
+
+  .newsletter-btn[data-liquid] {
+    --liquid-face: var(--coast-orange);
+    --liquid-edge: var(--liquid-face);
+    --liquid-type: var(--on-orange);
+    --liquid-ink: var(--orange-ink);
+    --liquid-active-text: var(--white);
+  }
+
+  [data-liquid]:is([aria-pressed="true"], [aria-current="page"], [aria-selected="true"]),
+  details[open] > summary[data-liquid] {
+    --liquid-ink: var(--coast-orange);
+    --liquid-face: var(--liquid-ink);
+    --liquid-edge: var(--liquid-ink);
+    --liquid-type: var(--on-orange);
+    --liquid-active-text: var(--on-orange);
+  }
+
+  [data-liquid]:has(> [data-liquid-wave]) { border-color: var(--liquid-ink) !important; }
   [data-liquid]:focus-visible {
-    outline: 2px solid var(--liquid-type) !important;
+    outline: 2px solid currentColor !important;
     outline-offset: 3px !important;
   }
 
-  [data-liquid]::after {
-    content: '';
-    pointer-events: none;
-    position: absolute;
-    z-index: 3;
-    left: var(--liquid-x, 50%);
-    top: var(--liquid-y, 50%);
-    inline-size: calc(2.3 * var(--liquid-radius, 0px));
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    scale: 0;
-    transform: rotate(var(--liquid-tilt, 0deg)) scaleX(var(--liquid-stretch, 1));
-    border-radius: 48% 52% 43% 57% / 54% 46% 55% 45%;
-    background: var(--liquid-pigment);
-    mix-blend-mode: difference;
-    visibility: hidden;
-    transition: scale .32s cubic-bezier(.35,0,.7,1), visibility 0s .32s;
-  }
-  [data-liquid-active]:not(:disabled, [aria-disabled="true"])::after {
-    scale: 1;
-    visibility: visible;
-    transition: scale .52s cubic-bezier(.16,.78,.2,1.08);
-  }
-  /* The apartment slide progress track already occupies its ::before. */
-  [data-liquid-ripple]:not(.apartment-slide-tab)::before {
-    content: '';
-    position: absolute;
-    z-index: 4;
-    pointer-events: none;
-    left: var(--liquid-press-x, 50%);
-    top: var(--liquid-press-y, 50%);
-    inline-size: calc(1.8 * var(--liquid-radius, 64px));
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    border: 2px solid var(--white);
-    border-radius: 49% 51% 51% 49%;
-    mix-blend-mode: difference;
-    animation: atrani-liquid-ripple .49s ease-out both;
-  }
-  @keyframes atrani-liquid-ripple {
-    0% { scale: .04; opacity: .95; }
-    40% { scale: .65; opacity: .8; }
-    56% { scale: .52; opacity: .65; }
-    100% { scale: 1.4; opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    [data-liquid]::after { transition: none !important; }
-    [data-liquid-ripple]:not(.apartment-slide-tab)::before { animation: none; content: none; }
-  }
   @media (forced-colors: active) {
-    [data-liquid] { border-color: ButtonText !important; }
-    [data-liquid]::after, [data-liquid-ripple]:not(.apartment-slide-tab)::before { content: none; }
+    [data-liquid], [data-liquid]:has(> [data-liquid-wave]) { border-color: ButtonText !important; }
+    [data-liquid]:focus-visible { outline-color: Highlight !important; }
   }
 }

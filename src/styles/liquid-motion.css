@@ -1,0 +1,95 @@
+/* One alpha mask clips the ink and both kinds of mirrored glyphs. */
+[data-liquid] > [data-liquid-definitions] {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+}
+
+[data-liquid] > [data-liquid-wave] {
+  position: absolute !important;
+  display: block !important;
+  inset: 0 !important;
+  z-index: 3 !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: var(--liquid-ink) !important;
+  color: var(--liquid-active-text) !important;
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: none !important;
+}
+
+[data-liquid-wave] :is([data-liquid-mirror], [data-liquid-glyphs], [data-liquid-icon]) {
+  position: absolute !important;
+  display: block !important;
+  opacity: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--liquid-active-text) !important;
+  pointer-events: none !important;
+}
+
+[data-liquid-wave] > [data-liquid-mirror] {
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+[data-liquid-glyphs] { white-space: pre !important; }
+[data-liquid-glyphs]::before { content: attr(data-liquid-glyphs); }
+
+[data-liquid] > [data-liquid-ring] {
+  display: none !important;
+  position: absolute !important;
+  z-index: 4 !important;
+  left: var(--liquid-press-x, 50%) !important;
+  top: var(--liquid-press-y, 50%) !important;
+  width: calc(1.8 * var(--liquid-radius, 64px)) !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  aspect-ratio: 1;
+  border: 2px solid var(--liquid-active-text) !important;
+  border-radius: 50% 47% 53% 48%;
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+[data-liquid][data-liquid-ripple] > [data-liquid-ring] {
+  display: block !important;
+  animation: atrani-liquid-ripple .49s ease-out both;
+}
+
+@keyframes atrani-liquid-ripple {
+  0% { transform: translate(-50%, -50%) scale(.04); opacity: .95; }
+  40% { transform: translate(-50%, -50%) scale(.65); opacity: .8; }
+  56% { transform: translate(-50%, -50%) scale(.52); opacity: .65; }
+  100% { transform: translate(-47%, -53%) scale(1.4); opacity: 0; }
+}
+
+.apartment-slide-tab > [data-liquid-wave]::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 2px;
+  background: var(--liquid-active-text);
+}
+
+[data-liquid]:is(:disabled, [disabled], [aria-disabled="true"]) > :is([data-liquid-wave], [data-liquid-ring]) {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-liquid][data-liquid-ripple] > [data-liquid-ring] { display: none !important; animation: none; }
+}
+
+@media (forced-colors: active) {
+  [data-liquid] > :is([data-liquid-wave], [data-liquid-ring]) { display: none !important; }
+}

@@ -1,0 +1,15 @@
+---
+import PaperLayout from '../layouts/PaperLayout.astro';
+import PaperScene from '../components/preview/PaperScene.astro';
+import PaperAbout from '../components/preview/PaperAbout.astro';
+---
+
+<PaperLayout
+  title="О нас | Гриша Смирнов и Atrani.ru"
+  description="Гриша Смирнов, фотограф и эногастроном, живёт с семьёй в Атрани. Знакомьтесь с людьми, которые показывают гостям Амальфитанское побережье."
+  ogImage="/images/founder.webp"
+  ogImageAlt="Гриша у штурвала катера на побережье Амальфи"
+>
+  <PaperScene variant="about" />
+  <PaperAbout />
+</PaperLayout>

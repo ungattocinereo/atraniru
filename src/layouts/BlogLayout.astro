@@ -1,5 +1,7 @@
 ---
 import Layout from './Layout.astro';
+import { blogSnapshot } from '../lib/blogSnapshot';
+import '../styles/blog.css';
 import { rewriteGhostUrl } from '../lib/ghost';
 import { createMetaDescription } from '../lib/seo.mjs';
 import type { GhostPost } from '../lib/types/ghost';
@@ -58,6 +60,7 @@ const keywords = post.tags && post.tags.length > 0
   description={metaDescription}
   ogImage={ogImage}
   ogType="article"
+  noindex={Boolean(blogSnapshot)}
   ogImageAlt={imageAlt}
   twitterSite="@atraniru"
   twitterCreator={authorTwitter}
@@ -65,8 +68,7 @@ const keywords = post.tags && post.tags.length > 0
   twitterDescription={twitterDescription}
   twitterImage={twitterImage}
 >
-  <!-- Reading progress bar -->
-  <div class="reading-progress" id="progress"></div>
+  <div class="reading-progress" aria-hidden="true"></div>
 
   <slot />
 
@@ -122,41 +124,15 @@ const keywords = post.tags && post.tags.length > 0
   })}></script>
 </Layout>
 
-<style is:global>
-  @import '../styles/blog.css';
-</style>
-
 <script>
-  // Reading progress bar
-  const progressBar = document.getElementById('progress');
-  if (progressBar) {
-    window.addEventListener('scroll', () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = (scrollTop / docHeight) * 100;
-      progressBar.style.width = progress + '%';
-    });
+  const progress = document.querySelector<HTMLElement>('.reading-progress');
+  if (progress) {
+    function updateProgress() {
+      const remaining = document.documentElement.scrollHeight - window.innerHeight;
+      progress?.style.setProperty('--reading-progress', String(remaining > 0 ? window.scrollY / remaining : 0));
+    }
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    updateProgress();
   }
-
-  // Reveal on scroll
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
-    });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-  // Smooth scroll for anchor links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute('href') as string);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-  });
 </script>

@@ -1,43 +1,44 @@
 ---
+import Icon from './Icon.astro';
 // Apartments component - from concept-8-navy-brutalist.html
 const apartments = [
   {
-    id: 1,
+    id: "casa-carina",
     number: "APT—01",
     title: "Просторные апартаменты",
     description: "Светлые апартаменты в самом центре с панорамным видом на море",
     image: "/apartments/casa-carina.jpeg.avif"
   },
   {
-    id: 2,
+    id: "central-room",
     number: "APT—02",
     title: "Комфортные комнаты",
     description: "В историческом таунхаусе рядом с мишленовским рестораном",
     image: "/apartments/2room-in-atrani-in-center.webp"
   },
   {
-    id: 3,
+    id: "solo-room",
     number: "APT—03",
     title: "Уютные комнатки",
     description: "Идеально для соло-путешественников — продуманный минимализм",
     image: "/images/4444_DSC0806_DxO.webp"
   },
   {
-    id: 4,
+    id: "royal-suite",
     number: "APT—04",
     title: "Семейные апартаменты",
     description: "Просторная квартира для семьи с полностью оборудованной кухней",
     image: "/apartments/royal.jpeg.avif"
   },
   {
-    id: 5,
+    id: "awesome-view",
     number: "APT—05",
     title: "Студия у моря",
     description: "Компактная студия для пар, ищущих романтичный отдых",
     image: "/apartments/awesomeapts.jpg.avif"
   },
   {
-    id: 6,
+    id: "villa-ravello",
     number: "APT—06",
     title: "Люкс с видом",
     description: "Премиальные апартаменты с захватывающим видом на Атрани",
@@ -62,130 +63,9 @@ const apartments = [
           <span class="apartment-number">{apt.number}</span>
           <h3>{apt.title}</h3>
           <p>{apt.description}</p>
-          <a href="#contact" class="btn btn-outline">Подробнее</a>
+          <a href={`/apartments#apt-${apt.id}`} class="coastal-button button-dark">Подробнее <span aria-hidden="true"><Icon name="arrow-up-right" /></span></a>
         </div>
       </article>
     ))}
   </div>
 </section>
-
-<style>
-  .apartments {
-    background: #F0F4F8;
-    padding: 120px 40px;
-  }
-
-  .section-header {
-    max-width: 1200px;
-    margin: 0 auto 60px;
-  }
-
-  .apartments-list {
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .apartment-item {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    margin-bottom: 2px;
-    background: white;
-    overflow: hidden;
-    transition: all 0.4s var(--ease-out);
-  }
-
-  .apartment-item:nth-child(even) {
-    direction: rtl;
-  }
-
-  .apartment-item:nth-child(even) > * {
-    direction: ltr;
-  }
-
-  .apartment-item:hover {
-    transform: translateX(8px);
-    box-shadow: -8px 0 0 var(--color-orange);
-  }
-
-  .apartment-image {
-    aspect-ratio: 16/10;
-    overflow: hidden;
-  }
-
-  .apartment-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(50%);
-    transition: all 0.5s var(--ease-out);
-  }
-
-  .apartment-item:hover .apartment-image img {
-    filter: grayscale(0%);
-    transform: scale(1.05);
-  }
-
-  .apartment-content {
-    padding: 48px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .apartment-number {
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--color-orange);
-    margin-bottom: 16px;
-  }
-
-  .apartment-content h3 {
-    font-family: var(--font-display);
-    font-size: 32px;
-    font-weight: 800;
-    margin-bottom: 16px;
-    letter-spacing: -1px;
-    color: var(--color-navy);
-  }
-
-  .apartment-content p {
-    font-size: 16px;
-    color: var(--color-gray-dark);
-    margin-bottom: 24px;
-  }
-
-  @media (max-width: 1024px) {
-    .apartment-item {
-      grid-template-columns: 1fr;
-    }
-
-    .apartment-item:nth-child(even) {
-      direction: ltr;
-    }
-
-    .apartment-content {
-      padding: 32px;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .apartments {
-      padding: 80px 20px;
-    }
-
-    .apartment-content {
-      padding: 24px;
-    }
-
-    .apartment-content h3 {
-      font-size: 24px;
-    }
-
-    .apartment-item:hover {
-      transform: none;
-      box-shadow: none;
-    }
-  }
-</style>

@@ -1,0 +1,74 @@
+---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import CityControlIcon from './CityControlIcon.astro';
+import { blenderCopy as copy } from '../scripts/atrani-blender/copy';
+import '../styles/atrani-blender.css';
+
+function posterUrl(name: string) {
+  const path = `/images/atrani-blender/poster-${name}.avif`;
+  const bytes = readFileSync(resolve('public', path.slice(1)));
+  const version = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  return `url('${path}?v=${version}')`;
+}
+
+const posterStyles = {
+  '--poster-day': posterUrl('day'),
+  '--poster-night': posterUrl('night'),
+  '--poster-day-mobile': posterUrl('day-mobile'),
+  '--poster-night-mobile': posterUrl('night-mobile'),
+};
+---
+<section class="atrani-hero" aria-labelledby="home-title" style={posterStyles}>
+  <slot name="title"><h1 id="home-title" class="sr-only">{copy.city}</h1></slot>
+  <figure class="miniature">
+    <div class="model-stage">
+      <div class="model" data-blender-viewport data-state="fallback" data-follow-theme>
+        <script is:inline>
+          {
+            const panorama = document.currentScript.parentElement;
+            panorama.dataset.state = 'loading';
+            window.addEventListener('load', () => {
+              if (panorama.dataset.state === 'loading') panorama.dataset.state = 'fallback';
+            }, { once: true });
+          }
+        </script>
+        <div class="poster" role="img" aria-label={copy.description}></div>
+        <div class="model-loader" role="status"><span class="sr-only">{copy.loading}</span></div>
+        <canvas data-blender-canvas tabindex="-1" aria-hidden="true" aria-label={copy.panorama} aria-describedby="model-help"></canvas>
+      </div>
+      <div class="view-controls">
+        <span id="model-help" class="sr-only">{copy.help}</span>
+        <p class="sr-only" role="status" data-moment-status></p>
+        <p class="sr-only" role="status" data-light-status></p>
+        <div class="moments-tools" data-city-moments role="group" aria-label={copy.moments}>
+          <button class="round" type="button" data-moment="fireworks" aria-label={copy.fireworks} title={copy.fireworks} disabled>
+            <CityControlIcon name="fireworks" />
+          </button>
+          <button class="round" type="button" data-blender-theme data-theme-toggle data-light-label={copy.lightTheme} data-dark-label={copy.darkTheme} aria-pressed="false" aria-label={copy.darkTheme} title={copy.darkTheme}>
+            <CityControlIcon name="moon" /><CityControlIcon name="sun" />
+          </button>
+        </div>
+        <div class="zoom-tools" role="group" aria-label={copy.camera}>
+          <button class="round" type="button" data-zoom="in" aria-label={copy.zoomIn} title={copy.zoomIn} disabled><CityControlIcon name="plus" /></button>
+          <button class="round" type="button" data-zoom="out" aria-label={copy.zoomOut} title={copy.zoomOut} aria-disabled="true" disabled><CityControlIcon name="minus" /></button>
+          <button class="round" type="button" data-travel aria-pressed="true" aria-label={copy.travel} title={copy.travelPause} disabled>
+            <CityControlIcon name="pause" /><CityControlIcon name="play" />
+          </button>
+        </div>
+        <div class="turn-buttons" role="group" aria-label={copy.cameraTurn}>
+          <button class="round" type="button" data-turn="left" aria-label={copy.turnLeft} title={copy.turnLeft} disabled><span aria-hidden="true">←</span></button>
+          <button class="round" type="button" data-turn="up" aria-label={copy.turnUp} title={copy.turnUp} disabled><span aria-hidden="true">↑</span></button>
+          <button class="round" type="button" data-reset aria-label={copy.reset} title={copy.reset} disabled><CityControlIcon name="compass" /></button>
+          <button class="round" type="button" data-turn="down" aria-label={copy.turnDown} title={copy.turnDown} disabled><span aria-hidden="true">↓</span></button>
+          <button class="round" type="button" data-turn="right" aria-label={copy.turnRight} title={copy.turnRight} disabled><span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </div>
+  </figure>
+</section>
+
+<script>
+  import '../scripts/atrani-blender/entry';
+</script>

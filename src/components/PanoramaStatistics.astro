@@ -1,0 +1,157 @@
+---
+import Icon from './Icon.astro';
+import StatisticBoundary from './StatisticBoundary.astro';
+import { unitsPerSymbol } from '../scripts/atrani-live/statistics-scale';
+import { atraniStatistics } from '../data/atrani-statistics';
+
+interface Props { lang?: 'en' | 'ru' }
+const { lang = 'ru' } = Astro.props;
+const en = lang === 'en';
+const legends = {
+  buildings: { icon: 'house', label: en ? 'One model house' : 'Один домик', unit: en ? 'buildings' : 'зданий' },
+  residents: { icon: 'person', label: en ? 'One figurine' : 'Одна фигурка человека', unit: en ? 'residents' : 'жителей' },
+  cars: { icon: 'car', label: en ? 'One model car' : 'Одна модель автомобиля', unit: en ? 'cars' : 'машин' },
+  beach: { icon: 'umbrella', label: en ? 'One beach umbrella' : 'Один пляжный зонтик', unit: en ? 'm²' : 'м²' },
+} as const;
+---
+<div class="statistics" data-statistics-panel hidden role="region" aria-label={en ? 'Atrani in numbers' : 'Атрани в цифрах'}>
+  <div class="statistics-inner">
+    {atraniStatistics.map((stat, index) => (
+      <div data-statistic data-metric={stat.id} data-value={stat.value} data-decimals={stat.decimals} hidden={index > 0}>
+        {stat.id === 'area' && <StatisticBoundary lang={lang} />}
+        <div class="stat-copy">
+          <h2>{stat.label[lang]}</h2>
+          <div class="reading" aria-hidden="true">
+            <span data-counter>{stat.value.toLocaleString(lang)}</span>
+            {stat.unit[lang] && <span class="unit">{stat.unit[lang]}</span>}
+          </div>
+          <span class="sr-only">{stat.value.toLocaleString(lang)} {stat.unit[lang]}</span>
+          {stat.id === 'beach' && <p class="extent">{en ? 'Levante and Ponente · 98 m of shore' : 'Леванте и Поненте · 98 м берега'}</p>}
+          {stat.id !== 'area' && <p class="legend">
+            <Icon name={legends[stat.id].icon} size={19} /><span class="sr-only">{legends[stat.id].label}</span>
+            <span>= {unitsPerSymbol(stat.value).toLocaleString(lang)} {legends[stat.id].unit}</span>
+          </p>}
+          <a class="source" href={stat.url} target="_blank" rel="noopener noreferrer">{stat.source} · {stat.year} ↗</a>
+        </div>
+      </div>
+    ))}
+    <div class="stepper">
+      <button type="button" data-stat-step="-1" aria-label={en ? 'Previous statistic' : 'Предыдущий показатель'}>←</button>
+      <span data-stat-position aria-hidden="true">1 / {atraniStatistics.length}</span>
+      <button type="button" data-stat-step="1" aria-label={en ? 'Next statistic' : 'Следующий показатель'}>→</button>
+    </div>
+    <span class="sr-only" role="status" data-stat-status></span>
+  </div>
+</div>
+<script>
+  for (const panel of document.querySelectorAll<HTMLElement>('[data-statistics-panel]')) {
+    const section = panel.closest('section')!;
+    const viewport = section.querySelector<HTMLElement>('[data-live-viewport]')!;
+    const toggle = section.querySelector<HTMLButtonElement>('[data-statistics-toggle]')!;
+    const entries = Array.from(panel.querySelectorAll<HTMLElement>('[data-statistic]'));
+    const position = panel.querySelector<HTMLElement>('[data-stat-position]')!;
+    const status = panel.querySelector<HTMLElement>('[data-stat-status]')!;
+    const locale = document.documentElement.lang;
+    const readings = entries.map(entry => ({
+      counter: entry.querySelector<HTMLElement>('[data-counter]')!,
+      format: new Intl.NumberFormat(locale, {
+        minimumFractionDigits: Number(entry.dataset.decimals),
+        maximumFractionDigits: Number(entry.dataset.decimals),
+      }),
+    }));
+    let index = -1;
+    viewport.addEventListener('atrani:reading', event => {
+      const detail = (event as CustomEvent<{index: number; reading: number}>).detail;
+      if (detail.index !== index || index < 0) return;
+      const { counter, format } = readings[index];
+      counter.textContent = format.format(detail.reading);
+    });
+
+    function show(next: number) {
+      index = next;
+      const active = next >= 0;
+      section.toggleAttribute('data-statistics-active', active);
+      toggle.setAttribute('aria-pressed', String(active));
+      toggle.title = active ? toggle.dataset.closeLabel! : toggle.dataset.openLabel!;
+      toggle.setAttribute('aria-label', toggle.title);
+      panel.hidden = !active;
+      const value = active ? Number(entries[next].dataset.value) : 0;
+      viewport.dataset.statisticsIndex = String(index);
+      viewport.dataset.statisticsValue = String(value);
+      viewport.dispatchEvent(new CustomEvent('atrani:statistics', { detail: {index, value} }));
+      if (!active) {
+        status.textContent = '';
+        toggle.focus({preventScroll: true});
+        return;
+      }
+
+      entries.forEach((entry, i) => { entry.hidden = i !== next; });
+      const entry = entries[next];
+      const { counter, format } = readings[next];
+      counter.textContent = format.format(0);
+      position.textContent = (next + 1) + ' / ' + entries.length;
+      status.textContent = [entry.querySelector('h2')!.textContent, format.format(value), entry.querySelector('.unit')?.textContent].filter(Boolean).join(' ');
+    }
+
+    const step = (by: number) => show((index + by + entries.length) % entries.length);
+    toggle.addEventListener('click', () => {
+      if (viewport.dataset.state !== 'ready') return;
+      show(index < 0 ? 0 : -1);
+      if (index >= 0) panel.querySelector<HTMLButtonElement>('[data-stat-step="1"]')!.focus({preventScroll:true});
+    });
+    panel.querySelectorAll<HTMLButtonElement>('[data-stat-step]').forEach(button => {
+      button.addEventListener('click', () => step(Number(button.dataset.statStep)));
+    });
+    document.addEventListener('keydown', e => {
+      if (index < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Escape') show(-1);
+      else if (!(e.target instanceof Node) || !section.contains(e.target)) return;
+      else if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(1);
+      else return;
+      e.preventDefault();
+    });
+    new MutationObserver(() => {
+      if (index >= 0 && viewport.dataset.state !== 'ready') show(-1);
+    }).observe(viewport, {attributes:true, attributeFilter:['data-state']});
+  }
+</script>
+<style>
+  .statistics[hidden], [data-statistic][hidden] { display: none; }
+  .statistics {
+    position: absolute; inset: 0; z-index: 1; display: grid; place-items: center;
+    container-type:size; text-align: center; pointer-events: none; color: var(--ink); font-family: var(--font-body, system-ui), sans-serif;
+  }
+  .statistics-inner { max-width: min(38vw, 28rem); }
+  .stat-copy, [data-metric="area"] :global([data-stat-boundary]) { opacity:var(--chart-ink,0); }
+  .statistics-inner:has([data-metric="area"]:not([hidden])) {
+    display:grid; width:min(76%,52rem); max-width:none;
+    grid-template-columns:minmax(0,.9fr) minmax(0,1fr); grid-template-areas:'map info' 'map controls';
+    column-gap:clamp(12px,3.5vw,66px); align-items:center;
+  }
+  [data-metric="area"]:not([hidden]) { display:contents; }
+  [data-metric="area"] :global([data-stat-boundary]) { grid-area:map; justify-self:center; }
+  [data-metric="area"] .stat-copy { grid-area:info; align-self:end; }
+  .statistics-inner:has([data-metric="area"]:not([hidden])) .stepper { grid-area:controls; align-self:start; }
+  .statistics h2 { margin: 0 0 .6rem; font: 550 clamp(.85rem, 1.55vw, 1.45rem)/1.15 var(--font-body, system-ui), sans-serif; text-wrap: balance; }
+  .reading { display: flex; align-items: baseline; justify-content: center; gap: .12em; font: 700 clamp(2.8rem, 6.8vw, 7rem)/1 Unbounded, system-ui, sans-serif; letter-spacing: -.065em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .unit { font-size: .28em; letter-spacing: -.03em; }
+  .legend { display:flex; align-items:center; justify-content:center; gap:.35rem; margin: .9rem 0 0; font: 500 .76rem/1.3 var(--font-mono, monospace); color: var(--muted, currentColor); }
+  .extent { margin: .4rem 0; font: .78rem/1.2 var(--font-body,system-ui), sans-serif; }
+  .source { display: inline-block; margin-top: .45rem; pointer-events: auto; color: var(--muted, currentColor); font: .7rem/1.35 var(--font-mono, monospace); text-decoration: underline; text-underline-offset: .25em; }
+  .stepper { display: flex; justify-content: center; align-items: center; gap: .8rem; margin: .8rem auto 0; font: .72rem/1 var(--font-mono, monospace); }
+  .stepper button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; font: 1.2rem/1 system-ui; color: inherit; border: 1px solid color-mix(in srgb,currentColor 42%,transparent); border-radius: 50%; background: var(--surface,transparent); cursor: pointer; pointer-events: auto; }
+  .stepper button:hover, .stepper button:focus-visible { color: var(--surface); background: var(--ink); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width:600px) {
+    .statistics-inner { max-width: 82%; }
+    .source { margin-top: .5rem; }
+    .stepper { margin-top: .35rem; }
+  }
+  @container (max-width:600px) and (min-height:375px) {
+    .statistics-inner:has([data-metric="area"]:not([hidden])) {
+      width:85%; grid-template-columns:minmax(0,1fr); grid-template-areas:'map' 'info' 'controls'; row-gap:6px;
+    }
+    [data-metric="area"] :global([data-stat-boundary]) { max-width:min(58cqw,29cqh); }
+  }
+</style>

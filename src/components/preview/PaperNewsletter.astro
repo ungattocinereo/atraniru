@@ -1,0 +1,89 @@
+---
+import Icon from '../Icon.astro';
+---
+<section class="newsletter" data-paper-newsletter aria-label="Письма из Атрани">
+  <div class="newsletter-form-wrap">
+    <h2 id="news-title" class="newsletter-title">Письма <span class="light-type">из Атрани</span></h2>
+    <p class="newsletter-text">Присылаем истории с побережья и маршруты для следующей поездки.</p>
+    <form class="newsletter-form" action="/hooks/subscribe-atrani-newsletter" method="post">
+      <input type="email" name="email" autocomplete="email" aria-label="Электронная почта" class="newsletter-input" placeholder="Ваш email" required />
+      <button class="newsletter-btn" type="submit">Подписаться</button>
+    </form>
+    <p class="newsletter-error" aria-live="polite"></p>
+  </div>
+  <div class="newsletter-success" role="status" tabindex="-1">
+    <span class="newsletter-success-check" aria-hidden="true"><Icon name="check-circle" size={32}/></span>
+    <h2 class="newsletter-title">Вы подписаны</h2>
+    <p class="newsletter-text">Следующее письмо из Атрани придёт на вашу почту.</p>
+  </div>
+</section>
+<script>
+  for (const section of document.querySelectorAll('[data-paper-newsletter]')) {
+    const form = section.querySelector('form')!;
+    const button = form.querySelector('button')!;
+    const email = form.querySelector('input')!;
+    const message = section.querySelector('.newsletter-error')!;
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = 'Отправляем';
+      message.textContent = '';
+      message.classList.remove('is-visible');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.value.trim() }),
+        });
+        if (!response.ok) throw Error(response.status === 429 ? 'Слишком много попыток. Попробуйте чуть позже.' : 'Не удалось подписаться. Попробуйте ещё раз.');
+        const result = await response.json().catch(() => null);
+        if (result?.ok !== true) throw Error('Не удалось подтвердить подписку. Попробуйте ещё раз.');
+        section.classList.add('is-success');
+        section.querySelector<HTMLElement>('.newsletter-success')?.focus();
+      } catch (error) {
+        message.textContent = error instanceof Error && error.name === 'Error' ? error.message : 'Нет связи. Попробуйте ещё раз.';
+        message.classList.add('is-visible');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Подписаться';
+      }
+    });
+  }
+</script>
+<style>
+.newsletter-title {
+  margin: 0;
+  color: var(--text-main);
+  font: 720 clamp(2.05rem, 3.45vw, 4.5rem) / 1.06 Onest, Arial, sans-serif;
+  letter-spacing: -.05em;
+}
+.newsletter-title .light-type { font-weight: 300; }
+.newsletter-text { margin-block: .8rem 1.15rem; font-size: 1rem; color: var(--text-muted); max-width: 40ch; }
+.newsletter-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  background: var(--field-surface);
+  border-radius: var(--field-radius);
+  box-shadow: inset 0 0 0 1px var(--field-edge);
+}
+.newsletter-form:focus-within { outline: 2px solid var(--link-tone); outline-offset: 2px; }
+.newsletter-input { flex: 1 1 8rem; min-width: 0; height: 44px; background: transparent; color: var(--field-ink); border: 0; border-radius: 4px; padding: 0 .75rem; font: inherit; }
+.newsletter-input:focus-visible { outline: none; }
+.newsletter-input::placeholder { color: var(--field-placeholder); opacity: 1; }
+.newsletter-btn { flex: none; min-height: 44px; padding: .5rem clamp(.6rem,1.2vw,1.25rem); border: 0; border-radius: 5px; background: var(--coast-orange); color: var(--on-orange); font: inherit; font-weight: 620; cursor: pointer; }
+.newsletter-btn:hover { background: var(--orange-hover); }
+.newsletter-btn:focus-visible { outline-offset: -3px; }
+.newsletter-error { color: var(--error-text); font-size: .85rem; }
+.newsletter-error.is-visible { margin-top: .75rem; }
+.newsletter-success, .newsletter.is-success .newsletter-form-wrap { display: none; }
+.newsletter.is-success .newsletter-success { display: block; }
+.newsletter-success-check { margin-bottom: .5rem; color: var(--link-tone); }
+.newsletter-btn:disabled { cursor: wait; opacity: .65; }
+@media (max-width: 360px) {
+  .newsletter-form { display: grid; }
+  .newsletter-input { flex: auto; }
+}
+</style>

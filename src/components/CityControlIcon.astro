@@ -1,0 +1,21 @@
+---
+const drawings = {
+  plus: 'M4.5 12h15 M12 4.5v15',
+  minus: 'M4.5 12h15',
+  smoke: 'M5.5 20c-1.3-2.8 2.7-3.6 2-6.1-.4-1.5-2.9-2.1-2.2-4.4 M10.4 19c-.8-3.4 4.7-3.8 4.3-7-.3-2.2-4.5-2.6-3-5.7.6-1.1 1.8-1.6 1.6-3.3 M15.6 18c.1-2.1 4.6-2.7 4.1-5.7',
+  fireworks: 'M8 21c1-3.5 2.5-6.1 4.5-8.2 M13.9 4.7V2.3 M17.2 6.4l2.4-2 M18 9.1l3 .6 M16.3 11.3l1.8 2.3 M10.4 6.5 8.2 5 M9.8 9.2l-2.7.9 M4 13.2v4 M2 15.2h4',
+  statistics: 'M3 20h18 M5 17v-5h3v5 M10.5 17V5h3v12 M16 17V9h3v8',
+  close: 'M6 6l12 12M18 6 6 18',
+  moon: 'M19.6 14.7A8.1 8.1 0 0 1 9.2 4.2a8.5 8.5 0 1 0 10.4 10.5Z',
+  sun: 'M16.2 12a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 1 1 8.4 0Z M12 2v2.8 M12 19.2V22 M2 12h2.8 M19.2 12H22 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',
+  orbit: 'M18.8 7.2c-2.5-1.1-6.6-.7-10.4 1.2-4.7 2.3-7.2 5.9-5.6 8.1 1.5 2.1 6.6 1.9 11.3-.4 4.3-2.1 6.8-5.4 5.9-7.7 M15.5 7.9l4.3-1.1.8-3.2 M12 10.8v2.4',
+  compass: 'M12 2v2 M12 20v2 M2 12h2 M20 12h2 M16.9 6.5l-3.4 7.1-6.4 3.9 3.3-7.3Z M10.4 10.2l3.1 3.4',
+  pause: 'M8.7 5.5v13 M15.3 5.5v13',
+  play: 'M7.5 4.9v14.2L18.8 12Z',
+};
+interface Props { name: keyof typeof drawings; size?: number }
+const { name, size = 23 } = Astro.props;
+---
+<svg data-city-glyph={name} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">
+  <path d={drawings[name]} />
+</svg>

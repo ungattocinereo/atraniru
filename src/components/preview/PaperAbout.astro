@@ -1,0 +1,39 @@
+---
+import Icon from '../Icon.astro';
+---
+<article class="paper-about" aria-labelledby="about-title">
+  <div class="spread">
+    <div class="letter">
+      <h1 id="about-title">Мы живём <span>в Атрани</span></h1>
+      <p class="intro">Меня зовут Гриша Смирнов. Я фотограф, по образованию эногастроном.</p>
+      <p>В пяти минутах ходьбы от Амальфи есть площадь Умберто Примо. По утрам там пьют кофе рыбаки, днём играют дети. По вечерам на площадь выходит весь город.</p>
+      <p>Мы с семьёй влюбились в это место и решили остаться. Теперь показываем побережье гостям. Можно отправиться на катере вдоль берега, заглянуть на кухню или взять камеру и пройтись по улочкам Атрани.</p>
+      <p class="signature">Граф Монтегриша</p>
+      <a class="contact" href="/contacts">Написать Грише <Icon name="arrow-up-right" size={18} /></a>
+    </div>
+    <figure class="portrait">
+      <img src="/images/founder.webp" alt="Гриша у штурвала катера на побережье Амальфи" width="1500" height="1800" loading="lazy" decoding="async" />
+    </figure>
+  </div>
+</article>
+
+<style>
+  .paper-about { padding: 0 var(--gutter) clamp(54px, 8vw, 130px); }
+  .spread { display: grid; grid-template-columns: 1.12fr 1fr; max-width: 1660px; margin: 0 auto; }
+  .letter { padding: clamp(30px, 4.5vw, 75px) clamp(20px, 5vw, 96px) 0 0; }
+  h1 { font: 720 clamp(3.15rem, 7.1vw, 8.5rem)/1.02 var(--font-display); letter-spacing: -.044em; }
+  h1 span { display: block; color: var(--link-tone); font-weight: 180; }
+  .letter p { max-width: 47ch; font-size: clamp(1rem, 1.15vw, 1.25rem); line-height: 1.65; margin: 1em 0 0; }
+  .letter .intro { max-width: 32ch; margin-top: 1.2em; font: 350 clamp(1.35rem, 2.05vw, 2.25rem)/1.32 var(--font-body); letter-spacing: -.032em; }
+  .letter .signature { font: 650 1.08rem/1.4 var(--font-body); color: var(--link-tone); }
+  .portrait { border-left: 1px solid var(--rule); padding: clamp(20px, 3.3vw, 54px) 0 0 clamp(20px, 3.3vw, 54px); }
+  .portrait img { width: 100%; display: block; height: auto; aspect-ratio: 4/5; object-fit: cover; object-position: center 30%; }
+  .contact { display: inline-flex; gap: 1.5em; align-items: center; min-height: 44px; margin-top: 20px; border-bottom: 1px solid currentColor; text-decoration: none; }
+  .contact:hover { color: var(--link-tone); }
+  @media (max-width: 700px) {
+    .spread { grid-template-columns: 1fr; }
+    .letter { padding-right: 0; }
+    .portrait { border-left: 0; border-top: 1px solid var(--rule); margin-top: 32px; padding: 22px 0 0; }
+    .portrait img { aspect-ratio: 5/4; object-position: center 30%; }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteHead from '../components/SiteHead.astro';
+import type { ComponentProps } from 'astro/types';
+import '../styles/palette.css';
+import '../styles/photos.css';
+import '../styles/theme-transition.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/fonts.css';
+import '../styles/form-fields.css';
+
+type Props = ComponentProps<typeof SiteHead> & { preview?: boolean };
+const { preview = false, ...metadata } = Astro.props;
+---
+<!doctype html>
+<html lang="ru" class="paper-edition">
+  <head>
+    <meta charset="UTF-8" />
+    <SiteHead {...metadata} noindex={preview || metadata.noindex} />
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="paper-skip" href="#main">К содержанию</a>
+    <SiteHeader preview={preview} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <SiteFooter preview={preview} />
+    <script>import '../scripts/theme';</script>
+  </body>
+</html>
+
+<style is:global>
+  html.paper-edition {
+    --paper: var(--page-bg);
+    --ink: var(--text-main);
+    --gutter: clamp(18px, 4.3vw, 78px);
+    --font-body: 'Onest', Arial, sans-serif;
+    --font-display: var(--font-body);
+    color-scheme: light dark;
+    background: var(--paper-grain) repeat var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-synthesis: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  .paper-edition *, .paper-edition *::before, .paper-edition *::after { box-sizing: border-box; }
+  .paper-edition body { margin: 0; }
+  .paper-edition :where(h1, h2, h3, p, figure, blockquote, dl, dd, ul, ol) { margin: 0; }
+  .paper-edition :where(button, input) { font: inherit; }
+  .paper-edition :where(a) { color: inherit; }
+  .paper-edition :where(img) { max-width: 100%; }
+  .paper-edition :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .paper-edition ::selection { color: var(--paper); background: var(--link-tone); }
+  .paper-skip { position: fixed; left: var(--gutter); top: 8px; z-index: 1000; padding: 12px 18px; color: var(--paper); background: var(--link-tone); transform: translateY(-150%); }
+  .paper-skip:focus { transform: none; }
+</style>

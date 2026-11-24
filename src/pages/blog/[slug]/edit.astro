@@ -1,7 +1,9 @@
 ---
-import { getAllPosts, getSinglePost } from '../../../lib/ghostApi';
+import { getAllPosts } from '../../../lib/ghostApi';
+import { blogSnapshot } from '../../../lib/blogSnapshot';
 
 export async function getStaticPaths() {
+  if (blogSnapshot) return [];
   const posts = await getAllPosts({ limit: 'all' });
   return posts.map((post) => ({
     params: { slug: post.slug },

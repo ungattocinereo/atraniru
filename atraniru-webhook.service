@@ -11,6 +11,9 @@ Environment=WEBHOOK_PORT=13103
 ExecStart=/usr/bin/node /srv/atraniru/webhook.mjs
 Restart=on-failure
 RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateDevices=true
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=atraniru-webhook

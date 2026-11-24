@@ -1,11 +1,12 @@
 ---
 import BlogLayout from '../../../layouts/BlogLayout.astro';
-import Newsletter from '../../../components/Newsletter.astro';
+import PaperNewsletter from '../../../components/preview/PaperNewsletter.astro';
 import GhostImage from '../../../components/GhostImage.astro';
+import BlogCard from '../../../components/BlogCard.astro';
+import Icon from '../../../components/Icon.astro';
 import { getAllPosts, getSinglePost, getRelatedPosts, formatDate, calculateReadingTime } from '../../../lib/ghostApi';
 import { rewriteGhostUrl, rewriteGhostHtml } from '../../../lib/ghost';
 import { normalizeArticleHeadings } from '../../../lib/seo.mjs';
-import type { GhostPost } from '../../../lib/types/ghost';
 
 export async function getStaticPaths() {
   const posts = await getAllPosts({ limit: 'all' });
@@ -29,56 +30,34 @@ const articleHtml = normalizeArticleHeadings(rewriteGhostHtml(post.html));
 ---
 
 <BlogLayout post={post}>
-  <article>
-    <!-- Article Hero -->
-    <header class="article-hero">
-      {post.feature_image && (
-        <div class="article-hero-bg">
-          <GhostImage
-            src={rewriteGhostUrl(post.feature_image)}
-            alt={post.title}
-            loading="eager"
-            fetchpriority="high"
-            sizes="100vw"
-            widths={[600, 960, 1200, 1600, 2000, 2400]}
-          />
-        </div>
-      )}
-      <div class="article-hero-content">
-        <div class="article-meta">
-          {post.primary_tag && (
-            <a href={`/blog`} class="article-category">{post.primary_tag.name}</a>
-          )}
-          <time class="article-date" datetime={post.published_at}>
-            {formatDate(post.published_at)}
-          </time>
-          <span class="article-read-time">{readingTime} мин чтения</span>
-        </div>
-        <h1 class="article-title">{post.title}</h1>
+  <article class="journal-entry">
+    <header class="journal-shell entry-header">
+      <a class="journal-back" href="/blog"><Icon name="arrow-left" /> Бложенька</a>
+      <div class="entry-heading">
+        <h1>{post.title}</h1>
         {(post.custom_excerpt || post.excerpt) && (
-          <p class="article-excerpt">{post.custom_excerpt || post.excerpt}</p>
-        )}
-
-        {post.primary_author && (
-          <div class="author-block">
-            {post.primary_author.profile_image && (
-              <GhostImage
-                src={rewriteGhostUrl(post.primary_author.profile_image)}
-                alt={post.primary_author.name}
-                class="author-avatar"
-                sizes="48px"
-                widths={[160, 320]}
-              />
-            )}
-            <div class="author-info">
-              <span class="author-name">{post.primary_author.name}</span>
-              {post.primary_author.bio && (
-                <span class="author-role">{post.primary_author.bio.split('.')[0]}</span>
-              )}
-            </div>
-          </div>
+          <p class="entry-excerpt">{post.custom_excerpt || post.excerpt}</p>
         )}
       </div>
+      <div class="entry-meta">
+        {post.primary_author && <span class="entry-author">{post.primary_author.name}</span>}
+        <time datetime={post.published_at}>{formatDate(post.published_at)}</time>
+        <span>{readingTime} мин чтения</span>
+        {post.primary_tag && <a href="/blog">{post.primary_tag.name}</a>}
+      </div>
+      {post.feature_image && (
+        <figure class="entry-cover">
+          <GhostImage
+            src={rewriteGhostUrl(post.feature_image)}
+            alt={post.feature_image_alt || post.title}
+            loading="eager"
+            fetchpriority="high"
+            sizes="(max-width: 1400px) 92vw, 1280px"
+            widths={[600, 960, 1200, 1600, 2000, 2400]}
+          />
+          {post.feature_image_caption && <figcaption set:html={post.feature_image_caption} />}
+        </figure>
+      )}
     </header>
 
     <!-- Article Content -->
@@ -86,7 +65,7 @@ const articleHtml = normalizeArticleHeadings(rewriteGhostHtml(post.html));
 
     <!-- Tags -->
     {post.tags && post.tags.length > 0 && (
-      <div class="article-tags reveal">
+      <div class="article-tags">
         {post.tags.map((tag) => (
           <a href={`/blog`} class="tag">{tag.name}</a>
         ))}
@@ -94,7 +73,7 @@ const articleHtml = normalizeArticleHeadings(rewriteGhostHtml(post.html));
     )}
 
     <!-- Share Block -->
-    <div class="share-block reveal">
+    <div class="share-block">
       <span class="share-label">Поделиться</span>
       <div class="share-buttons">
         <a
@@ -103,33 +82,34 @@ const articleHtml = normalizeArticleHeadings(rewriteGhostHtml(post.html));
           target="_blank"
           rel="noopener"
           aria-label="Поделиться в Telegram"
-        >TG</a>
+        ><Icon name="telegram-logo" /></a>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(post.title + ' ' + postUrl)}`}
           class="share-btn"
           target="_blank"
           rel="noopener"
           aria-label="Поделиться в WhatsApp"
-        >WA</a>
+        ><Icon name="whatsapp-logo" /></a>
         <a
           href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(postUrl)}`}
           class="share-btn"
           target="_blank"
           rel="noopener"
           aria-label="Поделиться в Facebook"
-        >FB</a>
+        ><Icon name="facebook-logo" /></a>
         <button
           class="share-btn"
-          aria-label="Скопировать ссылку"
+          type="button" aria-label="Скопировать ссылку"
           data-copy-url={postUrl}
-        >&#128279;</button>
+        >Ссылка</button>
       </div>
+      <span class="share-status" role="status"></span>
     </div>
 
     <!-- Author Bio -->
     {post.primary_author && (
       <div class="author-bio-wrapper">
-        <div class="author-bio reveal">
+        <div class="author-bio">
           {post.primary_author.profile_image && (
             <GhostImage
               src={rewriteGhostUrl(post.primary_author.profile_image)}
@@ -140,7 +120,7 @@ const articleHtml = normalizeArticleHeadings(rewriteGhostHtml(post.html));
             />
           )}
           <div class="author-bio-content">
-            <h4>{post.primary_author.name}</h4>
+            <h2>{post.primary_author.name}</h2>
             {post.primary_author.bio && <p>{post.primary_author.bio}</p>}
             <div class="author-bio-links">
               {post.primary_author.website && (
@@ -162,85 +142,30 @@ const articleHtml = normalizeArticleHeadings(rewriteGhostHtml(post.html));
 
   <!-- Related Articles -->
   {relatedPosts.length > 0 && (
-    <section class="related-section">
-      <div class="related-header">
-        <h2 class="related-title">Читайте также</h2>
-        <a href="/blog" class="related-link">Все статьи &#8594;</a>
-      </div>
-      <div class="related-grid">
-        {relatedPosts.map((related) => (
-          <article class="related-card reveal">
-            <a href={`/blog/${related.slug}`}>
-              <div class="related-card-image">
-                <GhostImage
-                  src={rewriteGhostUrl(related.feature_image) || '/images/placeholder-blog.jpg'}
-                  alt={related.title}
-                  loading="lazy"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  widths={[600, 960, 1200, 1600]}
-                />
-                {related.primary_tag && (
-                  <span class="related-card-category">{related.primary_tag.name}</span>
-                )}
-              </div>
-              <div class="related-card-content">
-                <h3 class="related-card-title">{related.title}</h3>
-                <p class="related-card-meta">
-                  {related.reading_time} мин &middot; {formatDate(related.published_at)}
-                </p>
-              </div>
-            </a>
-          </article>
-        ))}
+    <section class="journal-shell entry-related" aria-labelledby="entry-related-title">
+      <header class="journal-section-header">
+        <h2 class="journal-section-title" id="entry-related-title">Читайте также</h2>
+        <a class="journal-back" href="/blog">Все статьи <Icon name="arrow-right" /></a>
+      </header>
+      <div class="journal-grid">
+        {relatedPosts.map(related => <BlogCard post={related} heading="h3" showExcerpt={false} />)}
       </div>
     </section>
   )}
 
-  <!-- Newsletter -->
-  <Newsletter />
+  <div class="journal-shell journal-letters"><PaperNewsletter /></div>
 </BlogLayout>
 
-<style>
-  .author-bio-wrapper {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0 40px;
-  }
-
-  .related-card a {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-  }
-
-  @media (max-width: 768px) {
-    .author-bio-wrapper {
-      padding: 0 20px;
-    }
-  }
-</style>
-
 <script>
-  // Copy URL to clipboard
-  document.querySelectorAll('[data-copy-url]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const url = (btn as HTMLElement).dataset.copyUrl;
-      if (url) {
-        try {
-          await navigator.clipboard.writeText(url);
-          const original = btn.textContent;
-          btn.textContent = '\u2713';
-          setTimeout(() => { btn.textContent = original; }, 2000);
-        } catch {
-          // Fallback
-          const input = document.createElement('input');
-          input.value = url;
-          document.body.appendChild(input);
-          input.select();
-          document.execCommand('copy');
-          document.body.removeChild(input);
-        }
-      }
-    });
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy-url]');
+  const status = document.querySelector<HTMLElement>('.share-status');
+  copy?.addEventListener('click', async () => {
+    if (!status || !copy.dataset.copyUrl) return;
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copyUrl);
+      status.textContent = 'Ссылка скопирована';
+    } catch {
+      status.textContent = 'Скопируйте адрес из строки браузера';
+    }
   });
 </script>

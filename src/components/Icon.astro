@@ -1,0 +1,13 @@
+---
+import { phosphorIcons, type PhosphorIconName } from '../lib/phosphor';
+
+interface Props {
+  name: PhosphorIconName;
+  size?: number | string;
+  class?: string;
+}
+
+const { name, size = 20, class: className, ...attributes } = Astro.props;
+const content = phosphorIcons[name].match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1] || '';
+---
+<svg {...attributes} class:list={['phosphor-icon', className]} data-phosphor={name} data-weight="fill" width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false" set:html={content} />

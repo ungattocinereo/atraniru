@@ -1,18 +1,25 @@
+import { readdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { finalize } from './scripts/finalize-seo.mjs';
 import { defineConfig } from 'astro/config';
-import compress from 'astro-compress';
 import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://atrani.ru',
   output: 'static',
+  compressHTML: true,
+  devToolbar: { enabled: false },
   trailingSlash: 'never',
   build: {
     format: 'directory',
   },
   redirects: {
     '/photosessions': '/photos',
+    '/tours-vespa': '/tours-moto',
   },
   vite: {
+    plugins: [tailwindcss()],
     server: {
       proxy: {
         '/hooks': 'http://127.0.0.1:40003',
@@ -21,8 +28,25 @@ export default defineConfig({
     },
   },
   integrations: [
+    {
+      name: 'atrani-local-pages',
+      hooks: {
+        'astro:config:setup': ({ config, command, injectRoute }) => {
+          if (command === 'build' && process.env.ATRANI_BLOG_SNAPSHOT &&
+              (process.env.ATRANI_RELEASE === '1' || config.outDir.href === new URL('./dist/', config.root).href)) {
+            throw new Error('Blog samples require a separate --outDir and cannot be used in a release.');
+          }
+          if (command !== 'dev') return;
+          const directory = new URL('./src/local-pages/', import.meta.url);
+          for (const file of readdirSync(directory).filter(name => name.endsWith('.astro'))) {
+            injectRoute({ pattern: '/' + file.replace(/\.astro$/, ''), entrypoint: fileURLToPath(new URL(file, directory)) });
+          }
+        },
+      },
+    },
     sitemap({
       filter: (page) =>
+        !['/404', '/tours-vespa'].includes(new URL(page).pathname.replace(/\/$/, '')) &&
         !page.includes('/api-test') &&
         !page.includes('/privacy-policy') &&
         !page.match(/\/photosessions\/?$/) &&
@@ -52,14 +76,17 @@ export default defineConfig({
         return { ...item, priority: 0.5, changefreq: 'monthly' };
       },
     }),
-    compress({
-      HTML: true,
-      CSS: true,
-      JS: true,
-      SVG: true,
-      Image: false,
-      brotli: false,
-      gzip: false,
-    }),
+    {
+      name: 'atrani-finalize-public-site',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          await finalize(fileURLToPath(dir));
+          if (process.env.ATRANI_BLOG_SNAPSHOT) {
+            writeFileSync(new URL('robots.txt', dir), 'User-agent: *\nDisallow: /\n');
+            writeFileSync(new URL('.atrani-blog-preview', dir), 'Local sample of published posts.\n');
+          }
+        },
+      },
+    },
   ],
 });

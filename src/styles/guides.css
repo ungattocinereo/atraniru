@@ -1,0 +1,94 @@
+.paper-guide {
+  --guide-gutter: var(--page-gutter, clamp(20px, 4vw, 56px));
+  --guide-spacing: clamp(40px, 7vw, 96px);
+  background: var(--paper-grain) repeat, var(--page-bg);
+  color: var(--text-main);
+}
+
+.paper-guide > section {
+  border-block-start: 1px solid var(--rule);
+}
+
+.paper-guide > :where(section, .guide-header) + section {
+  padding-block: var(--guide-spacing);
+}
+
+.paper-guide p,
+.paper-guide li {
+  overflow-wrap: anywhere;
+}
+
+.paper-guide .guide-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 1px solid currentColor;
+  color: var(--link-tone);
+  font-size: .9375rem;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+.paper-guide .guide-link:hover {
+  background: var(--note-surface);
+}
+
+.paper-guide .guide-link--primary {
+  color: var(--on-blue);
+  background: var(--coast-blue);
+  border-color: var(--coast-blue);
+}
+
+.paper-guide .guide-link--primary:hover {
+  color: var(--on-blue);
+  background: var(--coast-deep-blue);
+  border-color: var(--coast-deep-blue);
+}
+
+.paper-guide :where(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--link-tone);
+  outline-offset: 3px;
+}
+
+.paper-guide :where(.intro-image, .tickets-image, .alt-image, .ferry-image, .gallery-image) img {
+  border-radius: var(--photo-radius, 4px);
+}
+
+.paper-guide :where(.towns-grid, .bus-routes, .tools-grid, .strategies-grid, .routes-grid, .ferry-companies, .gallery-grid, .transport-grid, .contact-info-grid, .form-row) > * {
+  min-width: 0;
+}
+
+.paper-guide .intro-section .section-header {
+  margin-bottom: clamp(18px, 3vw, 32px);
+}
+
+.paper-guide .intro-content > .section-header:has(+ .intro-text) {
+  margin-bottom: 0;
+}
+
+.paper-guide .guide-cta {
+  padding: var(--guide-spacing) var(--guide-gutter);
+  background: var(--page-tint);
+}
+
+.guide-cta-content {
+  max-width: 850px;
+  margin-inline: auto;
+}
+
+.guide-cta-content p {
+  margin-top: 16px;
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.guide-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}

@@ -1,0 +1,125 @@
+---
+import CityControlIcon from '../CityControlIcon.astro';
+import { blenderCopy as copy } from '../../scripts/atrani-blender/copy';
+import './paper-scene.css';
+
+interface Props { variant?: 'home' | 'about' }
+const { variant = 'home' } = Astro.props;
+const home = variant === 'home';
+const helpId = `paper-camera-help-${variant}`;
+const directions = [
+  { name: 'left', label: copy.turnLeft },
+  { name: 'up', label: copy.turnUp },
+  { name: 'down', label: copy.turnDown },
+  { name: 'right', label: copy.turnRight },
+];
+---
+<section class="paper-scene atrani-hero model-stage" data-paper-scene={variant} aria-label={home ? undefined : 'Панорама Атрани'} aria-labelledby={home ? 'paper-scene-title' : undefined}>
+  <div class="paper-crop">
+    <div class="paper-viewport" data-blender-viewport data-custom-frame data-state="fallback">
+      <script is:inline>
+        {
+          const view = document.currentScript.parentElement;
+          view.dataset.state = 'loading';
+          view.dataset.showLoader = '';
+          // Renderer state can return to "starting" after a slow load or a
+          // restored context. The introductory overlay only runs once.
+          const dismiss = () => {
+            delete view.dataset.showLoader;
+            clearTimeout(deadline);
+            observer.disconnect();
+          };
+          const observer = new MutationObserver(() => {
+            if (['ready', 'fallback'].includes(view.dataset.state)) dismiss();
+          });
+          const deadline = window.setTimeout(dismiss, 2400);
+          observer.observe(view, { attributes: true, attributeFilter: ['data-state'] });
+        }
+      </script>
+      <div class="paper-poster" role="img" aria-label={copy.description}></div>
+      <canvas data-blender-canvas tabindex="-1" aria-label={copy.panorama} aria-describedby={helpId} aria-hidden="true"></canvas>
+    </div>
+  </div>
+  <span id={helpId} class="paper-visually-hidden">{copy.help}</span>
+  <span class="paper-visually-hidden" data-moment-status role="status"></span>
+  <span class="paper-visually-hidden" data-light-status role="status"></span>
+
+  <div class="paper-scene-edge">
+    {home && <div class="paper-scene-caption">
+      <p class="paper-location">побережье Амальфи, Италия</p>
+      <h1 id="paper-scene-title">Атрани</h1>
+    </div>}
+
+    {!home && <button type="button" class="paper-panel-toggle" aria-label="Управление панорамой" title="Управление панорамой" aria-controls="paper-dock-about" aria-expanded="false">
+      <CityControlIcon name="orbit"/>
+    </button>}
+    <div id={`paper-dock-${variant}`} class="paper-dock" role="group" aria-label="Управление панорамой">
+      <div class="paper-dock-group" data-city-moments role="group" aria-label={copy.moments}>
+        <button type="button" data-blender-theme data-theme-toggle aria-pressed="false" aria-label={copy.darkTheme} title={copy.darkTheme} data-dark-label={copy.darkTheme} data-light-label={copy.lightTheme}>
+          <CityControlIcon name="moon"/><CityControlIcon name="sun"/>
+        </button>
+        <button type="button" data-moment="fireworks" aria-label={copy.fireworks} title={copy.fireworks} disabled>
+          <CityControlIcon name="fireworks"/>
+        </button>
+      </div>
+      <div class="paper-dock-group" role="group" aria-label={copy.zoom}>
+        <button type="button" data-zoom="out" title={copy.zoomOut} aria-label={copy.zoomOut} aria-disabled="true" disabled><CityControlIcon name="minus"/></button>
+        <button type="button" data-zoom="in" title={copy.zoomIn} aria-label={copy.zoomIn} disabled><CityControlIcon name="plus"/></button>
+      </div>
+      <div class="paper-dock-group" role="group" aria-label={copy.camera}>
+        <button type="button" data-travel aria-pressed="true" aria-label={copy.travel} title={copy.travelPause} disabled><CityControlIcon name="pause"/><CityControlIcon name="play"/></button>
+        <details class="paper-directions">
+          <summary title={copy.cameraTurn} aria-label="Выбрать ракурс"><CityControlIcon name="orbit"/></summary>
+          <div class="paper-steering" role="group" aria-label={copy.cameraTurn}>
+            {directions.map(({name, label}) => <button type="button" data-turn={name} aria-label={label} title={label} disabled>
+              <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="m7 14 5-5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>)}
+            <button type="button" data-reset aria-label={copy.reset} title={copy.reset} disabled><CityControlIcon name="compass"/></button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper-loader" role="status">
+    <div class="paper-fold" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p>Загружаем панораму Атрани</p>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/atrani-blender/entry';
+
+  const scene = document.querySelector<HTMLElement>('[data-paper-scene]');
+  if (scene) {
+    const angles = scene.querySelector<HTMLDetailsElement>('.paper-directions')!;
+    const panel = scene.querySelector<HTMLButtonElement>('.paper-panel-toggle');
+    const closePanel = () => {
+      scene.removeAttribute('data-tools-open');
+      panel?.setAttribute('aria-expanded', 'false');
+      angles.open = false;
+    };
+    panel?.addEventListener('click', () => {
+      if (scene.hasAttribute('data-tools-open')) closePanel();
+      else {
+        scene.setAttribute('data-tools-open', '');
+        panel.setAttribute('aria-expanded', 'true');
+      }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (angles.open && !event.composedPath().includes(angles)) angles.open = false;
+      if (panel && scene.hasAttribute('data-tools-open') && !event.composedPath().includes(panel) &&
+          !(event.target instanceof Element && event.target.closest('.paper-dock'))) closePanel();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (angles.open) {
+        angles.open = false;
+        angles.querySelector('summary')?.focus();
+      } else if (panel && scene.hasAttribute('data-tools-open')) {
+        closePanel();
+        panel.focus();
+      }
+    });
+  }
+</script>

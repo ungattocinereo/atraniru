@@ -1,0 +1,75 @@
+---
+import Hero from '../../../src/components/Hero.astro';
+import themeInit from '../../../src/scripts/theme-init.js?raw';
+import '../../../src/styles/theme-transition.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f4ee" />
+    <meta name="description" content="Explore a miniature Atrani in 3D, from the piazza and bell tower to the beach on the Amalfi Coast." />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="canonical" href="https://atraniru.com/" />
+    <title>Atrani — Interactive 3D Panorama</title>
+    <script is:inline set:html={themeInit} />
+  </head>
+  <body>
+    <main>
+      <Hero lang="en">
+        <h1 slot="title" id="home-title" class="wordmark">
+          <img src="/icon-192.png" width="42" height="42" alt="" />
+          Atrani
+        </h1>
+      </Hero>
+    </main>
+    <script>
+      import '../../../src/scripts/theme';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @font-face {
+    font-family: Unbounded;
+    src: url('/fonts/unbounded-700-latin.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+  }
+  :root {
+    --surface: #f6f4ee;
+    --muted: #5b6982;
+    --ink: #000a27;
+    --line: #d5dae2;
+    --page-gutter: clamp(14px, 2.8vw, 52px);
+    --font-mono: ui-monospace, monospace;
+  }
+  :root[data-theme="dark"] { --surface: #000a27; --muted: #b3c1d9; --ink: #f0f4fc; --line: #293b60; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--ink); }
+  main section.atrani-hero:has(.wordmark) {
+    position: relative;
+    padding: 0;
+    --panorama-touch: pinch-zoom;
+    --scene-height: calc(100svh - 32px - env(safe-area-inset-bottom));
+  }
+  .wordmark {
+    position: absolute;
+    top: max(var(--page-gutter), env(safe-area-inset-top));
+    left: max(var(--page-gutter), env(safe-area-inset-left));
+    z-index: 1;
+    display: flex; gap: .45em; align-items: center;
+    margin: 0; font: 700 clamp(20px, 1.8vw, 30px)/1 Unbounded, sans-serif;
+    letter-spacing: -.06em; pointer-events: none;
+  }
+  .wordmark img { width: 1.65em; height: 1.65em; border-radius: .17em; }
+  .map-credits a { color: inherit; text-decoration: none; }
+  @media (max-width: 1000px), (max-height: 520px) {
+    main section.atrani-hero:has(.wordmark) { --scene-height: calc(100svh - 91px - env(safe-area-inset-bottom)); }
+    .view-controls {
+      margin-left:max(var(--controls-gutter),env(safe-area-inset-left));
+      margin-right:max(var(--controls-gutter),env(safe-area-inset-right));
+    }
+  }
+</style>

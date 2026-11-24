@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+---
+<details class="city-moments" data-city-moments hidden>
+  <summary><Icon name="asterisk-simple" size={16} /><span class="moment-label">Оживить город</span></summary>
+  <div class="moment-list">
+    <p>Коснитесь места на миниатюре или выберите его здесь.</p>
+    <button type="button" data-moment="town">Дымный салют с пляжа</button>
+  </div>
+</details>
+<div class="moment-status" data-moment-status role="status"></div>
+<style>
+  .city-moments { position: relative; z-index: 5; color: var(--ink, inherit); }
+  .city-moments[hidden] { display: none; }
+  summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font: 500 12px/1.25 var(--font-body, sans-serif); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { color: var(--accent-text, currentColor); flex-shrink: 0; }
+  .moment-list { position: absolute; left: 0; bottom: 100%; width: min(245px, 80vw); padding: 8px; background: var(--surface, Canvas); color: var(--ink, CanvasText); border: 1px solid var(--line, currentColor); box-shadow: 0 5px 22px #0002; }
+  .moment-list p { margin: 5px 8px; font: 12px/1.5 var(--font-body, sans-serif); }
+  .moment-list button { display: block; width: 100%; min-height: 44px; padding: 8px; border: 0; background: transparent; color: inherit; text-align: left; font: 500 13px/1.4 var(--font-body, sans-serif); }
+  .moment-list button:hover, .moment-list button:focus-visible { background: var(--surface-gallery, transparent); }
+  .moment-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 600px) {
+    summary { font-size: 11px; }
+    :global(.toolbar) .city-moments { position: static; }
+  }
+</style>

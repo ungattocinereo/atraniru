@@ -11,11 +11,20 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
-  "theme_color": "#000A27",
-  "background_color": "#000A27",
+  "theme_color": "#fbf9f0",
+  "background_color": "#fbf9f0",
   "display": "standalone",
   "start_url": "/",
-  "lang": "ru"
+  "lang": "ru",
+  "id": "/",
+  "scope": "/",
+  "description": "Атрани и Амальфитанское побережье. Жильё, прогулки и путеводитель от местных."
 }

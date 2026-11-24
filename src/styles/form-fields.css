@@ -1,0 +1,8 @@
+:root {
+  --field-surface: var(--white);
+  --field-ink: var(--charcoal);
+  --field-placeholder: #585858;
+  --field-edge: rgb(36 36 36 / 23%);
+  --field-focus: var(--coast-blue);
+  --field-radius: 8px;
+}

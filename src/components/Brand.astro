@@ -1,0 +1,17 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<a class:list={['site-brand', className]} href="/" aria-label="Atrani.ru — главная">
+  <img class="site-brand-mark" src="/icon-192.png" width="40" height="40" alt="" aria-hidden="true" decoding="async" />
+  <span>atrani<span class="site-brand-domain">.ru</span></span>
+</a>
+
+<style is:global>
+  :where(.site-brand) { display: inline-flex; align-items: center; gap: 9px; width: fit-content; font-family: 'Unbounded', sans-serif; font-size: 21px; font-weight: 800; line-height: 1; letter-spacing: -.06em; white-space: nowrap; }
+  .site-brand-mark { display: block; width: 1.9em; height: 1.9em; flex-shrink: 0; border-radius: 4px; }
+  .site-brand-domain { opacity: .65; }
+</style>

@@ -226,6 +226,7 @@ async function createGhostMember(email) {
   const url = new URL('ghost/api/admin/members/', ghostBaseUrl);
   const response = await fetch(url, {
     method: 'POST',
+    signal: AbortSignal.timeout(15000),
     headers: {
       Authorization: `Ghost ${createGhostAdminToken()}`,
       'Accept-Version': 'v5.0',
@@ -454,6 +455,7 @@ async function handleContactForm(req, res) {
       `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
       {
         method: 'POST',
+        signal: AbortSignal.timeout(15000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: TELEGRAM_CHAT_ID,
@@ -465,11 +467,10 @@ async function handleContactForm(req, res) {
     );
 
     if (!response.ok) {
-      const details = await response.text();
-      console.error('[webhook] Contact: Telegram API failed:', details.slice(0, 200));
+      console.error('[webhook] Contact: Telegram API failed, status:', response.status);
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(
-        JSON.stringify({ error: 'Telegram request failed', details: details.slice(0, 200) }),
+        JSON.stringify({ error: 'Telegram request failed' }),
       );
       return;
     }
@@ -478,7 +479,7 @@ async function handleContactForm(req, res) {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: true }));
   } catch (err) {
-    console.error('[webhook] Contact: fetch failed:', err.message);
+    console.error('[webhook] Contact: delivery unavailable');
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Telegram request failed' }));
   }

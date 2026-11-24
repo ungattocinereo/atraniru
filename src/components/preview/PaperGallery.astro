@@ -1,0 +1,114 @@
+---
+import Icon from '../Icon.astro';
+
+const photographs = [
+  { src: '/images/paper-preview/atrani-from-sea.webp', thumb: 'from-sea', title: 'Атрани с моря', alt: 'Вечерние лучи освещают белые дома Атрани под зелёной скалой' },
+  { src: '/images/index/atrani-4-index.webp', thumb: 'dusk', title: 'Сумерки в Атрани', alt: 'Огни Атрани зажигаются над синим морем' },
+  { src: '/images/index/imagehero.webp', thumb: 'sunlight', title: 'Золотой час', alt: 'Солнце окрашивает набережную и дома в медный цвет' },
+  { src: '/images/photosessions/olga-marat/0001-olga-marat-atrani-2023.webp', thumb: 'walk', title: 'Фотопрогулка', alt: 'Кадр с фотопрогулки Ольги и Марата в Атрани' },
+  { src: '/images/index/excursion-boat.webp', thumb: 'boat', title: 'По воде', alt: 'Лодка идёт вдоль скал Амальфитанского побережья' },
+];
+---
+<div class="paper-gallery" data-paper-gallery>
+  <a class="photo-stage" href={photographs[0].src} data-photo-open aria-label={'Увеличить фото «' + photographs[0].title + '»'}>
+    <img src={photographs[0].src} srcset={`/images/paper-preview/atrani-from-sea-780.webp 780w, ${photographs[0].src} 1500w`} sizes="(max-width: 740px) 90vw, 56vw" width="1500" height="1125" alt={photographs[0].alt} loading="lazy" decoding="async" />
+    <span aria-hidden="true"><Icon name="magnifying-glass-plus" size={19}/></span>
+  </a>
+  <div class="sheet-rail">
+    <div class="thumbnails" aria-label="Выбор фотографии">
+      {photographs.map((photo, index) => (
+        <a href={photo.src} data-photo-thumb={photo.title} aria-label={photo.title} aria-current={index === 0 ? 'true' : undefined}>
+          <img src={`/images/paper-preview/${photo.thumb}-thumb.webp`} alt={photo.alt} width="132" height="88" loading="lazy" decoding="async"/>
+        </a>
+      ))}
+    </div>
+    <span class="sheet-count" aria-live="polite" data-photo-count>1 / {photographs.length}</span>
+  </div>
+  <dialog class="paper-lightbox" aria-label="Фотографии побережья">
+    <div class="lightbox-bar"><span data-lightbox-title></span><button type="button" aria-label="Закрыть фотографию" data-close><Icon name="x" size={22}/></button></div>
+    <img data-zoom-image alt="" width="1500" height="1125"/>
+    <div class="lightbox-nav">
+      <button type="button" aria-label="Предыдущее фото" data-step="-1"><Icon name="arrow-left"/></button>
+      <button type="button" aria-label="Следующее фото" data-step="1"><Icon name="arrow-right"/></button>
+    </div>
+  </dialog>
+</div>
+<script>
+  for (const gallery of document.querySelectorAll('[data-paper-gallery]')) {
+    const thumbnails = Array.from(gallery.querySelectorAll<HTMLAnchorElement>('[data-photo-thumb]'));
+    const stage = gallery.querySelector<HTMLAnchorElement>('[data-photo-open]')!;
+    const photo = stage.querySelector('img')!;
+    const originalSources = photo.srcset;
+    const dialog = gallery.querySelector('dialog')!;
+    const enlarged = dialog.querySelector<HTMLImageElement>('[data-zoom-image]')!;
+    const title = dialog.querySelector('[data-lightbox-title]')!;
+    const count = gallery.querySelector('[data-photo-count]')!;
+    let index = 0;
+
+    function select(position: number) {
+      index = (position + thumbnails.length) % thumbnails.length;
+      const thumbnail = thumbnails[index];
+      const label = thumbnail.dataset.photoThumb!;
+      const alt = thumbnail.querySelector('img')!.alt;
+      for (const link of thumbnails) link.removeAttribute('aria-current');
+      thumbnail.setAttribute('aria-current', 'true');
+      if (index === 0) photo.srcset = originalSources;
+      else photo.removeAttribute('srcset');
+      stage.href = photo.src = thumbnail.href;
+      photo.alt = alt;
+      stage.setAttribute('aria-label', 'Увеличить фото «' + label + '»');
+      count.textContent = (index + 1) + ' / ' + thumbnails.length;
+      if (dialog.open) {
+        enlarged.src = thumbnail.href;
+        enlarged.alt = alt;
+        title.textContent = label;
+      }
+    }
+    thumbnails.forEach((link, i) => link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(i);
+    }));
+    stage.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialog.showModal();
+      select(index);
+    });
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+      button.addEventListener('click', () => select(index + Number(button.dataset.step)));
+    });
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        select(index + (event.key === 'ArrowLeft' ? -1 : 1));
+      }
+    });
+  }
+</script>
+<style>
+  .paper-gallery { align-self: stretch; min-width: 0; display: flex; flex-direction: column; }
+  .photo-stage { display: block; flex: 1; overflow: hidden; color: white; position: relative; aspect-ratio: 1.55; }
+  .photo-stage > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 56%; transition: transform .45s ease; }
+  .photo-stage span { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; display: grid; place-items: center; background: rgb(0 0 0 / .6); border: 1px solid #ffffff85; border-radius: 50%; }
+  .photo-stage:hover img { transform: scale(1.02); }
+  .sheet-rail { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; }
+  .thumbnails { display: flex; flex-wrap: wrap; gap: 5px; }
+  .thumbnails a { display: block; overflow: hidden; width: clamp(44px, 4vw, 68px); height: 44px; padding: 3px; box-sizing: border-box; border: 1px solid transparent; }
+  .thumbnails a[aria-current] { border-color: var(--link-tone); }
+  .thumbnails img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sheet-count { font: 520 .76rem/1 Onest, Arial, sans-serif; white-space: nowrap; }
+  .paper-lightbox { width: min(94vw, 1200px); max-height: 95svh; border: 0; margin: auto; padding: 12px 18px; color: var(--coast-cream); background: var(--charcoal); box-sizing: border-box; }
+  .paper-lightbox::backdrop { background: rgb(0 0 0 / .88); }
+  .paper-lightbox img { display: block; width: 100%; height: min(70svh, 900px); object-fit: contain; }
+  .lightbox-bar, .lightbox-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .lightbox-nav { justify-content: flex-end; gap: 10px; }
+  .paper-lightbox button { color: inherit; background: transparent; border: 1px solid rgb(255 255 255 / 40%); width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+  .paper-lightbox button:focus-visible { outline: 2px solid var(--coast-orange); outline-offset: 2px; }
+  .paper-lightbox button:hover { background: var(--coast-deep-blue); }
+  @media (max-width: 740px) { .photo-stage { flex: auto; aspect-ratio: 1.45; } }
+  @media (max-width: 355px) { .sheet-rail { gap: 4px; } .thumbnails { gap: 1px; } }
+  @media (prefers-reduced-motion: reduce) { .photo-stage > img { transition: none; } .photo-stage:hover img { transform: none; } }
+</style>

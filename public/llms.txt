@@ -9,11 +9,12 @@ Atrani.ru — русскоязычный локальный сервис на А
 ## Основные разделы
 
 - Главная: https://atrani.ru/
+- О нас: https://atrani.ru/about
 - Экскурсии и впечатления: https://atrani.ru/experience
 - Автомобильные экскурсии: https://atrani.ru/tours-car
 - Морские экскурсии: https://atrani.ru/tours-boat
 - Гастрономические экскурсии: https://atrani.ru/tours-gastronomy
-- Поездки на Vespa и мотоциклах: https://atrani.ru/tours-vespa
+- Поездки на мото: https://atrani.ru/tours-moto
 - Фотосессии: https://atrani.ru/photos
 - Апартаменты: https://atrani.ru/apartments
 - Транспорт: https://atrani.ru/transport

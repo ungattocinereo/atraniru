@@ -1,0 +1,42 @@
+---
+import '../styles/photos.css';
+import CityMoments from '../components/CityMoments.astro';
+import '../styles/fonts.css';
+import '../styles/atrani-live.css';
+---
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" /><meta name="theme-color" content="#000A27" />
+<meta name="description" content="Маленький живой Атрани. Большая любовь к побережью." />
+<title>Живой Атрани — АМАЛЬФИГЕТЬ</title>
+<link rel="icon" href="/favicon.ico" />
+<link rel="preload" href="/fonts/unbounded-900-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header class="header wrap"><a class="brand" href="/" aria-label="Амальфигеть — главная">АМАЛЬФИГЕТЬ<span>СВОИ НА ПОБЕРЕЖЬЕ</span></a><nav aria-label="Основная навигация"><a href="/experience">Впечатления</a><a href="/apartments">Где жить</a><a href="/blog">Журнал</a></nav><a class="contact" href="/contacts">Обсудим поездку <span aria-hidden="true">↗</span></a></header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="hero-title">
+<div class="eyebrow"><span><i></i> Италия. Амальфитанское побережье.</span><span class="edition">Маленький город. Большая любовь.</span></div>
+<div class="stage">
+<h1 id="hero-title" aria-label="АМАЛЬФИГЕТЬ"><span>АМАЛЬ</span><span>ФИГЕТЬ</span></h1>
+<div class="intro"><p>Побережье,<br />как для своих.</p><span>Мы живём в Атрани.<br />И знаем, с чего начинается<br />ваша любовь к югу Италии.</span><a href="/experience">Начать путешествие ↗</a></div>
+<figure class="city" aria-label="Живая объёмная миниатюра Атрани">
+<div class="viewport" data-live-viewport>
+<picture><source media="(max-width:600px)" srcset="/images/atrani-live/poster-mobile.webp" /><img class="poster" src="/images/atrani-live/poster-day.webp" width="1440" height="820" alt="Летний Атрани: светлые дома, арки набережной, церковь с майоликовым куполом и пляж в зонтиках" fetchpriority="high" /></picture>
+<canvas data-live-canvas tabindex="-1" aria-label="Панорама Атрани. Для поворота и наклона используйте стрелки клавиатуры."></canvas>
+<button type="button" class="motion-control" data-live-motion disabled>Включить движение</button>
+</div>
+<figcaption><span>Атрани, Италия <small>40°38′ с. ш. / 14°36′ в. д.</small></span><span class="drag-hint">Нажмите на город или потяните для поворота <small>План города: © участники OpenStreetMap</small></span></figcaption>
+</figure>
+</div>
+<div class="toolbar"><div class="time-control" role="group" aria-label="Время суток"><button data-time="day" aria-pressed="true" disabled>День</button><button data-time="evening" aria-pressed="false" disabled>Вечер</button></div><CityMoments /><p class="scene-status" data-live-status role="status">Лето в Атрани, море в двух шагах</p><div class="view-control" role="group" aria-label="Поворот миниатюры"><button data-turn="left" aria-label="Влево" disabled>←</button><button data-turn="up" aria-label="Посмотреть сверху" disabled>↑</button><button data-turn="down" aria-label="Опустить ракурс" disabled>↓</button><button data-reset disabled>Сбросить вид</button><button data-turn="right" aria-label="Вправо" disabled>→</button></div></div>
+<noscript><p class="static-note">Атрани в миниатюре. Для поворота и вечернего света включите JavaScript.</p></noscript>
+<div class="hero-foot"><span>С любовью из Атрани</span><a href="#discover">Ваше лето начинается здесь ↓</a></div>
+</section>
+<section class="discover wrap" id="discover" aria-labelledby="discover-title"><div><span class="kicker">В ГОСТИ К СВОИМ</span><h2 id="discover-title">Море. Место.<br /><em>Ваши люди.</em></h2></div><div class="links"><a href="/apartments"><span>01</span><strong>Проснуться у моря</strong>↗</a><a href="/tours-boat"><span>02</span><strong>Увидеть берег с воды</strong>↗</a><a href="/photos"><span>03</span><strong>Оставить лето в кадре</strong>↗</a></div></section>
+</main><footer class="wrap"><span>АМАЛЬФИГЕТЬ · Атрани, Италия</span><a href="/contacts">До встречи на побережье ↗</a></footer>
+<script src="../scripts/atrani-live/entry.ts"></script>
+</body></html>

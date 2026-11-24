@@ -1,0 +1,269 @@
+.paper-scene {
+  --panorama-cream: var(--coast-cream);
+  --blender-night: 0;
+  --panorama-edge: var(--gutter, clamp(18px, 4.3vw, 78px));
+  --panorama-paper: var(--paper);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  padding: 0;
+  color: var(--white);
+  background: color-mix(in srgb, var(--night) calc(var(--blender-night) * 100%), var(--panorama-cream));
+}
+
+[data-theme="dark"] .paper-scene { --blender-night: 1; }
+.paper-scene[data-paper-scene="about"] { height: min(59svh, 38vw); }
+.paper-scene .paper-crop,
+.paper-scene .paper-viewport,
+.paper-scene .paper-poster,
+.paper-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.paper-scene .paper-crop { overflow: hidden; }
+.paper-scene[data-paper-scene="about"] .paper-viewport {
+  /* Keep the town at its authored landscape scale and crop the tall canvas to a panorama. */
+  --blender-town-share: .69;
+  --blender-harbour-bottom: 1.25;
+  left: -3%;
+  top: 50%;
+  width: 106%;
+  height: max(100%, 58.9vw);
+  transform: translateY(-51%);
+}
+.paper-poster {
+  --panorama-poster: url('/images/atrani-blender/poster-day.avif');
+  pointer-events: none;
+  background: var(--panorama-poster) center / cover no-repeat;
+}
+[data-theme="dark"] .paper-poster { --panorama-poster: url('/images/atrani-blender/poster-night.avif'); }
+.paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-panorama-day.avif'); }
+[data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-panorama-night.avif'); }
+.paper-scene canvas {
+  opacity: 0;
+  display: block;
+  touch-action: pan-y;
+  transition: opacity .35s ease-out;
+}
+.paper-viewport[data-state="ready"] canvas { opacity: 1; cursor: grab; }
+.paper-viewport[data-state="ready"] canvas:active { cursor: grabbing; }
+.paper-viewport[data-state="ready"] .paper-poster { visibility: hidden; transition: visibility 0s .35s; }
+.paper-scene canvas:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+.paper-scene-edge {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 var(--panorama-edge) max(clamp(25px, 4.2vh, 55px), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.paper-scene[data-paper-scene="home"]::after {
+  content: '';
+  position: absolute;
+  inset: 33% 0 0;
+  background: linear-gradient(0deg, rgb(0 0 0 / 78%), rgb(0 0 0 / 34%) 37%, transparent 77%);
+  pointer-events: none;
+}
+.paper-scene[data-paper-scene="about"] .paper-scene-edge { justify-content: flex-end; padding-bottom: clamp(10px, 1.8vw, 26px); }
+.paper-scene-caption { position: relative; width: max-content; max-width: 100%; }
+.paper-scene-caption h1 {
+  margin: 0 0 0 -.04em;
+  color: inherit;
+  font: 720 clamp(84px, 11.7vw, 185px)/.98 Onest, system-ui, sans-serif;
+  letter-spacing: -.037em;
+}
+.paper-location {
+  position: absolute;
+  right: .04em;
+  bottom: 76%;
+  margin: 0;
+  color: inherit;
+  font: 400 clamp(14px, 1.85vw, 29px)/1.12 Onest, system-ui, sans-serif;
+  letter-spacing: -.015em;
+  white-space: nowrap;
+}
+
+.paper-dock {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--control-gap, 8px);
+  pointer-events: auto;
+}
+.paper-scene:has(.paper-viewport[data-state="ready"]) .paper-dock { display: flex; }
+.paper-dock-group { display: flex; align-items: center; gap: var(--control-gap, 8px); }
+.paper-panel-toggle, .paper-dock :is(button, summary) {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background-color .18s ease;
+}
+.paper-panel-toggle { display: none; pointer-events: auto; }
+.paper-dock summary::-webkit-details-marker { display: none; }
+.paper-dock :is(button, summary):focus-visible {
+  outline: 2px solid currentColor; outline-offset: -2px;
+}
+@media (hover: hover) {
+  .paper-dock :is(button, summary):hover { background: var(--glass-hover); }
+}
+.paper-dock [aria-disabled="true"],
+.paper-dock button:disabled { opacity: .42; cursor: default; }
+.paper-dock [aria-pressed="true"][data-blender-theme],
+.paper-dock details[open] > summary { background: var(--coast-orange); color: #242424; }
+.paper-dock [data-travel][aria-pressed="true"] [data-city-glyph="play"],
+.paper-dock [data-travel][aria-pressed="false"] [data-city-glyph="pause"],
+.paper-dock [data-blender-theme][aria-pressed="true"] [data-city-glyph="moon"],
+.paper-dock [data-blender-theme][aria-pressed="false"] [data-city-glyph="sun"] { display: none; }
+.paper-dock [data-city-glyph] { flex: 0 0 auto; width: 20px; height: 20px; }
+.paper-directions { position: relative; }
+.paper-steering {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-areas: ". up ." "left reset right" ". down .";
+  gap: 4px;
+}
+.paper-steering [data-turn="left"] { grid-area: left; }
+.paper-steering [data-turn="left"] svg { transform: rotate(-90deg); }
+.paper-steering [data-turn="up"] { grid-area: up; }
+.paper-steering [data-turn="down"] { grid-area: down; }
+.paper-steering [data-turn="down"] svg { transform: rotate(180deg); }
+.paper-steering [data-turn="right"] { grid-area: right; }
+.paper-steering [data-turn="right"] svg { transform: rotate(90deg); }
+.paper-steering [data-reset] { grid-area: reset; }
+
+.paper-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 15px;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--ink);
+  background: var(--panorama-paper);
+  transition: opacity .4s ease, visibility 0s .4s;
+}
+.paper-scene:has([data-show-loader]) .paper-loader {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+  animation: paper-show-poster .2s ease 2s forwards;
+}
+@keyframes paper-show-poster { to { opacity: 0; visibility: hidden; } }
+.paper-loader p { margin: 0; font: 500 13px/1.35 Onest, system-ui, sans-serif; letter-spacing: .018em; }
+.paper-fold {
+  display: flex;
+  width: 138px;
+  height: 73px;
+  perspective: 450px;
+  filter: drop-shadow(0 4px 3px rgb(0 0 0 / 16%));
+}
+.paper-fold span {
+  flex: 1 1 0;
+  height: 100%;
+  border-block: 3px solid var(--white);
+  background: linear-gradient(90deg, rgb(0 0 0 / 17%), transparent 30%),
+    url('/images/atrani-blender/poster-day.avif') left center / 300% 100% no-repeat;
+  background-size: 100% 100%, 300% 100%;
+}
+.paper-fold span:nth-child(2) { --fold-direction: alternate-reverse; background-position: left, center; transform: skewY(8deg); }
+.paper-fold span:nth-child(3) { background-position: left, right; }
+.paper-fold span:nth-child(odd) { transform: skewY(-8deg); }
+.paper-scene:has([data-show-loader]) .paper-fold span {
+  animation: paper-open 1.95s ease-in-out infinite var(--fold-direction, alternate);
+}
+@keyframes paper-open { from { transform: skewY(-9deg); } to { transform: skewY(9deg); } }
+.paper-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 900px) and (min-aspect-ratio: 6/5) {
+  .paper-scene[data-paper-scene="home"] .paper-viewport {
+    --blender-town-share: .67;
+    --blender-harbour-bottom: 1.08;
+  }
+  .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-wide-day.avif'); }
+  [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-wide-night.avif'); }
+}
+@media (max-width: 640px) {
+  .paper-scene[data-paper-scene="about"] { height: clamp(188px, 62vw, 300px); }
+  .paper-scene[data-paper-scene="about"] .paper-viewport {
+    --blender-town-share: .72;
+    --blender-harbour-bottom: 1.39;
+  }
+  .paper-scene-edge { align-items: flex-start; flex-direction: column; gap: 10px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .paper-scene[data-paper-scene="about"] .paper-scene-edge { align-items: flex-end; }
+  .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('/images/atrani-blender/poster-day-mobile.avif'); }
+  [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('/images/atrani-blender/poster-night-mobile.avif'); }
+  .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-short-panorama-day.avif'); }
+  [data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-short-panorama-night.avif'); }
+  .paper-scene-caption h1 { font-size: clamp(76px, 18vw, 110px); margin-bottom: 0; }
+  .paper-scene[data-paper-scene="home"]::after { inset: 46% 0 0; }
+  .paper-dock { --control-gap: clamp(3px, 1.25vw, 8px); }
+  .paper-scene[data-paper-scene="home"] .paper-dock { max-width: 100%; }
+  .paper-scene[data-paper-scene="about"] .paper-steering {
+    grid-template-areas: "left up reset down right";
+    grid-template-columns: repeat(5, 44px);
+  }
+  .paper-scene[data-paper-scene="about"]:not([data-tools-open]) .paper-dock { display: none; }
+  .paper-scene[data-paper-scene="about"] .paper-dock {
+    position: absolute;
+    right: var(--panorama-edge);
+    bottom: calc(100% + 6px);
+  }
+  .paper-scene:has(.paper-viewport[data-state="ready"]) .paper-panel-toggle {
+    display: inline-grid;
+  }
+  .paper-panel-toggle svg { width: 19px; }
+}
+@media (max-aspect-ratio: 3/4) {
+  .paper-scene[data-paper-scene="home"] .paper-viewport {
+    --blender-town-share: .97;
+    --blender-harbour-bottom: .46;
+    /* Match the water painted into the Blender poster under the transparent canvas. */
+    background: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, #071324 calc(var(--blender-night) * 100%), #3b888e) 72%);
+  }
+  .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-portrait-day.avif'); }
+  [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-portrait-night.avif'); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .paper-scene-caption h1 { font-size: clamp(54px, 15vh, 78px); }
+  .paper-scene-edge { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .paper-location { font-size: 12px; bottom: 84%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-scene *, .paper-scene *::before, .paper-scene *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -8,7 +8,8 @@
 import crypto from 'node:crypto';
 
 const GHOST_ADMIN_URL = process.env.GHOST_ADMIN_URL || 'https://atrani.ru/blog';
-const GHOST_ADMIN_KEY = process.env.GHOST_ADMIN_KEY || '6986715c300a3f00014b8f22:263ae6c387e0230b00b367547b0c82d60899fbe13f1cf6bf25253f10597b7ea4';
+const GHOST_ADMIN_KEY = process.env.GHOST_ADMIN_KEY;
+if (!GHOST_ADMIN_KEY) throw new Error('GHOST_ADMIN_KEY must be set in the environment.');
 
 function createGhostToken(key) {
   const [id, secret] = key.split(':');

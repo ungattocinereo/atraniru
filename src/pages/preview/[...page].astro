@@ -1,0 +1,19 @@
+---
+import PaperLayout from '../../layouts/PaperLayout.astro';
+import PaperScene from '../../components/preview/PaperScene.astro';
+import PaperHomeContent from '../../components/preview/PaperHomeContent.astro';
+import PaperAbout from '../../components/preview/PaperAbout.astro';
+
+// These two art-direction studies are only served by the local Astro dev server.
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? [{ params: { page: undefined } }, { params: { page: 'about' } }]
+    : [];
+}
+
+const about = Astro.params.page === 'about';
+---
+<PaperLayout preview title={about ? 'О нас | Atrani.ru' : 'Атрани на Амальфитанском побережье'}>
+  <PaperScene variant={about ? 'about' : 'home'} />
+  {about ? <PaperAbout /> : <PaperHomeContent aboutHref="/preview/about" />}
+</PaperLayout>

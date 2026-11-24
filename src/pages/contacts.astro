@@ -1,5 +1,9 @@
 ---
+import Icon from '../components/Icon.astro';
+import CustomSelect from '../components/CustomSelect.astro';
 import Layout from '../layouts/Layout.astro';
+import GuideHeader from '../components/GuideHeader.astro';
+import '../styles/guides.css';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 
 const localBusinessSchema = {
@@ -38,29 +42,22 @@ const localBusinessSchema = {
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(localBusinessSchema)} />
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Контакты', url: '/contacts' }]} hideVisually={true} />
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-bg-text" aria-hidden="true">АТРАНИ</div>
-
-    <div class="hero-content">
-      <p class="hero-label">Свяжитесь с нами</p>
-      <h1>
-        <span class="highlight">НАШИ</span>
-        ЛЮДИ
-      </h1>
-      <p class="hero-subtitle">
-        Быстрее и надёжнее любого Пинтереста
-      </p>
-    </div>
-
-    <div class="scroll-indicator">Scroll</div>
-  </section>
+  <div class="paper-guide">
+    <GuideHeader
+      title="Наши"
+      lead="Быстрее и надёжнее любого Пинтереста"
+      photo={{ src: "/images/paper-preview/atrani-from-sea.webp", alt: "Вид на Атрани с моря", width: 1500, height: 1125,
+        srcset: "/images/paper-preview/atrani-from-sea-780.webp 780w, /images/paper-preview/atrani-from-sea.webp 1500w" }}
+    >
+      <span slot="title-tail"> люди</span>
+      <a href="#contact-form" class="guide-link guide-link--primary">Написать нам</a>
+      <a href="#contact-info" class="guide-link">Способы связи</a>
+    </GuideHeader>
 
   <!-- Intro Section -->
   <section class="intro-section">
     <div class="intro-content reveal">
       <div class="section-header">
-        <p class="section-label">01 — Впечатления</p>
         <h2 class="section-title">Чудеса Побережья</h2>
       </div>
 
@@ -81,9 +78,7 @@ const localBusinessSchema = {
     <div class="trust-grid">
       <div class="trust-card reveal">
         <div class="trust-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-          </svg>
+          <Icon name="map-pin" />
         </div>
         <h3>Знаем многое</h3>
         <p>После доброго десятка лет на побережье завели множество знакомств</p>
@@ -91,9 +86,7 @@ const localBusinessSchema = {
 
       <div class="trust-card reveal">
         <div class="trust-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-            <path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
-          </svg>
+          <Icon name="seal-check" />
         </div>
         <h3>Официальные</h3>
         <p>Мы работаем официально — S.R.L., это как российское ООО</p>
@@ -101,9 +94,7 @@ const localBusinessSchema = {
 
       <div class="trust-card reveal">
         <div class="trust-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
-          </svg>
+          <Icon name="graduation-cap" />
         </div>
         <h3>Образованные</h3>
         <p>Итальянский, дизайн, туризм, маркетинг, литература, эно-гастрономия</p>
@@ -111,9 +102,7 @@ const localBusinessSchema = {
 
       <div class="trust-card reveal">
         <div class="trust-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-            <path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/>
-          </svg>
+          <Icon name="briefcase" />
         </div>
         <h3>Профессиональные</h3>
         <p>Гостеприимство, фотография и программирование</p>
@@ -134,7 +123,6 @@ const localBusinessSchema = {
   <section class="contact-form-section" id="contact-form">
     <div class="contact-form-container">
       <div class="section-header reveal">
-        <p class="section-label">02 — Написать нам</p>
         <h2 class="section-title">В Атрани отдых прекрасен<br>в любое время года</h2>
       </div>
 
@@ -172,18 +160,17 @@ const localBusinessSchema = {
 
           <div class="form-row">
             <div class="form-group">
-              <label for="service" class="form-label">Что интересует</label>
-              <select id="service" name="service" class="form-input form-select">
-                <option value="">— Выберите —</option>
-                <option value="apartments">Апартаменты</option>
-                <option value="car-tour">Экскурсия на машине</option>
-                <option value="boat-tour">Морская экскурсия</option>
-                <option value="gastronomy-tour">Гастрономическая экскурсия</option>
-                <option value="vespa-tour">Vespa / мотоцикл</option>
-                <option value="photosession">Фотосессия</option>
-                <option value="transfer">Трансфер / портер</option>
-                <option value="other">Другое</option>
-              </select>
+              <CustomSelect id="service" name="service" label="Что интересует" options={[
+                { value: '', label: 'Выберите направление', icon: 'compass' },
+                { value: 'apartments', label: 'Апартаменты', icon: 'house' },
+                { value: 'car-tour', label: 'Экскурсия на машине', icon: 'car' },
+                { value: 'boat-tour', label: 'Морская экскурсия', icon: 'boat' },
+                { value: 'gastronomy-tour', label: 'Гастрономическая экскурсия', icon: 'wine' },
+                { value: 'moto-tour', label: 'Мото', icon: 'motorcycle' },
+                { value: 'photosession', label: 'Фотосессия', icon: 'camera' },
+                { value: 'transfer', label: 'Трансфер / портер', icon: 'taxi' },
+                { value: 'other', label: 'Другое', icon: 'chat-circle' },
+              ]} />
             </div>
 
             <div class="form-group">
@@ -237,24 +224,18 @@ const localBusinessSchema = {
 
           <button type="submit" class="btn btn-primary btn-submit">
             <span class="btn-text">Отправить сообщение</span>
-            <svg class="btn-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-            </svg>
+            <Icon name="paper-plane-tilt" class="btn-icon" />
           </button>
         </div>
 
-        <div class="form-success" id="formSuccess" style="display: none;">
+        <div class="form-success" id="formSuccess" tabindex="-1" aria-labelledby="formSuccessTitle" hidden>
           <div class="success-envelope">
-            <svg class="envelope-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-              <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-            </svg>
+            <Icon name="envelope" class="envelope-icon" />
             <div class="success-checkmark">
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-              </svg>
+              <Icon name="check-circle" />
             </div>
           </div>
-          <h3 class="success-title">Спасибо за сообщение!</h3>
+          <h3 class="success-title" id="formSuccessTitle">Спасибо за сообщение!</h3>
           <p class="success-text">
             Ваше сообщение принято и будет доставлено.<br>
             Мы свяжемся с вами в ближайшее время.
@@ -264,19 +245,17 @@ const localBusinessSchema = {
           </button>
         </div>
 
-        <div class="form-message" id="formMessage"></div>
+        <div class="form-message" id="formMessage" role="alert"></div>
       </form>
     </div>
   </section>
 
   <!-- Contact Info -->
-  <section class="contact-info-section">
+  <section class="contact-info-section" id="contact-info" aria-label="Способы связи">
     <div class="contact-info-grid reveal">
       <div class="contact-info-card">
         <div class="contact-info-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-          </svg>
+          <Icon name="envelope" />
         </div>
         <h3>Email</h3>
         <a href="mailto:hello@atrani.ru">hello@atrani.ru</a>
@@ -284,9 +263,7 @@ const localBusinessSchema = {
 
       <div class="contact-info-card">
         <div class="contact-info-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-          </svg>
+          <Icon name="whatsapp-logo" />
         </div>
         <h3>WhatsApp</h3>
         <a href="https://wa.me/393270972329">+39 327 097 2329</a>
@@ -294,15 +271,14 @@ const localBusinessSchema = {
 
       <div class="contact-info-card">
         <div class="contact-info-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-            <path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/>
-          </svg>
+          <Icon name="instagram-logo" />
         </div>
         <h3>Instagram</h3>
         <a href="https://instagram.com/atrani.ru" target="_blank" rel="noopener">@atrani.ru</a>
       </div>
     </div>
   </section>
+  </div>
 </Layout>
 
 <style>
@@ -310,123 +286,9 @@ const localBusinessSchema = {
      Contact Page Styles
      ========================================================================== */
 
-  /* Hero */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    position: relative;
-    background: var(--color-navy-deep);
-    color: white;
-    overflow: hidden;
-    padding: 120px 40px 80px;
-  }
-
-  .hero-bg-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-family: var(--font-display);
-    font-size: clamp(150px, 25vw, 400px);
-    font-weight: 900;
-    color: rgba(255, 255, 255, 0.03);
-    pointer-events: none;
-    white-space: nowrap;
-    user-select: none;
-  }
-
-  .hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 1400px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .hero-label {
-    font-size: 14px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    color: var(--color-gray);
-    margin-bottom: 24px;
-    position: relative;
-    padding-left: 60px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.2s forwards;
-  }
-
-  .hero-label::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 40px;
-    height: 2px;
-    background: var(--color-orange);
-  }
-
-  .hero h1 {
-    font-family: var(--font-display);
-    font-size: clamp(60px, 12vw, 180px);
-    font-weight: 900;
-    line-height: 0.9;
-    letter-spacing: -4px;
-    margin-bottom: 32px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.3s forwards;
-  }
-
-  .hero h1 .highlight {
-    color: var(--color-orange);
-    display: block;
-  }
-
-  .hero-subtitle {
-    font-size: clamp(18px, 2vw, 24px);
-    color: var(--color-gray);
-    max-width: 600px;
-    margin-bottom: 40px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.4s forwards;
-  }
-
-  .scroll-indicator {
-    position: absolute;
-    bottom: 40px;
-    left: 40px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--color-gray);
-  }
-
-  .scroll-indicator::after {
-    content: '';
-    width: 60px;
-    height: 1px;
-    background: var(--color-gray);
-  }
-
-  @media (max-width: 768px) {
-    .hero {
-      padding: 100px 20px 60px;
-    }
-
-    .scroll-indicator {
-      left: 20px;
-    }
-  }
-
   /* Intro Section */
   .intro-section {
-    padding: 80px 40px;
+    padding: var(--guide-spacing) var(--guide-gutter);
     max-width: 1200px;
     margin: 0 auto;
   }
@@ -434,7 +296,7 @@ const localBusinessSchema = {
   .intro-content {
     display: grid;
     grid-template-columns: 1fr 1.5fr;
-    gap: 60px;
+    gap: clamp(20px, 5vw, 60px);
     align-items: start;
   }
 
@@ -452,7 +314,7 @@ const localBusinessSchema = {
 
   /* Trust Section */
   .trust-section {
-    padding: 80px 40px;
+    padding: var(--guide-spacing) var(--guide-gutter);
     background: var(--color-bg-light);
   }
 
@@ -460,12 +322,12 @@ const localBusinessSchema = {
     max-width: 1200px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
     gap: 2px;
   }
 
   .trust-card {
-    background: white;
+    background: var(--surface-raised);
     padding: 40px 32px;
     text-align: center;
     transition: transform 0.3s var(--ease-out);
@@ -482,8 +344,8 @@ const localBusinessSchema = {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-navy-deep);
-    color: var(--color-orange);
+    background: var(--note-surface);
+    color: var(--link-tone);
     border-radius: 0;
   }
 
@@ -508,9 +370,9 @@ const localBusinessSchema = {
 
   /* Quote Section */
   .quote-section {
-    padding: 120px 40px;
-    background: var(--color-navy-deep);
-    color: white;
+    padding: var(--guide-spacing) var(--guide-gutter);
+    background: var(--page-tint);
+    color: var(--text-main);
   }
 
   .quote-wrapper {
@@ -542,8 +404,8 @@ const localBusinessSchema = {
 
   /* Contact Form Section */
   .contact-form-section {
-    padding: 120px 40px;
-    background: white;
+    padding: var(--guide-spacing) var(--guide-gutter);
+    background: var(--surface-raised);
   }
 
   .contact-form-container {
@@ -557,7 +419,7 @@ const localBusinessSchema = {
 
   .contact-form {
     position: relative;
-    min-height: 600px;
+    min-height: 0;
   }
 
   .form-fields {
@@ -567,12 +429,6 @@ const localBusinessSchema = {
     opacity: 1;
     transform: scale(1);
     transition: all 0.5s var(--ease-out);
-  }
-
-  .form-fields.hiding {
-    opacity: 0;
-    transform: scale(0.95);
-    pointer-events: none;
   }
 
   .form-row {
@@ -588,15 +444,13 @@ const localBusinessSchema = {
   }
 
   .form-label {
-    font-size: 14px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--color-navy-deep);
+    font-size: .9375rem;
+    font-weight: 650;
+    color: var(--text-main);
   }
 
   .required {
-    color: var(--color-orange);
+    color: var(--price-ink);
   }
 
   .form-input,
@@ -606,22 +460,23 @@ const localBusinessSchema = {
     font-family: var(--font-body);
     font-size: 16px;
     line-height: 1.5;
-    color: var(--color-navy-deep);
-    background: white;
-    border: 2px solid var(--color-gray-light);
+    color: var(--field-ink);
+    background: var(--field-surface);
+    border: 1px solid var(--field-edge);
+    border-radius: var(--field-radius);
     transition: all 0.3s var(--ease-out);
   }
 
   .form-input:focus,
   .form-textarea:focus {
-    outline: none;
-    border-color: var(--color-navy-deep);
-    box-shadow: 0 0 0 3px rgba(10, 22, 40, 0.1);
+    outline: 2px solid var(--field-focus);
+    outline-offset: 2px;
+    border-color: var(--field-focus);
   }
 
   .form-input::placeholder,
   .form-textarea::placeholder {
-    color: var(--color-gray);
+    color: var(--field-placeholder);
   }
 
   .form-textarea {
@@ -632,7 +487,7 @@ const localBusinessSchema = {
   .form-select {
     appearance: none;
     -webkit-appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'><path fill='%230A1628' d='M1 1l6 6 6-6'/></svg>");
+    background-image: url('/icons/caret-down-fill.svg');
     background-repeat: no-repeat;
     background-position: right 20px center;
     padding-right: 48px;
@@ -668,7 +523,7 @@ const localBusinessSchema = {
     height: 24px;
     min-width: 24px;
     border: 2px solid var(--color-gray-light);
-    background: white;
+    background: var(--surface-raised);
     cursor: pointer;
     position: relative;
     transition: all 0.3s var(--ease-out);
@@ -676,7 +531,7 @@ const localBusinessSchema = {
   }
 
   .form-checkbox:checked {
-    background: var(--color-navy-deep);
+    background: var(--surface-inverse);
     border-color: var(--color-navy-deep);
   }
 
@@ -711,7 +566,7 @@ const localBusinessSchema = {
   }
 
   .privacy-link:hover {
-    color: var(--color-orange);
+    color: var(--price-ink);
   }
 
   /* Submit Button */
@@ -734,25 +589,18 @@ const localBusinessSchema = {
   }
 
   /* Success State */
+  .form-fields[hidden],
+  .form-success[hidden] {
+    display: none;
+  }
+
   .form-success {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 60px 40px;
-    opacity: 0;
-    transform: scale(0.9);
-    transition: all 0.6s var(--ease-out);
-  }
-
-  .form-success.showing {
-    opacity: 1;
-    transform: scale(1);
+    padding: clamp(24px, 5vw, 60px) 0;
   }
 
   .success-envelope {
@@ -760,29 +608,17 @@ const localBusinessSchema = {
     width: 160px;
     height: 160px;
     margin-bottom: 32px;
-    background: var(--color-navy-deep);
+    background: var(--note-surface);
     display: flex;
     align-items: center;
     justify-content: center;
     animation: envelopeBounce 0.6s var(--ease-out) 0.3s both;
   }
 
-  @keyframes envelopeBounce {
-    0% {
-      transform: scale(0) rotate(-180deg);
-    }
-    50% {
-      transform: scale(1.1) rotate(10deg);
-    }
-    100% {
-      transform: scale(1) rotate(0deg);
-    }
-  }
-
   .envelope-icon {
     width: 80px;
     height: 80px;
-    color: var(--color-orange);
+    color: var(--price-ink);
   }
 
   .success-checkmark {
@@ -800,22 +636,10 @@ const localBusinessSchema = {
     animation: checkmarkPop 0.4s var(--ease-out) 0.7s both;
   }
 
-  @keyframes checkmarkPop {
-    0% {
-      transform: scale(0);
-    }
-    50% {
-      transform: scale(1.2);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-
   .success-checkmark svg {
     width: 28px;
     height: 28px;
-    color: white;
+    color: var(--on-orange);
   }
 
   .success-title {
@@ -824,7 +648,6 @@ const localBusinessSchema = {
     font-weight: 800;
     color: var(--color-navy-deep);
     margin-bottom: 16px;
-    animation: fadeInUp 0.5s var(--ease-out) 0.9s both;
   }
 
   .success-text {
@@ -832,11 +655,9 @@ const localBusinessSchema = {
     line-height: 1.6;
     color: var(--color-gray-dark);
     margin-bottom: 32px;
-    animation: fadeInUp 0.5s var(--ease-out) 1s both;
   }
 
   .form-success .btn {
-    animation: fadeInUp 0.5s var(--ease-out) 1.1s both;
   }
 
   @keyframes fadeInUp {
@@ -852,25 +673,24 @@ const localBusinessSchema = {
 
   /* Form Message */
   .form-message {
-    padding: 16px 20px;
-    border-radius: 0;
     font-size: 14px;
     font-weight: 600;
     text-align: center;
-    display: none;
-    margin-top: 16px;
+    padding: 0;
+    margin: 0;
   }
 
   .form-message.error {
-    display: block;
-    background: #FFEBEE;
-    color: #C62828;
-    border: 2px solid #F44336;
+    padding: 16px 20px;
+    margin-top: 16px;
+    background: var(--error-surface);
+    color: var(--error-text);
+    border: 2px solid var(--error-text);
   }
 
   /* Contact Info Section */
   .contact-info-section {
-    padding: 80px 40px;
+    padding: var(--guide-spacing) var(--guide-gutter);
     background: var(--color-bg-light);
   }
 
@@ -878,12 +698,12 @@ const localBusinessSchema = {
     max-width: 1200px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 2px;
   }
 
   .contact-info-card {
-    background: white;
+    background: var(--surface-raised);
     padding: 40px;
     text-align: center;
     transition: all 0.3s var(--ease-out);
@@ -891,7 +711,7 @@ const localBusinessSchema = {
 
   .contact-info-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 32px rgba(0, 10, 39, 0.12);
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.12);
   }
 
   .contact-info-icon {
@@ -901,8 +721,8 @@ const localBusinessSchema = {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-navy-deep);
-    color: var(--color-orange);
+    background: var(--note-surface);
+    color: var(--link-tone);
   }
 
   .contact-info-icon svg {
@@ -923,19 +743,19 @@ const localBusinessSchema = {
   .contact-info-card a {
     font-size: 18px;
     font-weight: 600;
-    color: var(--color-gray-dark);
-    transition: color 0.3s var(--ease-out);
+    color: var(--link-tone);
+    text-decoration: underline;
   }
 
   .contact-info-card a:hover {
-    color: var(--color-orange);
+    color: var(--price-ink);
   }
 
   /* Responsive */
   @media (max-width: 768px) {
     .intro-content {
       grid-template-columns: 1fr;
-      gap: 40px;
+      gap: 20px;
     }
 
     .form-row {
@@ -1028,6 +848,26 @@ const localBusinessSchema = {
       transform: none;
     }
   }
+
+  .contact-form {
+    --field-surface: var(--page-panel);
+    --field-ink: var(--text-main);
+    --field-placeholder: var(--text-muted);
+    --field-focus: var(--link-tone);
+    --field-edge: var(--rule);
+  }
+
+  :global([data-theme='dark']) .contact-form { --field-surface: var(--page-bg); }
+
+  .contact-form :global(.custom-select label) {
+    font-size: .9375rem;
+    font-weight: 650;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .btn-submit:disabled { opacity: .65; cursor: wait; }
+  .btn-submit .btn-text { white-space: normal; }
 </style>
 
 <script>
@@ -1044,25 +884,31 @@ const localBusinessSchema = {
   const COOLDOWN_MS = 60_000;
   const FALLBACK_EMAIL = 'mail@atrani.ru';
 
+  const readCooldown = () => {
+    try { return Number(localStorage.getItem(COOLDOWN_KEY) || 0); }
+    catch { return 0; }
+  };
+
   if (formStartedAt) formStartedAt.value = String(Date.now());
 
-  const requestedService = new URLSearchParams(window.location.search).get('service');
+  const serviceParameter = new URLSearchParams(window.location.search).get('service');
+  const requestedService = serviceParameter === 'vespa-tour' ? 'moto-tour' : serviceParameter;
   if (serviceSelect && requestedService) {
     const hasRequestedOption = Array.from(serviceSelect.options).some(option => option.value === requestedService);
-    if (hasRequestedOption) serviceSelect.value = requestedService;
+    if (hasRequestedOption) {
+      serviceSelect.value = requestedService;
+      serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }
 
-  const showError = (msg: string, submitBtn: HTMLButtonElement, btnText: HTMLSpanElement, originalText: string | null) => {
+  const showError = (msg: string, submitBtn: HTMLButtonElement, btnText: HTMLSpanElement, originalText: string | null, field?: HTMLElement | null) => {
     if (formMessage) {
       formMessage.className = 'form-message error';
-      formMessage.style.display = 'block';
       formMessage.textContent = msg;
-      setTimeout(() => {
-        if (formMessage) formMessage.style.display = 'none';
-      }, 6000);
     }
     btnText.textContent = originalText || 'Отправить сообщение';
     submitBtn.disabled = false;
+    field?.focus();
   };
 
   if (form && formFields && formSuccess) {
@@ -1073,7 +919,7 @@ const localBusinessSchema = {
       const btnText = submitBtn.querySelector('.btn-text') as HTMLSpanElement;
       const originalText = btnText.textContent;
 
-      const last = Number(localStorage.getItem(COOLDOWN_KEY) || 0);
+      const last = readCooldown();
       if (last && Date.now() - last < COOLDOWN_MS) {
         const wait = Math.ceil((COOLDOWN_MS - (Date.now() - last)) / 1000);
         showError(`Подождите ${wait} с перед повторной отправкой.`, submitBtn, btnText, originalText);
@@ -1094,23 +940,27 @@ const localBusinessSchema = {
       const startedAt = Number(formData.get('_form_started_at') || 0);
 
       if (!name || !contact || !message) {
-        showError('Пожалуйста, заполните имя, контакт и сообщение.', submitBtn, btnText, originalText);
+        const field = form.querySelector<HTMLElement>(!name ? '#name' : !contact ? '#contact' : '#message');
+        showError('Пожалуйста, заполните имя, контакт и сообщение.', submitBtn, btnText, originalText, field);
         return;
       }
       if (!gdpr) {
-        showError('Нужно согласие на обработку персональных данных.', submitBtn, btnText, originalText);
+        showError('Нужно согласие на обработку персональных данных.', submitBtn, btnText, originalText, form.querySelector('#gdpr'));
         return;
       }
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       const phoneDigits = contact.replace(/\D/g, '');
       if (!emailRegex.test(contact) && phoneDigits.length < 7) {
-        showError('Укажите корректный email или телефон.', submitBtn, btnText, originalText);
+        showError('Укажите корректный email или телефон.', submitBtn, btnText, originalText, form.querySelector('#contact'));
         return;
       }
 
       btnText.textContent = 'Отправка...';
       submitBtn.disabled = true;
-      if (formMessage) formMessage.style.display = 'none';
+      if (formMessage) {
+        formMessage.classList.remove('error');
+        formMessage.textContent = '';
+      }
 
       const payload = {
         name,
@@ -1141,7 +991,7 @@ const localBusinessSchema = {
           showError(`Слишком много запросов. Попробуйте через пару минут или напишите на ${FALLBACK_EMAIL}.`, submitBtn, btnText, originalText);
           return;
         }
-        if (!response.ok || result.ok === false) {
+        if (!response.ok || result.ok !== true) {
           const serverError = typeof result.error === 'string' ? result.error : null;
           const readable =
             serverError === 'Missing required fields' ? 'Пожалуйста, заполните обязательные поля.' :
@@ -1157,13 +1007,10 @@ const localBusinessSchema = {
           return;
         }
 
-        localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
-        formFields.classList.add('hiding');
-        setTimeout(() => {
-          formFields.style.display = 'none';
-          formSuccess.style.display = 'flex';
-          setTimeout(() => formSuccess.classList.add('showing'), 50);
-        }, 500);
+        try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch {}
+        formFields.hidden = true;
+        formSuccess.hidden = false;
+        formSuccess.focus();
       } catch (err) {
         showError(`Ошибка сети. Проверьте соединение и попробуйте снова или напишите на ${FALLBACK_EMAIL}.`, submitBtn, btnText, originalText);
       }
@@ -1171,20 +1018,16 @@ const localBusinessSchema = {
 
     if (sendAnotherBtn) {
       sendAnotherBtn.addEventListener('click', () => {
-        formSuccess.classList.remove('showing');
-        setTimeout(() => {
-          formSuccess.style.display = 'none';
-          formFields.style.display = 'flex';
-          formFields.classList.remove('hiding');
-          form.reset();
-          if (formStartedAt) formStartedAt.value = String(Date.now());
-          const submitBtn = form.querySelector('.btn-submit') as HTMLButtonElement;
-          const btnText = submitBtn.querySelector('.btn-text') as HTMLSpanElement;
-          btnText.textContent = 'Отправить сообщение';
-          submitBtn.disabled = false;
-        }, 500);
+        formSuccess.hidden = true;
+        formFields.hidden = false;
+        form.reset();
+        if (formStartedAt) formStartedAt.value = String(Date.now());
+        const submitBtn = form.querySelector('.btn-submit') as HTMLButtonElement;
+        const btnText = submitBtn.querySelector('.btn-text') as HTMLSpanElement;
+        btnText.textContent = 'Отправить сообщение';
+        submitBtn.disabled = false;
+        form.querySelector<HTMLElement>('#name')?.focus();
       });
     }
   }
 </script>
-</Layout>

@@ -1,35 +1,22 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const indexSource = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
-const bannerSource = readFileSync(
-  new URL('../src/components/TelegramCoastBanner.astro', import.meta.url),
-  'utf8',
-);
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const home = read('src/pages/index.astro');
+const spread = read('src/components/preview/PaperHomeContent.astro');
 
-test('homepage places the Telegram coast news banner before section 03', () => {
-  assert.match(indexSource, /import TelegramCoastBanner from '\.\.\/components\/TelegramCoastBanner\.astro'/);
-  assert.match(indexSource, /<Experiences \/>\s*<TelegramCoastBanner \/>\s*<AboutCoast \/>/);
+test('the public home places coast news beside the subscription form', () => {
+  assert.match(home, /<PaperHomeContent\s*\/>/);
+  assert.match(spread, /id="telegram-news"[\s\S]*?<PaperNewsletter\s*\/>/);
+  assert.match(spread, /<h2 id="telegram-heading">Меж двух\s*<span[^>]*>лимонов/);
+  assert.match(spread, /href="https:\/\/t\.me\/amalfinovosti"/);
 });
 
-test('Telegram coast banner links to the news channel and uses the supplied image', () => {
-  assert.match(bannerSource, /https:\/\/t\.me\/amalfinovosti/);
-  assert.match(bannerSource, /\/images\/index\/amalfi-telegram-news\.webp/);
-  assert.match(bannerSource, /Меж двух лимонов/);
-  assert.match(bannerSource, /Новости побережья/);
-  assert.match(bannerSource, /Подписаться в Telegram/);
-});
-
-test('Telegram coast banner includes responsive desktop and mobile presentation styles', () => {
-  assert.match(bannerSource, /\.telegram-banner/);
-  assert.match(bannerSource, /\.telegram-banner-media/);
-  assert.match(bannerSource, /@media \(max-width: 760px\)/);
-  assert.match(bannerSource, /width:\s*calc\(100% - 44px\)/);
-});
-
-test('Telegram coast banner is full-bleed across the browser width', () => {
-  assert.doesNotMatch(bannerSource, /\.telegram-shell\s*{[^}]*max-width:\s*1200px/s);
-  assert.match(bannerSource, /\.telegram-shell\s*{[^}]*width:\s*100%/s);
-  assert.match(bannerSource, /\.telegram-banner\s*{[^}]*width:\s*100vw/s);
+test('the Telegram illustration has locally available responsive sizes and decorative alt', () => {
+  const image = spread.match(/<img src="\/images\/paper-preview\/amalfi-lemons[\s\S]*?\/>/)[0];
+  assert.match(image, /alt=""/);
+  const sources = [...image.matchAll(/(\/images\/paper-preview\/[\w-]+\.webp)/g)].map(match => match[1]);
+  assert.equal(new Set(sources).size, 2);
+  for (const src of sources) assert.ok(existsSync(new URL('../public' + src, import.meta.url)), src);
 });

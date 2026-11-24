@@ -48,8 +48,8 @@ const jsonLd = {
     padding: 16px 40px;
     background: transparent;
     font-family: var(--font-body);
-    font-size: 13px;
-    color: var(--color-gray, #6b7280);
+    font-size: 14px;
+    color: var(--color-gray, var(--text-muted));
   }
   .breadcrumbs ol {
     list-style: none;
@@ -73,16 +73,16 @@ const jsonLd = {
   }
   .breadcrumbs a:hover {
     opacity: 1;
-    color: var(--color-orange, #FF5722);
+    color: var(--link-tone);
   }
   .breadcrumbs .sep {
     opacity: 0.4;
   }
   .breadcrumbs [aria-current="page"] {
     font-weight: 500;
-    color: var(--color-navy-deep, #000A27);
+    color: var(--text-main);
   }
   @media (max-width: 768px) {
-    .breadcrumbs { padding: 12px 20px; font-size: 12px; }
+    .breadcrumbs { padding: 12px 20px; font-size: 14px; }
   }
 </style>

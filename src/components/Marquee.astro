@@ -1,24 +1,34 @@
 ---
-// Marquee component - infinite scrolling text
-const text = "Лучшие апартаменты • Уникальные экскурсии • Лучшие фотосессии";
+import Icon from './Icon.astro';
+import type { PhosphorIconName } from '../lib/phosphor';
+
+const items: { text: string; icon: PhosphorIconName }[] = [
+  { text: 'Лучшие апартаменты', icon: 'house' },
+  { text: 'Уникальные экскурсии', icon: 'compass' },
+  { text: 'Лучшие фотосессии', icon: 'camera' },
+];
 ---
 
-<div class="marquee" aria-hidden="true">
+<div class="marquee home-marquee" aria-hidden="true">
   <div class="marquee-content">
-    <div class="marquee-item">
-      {text.split(' • ').map((item) => (
-        <>
-          {item} <span>•</span>
-        </>
-      ))}
-    </div>
-    <!-- Duplicate for seamless loop -->
-    <div class="marquee-item">
-      {text.split(' • ').map((item) => (
-        <>
-          {item} <span>•</span>
-        </>
-      ))}
-    </div>
+    {[0, 1].map(() => (
+      <div class="marquee-item">
+        {items.map(item => <span class="home-marquee-label"><Icon name={item.icon} size={20} />{item.text}</span>)}
+      </div>
+    ))}
   </div>
 </div>
+
+<style>
+  .home-marquee .marquee-content { width: max-content; animation-duration: 30s; }
+  .home-marquee .marquee-item { flex-shrink: 0; min-width: 100vw; justify-content: space-around; }
+  .home-marquee .home-marquee-label { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
+  .home-marquee-label :global(svg) { color: var(--accent); flex-shrink: 0; }
+  @media (max-width: 760px) { .home-marquee .marquee-content { animation-duration: 16s; } }
+  @media (hover: none) { .home-marquee:hover .marquee-content { animation-play-state: running; } }
+  @media (prefers-reduced-motion: reduce) {
+    .home-marquee .marquee-content { width: 100%; animation: none; }
+    .home-marquee .marquee-item { min-width: 0; width: 100%; flex-wrap: wrap; gap: 18px; padding: 0 20px; }
+    .home-marquee .marquee-item + .marquee-item { display: none; }
+  }
+</style>

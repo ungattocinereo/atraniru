@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { apartments } from '../src/data/apartments.mjs';
 
-const apartmentsPage = readFileSync(new URL('../src/pages/apartments.astro', import.meta.url), 'utf8');
 const availabilityScript = readFileSync(new URL('../scripts/check-availability.mjs', import.meta.url), 'utf8');
 
 function parseConfigBlocks(source) {
@@ -15,12 +15,11 @@ function parseConfigBlocks(source) {
 }
 
 test('all apartment calendar ids have matching availability feeds', () => {
-  const pageBlocks = parseConfigBlocks(apartmentsPage);
   const feedBlocks = parseConfigBlocks(availabilityScript);
 
-  const pageCalendarIds = [...pageBlocks]
-    .filter(([, block]) => !block.includes('inquiryOnly: true'))
-    .map(([id]) => id)
+  const pageCalendarIds = apartments
+    .filter(apartment => !apartment.inquiryOnly)
+    .map(apartment => apartment.id)
     .sort();
 
   const feedIds = [...feedBlocks.keys()].sort();

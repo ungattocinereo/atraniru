@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { globSync, readFileSync } from 'node:fs';
+import test from 'node:test';
+import { generate, lexer, parse, walk } from 'css-tree';
+
+const palette = 'src/styles/palette.css';
+const swatches = {
+  '--coast-deep-blue': '#001bb7',
+  '--coast-blue': '#0046ff',
+  '--coast-orange': '#ff8040',
+  '--coast-cream': '#f5f1dc',
+};
+
+test('the brand tokens match the four Color Hunt swatches', () => {
+  const found = {};
+  walk(parse(readFileSync(palette, 'utf8'), { parseCustomProperty: true }), {
+    visit: 'Declaration',
+    enter(node) {
+      if (Object.hasOwn(swatches, node.property)) found[node.property] = generate(node.value);
+    },
+  });
+  assert.deepEqual(found, swatches);
+});
+
+const archive = /^src\/(?:components\/atlante\/|pages\/(?:concept-[^/]+|api-test)\.astro$|styles\/(?:amalfi-gate-3d|amalfi-gate-concept|atrani-live|atlante)\.css$)/;
+
+function colorLiteral(node) {
+  if (node.type === 'Hash') {
+    const hex = node.value.toLowerCase();
+    const [r, g, b] = hex.length <= 4 ? hex : hex.match(/../g);
+    if (r !== g || g !== b) return '#' + hex;
+  }
+  if (node.type === 'Identifier' && lexer.matchType('named-color', node).matched) {
+    if (!['transparent', 'black', 'white', 'gray', 'grey'].includes(node.name.toLowerCase())) return node.name;
+  }
+  if (node.type === 'Function' && /^(?:rgb|rgba)$/i.test(node.name)) {
+    const channels = node.children.toArray().filter(n => ['Number', 'Percentage'].includes(n.type)).slice(0, 3).map(generate);
+    if (channels.length === 3 && new Set(channels).size > 1) return generate(node);
+  }
+  if (node.type === 'Function' && /^(?:hsl|hsla|hwb|lab|lch|oklab|oklch|color)$/i.test(node.name)) return generate(node);
+}
+
+test('visitor-facing UI styles take chromatic paint from the brand palette', () => {
+  const violations = [];
+  for (const file of globSync('src/{components,layouts,pages,styles}/**/*.{astro,css}')) {
+    if (archive.test(file)) continue;
+    const source = readFileSync(file, 'utf8');
+    const css = file.endsWith('.css') ? source : [
+      ...Array.from(source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g), m => m[1]),
+      ...Array.from(source.matchAll(/\sstyle="([^"]+)"/g), m => '.inline{' + m[1] + '}'),
+    ].join('\n');
+
+    walk(parse(css, { parseCustomProperty: true }), function (node) {
+      if (!this.declaration) return;
+      const color = colorLiteral(node);
+      if (!color) return;
+      const property = this.declaration.property;
+      if (file === palette && swatches[property] === color) return;
+      const selector = this.rule && generate(this.rule.prelude);
+      // These literal colors depict real objects, independently of interface theming.
+      if (file === 'src/pages/parking.astro' && selector === '.legend-yellow .legend-bar' && property === 'background' && color === '#facc15') return;
+      if (file === 'src/components/preview/paper-scene.css' && selector === '.paper-scene[data-paper-scene="home"] .paper-viewport' && property === 'background' && ['#071324', '#3b888e'].includes(color)) return;
+      violations.push(file + ' • ' + selector + ' • ' + property + ' ' + color);
+    });
+  }
+  assert.deepEqual(violations, [], 'Use a token from src/styles/palette.css.\n' + violations.join('\n'));
+});

@@ -173,6 +173,7 @@ function expandBookedDates(events) {
  * Fetch a single iCal feed with timeout and error handling
  */
 async function fetchFeed(url) {
+  const provider = new URL(url).hostname;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
 
@@ -185,19 +186,19 @@ async function fetchFeed(url) {
     });
 
     if (!response.ok) {
-      console.warn(`  [WARN] HTTP ${response.status} for ${url}`);
+      console.warn(`  [WARN] HTTP ${response.status} from ${provider}`);
       return null;
     }
 
     const text = await response.text();
     if (!text.includes('BEGIN:VCALENDAR')) {
-      console.warn(`  [WARN] Invalid iCal response from ${url}`);
+      console.warn(`  [WARN] Invalid iCal response from ${provider}`);
       return null;
     }
 
     return text;
-  } catch (err) {
-    console.warn(`  [WARN] Failed to fetch ${url}: ${err.message}`);
+  } catch {
+    console.warn(`  [WARN] Calendar unavailable from ${provider}`);
     return null;
   } finally {
     clearTimeout(timeout);

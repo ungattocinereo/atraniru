@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import AtlasIntro from '../components/AtlasIntro.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 
 const SITE = 'https://atrani.ru';
@@ -118,28 +119,23 @@ const toursCarSchema = {
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(toursCarSchema)} />
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Впечатления', url: '/experience' }, { name: 'Экскурсии на машине', url: '/tours-car' }]} hideVisually={true} />
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-bg-text" aria-hidden="true">AMALFI</div>
-    <div class="hero-content">
-      <p class="hero-label">Автомобильные экскурсии</p>
-      <h1>
-        <span class="highlight">ПО АМАЛЬФИТАНСКОМУ</span>
-        ПОБЕРЕЖЬЮ НА МАШИНЕ
-      </h1>
-      <p class="hero-subtitle">Увидеть все побережье за один день — с теми, кто живет здесь и знает каждый поворот дороги</p>
-      <div class="hero-actions">
-        <a href="#tours" class="btn btn-white">Выбрать экскурсию</a>
-        <a href="/contacts" class="btn btn-outline" style="border-color: white; color: white;">Задать вопрос</a>
-      </div>
-    </div>
-    <div class="scroll-indicator">Scroll</div>
-  </section>
+  <AtlasIntro
+    title="На машине"
+    accent="по побережью"
+    description="За один день проедем вдоль моря, поднимемся в горы или составим маршрут по вашим интересам."
+    image="/images/index/excursion-by-car.webp"
+    imageAlt="Дорога вдоль Амальфитанского побережья"
+    imageWidth={2200}
+    imageHeight={1467}
+  >
+    <a href="#tours" class="btn btn-primary">Выбрать маршрут</a>
+    <a href="/contacts?service=car-tour#contact-form" class="btn btn-outline">Задать вопрос</a>
+  </AtlasIntro>
 
   <!-- Story -->
-  <section class="story reveal">
+  <section class="story">
     <div class="section-header">
-      <p class="section-label">01 — Наша история</p>
+
       <h2 class="section-title">Уникальный взгляд на Амальфи</h2>
     </div>
     <div class="story-content">
@@ -163,16 +159,16 @@ const toursCarSchema = {
 
   <!-- Tours -->
   <section class="tours" id="tours">
-    <div class="section-header reveal">
-      <p class="section-label">02 — Наши предложения</p>
+    <div class="section-header">
+
       <h2 class="section-title">Три маршрута на выбор</h2>
     </div>
 
     <div class="tours-grid">
       <!-- Tour 1: Вдоль побережья -->
-      <article class="tour-card reveal">
+      <article class="tour-card">
         <div class="tour-header">
-          <p class="tour-number">Маршрут 01</p>
+
           <h3 class="tour-title">Вдоль побережья</h3>
           <p class="tour-subtitle">Классическое путешествие от Сорренто до Равелло</p>
         </div>
@@ -199,9 +195,9 @@ const toursCarSchema = {
       </article>
 
       <!-- Tour 2: Вкус гор -->
-      <article class="tour-card reveal">
+      <article class="tour-card">
         <div class="tour-header">
-          <p class="tour-number">Маршрут 02</p>
+
           <h3 class="tour-title">Вкус гор</h3>
           <p class="tour-subtitle">Гастрономическое путешествие в долину Трамонти</p>
         </div>
@@ -228,9 +224,9 @@ const toursCarSchema = {
       </article>
 
       <!-- Tour 3: Твой Амальфи -->
-      <article class="tour-card reveal">
+      <article class="tour-card">
         <div class="tour-header">
-          <p class="tour-number">Маршрут 03</p>
+
           <h3 class="tour-title">Твой Амальфи</h3>
           <p class="tour-subtitle">Персональный маршрут по вашим желаниям</p>
         </div>
@@ -257,13 +253,13 @@ const toursCarSchema = {
       </article>
     </div>
 
-    <div class="info-box reveal" style="max-width: 900px; margin: 80px auto 0;">
+    <div class="info-box" style="max-width: 900px; margin: 80px auto 0;">
       <p><strong>Важно знать:</strong> 90% разговоров в Италии — о еде. И не зря! Каждая экскурсия включает остановки для дегустаций: от лимончелло до местных деликатесов. Мы покажем вам настоящий вкус Амальфи.</p>
     </div>
   </section>
 
   <!-- CTA -->
-  <section class="cta reveal">
+  <section class="cta">
     <div class="cta-content">
       <h2 class="section-title">Готовы увидеть Амальфи?</h2>
       <p>Побережье ждет вас. От извилистых дорог Позитано до горных вкусов Трамонти — мы покажем вам эту красоту так, как видели ее сами впервые. Каждый поворот, каждый кусочек — это наша любовь, которой мы делимся с вами.</p>
@@ -273,430 +269,35 @@ const toursCarSchema = {
 </Layout>
 
 <style>
-  /* Hero */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    position: relative;
-    background: var(--color-navy-deep);
-    color: white;
-    overflow: hidden;
-    padding: 120px 40px 80px;
-  }
+  .story, .tours, .cta-content { width: min(1440px, 100% - 2 * var(--page-gutter)); margin-inline: auto; }
+  .story, .tours { padding: clamp(30px, 6vw, 88px) 0; }
+  .tours { scroll-margin-top: 90px; border-top: 1px solid var(--rule); }
+  .section-header { margin: 0 0 24px; text-align: start; }
+  .section-title { font-size: clamp(31px, 4.4vw, 64px); }
+  .story { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 24px; }
+  .story-content { padding-inline-start: clamp(15px, 4vw, 60px); border-inline-start: 1px solid var(--rule); max-width: 74ch; }
+  .story-content p { margin-bottom: 15px; }
+  .story-content blockquote { border-top: 1px solid var(--rule); padding-block: 18px 0; margin: 18px 0; }
+  .info-box { padding: 20px; border: 1px solid var(--rule); background: var(--page-panel); }
+  .info-box p { margin: 0; }
+  .tours-note { max-width: 78ch; margin: clamp(20px, 4vw, 50px) auto 0; }
+  .tours-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; padding: 1px; background: var(--rule); }
+  .tour-card { display: flex; flex-direction: column; padding: clamp(16px, 2vw, 32px); background: var(--page-panel); }
+  .tour-title { font-size: clamp(24px, 2.45vw, 36px); line-height: 1.1; }
+  .tour-subtitle { margin: 12px 0; font-weight: 650; }
+  .tour-body { display: flex; flex-direction: column; flex: 1; color: var(--text-muted); }
+  .tour-highlights { margin-block: 16px 24px; padding-inline-start: 20px; }
+  .tour-highlights li + li { margin-top: 6px; }
+  .tour-price { margin: auto 0 20px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .price-amount { color: var(--price-ink); font-size: 1.5rem; font-weight: 800; }
+  .price-label, .price-details { font-size: .9rem; }
+  .tour-cta { align-self: start; }
+  .cta { padding-block: clamp(36px, 6vw, 88px); background: var(--coast-deep-blue); color: var(--coast-cream); text-align: start; }
+  .cta .section-title { color: inherit; }
+  .cta p { max-width: 68ch; margin: 15px 0 24px; }
 
-  .hero-bg-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-family: var(--font-display);
-    font-size: clamp(150px, 25vw, 400px);
-    font-weight: 900;
-    color: rgba(255, 255, 255, 0.03);
-    pointer-events: none;
-    white-space: nowrap;
-    user-select: none;
-  }
-
-  .hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 1400px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .hero-label {
-    font-size: 14px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    color: var(--color-gray);
-    margin-bottom: 24px;
-    position: relative;
-    padding-left: 60px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.2s forwards;
-  }
-
-  .hero-label::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 40px;
-    height: 2px;
-    background: var(--color-orange);
-  }
-
-  .hero h1 {
-    font-family: var(--font-display);
-    font-size: clamp(60px, 12vw, 180px);
-    font-weight: 900;
-    line-height: 0.9;
-    letter-spacing: -4px;
-    margin-bottom: 32px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.3s forwards;
-  }
-
-  .hero h1 .highlight {
-    color: var(--color-orange);
-    display: block;
-  }
-
-  .hero-subtitle {
-    font-size: clamp(18px, 2vw, 24px);
-    color: var(--color-gray);
-    max-width: 600px;
-    margin-bottom: 40px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.4s forwards;
-  }
-
-  .hero-actions {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.5s forwards;
-  }
-
-  .scroll-indicator {
-    position: absolute;
-    bottom: 40px;
-    left: 40px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--color-gray);
-  }
-
-  .scroll-indicator::after {
-    content: '';
-    width: 60px;
-    height: 1px;
-    background: var(--color-gray);
-  }
-
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @media (max-width: 768px) {
-    .hero {
-      padding: 100px 20px 60px;
-    }
-    .scroll-indicator {
-      left: 20px;
-    }
-  }
-
-  /* Sections */
-  section {
-    padding: 120px 40px;
-  }
-
-  @media (max-width: 768px) {
-    section {
-      padding: 80px 20px;
-    }
-  }
-
-  .section-header {
-    max-width: 1200px;
-    margin: 0 auto 80px;
-  }
-
-  .section-label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    color: var(--color-orange);
-    margin-bottom: 16px;
-  }
-
-  .section-title {
-    font-family: var(--font-display);
-    font-size: clamp(36px, 6vw, 72px);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -2px;
-    color: var(--color-navy);
-  }
-
-  /* Story Section */
-  .story {
-    background: white;
-  }
-
-  .story-content {
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .story-content p {
-    font-size: 18px;
-    line-height: 1.8;
-    color: var(--color-gray-dark);
-    margin-bottom: 24px;
-  }
-
-  .story-content p:first-of-type {
-    font-size: 24px;
-    font-weight: 600;
-    color: var(--color-navy);
-    line-height: 1.5;
-  }
-
-  blockquote {
-    padding: 32px 40px;
-    background: transparent;
-    border: 2px solid var(--color-navy);
-    border-left: 4px solid var(--color-orange);
-    position: relative;
-    margin: 40px 0;
-  }
-
-  blockquote::before {
-    content: '"';
-    position: absolute;
-    top: -10px;
-    left: 24px;
-    font-family: var(--font-display);
-    font-size: 80px;
-    font-weight: 900;
-    color: var(--color-orange);
-    opacity: 0.4;
-  }
-
-  blockquote p {
-    font-family: var(--font-display);
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--color-navy);
-    margin: 0;
-  }
-
-  /* Tours Grid */
-  .tours {
-    background: var(--color-bg-light);
-  }
-
-  .tours-grid {
-    max-width: 1400px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: 40px;
-  }
-
-  @media (max-width: 768px) {
-    .tours-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .tour-card {
-    background: white;
-    border: 2px solid var(--color-navy);
-    position: relative;
-    transition: all 0.3s var(--ease-out);
-  }
-
-  .tour-card:hover {
-    transform: translate(-8px, -8px);
-    box-shadow: 8px 8px 0 var(--color-navy);
-  }
-
-  .tour-header {
-    padding: 40px;
-    background: var(--color-navy-deep);
-    color: white;
-    border-bottom: 4px solid var(--color-orange);
-  }
-
-  .tour-number {
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--color-orange);
-    margin-bottom: 16px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-  }
-
-  .tour-title {
-    font-family: var(--font-display);
-    font-size: 32px;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -1px;
-    margin-bottom: 16px;
-  }
-
-  .tour-subtitle {
-    font-size: 16px;
-    color: var(--color-gray);
-    line-height: 1.5;
-  }
-
-  .tour-body {
-    padding: 40px;
-  }
-
-  .tour-description {
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--color-gray-dark);
-    margin-bottom: 32px;
-  }
-
-  .tour-highlights {
-    list-style: none;
-    margin-bottom: 32px;
-  }
-
-  .tour-highlights li {
-    font-size: 14px;
-    padding: 12px 0;
-    padding-left: 32px;
-    position: relative;
-    border-bottom: 1px solid var(--color-gray-light);
-  }
-
-  .tour-highlights li:last-child {
-    border-bottom: none;
-  }
-
-  .tour-highlights li::before {
-    content: '→';
-    position: absolute;
-    left: 0;
-    color: var(--color-orange);
-    font-weight: 700;
-  }
-
-  .tour-price {
-    background: var(--color-bg-light);
-    padding: 24px;
-    margin-bottom: 32px;
-    border-left: 4px solid var(--color-orange);
-  }
-
-  .price-label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--color-gray);
-    margin-bottom: 8px;
-  }
-
-  .price-amount {
-    font-family: var(--font-display);
-    font-size: 36px;
-    font-weight: 900;
-    color: var(--color-navy);
-    line-height: 1;
-  }
-
-  .price-details {
-    font-size: 14px;
-    color: var(--color-gray);
-    margin-top: 8px;
-  }
-
-  .tour-cta {
-    width: 100%;
-    justify-content: center;
-  }
-
-  /* Info Boxes */
-  .info-box {
-    background: var(--color-bg-light);
-    border-left: 4px solid var(--color-orange);
-    padding: 24px 32px;
-    margin: 40px 0;
-  }
-
-  .info-box p {
-    font-size: 16px;
-    line-height: 1.6;
-    color: var(--color-navy);
-    margin: 0;
-  }
-
-  .info-box strong {
-    color: var(--color-orange);
-  }
-
-  /* CTA Section */
-  .cta {
-    background: var(--color-orange);
-    color: white;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .cta::before {
-    content: 'AMALFI';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-family: var(--font-display);
-    font-size: clamp(100px, 20vw, 300px);
-    font-weight: 900;
-    color: rgba(255, 255, 255, 0.1);
-    pointer-events: none;
-    white-space: nowrap;
-  }
-
-  .cta-content {
-    max-width: 800px;
-    margin: 0 auto;
-    text-align: center;
-    position: relative;
-    z-index: 1;
-  }
-
-  .cta .section-title {
-    color: white;
-    margin-bottom: 24px;
-  }
-
-  .cta p {
-    font-size: 20px;
-    line-height: 1.6;
-    margin-bottom: 40px;
-    opacity: 0.95;
-  }
-
-  /* Reveal Animation */
-  .reveal {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: all 1s var(--ease-out);
-  }
-
-  .reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
+  @media (max-width: 800px) {
+    .tours-grid, .story { grid-template-columns: minmax(0, 1fr); }
+    .story-content { padding-inline-start: 0; border-inline-start: 0; }
   }
 </style>

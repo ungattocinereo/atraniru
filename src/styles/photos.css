@@ -1,0 +1,12 @@
+:root { --photo-radius: 4px; }
+
+/* Frames keep the same corners while the image moves or zooms inside them. */
+body main img:not(:where([src*=".svg"], [src*="/icons/"], .site-brand-mark)),
+.paper-panel-photo,
+.paper-panel-photo > img,
+main :is(.trip-photo, .room-picture, .journal-photo, .photo-stage, .experience-tile-media,
+  .apartment-image, .apt-card-image, .card-image, .blog-card-image, .post-image,
+  .featured-card-image, .blog-listing-card-image, .ps-gallery-item, .location-image,
+  .collage-image, .kg-gallery-image, .gallery-item, .case-gallery-item) {
+  border-radius: var(--photo-radius);
+}

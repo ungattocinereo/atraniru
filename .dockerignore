@@ -8,3 +8,24 @@ data
 kimi
 blog
 *.md
+.env
+.env.*
+!.env.example
+public/images-original
+screenshots
+redesign-concepts
+.deploy-build.*
+current
+previous
+
+# Local design studies and source photographs
+previews
+Images-for-hero
+design-concepts
+Atrani-photovideo
+
+.local
+.worktrees
+blender
+build
+newphotos

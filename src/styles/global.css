@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Atrani.ru - Navy Brutalist Design System (Concept 8)
+   Atrani.ru — shared page defaults
    ========================================================================== */
 
 /* Self-hosted fonts (cyrillic + latin subsets) */
@@ -10,23 +10,10 @@
    ========================================================================== */
 
 :root {
-  /* Colors */
-  --color-navy-deep: #000A27;
-  --color-navy: #0A1628;
-  --color-navy-medium: #152238;
-  --color-navy-light: #1E3050;
-  --color-orange: #FF5722;
-  --color-orange-light: #FF8A65;
-  --color-gray: #8B9BB4;
-  --color-gray-dark: #4A5568;
-  --color-gray-light: #E2E8F0;
-  --color-bg-light: #F0F4F8;
-  --color-white: #FFFFFF;
-
   /* Typography */
-  --font-display: 'Unbounded', sans-serif;
-  --font-body: 'Manrope', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: var(--font-body);
+  --font-body: 'Onest', Arial, sans-serif;
+  --font-mono: var(--font-body);
 
   /* Easing */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -52,7 +39,7 @@ body {
   font-size: 16px;
   line-height: 1.6;
   color: var(--color-gray-dark);
-  background: var(--color-white);
+  background: var(--surface-raised);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -160,7 +147,7 @@ a {
   display: block;
   width: 100%;
   height: 3px;
-  background: white;
+  background: var(--surface-raised);
   transition: transform 0.3s var(--ease-out), opacity 0.3s var(--ease-out);
   transform-origin: center;
 }
@@ -182,7 +169,7 @@ a {
   position: fixed;
   inset: 0;
   z-index: 55;
-  background: var(--color-navy-deep, #000A27);
+  background: var(--color-navy-deep, var(--night));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -276,7 +263,7 @@ a {
   gap: 10px;
   color: white;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -302,7 +289,7 @@ a {
   height: 40px;
   border: 1px solid rgba(255,255,255,0.2);
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   transition: all 0.3s var(--ease-out);
 }
@@ -349,13 +336,13 @@ body.menu-open .header {
   }
 
   .mobile-social a {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .mobile-social-badge {
     width: 36px;
     height: 36px;
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 
@@ -369,7 +356,7 @@ body.menu-open .header {
   flex-direction: column;
   justify-content: center;
   position: relative;
-  background: var(--color-navy-deep);
+  background: var(--surface-inverse);
   color: white;
   overflow: hidden;
   padding: 120px 40px 80px;
@@ -474,9 +461,9 @@ body.menu-open .header {
   inset: 0;
   background: linear-gradient(
     135deg,
-    rgba(0, 10, 39, 0.85) 0%,
-    rgba(0, 10, 39, 0.65) 50%,
-    rgba(0, 10, 39, 0.4) 100%
+    rgb(0 0 0 / 0.85) 0%,
+    rgb(0 0 0 / 0.65) 50%,
+    rgb(0 0 0 / 0.4) 100%
   );
   z-index: 0;
 }
@@ -506,7 +493,7 @@ body.menu-open .header {
   display: flex;
   align-items: center;
   gap: 16px;
-  font-size: 12px;
+  font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 2px;
   color: var(--color-gray);
@@ -523,9 +510,9 @@ body.menu-open .header {
   .hero-overlay {
     background: linear-gradient(
       135deg,
-      rgba(0, 10, 39, 0.9) 0%,
-      rgba(0, 10, 39, 0.75) 50%,
-      rgba(0, 10, 39, 0.6) 100%
+      rgb(0 0 0 / 0.9) 0%,
+      rgb(0 0 0 / 0.75) 50%,
+      rgb(0 0 0 / 0.6) 100%
     );
   }
 
@@ -592,7 +579,7 @@ body.menu-open .header {
    ========================================================================== */
 
 .stats {
-  background: var(--color-navy-deep);
+  background: var(--surface-inverse);
   padding: 80px 40px;
 }
 
@@ -640,7 +627,7 @@ body.menu-open .header {
 }
 
 .section-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 3px;
@@ -743,7 +730,7 @@ body.menu-open .header {
 }
 
 .btn-primary {
-  background: var(--color-navy);
+  background: var(--surface-inverse-soft);
   color: white;
 }
 
@@ -760,12 +747,12 @@ body.menu-open .header {
 }
 
 .btn-outline:hover {
-  background: var(--color-navy);
+  background: var(--surface-inverse-soft);
   color: white;
 }
 
 .btn-white {
-  background: white;
+  background: var(--surface-raised);
   color: var(--color-navy);
 }
 
@@ -776,7 +763,7 @@ body.menu-open .header {
 
 .btn-small {
   padding: 10px 20px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 /* ==========================================================================
@@ -807,7 +794,7 @@ body.menu-open .header {
   position: relative;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: var(--color-navy);
+  background: var(--surface-inverse-soft);
 }
 
 .experience-tile-img,
@@ -839,8 +826,8 @@ body.menu-open .header {
   height: 65%;
   background: linear-gradient(
     to top,
-    rgba(0, 10, 39, 0.9) 0%,
-    rgba(0, 10, 39, 0.55) 45%,
+    rgb(0 0 0 / 0.9) 0%,
+    rgb(0 0 0 / 0.55) 45%,
     transparent 100%
   );
   z-index: 1;
@@ -891,7 +878,7 @@ body.menu-open .header {
 .experience-tile-price {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-orange);
   letter-spacing: 2px;
@@ -975,7 +962,7 @@ body.menu-open .header {
    ========================================================================== */
 
 .footer {
-  background: var(--color-navy-deep);
+  background: var(--surface-inverse);
   color: white;
   padding: 80px 40px 40px;
 }
@@ -1056,19 +1043,8 @@ body.menu-open .header {
   margin-bottom: 8px;
 }
 
-.footer-bottom {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding-top: 40px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 40px;
-}
-
 .footer-copyright {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-gray);
   display: flex;
   align-items: center;
@@ -1092,7 +1068,7 @@ body.menu-open .header {
 
 .footer-credit {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: rgba(255,255,255,0.4);
   letter-spacing: 0.5px;
 }
@@ -1123,7 +1099,7 @@ body.menu-open .header {
   color: white;
   text-decoration: none;
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   transition: all 0.3s var(--ease-out);
 }
@@ -1177,12 +1153,6 @@ body.menu-open .header {
   .footer-grid {
     grid-template-columns: 1fr;
     gap: 40px;
-  }
-
-  .footer-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
   }
 
   .footer-copyright {

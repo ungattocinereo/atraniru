@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import GuideHeader from '../components/GuideHeader.astro';
+import '../styles/guides.css';
 ---
 
 <Layout
@@ -7,12 +9,10 @@ import Layout from '../layouts/Layout.astro';
   description="Политика обработки персональных данных и конфиденциальности atrani.ru"
   noindex={true}
 >
-  <section class="privacy-hero">
-    <div class="privacy-hero-content">
-      <h1>Политика конфиденциальности</h1>
-      <p class="privacy-date">Действует с 6 февраля 2026</p>
-    </div>
-  </section>
+  <article class="paper-guide privacy-page">
+    <GuideHeader title="Политика" lead="Действует с 6 февраля 2026">
+      <span slot="title-tail"> конфиденциальности</span>
+    </GuideHeader>
 
   <section class="privacy-content">
     <div class="privacy-container">
@@ -90,146 +90,47 @@ import Layout from '../layouts/Layout.astro';
       </div>
 
       <div class="privacy-back">
-        <a href="/contacts" class="btn btn-primary">Вернуться к контактам</a>
+        <a href="/contacts" class="guide-link">Вернуться к контактам</a>
       </div>
     </div>
   </section>
+  </article>
 </Layout>
 
 <style>
-  /* ==========================================================================
-     Privacy Policy Page Styles
-     ========================================================================== */
-
-  .privacy-hero {
-    min-height: 50vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-navy-deep);
-    color: white;
-    padding: 120px 40px 80px;
-    text-align: center;
+  .privacy-page :global(.guide-header) {
+    max-width: 940px;
   }
 
-  .privacy-hero-content h1 {
-    font-family: var(--font-display);
-    font-size: clamp(36px, 6vw, 64px);
-    font-weight: 900;
-    line-height: 1.1;
-    letter-spacing: -2px;
-    margin-bottom: 16px;
-  }
-
-  .privacy-date {
-    font-size: 16px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--color-orange);
-  }
-
-  /* Content */
   .privacy-content {
-    padding: 80px 40px;
-    background: white;
+    padding-inline: var(--guide-gutter);
   }
 
   .privacy-container {
-    max-width: 900px;
-    margin: 0 auto;
+    max-width: 71ch;
+    margin-inline: auto;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: var(--text-muted);
   }
 
-  .privacy-section {
-    margin-bottom: 48px;
-    padding-bottom: 48px;
-    border-bottom: 1px solid var(--color-gray-light);
+  .privacy-section + .privacy-section {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
   }
 
-  .privacy-section:last-of-type {
-    border-bottom: none;
+  h2 {
+    font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
+    line-height: 1.25;
+    letter-spacing: -.035em;
+    color: var(--text-main);
   }
 
-  .privacy-section h2 {
-    font-family: var(--font-display);
-    font-size: 28px;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -1px;
-    color: var(--color-navy-deep);
-    margin-bottom: 24px;
-  }
-
-  .privacy-section p {
-    font-size: 16px;
-    line-height: 1.8;
-    color: var(--color-gray-dark);
-    margin-bottom: 16px;
-  }
-
-  .privacy-section p:last-child {
-    margin-bottom: 0;
-  }
-
-  .privacy-section ul {
-    list-style: none;
-    padding-left: 0;
-    margin-top: 16px;
-  }
-
-  .privacy-section li {
-    font-size: 16px;
-    line-height: 1.8;
-    color: var(--color-gray-dark);
-    margin-bottom: 12px;
-    padding-left: 28px;
-    position: relative;
-  }
-
-  .privacy-section li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 12px;
-    width: 8px;
-    height: 8px;
-    background: var(--color-orange);
-  }
-
-  .privacy-section a {
-    color: var(--color-navy-deep);
-    font-weight: 600;
-    text-decoration: underline;
-    transition: color 0.3s var(--ease-out);
-  }
-
-  .privacy-section a:hover {
-    color: var(--color-orange);
-  }
-
-  /* Back Button */
-  .privacy-back {
-    margin-top: 60px;
-    text-align: center;
-  }
-
-  /* Responsive */
-  @media (max-width: 768px) {
-    .privacy-hero {
-      padding: 100px 20px 60px;
-    }
-
-    .privacy-content {
-      padding: 60px 20px;
-    }
-
-    .privacy-section {
-      margin-bottom: 32px;
-      padding-bottom: 32px;
-    }
-
-    .privacy-section h2 {
-      font-size: 24px;
-    }
-  }
+  p, ul { margin-top: .85em; }
+  ul { list-style: disc; padding-inline-start: 1.3em; }
+  li + li { margin-top: .4em; }
+  li::marker { color: var(--price-ink); }
+  li a { color: var(--link-tone); text-decoration: underline; }
+  .privacy-back { margin-top: 36px; }
 </style>

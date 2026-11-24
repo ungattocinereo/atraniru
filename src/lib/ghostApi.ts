@@ -1,5 +1,7 @@
 // Ghost API functions
+import { blogSnapshot } from './blogSnapshot';
 import { ghostClient } from './ghost';
+import { reportGhostFailure } from './ghostSafety.mjs';
 import type { GhostPost, GhostTag } from './types/ghost';
 
 interface GetPostsOptions {
@@ -21,6 +23,16 @@ export async function getAllPosts(options: GetPostsOptions = {}): Promise<GhostP
     filter,
     include = 'tags,authors',
   } = options;
+
+  if (blogSnapshot) {
+    const filters = filter?.split(',') ?? [];
+    const posts = filters.length ? blogSnapshot.filter(post => filters.some((entry) => (
+      entry === 'featured:true' ? post.featured : post.tags?.some(tag => entry === `tag:${tag.slug}`)
+    ))) : blogSnapshot;
+    if (limit === 'all') return posts;
+    const start = (page - 1) * limit;
+    return posts.slice(start, start + limit);
+  }
 
   // When limit='all', paginate through all pages manually
   if (limit === 'all') {
@@ -44,7 +56,7 @@ export async function getAllPosts(options: GetPostsOptions = {}): Promise<GhostP
         hasMore = currentPage < totalPages;
         currentPage++;
       } catch (error) {
-        console.error(`Error fetching posts page ${currentPage} from Ghost:`, error);
+        reportGhostFailure(`Error fetching posts page ${currentPage} from Ghost:`, error);
         hasMore = false;
       }
     }
@@ -61,7 +73,7 @@ export async function getAllPosts(options: GetPostsOptions = {}): Promise<GhostP
     });
     return posts as GhostPost[];
   } catch (error) {
-    console.error('Error fetching posts from Ghost:', error);
+    reportGhostFailure('Error fetching posts from Ghost:', error);
     return [];
   }
 }
@@ -70,6 +82,7 @@ export async function getAllPosts(options: GetPostsOptions = {}): Promise<GhostP
  * Get a single post by slug
  */
 export async function getSinglePost(slug: string): Promise<GhostPost | null> {
+  if (blogSnapshot) return blogSnapshot.find(post => post.slug === slug) ?? null;
   try {
     const post = await ghostClient.posts.read(
       { slug },
@@ -77,7 +90,7 @@ export async function getSinglePost(slug: string): Promise<GhostPost | null> {
     );
     return post as GhostPost;
   } catch (error) {
-    console.error(`Error fetching post "${slug}" from Ghost:`, error);
+    reportGhostFailure(`Error fetching post "${slug}" from Ghost:`, error);
     return null;
   }
 }
@@ -86,6 +99,7 @@ export async function getSinglePost(slug: string): Promise<GhostPost | null> {
  * Get featured posts
  */
 export async function getFeaturedPosts(limit: number = 3): Promise<GhostPost[]> {
+  if (blogSnapshot) return getAllPosts({ limit, filter: 'featured:true' });
   try {
     const posts = await ghostClient.posts.browse({
       limit,
@@ -94,7 +108,7 @@ export async function getFeaturedPosts(limit: number = 3): Promise<GhostPost[]> 
     });
     return posts as GhostPost[];
   } catch (error) {
-    console.error('Error fetching featured posts from Ghost:', error);
+    reportGhostFailure('Error fetching featured posts from Ghost:', error);
     return [];
   }
 }
@@ -117,7 +131,7 @@ export async function getPostsByTag(
     });
     return posts as GhostPost[];
   } catch (error) {
-    console.error(`Error fetching posts for tag "${tagSlug}" from Ghost:`, error);
+    reportGhostFailure(`Error fetching posts for tag "${tagSlug}" from Ghost:`, error);
     return [];
   }
 }
@@ -132,7 +146,7 @@ export async function getAllTags(): Promise<GhostTag[]> {
     });
     return tags as GhostTag[];
   } catch (error) {
-    console.error('Error fetching tags from Ghost:', error);
+    reportGhostFailure('Error fetching tags from Ghost:', error);
     return [];
   }
 }
@@ -145,7 +159,7 @@ export async function getTagBySlug(slug: string): Promise<GhostTag | null> {
     const tag = await ghostClient.tags.read({ slug });
     return tag as GhostTag;
   } catch (error) {
-    console.error(`Error fetching tag "${slug}" from Ghost:`, error);
+    reportGhostFailure(`Error fetching tag "${slug}" from Ghost:`, error);
     return null;
   }
 }
@@ -173,6 +187,7 @@ export function formatDate(dateString: string): string {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'Europe/Rome',
   });
 }
 
@@ -184,6 +199,12 @@ export async function getRelatedPosts(
   tagSlugs: string[],
   limit: number = 3
 ): Promise<GhostPost[]> {
+  if (blogSnapshot) {
+    const filter = tagSlugs.map(slug => `tag:${slug}`).join(',');
+    const posts = await getAllPosts({ limit: limit + 1, filter });
+    return posts.filter(post => post.id !== currentPostId).slice(0, limit);
+  }
+
   if (tagSlugs.length === 0) {
     // If no tags, just get latest posts
     const posts = await getAllPosts({ limit: limit + 1 });
@@ -204,7 +225,7 @@ export async function getRelatedPosts(
       .filter(post => post.id !== currentPostId)
       .slice(0, limit);
   } catch (error) {
-    console.error('Error fetching related posts from Ghost:', error);
+    reportGhostFailure('Error fetching related posts from Ghost:', error);
     return [];
   }
 }

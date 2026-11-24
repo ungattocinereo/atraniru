@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+
+// Keep existing callers on the same official Phosphor icon set.
+interface Props {
+  size?: number | string;
+  class?: string;
+}
+const { size = 30, class: className, ...attributes } = Astro.props;
+---
+
+<Icon {...attributes} name="boat" size={size} class={className} />

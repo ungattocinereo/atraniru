@@ -1,0 +1,93 @@
+/* Hero with the baked-light Blender town. Shared rules follow src/components/Hero.astro. */
+.atrani-hero {
+  --sketch-ink: var(--text-muted);
+  --sketch-wash: var(--surface);
+  --scene-aspect: 9 / 5;
+  --controls-gutter: var(--page-gutter);
+  padding-block: 4px clamp(24px, 2.5vw, 40px);
+  color: var(--ink);
+  /* The "sky": scene.ts drives --blender-night (0 day ... 1 night) in step with the light cross-fade,
+     so the background and the town change together over the same 2.5 s. Without JS it follows the site theme. */
+  --blender-night: 0;
+  /* Day sky behind the hills, style C "Creta": the warm peach-cream of the golden-hour horizon. */
+  --blender-sky-day: var(--coast-cream);
+  background: color-mix(in srgb, var(--night) calc(var(--blender-night) * 100%), var(--blender-sky-day));
+}
+[data-theme="dark"] .atrani-hero { --sketch-ink: var(--coast-cream); --blender-night: 1; }
+.atrani-hero .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.atrani-hero .miniature { margin: 0; }
+.atrani-hero .model-stage { position: relative; container-type: inline-size; }
+.atrani-hero .model {
+  position: relative; aspect-ratio: var(--scene-aspect);
+  background: radial-gradient(ellipse 56% 53% at 50% 36%, color-mix(in srgb, var(--coast-cream) 22%, transparent), transparent 91%);
+}
+[data-theme="dark"] .atrani-hero .model {
+  background: radial-gradient(ellipse 56% 53% at 50% 36%, color-mix(in srgb, var(--coast-blue) 21%, transparent), transparent 91%);
+}
+.atrani-hero .model canvas, .atrani-hero .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.atrani-hero .model canvas { opacity: 0; touch-action: pan-y; transition: opacity 180ms ease; }
+.atrani-hero .model[data-state="ready"] canvas { opacity: 1; cursor: grab; }
+.atrani-hero .model[data-state="ready"] canvas:active { cursor: grabbing; }
+.atrani-hero .model-loader { display: none; }
+.atrani-hero .model:is([data-state="loading"],[data-state="starting"]) .model-loader {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+}
+.atrani-hero .model-loader::before {
+  content: ''; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sketch-ink) 22%, transparent);
+  border-top-color: var(--sketch-ink);
+  animation: blender-loading 1.1s linear infinite;
+}
+@keyframes blender-loading { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .atrani-hero .model-loader::before { animation: none; } }
+/* The poster covers the wait and the fallback; the canvas replaces it once the first frame is drawn. */
+.atrani-hero .poster { display: block; }
+.atrani-hero .model[data-state="ready"] .poster { visibility: hidden; transition: visibility 0s 180ms; }
+/* The posters are frames of the scene at the same framing rule (town by width, centred): covering
+   the stage crops top and bottom only, so the canvas replaces the poster without a jump. */
+.atrani-hero .poster { pointer-events: none; background: var(--model-poster, var(--poster-day)) center / cover no-repeat; }
+[data-theme="dark"] .atrani-hero .poster { --model-poster: var(--poster-night); }
+
+/* Controls keep their own row so no camera pose can put the town behind a button. */
+.atrani-hero .view-controls {
+  --stroke: color-mix(in srgb, var(--sketch-ink) 72%, transparent);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 10px var(--controls-gutter) 0;
+  border-top: 1px solid var(--line);
+}
+.atrani-hero .turn-buttons, .atrani-hero .zoom-tools, .atrani-hero .moments-tools {
+  display: flex; align-items: center; gap: clamp(4px, 1.4vw, 8px);
+}
+.atrani-hero .round {
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 1px solid var(--stroke); border-radius: 50%;
+  color: var(--sketch-ink); background: var(--sketch-wash); font: 400 20px/1 var(--font-body, system-ui), sans-serif;
+  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.atrani-hero .round::before {
+  content: ''; position: absolute; inset: 2px -2px -1px 1px; pointer-events: none;
+  border: .75px solid currentColor; border-radius: 50%; opacity: .38;
+  mask-image: conic-gradient(from 32deg, transparent 0deg 44deg, black 65deg 114deg, transparent 143deg 307deg, black 335deg, transparent);
+}
+.atrani-hero .round:disabled { opacity: .45; cursor: default; }
+.atrani-hero .round:not(:disabled):is(:hover,:focus-visible), .atrani-hero .round[aria-pressed="true"] { border-color: currentColor; background: var(--surface); }
+.atrani-hero .round[aria-disabled="true"] { opacity: .45; cursor: default; }
+.atrani-hero .round:focus-visible { outline: 2px solid var(--sketch-ink); outline-offset: 3px; }
+.atrani-hero .round svg { grid-area: 1 / 1; }
+.atrani-hero [data-travel][aria-pressed="true"] [data-city-glyph="play"],
+.atrani-hero [data-travel][aria-pressed="false"] [data-city-glyph="pause"],
+.atrani-hero [data-blender-theme][aria-pressed="true"] [data-city-glyph="moon"],
+.atrani-hero [data-blender-theme][aria-pressed="false"] [data-city-glyph="sun"] { display: none; }
+.atrani-hero .model:not([data-state="ready"]) + .view-controls { visibility: hidden; }
+.atrani-hero .model[data-state="ready"] + .view-controls .round { visibility: visible; }
+
+@media (max-width: 640px) {
+  .atrani-hero { --scene-aspect: 10 / 11; --controls-gutter: 14px; padding-block: 0 24px; }
+  .atrani-hero .poster { --model-poster: var(--poster-day-mobile); }
+  [data-theme="dark"] .atrani-hero .poster { --model-poster: var(--poster-night-mobile); }
+  .atrani-hero .round { touch-action: manipulation; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atrani-hero .model canvas, .atrani-hero .model[data-state="ready"] .poster { transition: none; }
+}
+.atrani-hero .model canvas:focus-visible { outline: 2px solid var(--sketch-ink); outline-offset: -4px; }

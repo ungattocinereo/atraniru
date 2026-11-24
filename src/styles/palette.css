@@ -1,0 +1,51 @@
+:root {
+  /* The four swatches from the Atrani Color Hunt reference. */
+  --coast-deep-blue: #001bb7;
+  --coast-blue: #0046ff;
+  --coast-orange: #ff8040;
+  --coast-cream: #f5f1dc;
+
+  --white: #fff;
+  --charcoal: #242424;
+  --night: #191919;
+  --on-blue: var(--white);
+  --on-orange: var(--charcoal);
+  --orange-ink: color-mix(in srgb, var(--coast-orange) 64%, black);
+  --orange-hover: color-mix(in srgb, var(--coast-orange) 83%, var(--coast-cream));
+  --header-hover: color-mix(in srgb, var(--coast-blue) 6%, var(--white));
+
+  --text-main: var(--charcoal);
+  --text-muted: #545454;
+  --page-bg: color-mix(in srgb, var(--coast-cream) 43%, var(--white));
+  --paper-grain: url('/images/paper-grain.png');
+  --page-panel: var(--white);
+  --page-tint: var(--coast-cream);
+  --link-tone: var(--coast-deep-blue);
+  --price-ink: var(--orange-ink);
+  --rule: rgb(36 36 36 / 23%);
+  --glass: color-mix(in srgb, var(--page-bg) 84%, transparent);
+  --glass-hover: rgb(255 255 255 / 75%);
+  --glass-edge: rgb(255 255 255 / 65%);
+  --glass-shadow: 0 3px 14px rgb(0 0 0 / 14%);
+  --footer-bg: color-mix(in srgb, var(--coast-deep-blue) 44%, var(--charcoal));
+  --footer-bottom-bg: color-mix(in srgb, var(--footer-bg) 46%, black);
+  --icon-filter: none;
+  --note-surface: color-mix(in srgb, var(--coast-blue) 7%, var(--page-panel));
+  --warm-surface: color-mix(in srgb, var(--coast-orange) 14%, var(--page-panel));
+  --error-text: var(--price-ink);
+}
+:root[data-theme='dark'] {
+  --text-main: #eee;
+  --text-muted: #bfbfbf;
+  --page-bg: var(--night);
+  --paper-grain: none;
+  --page-panel: var(--charcoal);
+  --page-tint: #303030;
+  --link-tone: color-mix(in srgb, var(--coast-blue) 38%, var(--white));
+  --price-ink: var(--coast-orange);
+  --rule: rgb(238 238 238 / 24%);
+  --glass: rgb(36 36 36 / 86%);
+  --glass-hover: rgb(255 255 255 / 13%);
+  --glass-edge: rgb(255 255 255 / 23%);
+  --icon-filter: invert(1);
+}

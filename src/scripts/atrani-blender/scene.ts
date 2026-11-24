@@ -1,0 +1,411 @@
+import * as THREE from 'three';
+import { createClock } from './clock';
+import { disposeAtlas, loadLight, loadManifest, loadTown, type LightAtlas, type Manifest } from './load';
+import { createControls, type CamState } from './controls';
+import { PAN_LIMITS, PAN_UNIT, ZOOM_LEVELS, createZoom, pathOffset, zoomValue } from './camrig';
+import { createDayNight } from './daynight';
+import { fitStart, rigPlacement, START_VIEW, VIEW_LIMITS, type Vec3 } from './framing';
+import { createOrbit, type Limits, type Orbit } from './orbit';
+import { applyTownMaterials, configureEdges, createTownMaterials, setAtlas, type TownMaterials } from './materials';
+import { createWaterLayer, type ShoreMap, type Water } from './water';
+import { createBoats, createCloudLayer, createGullLayer } from './life';
+import { createFireworksLayer } from './fireworks';
+import { SUN_GLINT_ENABLED, createMoonPath, createSunGlint } from './sunglint';
+import { createSurface, type Surface } from './surface';
+import { createTrafficLayer } from './traffic';
+import { createSeaTrafficLayer } from './seatraffic';
+
+export type Layer = {
+  update(dt: number, time: number): void;
+  dispose(): void;
+  setReducedMotion?(reduced: boolean): void;
+  // A layer that returns false lets the loop go idle (default: always animating).
+  // 'low' = needs frames, but 30 fps is enough (only blinking lamps, say).
+  active?(): boolean | 'low';
+};
+
+// Everything later layers (controls, theme, water, glint, life) need from the scene.
+export type SceneContext = {
+  viewport: HTMLElement;
+  canvas: HTMLCanvasElement;
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  town: THREE.Group;
+  manifest: Manifest;
+  materials: TownMaterials;
+  small: boolean;
+  motion: { reduced: boolean };
+  signal: AbortSignal;
+  // Camera rig: azimuth 0 of the orbit is the start view (framing.ts START_VIEW), so the real azimuth about +Z is
+  // baseAzimuth + orbit.azimuth; polar is the real elevation above the horizon.
+  orbit: Orbit;
+  limits: Limits;
+  baseAzimuth: number;
+  // Camera rig of round 3: pan along the town, zoom level, and what the camera looks at now.
+  cam: CamState;
+  view: { pivot: THREE.Vector3; distance: number; frameWidth: number; azimuth: number; zoom: number };
+  // Night atlas loaded before the first frame when the page opens in the dark theme.
+  nightAtlas?: LightAtlas;
+  // Ask for one more frame after a change.
+  wake(): void;
+  // Set by the water layer (Task 7): the plane (flash() for fireworks) and the shore map baked at start.
+  water?: Water;
+  shore?: ShoreMap;
+  // Vertical ray queries against the loaded model (road heights, gull perches).
+  surface: Surface;
+  // The boats that stay afloat in the bay (set by the boats layer): lanterns hang on them at night.
+  moored?: THREE.Object3D[];
+};
+
+export type LayerFactory = (ctx: SceneContext) => Layer | Promise<Layer>;
+
+// Tasks 5-9 append their layer factories here.
+const layerFactories: LayerFactory[] = [
+  ctx => createControls(
+    ctx.viewport, ctx.cam, ctx.limits,
+    ctx.motion.reduced, ctx.wake, ctx.signal,
+  ),
+  createDayNight,
+  createWaterLayer,
+  ctx => createBoats(ctx.town, ctx.motion.reduced, ctx.shore, ctx.manifest.seaLevel, (ctx.moored ??= [])),
+  // Round 3: the moving sun glint is switched off (SUN_GLINT_ENABLED in sunglint.ts); only the still moon path of the night water remains.
+  SUN_GLINT_ENABLED ? createSunGlint : createMoonPath,
+  createTrafficLayer,
+  createSeaTrafficLayer,
+  createGullLayer,
+  createCloudLayer,
+  createFireworksLayer,
+];
+
+type State = 'loading' | 'starting' | 'ready' | 'fallback';
+const DEG = Math.PI / 180;
+const MIN_PIXEL_RATIO = 1.5;
+
+export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<() => void> {
+  const canvas = viewport.querySelector<HTMLCanvasElement>('canvas[data-blender-canvas]');
+  if (!canvas) throw new Error('canvas[data-blender-canvas] is missing');
+  const events = new AbortController();
+  const { signal } = events;
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = { reduced: motionQuery.matches };
+  const startup = AbortSignal.any([signal, AbortSignal.timeout(30_000)]);
+  const small = innerWidth < 768;
+  const debug = { state: 'loading' as State, drawCalls: 0, triangles: 0, fps: 0, time: 0, azimuth: 0, polar: 0 };
+  const instrumentation = window as unknown as { __atraniBlender?: typeof debug };
+  instrumentation.__atraniBlender = debug;
+  const setState = (s: State) => {
+    debug.state = s;
+    viewport.dataset.state = s;
+    canvas.tabIndex = s === 'ready' ? 0 : -1;
+    if (s === 'ready') canvas.removeAttribute('aria-hidden');
+    else canvas.setAttribute('aria-hidden', 'true');
+  };
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  // Count every draw in a presented frame, including a render started by a scene layer.
+  renderer.info.autoReset = false;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);
+  const clock = createClock();
+  let motionTime = 0;
+  const layers: Layer[] = [];
+  let materials: TownMaterials | undefined;
+  let town: THREE.Group | undefined;
+  let frame = 0, lowRate = false, lastRender = 0, dirty = true, visible = false, disposed = false, lastNow = 0;
+  let initialized = false;
+  let contextLost = false;
+  let dayAtlas: LightAtlas | undefined;
+  let earlyNightAtlas: LightAtlas | undefined;
+  let baseFov = START_VIEW.fovDeg;
+  // The camera rig (round 3). One distance for every azimuth, elevation and travel position: it only
+  // depends on the aspect ratio (the town spans a fixed share of the canvas at the start view) and on
+  // the zoom level. The pivot moves along the pan path; turning orbits about it, so the town stays centred.
+  let rig: { pivot0: Vector3Like; distance0: number; baseAzimuth: number } | undefined;
+  type Vector3Like = Vec3;
+  let orbit: Orbit | undefined;
+  let cam: CamState | undefined;
+  const view = { pivot: new THREE.Vector3(), distance: 0, frameWidth: 0, azimuth: 0, zoom: 1 };
+  // Check scripts can override the fit parameters to explore start views (not used by the page).
+  const fitParams: { wide: typeof START_VIEW.wide; phone: typeof START_VIEW.phone; seaZ: number } = { wide: { ...START_VIEW.wide }, phone: { ...START_VIEW.phone }, seaZ: 182 };
+
+  let startPolar: number = START_VIEW.polarDeg;
+  function refit() {
+    if (!rig) return;
+    const aspect = camera.aspect;
+    const framing = aspect >= 1.3 ? fitParams.wide : fitParams.phone;
+    // A cropped page composition can place the town and harbour above its overlay controls.
+    // The standalone scene retains its authored frame at every screen size.
+    const frameStyle = viewport.hasAttribute('data-custom-frame') ? getComputedStyle(viewport) : undefined;
+    const fit = fitStart({
+      azimuth: rig.baseAzimuth, polar: startPolar * DEG, fovDeg: baseFov, aspect,
+      share: Number(frameStyle?.getPropertyValue('--blender-town-share').trim() || framing.share),
+      bottom: Number(frameStyle?.getPropertyValue('--blender-harbour-bottom').trim() || framing.bottom),
+      sea: [[-50, 0, fitParams.seaZ], [36, 0, fitParams.seaZ]],
+    });
+    rig.pivot0 = fit.pivot;
+    rig.distance0 = fit.distance;
+  }
+
+  function placeCamera() {
+    if (!rig || !orbit || !cam) return;
+    const z = zoomValue(cam.zoom);
+    const { pivot, distance, azimuth, eye } = rigPlacement({
+      ...rig, q: cam.pan.azimuth, az: orbit.azimuth, pol: orbit.polar, zoom: z, zoomMax: ZOOM_LEVELS[ZOOM_LEVELS.length - 1],
+    });
+    const [x, y, z2] = eye;
+    camera.position.set(x, y, z2);
+    camera.lookAt(pivot[0], pivot[1], pivot[2]);
+    view.pivot.set(pivot[0], pivot[1], pivot[2]);
+    view.distance = distance;
+    view.frameWidth = 2 * distance * Math.tan((baseFov * Math.PI) / 360) * camera.aspect;
+    view.azimuth = azimuth;
+    view.zoom = z;
+    debug.azimuth = orbit.azimuth / DEG;
+    debug.polar = orbit.polar / DEG;
+  }
+
+  function resize() {
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    if (!w || !h) return;
+    // Round 3: the camera moves by itself now, and thin geometry (railings, mullions) crawls on a 1x screen; a floor of
+    // 1.5 (supersampling, still inside the 3.2 Mpx budget) calms it. Retina screens keep their own ratio.
+    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, MIN_PIXEL_RATIO), 2, Math.sqrt(3_200_000 / (w * h))));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = baseFov;
+    camera.updateProjectionMatrix();
+    refit();
+    placeCamera();
+    wake();
+  }
+
+  function canRender() {
+    return initialized && visible && !document.hidden && !contextLost && !disposed;
+  }
+
+  function wake() {
+    dirty = true;
+    if (!frame && canRender()) frame = requestAnimationFrame(tick);
+  }
+
+  function syncRendering() {
+    if (canRender()) {
+      clock.resume(performance.now());
+      wake();
+    } else {
+      clock.pause();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastNow = 0;
+    }
+  }
+
+  function tick(now: number) {
+    frame = 0;
+    if (!canRender()) return;
+    // Only low-rate layers want frames: keep to about 30 fps.
+    if (lowRate && !dirty && now - lastRender < 30) { frame = requestAnimationFrame(tick); return; }
+    lastRender = now;
+    dirty = false;
+    const dt = clock.tick(now);
+    if (!motion.reduced) motionTime += dt;
+    try {
+      for (const layer of layers) layer.update(dt, motionTime);
+      placeCamera();
+      renderer.info.reset();
+      renderer.render(scene, camera);
+    } catch (error) {
+      fail();
+      console.error('Atrani scene could not render', error);
+      return;
+    }
+    debug.time = clock.time;
+    debug.drawCalls = renderer.info.render.calls;
+    debug.triangles = renderer.info.render.triangles;
+    if (lastNow && now > lastNow) debug.fps = debug.fps ? debug.fps * 0.9 + (1000 / (now - lastNow)) * 0.1 : 1000 / (now - lastNow);
+    lastNow = now;
+    if (debug.state === 'starting') setState('ready');
+    const wants = layers.map(l => l.active?.() ?? true);
+    lowRate = !dirty && !wants.includes(true) && wants.includes('low');
+    // wake() marks the frame dirty, which would defeat the low rate: schedule directly.
+    if (dirty) wake();
+    else if (wants.some(Boolean) && !frame && canRender()) frame = requestAnimationFrame(tick);
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    cancelAnimationFrame(frame);
+    events.abort();
+    for (const l of layers.splice(0)) l.dispose();
+    if (town && !town.parent) disposeTownGeometry(town);
+    if (dayAtlas) disposeAtlas(dayAtlas);
+    if (earlyNightAtlas) disposeAtlas(earlyNightAtlas);
+    scene.traverse(o => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) m.geometry.dispose();
+    });
+    if (materials) {
+      for (const mat of [materials.near, materials.far, materials.flat, materials.glass, materials.lamps, materials.terrainDepth]) {
+        for (const u of Object.values(mat.uniforms)) if ((u.value as THREE.Texture | null)?.isTexture) (u.value as THREE.Texture).dispose();
+        mat.dispose();
+      }
+    }
+    renderer.dispose();
+    renderer.forceContextLoss();
+    if (instrumentation.__atraniBlender === debug) {
+      if (debug.state === 'fallback') {
+        instrumentation.__atraniBlender = {
+          state: 'fallback', drawCalls: 0, triangles: 0, fps: 0, time: debug.time,
+          azimuth: debug.azimuth, polar: debug.polar,
+        };
+      } else {
+        delete instrumentation.__atraniBlender;
+      }
+    }
+  }
+
+  function fail() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    setState('fallback');
+    dispose();
+  }
+
+  function disposeTownGeometry(group: THREE.Group) {
+    group.traverse(o => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.dispose();
+      const originals = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of originals) material.dispose();
+    });
+  }
+
+  visit.addEventListener('abort', dispose, { once: true, signal });
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    contextLost = true;
+    setState('fallback');
+    syncRendering();
+  }, { signal });
+  canvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    setState('starting');
+    resize();
+    syncRendering();
+  }, { signal });
+  const ro = new ResizeObserver(resize);
+  ro.observe(viewport);
+  const io = new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    syncRendering();
+  });
+  io.observe(viewport);
+  document.addEventListener('visibilitychange', syncRendering, { signal });
+  motionQuery.addEventListener('change', event => {
+    motion.reduced = event.matches;
+    for (const layer of layers) layer.setReducedMotion?.(motion.reduced);
+    wake();
+  }, { signal });
+  signal.addEventListener('abort', () => { io.disconnect(); ro.disconnect(); });
+
+  try {
+    // Keep the poster in the chosen theme until all assets for the first frame are ready.
+    const startDark = document.documentElement.dataset.theme === 'dark';
+    const manifestRequest = loadManifest(startup);
+    const [manifest, loaded, day, nightAtlas] = await Promise.all([
+      manifestRequest,
+      loadTown(startup).then(group => {
+        if (startup.aborted) disposeTownGeometry(group);
+        else town = group;
+        startup.throwIfAborted();
+        return group;
+      }),
+      manifestRequest.then(manifest => loadLight('day', small, startup, manifest)).then(atlas => {
+        if (startup.aborted) disposeAtlas(atlas);
+        else dayAtlas = atlas;
+        startup.throwIfAborted();
+        return atlas;
+      }),
+      startDark ? manifestRequest.then(manifest =>
+        loadLight('night', small, startup, manifest),
+      ).then(atlas => {
+        if (startup.aborted) disposeAtlas(atlas);
+        else earlyNightAtlas = atlas;
+        startup.throwIfAborted();
+        return atlas;
+      }).catch(() => undefined) : undefined,
+    ]);
+    startup.throwIfAborted();
+    baseFov = START_VIEW.fovDeg;
+    // The limits live in framing.ts (VIEW_LIMITS), not in the manifest: they are tuned for the close view
+    // and the manifest is rebuilt by the model pipeline. Azimuth is relative to the start view.
+    const limits: Limits = {
+      azimuth: [VIEW_LIMITS.azimuthDeg[0] * DEG, VIEW_LIMITS.azimuthDeg[1] * DEG],
+      polar: [VIEW_LIMITS.polarDeg[0] * DEG, VIEW_LIMITS.polarDeg[1] * DEG],
+    };
+    const baseAzimuth = START_VIEW.azimuthDeg * DEG;
+    orbit = createOrbit({ azimuth: 0, polar: START_VIEW.polarDeg * DEG });
+    cam = { orbit, pan: createOrbit({ azimuth: START_VIEW.startQ, polar: 0 }), zoom: createZoom(0), view };
+    const dbg = debug as typeof debug & Record<string, unknown>;
+    dbg.startPolar = START_VIEW.polarDeg;
+    dbg.limits = { azimuthDeg: VIEW_LIMITS.azimuthDeg, polarDeg: VIEW_LIMITS.polarDeg, panQ: PAN_LIMITS, panUnit: PAN_UNIT };
+    // Check scripts jump straight to a view (degrees, azimuth relative to the start view).
+    dbg.setView = (a: number, p: number) => {
+      if (!orbit) return;
+      orbit.azimuth = a * DEG; orbit.polar = p * DEG; orbit.va = orbit.vp = 0;
+      wake();
+    };
+    // Where the camera is and where the start view is (for the checks and the poster).
+    dbg.rig = () => ({
+      pivot: [view.pivot.x, view.pivot.y, view.pivot.z], distance: view.distance, distance0: rig?.distance0, zoom: view.zoom,
+      q: cam?.pan.azimuth, azimuth: (orbit?.azimuth ?? 0) / DEG, absoluteAzimuth: view.azimuth / DEG, polar: (orbit?.polar ?? 0) / DEG,
+      fov: baseFov, aspect: camera.aspect, startPivot: rig ? [rig.pivot0[0] + pathOffset(START_VIEW.startQ)[0], rig.pivot0[1], rig.pivot0[2] + pathOffset(START_VIEW.startQ)[2]] : null,
+    });
+    // Explore other start views from a check script: refit with other numbers, then place the camera.
+    dbg.fit = (p: Record<string, unknown>) => {
+      Object.assign(fitParams, p);
+      if (typeof p.fovDeg === 'number') { baseFov = p.fovDeg; camera.fov = baseFov; camera.updateProjectionMatrix(); }
+      if (typeof p.azimuthDeg === 'number' && rig) rig.baseAzimuth = p.azimuthDeg * DEG;
+      if (typeof p.polarDeg === 'number' && orbit) { orbit.polar = p.polarDeg * DEG; startPolar = p.polarDeg; }
+      refit(); wake();
+    };
+    // Check scripts: where a world point lands on the canvas (0..1, origin top-left).
+    dbg.project = (x: number, y: number, z: number) => {
+      camera.updateMatrixWorld();
+      const v = new THREE.Vector3(x, y, z).project(camera);
+      return [(v.x + 1) / 2, (1 - v.y) / 2];
+    };
+    rig = { pivot0: manifest.focus, distance0: 450, baseAzimuth };
+    materials = createTownMaterials(manifest.lightScale, manifest.nightScale, manifest.seaLevel);
+    setAtlas(materials, 'uDay', day);
+    dayAtlas = undefined;
+    configureEdges(materials.shared, manifest);
+    town = loaded;
+    applyTownMaterials(town, materials);
+    scene.add(town);
+    const surface = createSurface(town);
+    const ctx: SceneContext = { surface, viewport, canvas, renderer, scene, camera, town, manifest, materials, small, motion, signal, orbit, limits, baseAzimuth, cam, view, nightAtlas, wake };
+    // Check scripts read the scene graph and the shore map from here.
+    Object.assign(debug, { scene, town, camera, surface });
+    for (const make of layerFactories) {
+      const layer = await make(ctx);
+      if (disposed) { layer.dispose(); return dispose; }
+      layers.push(layer);
+      if (make === createDayNight) earlyNightAtlas = undefined;
+    }
+    dbg.shoreDistance = (x: number, z: number) => ctx.shore?.distance(x, z);
+    resize();
+    initialized = true;
+    if (!contextLost) setState('starting');
+    syncRendering();
+  } catch (error) {
+    if (!visit.aborted) { fail(); throw error; }
+  }
+  return dispose;
+}

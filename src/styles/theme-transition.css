@@ -1,0 +1,21 @@
+/* The new palette expands from the theme button across the visible page. */
+:root[data-theme-transition='reveal']::view-transition-group(root) { animation: none; }
+:root[data-theme-transition='reveal']::view-transition-image-pair(root) { isolation: auto; }
+:root[data-theme-transition='reveal']::view-transition-old(root),
+:root[data-theme-transition='reveal']::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+:root[data-theme-transition='reveal']::view-transition-old(root) { z-index: 1; }
+:root[data-theme-transition='reveal']::view-transition-new(root) { z-index: 2; }
+:root[data-theme-transition='reveal']::view-transition { pointer-events: none; }
+:root[data-theme-transition='reveal'] body,
+:root[data-theme-transition='reveal'] body *,
+:root[data-theme-transition='reveal'] body *::before,
+:root[data-theme-transition='reveal'] body *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
+:root[data-theme-transition='fade'] body,
+:root[data-theme-transition='fade'] body *,
+:root[data-theme-transition='fade'] body *::before,
+:root[data-theme-transition='fade'] body *::after {
+  transition-property: background-color, color, border-color, outline-color, fill, stroke, box-shadow !important;
+  transition-duration: .48s !important;
+  transition-timing-function: ease !important;
+  transition-delay: 0s !important;
+}

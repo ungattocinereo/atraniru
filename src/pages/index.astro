@@ -1,15 +1,7 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
-import Marquee from '../components/Marquee.astro';
-import Stats from '../components/Stats.astro';
-import Quote from '../components/Quote.astro';
-import Experiences from '../components/Experiences.astro';
-import TelegramCoastBanner from '../components/TelegramCoastBanner.astro';
-import AboutCoast from '../components/AboutCoast.astro';
-import Apartments from '../components/Apartments.astro';
-import BlogPreview from '../components/BlogPreview.astro';
-import CTA from '../components/CTA.astro';
+import PaperLayout from '../layouts/PaperLayout.astro';
+import PaperScene from '../components/preview/PaperScene.astro';
+import PaperHomeContent from '../components/preview/PaperHomeContent.astro';
 
 const travelAgencySchema = {
   "@context": "https://schema.org",
@@ -19,7 +11,7 @@ const travelAgencySchema = {
   "alternateName": "АМАЛЬФИГЕТЬ",
   "slogan": "Аутентичный отдых на Амальфитанском побережье",
   "url": "https://atrani.ru",
-  "logo": "https://atrani.ru/meta.webp",
+  "logo": "https://atrani.ru/icon-512.png",
   "image": [
     "https://atrani.ru/images/index/atrani-4-index.webp",
     "https://atrani.ru/images/index/imagehero.webp",
@@ -70,21 +62,13 @@ const travelAgencySchema = {
 };
 ---
 
-<Layout
+<PaperLayout
   title="Атрани и Амальфитанское побережье — апартаменты и экскурсии | Atrani.ru"
   description="Отдых на Амальфитанском побережье с русскоязычным гидом: апартаменты от собственника в Атрани, экскурсии, фотосессии, трансферы и гастрономия."
-  ogImage="/images/index/atrani-4-index.webp"
-  ogImageAlt="Атрани ночью — самый маленький город Италии на Амальфитанском побережье"
+  ogImage="/images/atrani-with-3-bikes-no-plates.webp"
+  ogImageAlt="Солнечный Атрани — самый маленький город Италии на Амальфитанском побережье"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(travelAgencySchema)} />
-  <Hero />
-  <Marquee />
-  <Stats />
-  <Quote />
-  <Experiences />
-  <TelegramCoastBanner />
-  <AboutCoast />
-  <BlogPreview />
-  <Apartments />
-  <CTA />
-</Layout>
+  <PaperScene />
+  <PaperHomeContent />
+</PaperLayout>

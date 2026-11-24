@@ -1,0 +1,37 @@
+---
+import GhostImage from './GhostImage.astro';
+import { rewriteGhostUrl } from '../lib/ghost';
+import { formatDate } from '../lib/ghostApi';
+import type { GhostPost } from '../lib/types/ghost';
+
+interface Props {
+  post: GhostPost;
+  lead?: boolean;
+  heading?: 'h2' | 'h3';
+  showExcerpt?: boolean;
+}
+const { post, lead = false, heading: Heading = 'h2', showExcerpt = true } = Astro.props;
+---
+
+<article class:list={['journal-card', lead && 'journal-card--lead']} data-tag={post.primary_tag?.slug || ''}>
+  <a href={`/blog/${post.slug}`}>
+    <GhostImage
+      src={rewriteGhostUrl(post.feature_image) || '/images/index/atrani-4-index.webp'}
+      alt={post.feature_image_alt || ''}
+      class="journal-card-image"
+      sizes={lead ? '(max-width: 720px) 100vw, 45vw' : '(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw'}
+      widths={[600, 960, 1200, 1600]}
+      loading={lead ? 'eager' : 'lazy'}
+      fetchpriority={lead ? 'high' : undefined}
+    />
+    <div class="journal-card-copy">
+      <Heading>{post.title}</Heading>
+      {showExcerpt && (post.custom_excerpt || post.excerpt) && <p>{post.custom_excerpt || post.excerpt}</p>}
+      <div class="journal-card-meta">
+        {post.primary_tag && <span>{post.primary_tag.name}</span>}
+        <time datetime={post.published_at}>{formatDate(post.published_at)}</time>
+        {post.reading_time > 0 && <span>{post.reading_time} мин</span>}
+      </div>
+    </div>
+  </a>
+</article>

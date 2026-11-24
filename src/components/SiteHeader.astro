@@ -1,0 +1,30 @@
+---
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { PaperMenu } from './preview/PaperNavigationClient';
+import './preview/PaperNavigation.css';
+
+interface Props { preview?: boolean }
+const { preview = false } = Astro.props;
+const home = preview ? '/preview' : '/';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const menu = renderToString(createElement(PaperMenu, { preview, path }));
+---
+<header class="paper-header">
+  <a class="paper-wordmark" href={home} aria-label="Главная страница Atrani.ru" aria-current={path === home ? 'page' : undefined}>
+    <span class="paper-wordmark-arches" aria-hidden="true"></span>
+    <span>ATRANI<span class="paper-wordmark-ru">.RU</span></span>
+  </a>
+  <div data-paper-menu-client data-preview={String(preview)} data-path={path} set:html={menu}></div>
+</header>
+
+<script>
+  import { createElement } from 'react';
+  import { hydrateRoot } from 'react-dom/client';
+  import { PaperMenu } from './preview/PaperNavigationClient';
+  const mount = document.querySelector<HTMLElement>('[data-paper-menu-client]');
+  if (mount) hydrateRoot(mount, createElement(PaperMenu, {
+    preview: mount.dataset.preview === 'true',
+    path: mount.dataset.path!,
+  }));
+</script>

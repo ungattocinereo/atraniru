@@ -1,5 +1,8 @@
 ---
+import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
+import GuideHeader from '../components/GuideHeader.astro';
+import '../styles/guides.css';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CldImage from '../components/CldImage.astro';
 
@@ -351,48 +354,23 @@ const warnings = [
     <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
     <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Парковки', url: '/parking' }]} hideVisually={true} />
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-bg-text" aria-hidden="true">PARKING</div>
+  <div class="paper-guide">
+    <GuideHeader
+      title="Парковки"
+      lead="Где, по чём и как не получить штраф. Полный гайд на 2026 год: цены, ZTL и стратегии экономии."
+      photo={{ src: "/images/atrani-with-3-bikes-no-plates.webp", alt: "Атрани, узкие улицы и припаркованные мотоциклы", width: 2000, height: 1581 }}
+    >
+      <span slot="title-tail"> на Амальфи</span>
+      <a href="#prices" class="guide-link guide-link--primary">Цены по городам</a>
+      <a href="#ztl" class="guide-link">Зоны ZTL</a>
+    </GuideHeader>
 
-        <div class="hero-content">
-            <p class="hero-label">Амальфитанское побережье</p>
-            <h1>
-                <span class="highlight">ПАРКОВ-</span>
-                КИ
-            </h1>
-            <p class="hero-subtitle">Где, по чём и как не получить штраф. Полный гайд 2026 — цены, ZTL и стратегии экономии.</p>
-            <div class="hero-actions">
-                <a href="#prices" class="btn btn-white">Цены по городам</a>
-                <a href="#ztl" class="btn btn-outline" style="border-color: white; color: white;">Зоны ZTL</a>
-            </div>
-        </div>
-
-        <div class="hero-image">
-            <CldImage src="/images/atrani-with-3-bikes-no-plates.webp" alt="Атрани, узкие улицы и припаркованные мотоциклы" width={2000} height={1581} sizes="(max-width: 1024px) 0px, 50vw" priority />
-        </div>
-
-        <div class="scroll-indicator">Scroll</div>
-    </section>
-
-    <!-- Marquee -->
-    <div class="marquee" aria-hidden="true">
-        <div class="marquee-content">
-            <div class="marquee-item">
-                POSITANO <span></span> AMALFI <span></span> RAVELLO <span></span> ATRANI <span></span> ZTL <span></span> EASYPARK <span></span>
-            </div>
-            <div class="marquee-item">
-                POSITANO <span></span> AMALFI <span></span> RAVELLO <span></span> ATRANI <span></span> ZTL <span></span> EASYPARK <span></span>
-            </div>
-        </div>
-    </div>
 
     <!-- Reality Check -->
     <section class="intro-section">
         <div class="intro-grid">
             <div class="intro-content reveal">
                 <div class="section-header">
-                    <p class="section-label">Честно о главном</p>
                     <h2 class="section-title">Парковка тут — это реально сложно</h2>
                 </div>
                 <p class="intro-text">
@@ -426,7 +404,6 @@ const warnings = [
     <!-- Prices by Town -->
     <section class="towns" id="prices">
         <div class="section-header reveal">
-            <p class="section-label">01 — Цены</p>
             <h2 class="section-title">В каждом городе разная цена</h2>
         </div>
 
@@ -470,7 +447,7 @@ const warnings = [
                     </div>
 
                     <div class="town-tip">
-                        <span class="tip-icon" aria-hidden="true">→</span>
+                        <span class="tip-icon" aria-hidden="true"><Icon name="arrow-right" /></span>
                         <span>{town.tip}</span>
                     </div>
                 </article>
@@ -480,10 +457,8 @@ const warnings = [
 
     <!-- ZTL Zones -->
     <section class="ztl" id="ztl">
-        <div class="ztl-bg-text" aria-hidden="true">ZTL</div>
         <div class="ztl-content">
             <div class="section-header reveal">
-                <p class="section-label">02 — Внимание</p>
                 <h2 class="section-title">ZTL: Зоны ограниченного движения</h2>
             </div>
 
@@ -517,7 +492,7 @@ const warnings = [
 
             <div class="ztl-alert reveal">
                 <div class="alert-head">
-                    <span class="alert-icon" aria-hidden="true">!</span>
+                    <span class="alert-icon"><Icon name="warning" size={24} /></span>
                     <h4>Штраф: от €150 и выше</h4>
                 </div>
                 <p>Нарушения наказываются штрафом от €150 плюс расходы на эвакуатор при необходимости.</p>
@@ -529,7 +504,6 @@ const warnings = [
     <!-- Strategies -->
     <section class="strategies-section">
         <div class="section-header reveal">
-            <p class="section-label">03 — Стратегии</p>
             <h2 class="section-title">Как сэкономить деньги и нервы</h2>
         </div>
 
@@ -547,7 +521,6 @@ const warnings = [
     <!-- Routes (3 scenarios) -->
     <section class="routes-section">
         <div class="section-header reveal">
-            <p class="section-label">04 — Сценарии</p>
             <h2 class="section-title">Три способа сделать всё правильно</h2>
         </div>
 
@@ -569,7 +542,6 @@ const warnings = [
     <!-- Warnings -->
     <section class="warnings-section">
         <div class="section-header reveal">
-            <p class="section-label">05 — Чего НЕ делать</p>
             <h2 class="section-title">Не учитесь на своих ошибках</h2>
         </div>
 
@@ -587,7 +559,6 @@ const warnings = [
     <!-- Alternatives -->
     <section class="alternatives">
         <div class="section-header reveal">
-            <p class="section-label">06 — Альтернативы</p>
             <h2 class="section-title">А может, ну её, эту машину?</h2>
         </div>
 
@@ -627,7 +598,6 @@ const warnings = [
     <!-- Tools & Contacts -->
     <section class="tools-section">
         <div class="section-header reveal">
-            <p class="section-label">07 — Инструменты</p>
             <h2 class="section-title">Перед поездкой</h2>
         </div>
 
@@ -637,23 +607,17 @@ const warnings = [
                 <a href="https://www.easypark.com/" target="_blank" rel="noopener noreferrer" class="tool-link">
                     <span class="tool-name">EasyPark</span>
                     <span class="tool-desc">Оплата и продление парковки удалённо по всей Италии</span>
-                    <svg class="tool-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M7 17L17 7M9 7h8v8"/>
-                    </svg>
+                    <Icon name="arrow-up-right" size={20} class="tool-arrow" />
                 </a>
                 <a href="https://www.travelmar.it/en/index" target="_blank" rel="noopener noreferrer" class="tool-link">
                     <span class="tool-name">TravelMar</span>
                     <span class="tool-desc">Расписание паромов и онлайн-билеты</span>
-                    <svg class="tool-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M7 17L17 7M9 7h8v8"/>
-                    </svg>
+                    <Icon name="arrow-up-right" size={20} class="tool-arrow" />
                 </a>
                 <a href="/transport" class="tool-link">
                     <span class="tool-name">Транспорт по побережью</span>
                     <span class="tool-desc">Наша страница с расписаниями автобусов и паромов</span>
-                    <svg class="tool-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
+                    <Icon name="arrow-up-right" size={20} class="tool-arrow" />
                 </a>
             </div>
 
@@ -672,22 +636,22 @@ const warnings = [
     </section>
 
     <!-- CTA -->
-    <section class="cta">
-        <div class="cta-content reveal">
+    <section class="guide-cta">
+        <div class="guide-cta-content reveal">
             <h2 class="section-title">Готовы исследовать побережье?</h2>
             <p>Забронируйте апартаменты с парковкой и начните своё путешествие без головной боли</p>
-            <div class="cta-actions">
-                <a href="/apartments" class="btn btn-white">Апартаменты</a>
-                <a href="/contacts" class="btn btn-outline" style="border-color: white; color: white;">Связаться</a>
+            <div class="guide-cta-actions">
+                <a href="/apartments" class="guide-link guide-link--primary">Апартаменты</a>
+                <a href="/contacts" class="guide-link">Связаться</a>
             </div>
         </div>
     </section>
-
-    <style>
+  </div>
+<style>
         /* Intro / Reality check */
         .intro-section {
-            padding: 120px 40px;
-            background: white;
+            padding: var(--guide-spacing) var(--guide-gutter);
+            background: var(--surface-raised);
         }
         .intro-grid {
             display: grid;
@@ -714,7 +678,7 @@ const warnings = [
             left: 20px;
             right: -20px;
             bottom: -20px;
-            border: 3px solid var(--color-orange);
+            border: 1px solid var(--rule);
             z-index: -1;
         }
         .intro-image img {
@@ -748,16 +712,17 @@ const warnings = [
             height: 6px;
             flex-shrink: 0;
         }
-        .legend-blue .legend-bar { background: #2563eb; }
+        .legend-blue .legend-bar { background: var(--coast-blue); }
         .legend-white .legend-bar {
-            background: white;
+            background: var(--white);
             border: 1px solid var(--color-gray-light);
         }
+        /* The swatch illustrates actual yellow curb markings. */
         .legend-yellow .legend-bar { background: #facc15; }
 
         /* Towns Section */
         .towns {
-            padding: 120px 40px;
+            padding: var(--guide-spacing) var(--guide-gutter);
             background: var(--color-bg-light);
         }
         .section-intro {
@@ -776,9 +741,9 @@ const warnings = [
             margin: 0 auto;
         }
         .town-card {
-            background: white;
+            background: var(--surface-raised);
             padding: 32px;
-            border: 2px solid var(--color-navy);
+            border: 1px solid var(--rule);
             transition: all 0.3s var(--ease-out);
             display: flex;
             flex-direction: column;
@@ -786,7 +751,6 @@ const warnings = [
         }
         .town-card:hover {
             transform: translate(-4px, -4px);
-            box-shadow: 4px 4px 0 var(--color-navy);
         }
         .town-header {
             display: flex;
@@ -804,12 +768,12 @@ const warnings = [
             letter-spacing: -0.5px;
         }
         .town-badge {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 1px;
             padding: 6px 12px;
-            background: var(--color-navy-deep);
+            background: var(--surface-inverse);
             color: white;
             white-space: nowrap;
         }
@@ -837,14 +801,14 @@ const warnings = [
             color: var(--color-navy-deep);
         }
         .option-source {
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1px;
             padding: 4px 8px;
         }
         .source-official {
-            background: var(--color-navy-deep);
+            background: var(--surface-inverse);
             color: white;
         }
         .source-aggregate {
@@ -852,11 +816,11 @@ const warnings = [
             color: var(--color-navy-deep);
         }
         .source-private {
-            background: var(--color-orange);
-            color: white;
+            background: var(--coast-orange);
+            color: var(--on-orange);
         }
         .source-local {
-            background: white;
+            background: var(--surface-raised);
             color: var(--color-navy-deep);
             border: 1px solid var(--color-navy-deep);
         }
@@ -872,7 +836,7 @@ const warnings = [
             gap: 2px;
         }
         .price-label {
-            font-size: 11px;
+            font-size: 13px;
             text-transform: uppercase;
             letter-spacing: 1px;
             color: var(--color-gray);
@@ -881,7 +845,7 @@ const warnings = [
             font-family: var(--font-display);
             font-size: 22px;
             font-weight: 800;
-            color: var(--color-orange);
+            color: var(--price-ink);
         }
         .option-notes {
             font-size: 14px;
@@ -890,7 +854,7 @@ const warnings = [
             margin: 0 0 8px;
         }
         .option-limits {
-            font-size: 13px;
+            font-size: 14px;
             line-height: 1.6;
             color: var(--color-gray-dark);
             margin: 0;
@@ -902,37 +866,24 @@ const warnings = [
             display: flex;
             gap: 12px;
             padding: 16px;
-            background: var(--color-navy-deep);
-            color: white;
+            background: var(--note-surface);
+            color: var(--text-main);
             font-size: 14px;
             line-height: 1.5;
         }
         .tip-icon {
-            color: var(--color-orange);
+            color: var(--price-ink);
             font-weight: 800;
             flex-shrink: 0;
         }
 
         /* ZTL Section */
         .ztl {
-            background: var(--color-navy-deep);
-            color: white;
-            padding: 120px 40px;
+            background: var(--page-panel);
+            color: var(--text-main);
+            padding: var(--guide-spacing) var(--guide-gutter);
             position: relative;
             overflow: hidden;
-        }
-        .ztl-bg-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-family: var(--font-display);
-            font-size: clamp(150px, 25vw, 400px);
-            font-weight: 900;
-            color: rgba(255, 255, 255, 0.03);
-            pointer-events: none;
-            white-space: nowrap;
-            letter-spacing: -8px;
         }
         .ztl-content {
             position: relative;
@@ -941,17 +892,17 @@ const warnings = [
             margin: 0 auto;
         }
         .ztl .section-title {
-            color: white;
+            color: var(--text-main);
         }
         .ztl-intro {
             font-size: 19px;
             line-height: 1.7;
-            color: var(--color-gray);
+            color: var(--text-muted);
             max-width: 800px;
             margin: 0 0 60px;
         }
         .ztl-intro strong {
-            color: white;
+            color: var(--text-main);
         }
         .ztl-checks {
             display: grid;
@@ -968,7 +919,7 @@ const warnings = [
             font-family: var(--font-display);
             font-size: 32px;
             font-weight: 900;
-            color: var(--color-orange);
+            color: var(--price-ink);
             line-height: 1;
             flex-shrink: 0;
         }
@@ -976,17 +927,17 @@ const warnings = [
             font-family: var(--font-display);
             font-size: 18px;
             font-weight: 700;
-            color: white;
+            color: var(--text-main);
             margin-bottom: 8px;
         }
         .check-content p {
             font-size: 14px;
             line-height: 1.6;
-            color: var(--color-gray);
+            color: var(--text-muted);
         }
         .ztl-alert {
-            background: var(--color-orange);
-            color: white;
+            background: var(--coast-orange);
+            color: var(--on-orange);
             padding: 32px 40px;
             position: relative;
         }
@@ -1002,8 +953,8 @@ const warnings = [
             justify-content: center;
             width: 40px;
             height: 40px;
-            background: white;
-            color: var(--color-orange);
+            background: var(--surface-raised);
+            color: var(--price-ink);
             font-family: var(--font-display);
             font-size: 28px;
             font-weight: 900;
@@ -1013,7 +964,7 @@ const warnings = [
             font-family: var(--font-display);
             font-size: 24px;
             font-weight: 800;
-            color: white;
+            color: var(--on-orange);
         }
         .ztl-alert p {
             font-size: 16px;
@@ -1023,14 +974,13 @@ const warnings = [
         .alert-note {
             font-size: 14px;
             opacity: 0.9;
-            font-style: italic;
             margin: 0;
         }
 
         /* Strategies Section */
         .strategies-section {
-            padding: 120px 40px;
-            background: white;
+            padding: var(--guide-spacing) var(--guide-gutter);
+            background: var(--surface-raised);
         }
         .strategies-grid {
             display: grid;
@@ -1051,14 +1001,13 @@ const warnings = [
         .strategy-card:hover {
             border-color: var(--color-navy);
             transform: translate(-4px, -4px);
-            box-shadow: 4px 4px 0 var(--color-navy);
         }
         .strategy-accent {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 2px;
-            color: var(--color-orange);
+            color: var(--price-ink);
         }
         .strategy-title {
             font-family: var(--font-display);
@@ -1076,12 +1025,12 @@ const warnings = [
 
         /* Routes Section */
         .routes-section {
-            padding: 120px 40px;
+            padding: var(--guide-spacing) var(--guide-gutter);
             background: var(--color-bg-light);
         }
         .routes-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
             gap: 24px;
             max-width: 1300px;
             margin: 0 auto;
@@ -1089,8 +1038,8 @@ const warnings = [
         .route-scenario {
             position: relative;
             padding: 40px 32px 32px;
-            background: white;
-            border: 2px solid var(--color-navy);
+            background: var(--surface-raised);
+            border: 1px solid var(--rule);
             transition: all 0.3s var(--ease-out);
             display: flex;
             flex-direction: column;
@@ -1098,23 +1047,21 @@ const warnings = [
         }
         .route-scenario:hover {
             transform: translate(-4px, -4px);
-            box-shadow: 4px 4px 0 var(--color-navy);
         }
         .route-scenario.recommended {
             border-color: var(--color-orange);
-            background: var(--color-navy-deep);
-            color: white;
+            background: var(--warm-surface);
+            color: var(--text-main);
         }
         .route-scenario.recommended:hover {
-            box-shadow: 4px 4px 0 var(--color-orange);
         }
         .route-star {
             position: absolute;
             top: -1px;
             right: -1px;
-            background: var(--color-orange);
-            color: white;
-            font-size: 11px;
+            background: var(--coast-orange);
+            color: var(--on-orange);
+            font-size: 13px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -1124,7 +1071,7 @@ const warnings = [
             font-family: var(--font-display);
             font-size: 14px;
             font-weight: 700;
-            color: var(--color-orange);
+            color: var(--price-ink);
             letter-spacing: 2px;
         }
         .route-title {
@@ -1136,7 +1083,7 @@ const warnings = [
             letter-spacing: -0.5px;
         }
         .route-scenario.recommended .route-title {
-            color: white;
+            color: var(--text-main);
         }
         .route-base {
             font-size: 15px;
@@ -1150,7 +1097,7 @@ const warnings = [
             color: var(--color-navy-deep);
         }
         .route-scenario.recommended .route-base strong {
-            color: white;
+            color: var(--text-main);
         }
         .route-benefits {
             list-style: none;
@@ -1168,21 +1115,21 @@ const warnings = [
             color: var(--color-gray-dark);
         }
         .route-benefits li::before {
-            content: '✓';
+            content: ''; display: inline-block; width: 1em; height: 1em; background-color: currentColor; mask: url('/icons/check-fill.svg') center / contain no-repeat;
             position: absolute;
             left: 0;
             top: 0;
-            color: var(--color-orange);
+            color: var(--price-ink);
             font-weight: 800;
         }
         .route-scenario.recommended .route-benefits li {
-            color: var(--color-gray-light);
+            color: var(--text-main);
         }
 
         /* Warnings Section */
         .warnings-section {
-            padding: 120px 40px;
-            background: white;
+            padding: var(--guide-spacing) var(--guide-gutter);
+            background: var(--surface-raised);
         }
         .warnings-grid {
             display: grid;
@@ -1190,11 +1137,11 @@ const warnings = [
             gap: 0;
             max-width: 1400px;
             margin: 0 auto;
-            border: 2px solid var(--color-navy-deep);
+            border: 1px solid var(--rule);
         }
         .warning-card {
             padding: 32px;
-            background: white;
+            background: var(--surface-raised);
             border-right: 2px solid var(--color-navy-deep);
             border-bottom: 2px solid var(--color-navy-deep);
             transition: all 0.3s var(--ease-out);
@@ -1203,14 +1150,14 @@ const warnings = [
             gap: 12px;
         }
         .warning-card:hover {
-            background: var(--color-navy-deep);
+            background: var(--surface-inverse);
             color: white;
         }
         .warning-num {
             font-family: var(--font-display);
             font-size: 14px;
             font-weight: 700;
-            color: var(--color-orange);
+            color: var(--price-ink);
             letter-spacing: 2px;
         }
         .warning-title {
@@ -1235,7 +1182,7 @@ const warnings = [
 
         /* Alternatives Section */
         .alternatives {
-            padding: 120px 40px;
+            padding: var(--guide-spacing) var(--guide-gutter);
             background: var(--color-bg-light);
         }
         .alt-cards {
@@ -1246,8 +1193,8 @@ const warnings = [
             margin: 0 auto;
         }
         .alt-card {
-            background: white;
-            border: 2px solid var(--color-navy);
+            background: var(--surface-raised);
+            border: 1px solid var(--rule);
             overflow: hidden;
             transition: all 0.3s var(--ease-out);
             display: flex;
@@ -1255,7 +1202,6 @@ const warnings = [
         }
         .alt-card:hover {
             transform: translate(-4px, -4px);
-            box-shadow: 4px 4px 0 var(--color-navy);
         }
         .alt-image {
             aspect-ratio: 16/10;
@@ -1292,8 +1238,8 @@ const warnings = [
 
         /* Tools Section */
         .tools-section {
-            padding: 120px 40px;
-            background: white;
+            padding: var(--guide-spacing) var(--guide-gutter);
+            background: var(--surface-raised);
         }
         .tools-grid {
             display: grid;
@@ -1308,7 +1254,7 @@ const warnings = [
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 3px;
-            color: var(--color-orange);
+            color: var(--price-ink);
             margin-bottom: 24px;
         }
         .tools-list {
@@ -1329,7 +1275,7 @@ const warnings = [
             border-left: 3px solid transparent;
         }
         .tool-link:hover {
-            background: var(--color-navy-deep);
+            background: var(--surface-inverse);
             color: white;
             border-left-color: var(--color-orange);
         }
@@ -1340,10 +1286,10 @@ const warnings = [
         }
         .tool-arrow {
             grid-area: arrow;
-            color: var(--color-orange);
+            color: var(--price-ink);
         }
         .tool-link:hover .tool-arrow {
-            color: var(--color-orange);
+            color: var(--price-ink);
         }
         .tool-desc {
             grid-area: desc;
@@ -1355,12 +1301,12 @@ const warnings = [
         }
 
         .contacts-card {
-            background: var(--color-navy-deep);
+            background: var(--surface-inverse);
             color: white;
             padding: 32px;
         }
         .contacts-card .tools-subtitle {
-            color: var(--color-orange);
+            color: var(--price-ink);
         }
         .contact-item {
             display: flex;
@@ -1377,7 +1323,7 @@ const warnings = [
         }
         .contact-item:hover {
             padding-left: 8px;
-            color: var(--color-orange);
+            color: var(--price-ink);
         }
         .contact-name {
             font-size: 14px;
@@ -1390,51 +1336,7 @@ const warnings = [
             color: white;
         }
         .contact-item:hover .contact-phone {
-            color: var(--color-orange);
-        }
-
-        /* CTA Section */
-        .cta {
-            background: var(--color-orange);
-            padding: 120px 40px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .cta::before {
-            content: 'AMALFI';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-family: var(--font-display);
-            font-size: clamp(150px, 25vw, 400px);
-            font-weight: 900;
-            color: rgba(0, 0, 0, 0.05);
-            pointer-events: none;
-            white-space: nowrap;
-        }
-        .cta-content {
-            position: relative;
-            z-index: 1;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        .cta .section-title {
-            color: white;
-            margin-bottom: 24px;
-        }
-        .cta p {
-            font-size: 20px;
-            line-height: 1.6;
-            color: rgba(255, 255, 255, 0.9);
-            margin-bottom: 40px;
-        }
-        .cta-actions {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            flex-wrap: wrap;
+            color: var(--price-ink);
         }
 
         /* Responsive */
@@ -1460,9 +1362,8 @@ const warnings = [
             .routes-section,
             .warnings-section,
             .alternatives,
-            .tools-section,
-            .cta {
-                padding: 80px 20px;
+            .tools-section {
+                padding: var(--guide-spacing) var(--guide-gutter);
             }
             .town-header {
                 flex-direction: column;

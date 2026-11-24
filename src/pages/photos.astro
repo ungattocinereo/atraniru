@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import AtlasIntro from '../components/AtlasIntro.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CldImage from '../components/CldImage.astro';
 ---
@@ -12,42 +13,23 @@ import CldImage from '../components/CldImage.astro';
 >
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Фотосессии', url: '/photos' }]} hideVisually={true} />
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-bg-text" aria-hidden="true">FOTO</div>
-
-    <div class="hero-image-strip" aria-hidden="true">
-      <div class="strip strip-1">
-        <img src="/images/photosessions/regan-tay/HERO-regan-walk-ravello-love.webp" alt="Помолвочная фотосессия Тейлор и Ригана в Равелло — Амальфитанское побережье" decoding="async" loading="eager">
-      </div>
-      <div class="strip strip-2">
-        <img src="/images/photosessions/shifa/Shifa-amalfi-photoshooting-september-2025-22.webp" alt="Рассветная фотосессия Шифы в порту Амальфи — побережье Амальфи" decoding="async" loading="eager">
-      </div>
-      <div class="strip strip-3">
-        <img src="/images/photosessions/camelia/111-camelia-photoshooting-moto.webp" alt="Камелия и Vespa в виноградниках Трамонти — Амальфитанское побережье" decoding="async" loading="eager">
-      </div>
-    </div>
-
-    <div class="hero-content">
-      <p class="hero-label">Фотосессии на побережье</p>
-      <h1>
-        <span class="highlight">СВЕТ.</span>
-        КАМЕРА. АМАЛЬФИ.
-      </h1>
-      <p class="hero-subtitle">Не просто фотографии — настоящие истории, рассказанные светом, цветом и итальянским ветром</p>
-      <div class="hero-actions">
-        <a href="#pakety" class="btn btn-white">Выбрать пакет</a>
-        <a href="/contacts#contact-form" class="btn btn-outline" style="border-color: white; color: white;">Забронировать съёмку</a>
-      </div>
-    </div>
-
-    <div class="scroll-indicator">Scroll</div>
-  </section>
+  <AtlasIntro
+    title="Фотосессии"
+    accent="на Амальфи"
+    description="Портреты и парные съёмки в Атрани, Равелло, Амальфи и Позитано. Помогу выбрать место и время для съёмки."
+    image="/images/photosessions/regan-tay/HERO-regan-walk-ravello-love.webp"
+    imageAlt="Тейлор и Риган в Равелло во время помолвочной съёмки"
+    imageWidth={2400}
+    imageHeight={1600}
+  >
+    <a href="#pakety" class="btn btn-primary">Выбрать пакет</a>
+    <a href="/contacts#contact-form" class="btn btn-outline">Забронировать съёмку</a>
+  </AtlasIntro>
 
   <!-- Manifesto -->
   <section class="manifesto">
     <div class="manifesto-content reveal">
-      <div class="manifesto-number" aria-hidden="true">01</div>
+
       <div class="manifesto-text">
         <p class="manifesto-lead">Мы не фотографируем достопримечательности. Мы фотографируем людей, которые впервые видят красоту, от которой перехватывает дыхание.</p>
         <p>Каждая улочка Атрани, каждая лестница Равелло, каждый закат в Позитано — это не декорация. Это соавтор вашей истории. А мы просто нажимаем на кнопку в правильный момент.</p>
@@ -58,22 +40,21 @@ import CldImage from '../components/CldImage.astro';
   <!-- Showcase Carousel (replaces "Каждый кадр") -->
   <section class="showcase" aria-label="Локации съёмок">
     <div class="showcase-slideshow">
-      <img src="/images/photosessions/hero-atrani.webp" alt="Фотосессия в Атрани" class="showcase-slide is-active" data-caption="Атрани" decoding="async" loading="lazy" decoding="async">
-      <img src="/images/photosessions/hero-ravello.webp" alt="Фотосессия в Равелло" class="showcase-slide" data-caption="Равелло" decoding="async" loading="lazy" decoding="async">
-      <img src="/images/photosessions/hero-amalfi.webp" alt="Фотосессия в Амальфи" class="showcase-slide" data-caption="Амальфи" decoding="async" loading="lazy" decoding="async">
-      <img src="/images/photosessions/hero-tramonti.webp" alt="Фотосессия в Трамонти" class="showcase-slide" data-caption="Трамонти" decoding="async" loading="lazy" decoding="async">
+      <img src="/images/photosessions/hero-atrani.webp" alt="Фотосессия в Атрани" class="showcase-slide is-active" data-caption="Атрани" loading="lazy" decoding="async">
+      <img src="/images/photosessions/hero-ravello.webp" alt="Фотосессия в Равелло" class="showcase-slide" aria-hidden="true" data-caption="Равелло" loading="lazy" decoding="async">
+      <img src="/images/photosessions/hero-amalfi.webp" alt="Фотосессия в Амальфи" class="showcase-slide" aria-hidden="true" data-caption="Амальфи" loading="lazy" decoding="async">
+      <img src="/images/photosessions/hero-tramonti.webp" alt="Фотосессия в Трамонти" class="showcase-slide" aria-hidden="true" data-caption="Трамонти" loading="lazy" decoding="async">
     </div>
     <div class="showcase-overlay">
       <div class="showcase-content">
-        <p class="showcase-label">Локации съёмок</p>
-        <p class="showcase-title" id="showcase-title" aria-live="polite">Атрани</p>
+        <h2 class="showcase-title" id="showcase-title" aria-live="polite">Атрани</h2>
         <p class="showcase-sub">От тихих улочек до драматических панорам — каждый кадр рождается там, где свет ложится правильно</p>
       </div>
-      <div class="showcase-dots" role="tablist" aria-label="Выбор локации">
-        <button class="showcase-dot is-active" type="button" aria-label="Атрани" data-index="0"></button>
-        <button class="showcase-dot" type="button" aria-label="Равелло" data-index="1"></button>
-        <button class="showcase-dot" type="button" aria-label="Амальфи" data-index="2"></button>
-        <button class="showcase-dot" type="button" aria-label="Трамонти" data-index="3"></button>
+      <div class="showcase-dots" role="group" aria-label="Выбор локации">
+        <button class="showcase-dot" type="button" aria-pressed="true">Атрани</button>
+        <button class="showcase-dot" type="button" aria-pressed="false">Равелло</button>
+        <button class="showcase-dot" type="button" aria-pressed="false">Амальфи</button>
+        <button class="showcase-dot" type="button" aria-pressed="false">Трамонти</button>
       </div>
     </div>
   </section>
@@ -81,15 +62,15 @@ import CldImage from '../components/CldImage.astro';
   <!-- Packages -->
   <section class="ps-section" id="pakety">
     <div class="section-header reveal">
-      <p class="section-label">02 — Пакеты съёмок</p>
-      <h2 class="section-title">Четыре сценария —<br>одна Италия</h2>
+
+      <h2 class="section-title">Пакеты съёмок</h2>
     </div>
 
     <div class="ps-packages-grid">
       <!-- Solo 1 -->
       <article class="ps-package reveal">
-        <div class="ps-package-tag">Соло</div>
         <h3 class="ps-package-title">Портрет путешественника</h3>
+        <p class="ps-package-tag">Соло</p>
         <div class="ps-package-price">
           <span class="ps-price-amount">€200</span>
           <span class="ps-price-meta">≈ 45 минут</span>
@@ -106,9 +87,8 @@ import CldImage from '../components/CldImage.astro';
 
       <!-- Solo 2 — Popular -->
       <article class="ps-package ps-package-featured reveal">
-        <div class="ps-package-ribbon">Популярный</div>
-        <div class="ps-package-tag">Блогер</div>
         <h3 class="ps-package-title">Истории побережья</h3>
+        <p class="ps-package-tag">Блогер</p>
         <div class="ps-package-price">
           <span class="ps-price-amount">€320</span>
           <span class="ps-price-meta">≈ 1,5 часа</span>
@@ -126,8 +106,8 @@ import CldImage from '../components/CldImage.astro';
 
       <!-- Couple 1 -->
       <article class="ps-package reveal">
-        <div class="ps-package-tag">Пара</div>
         <h3 class="ps-package-title">Золотой час в Атрани</h3>
+        <p class="ps-package-tag">Пара</p>
         <div class="ps-package-price">
           <span class="ps-price-amount">€280</span>
           <span class="ps-price-meta">≈ 1 час</span>
@@ -144,9 +124,8 @@ import CldImage from '../components/CldImage.astro';
 
       <!-- Couple 2 — Best Value -->
       <article class="ps-package ps-package-featured reveal">
-        <div class="ps-package-ribbon">Лучшее предложение</div>
-        <div class="ps-package-tag">Пара</div>
         <h3 class="ps-package-title">Панорама двух городков</h3>
+        <p class="ps-package-tag">Пара</p>
         <div class="ps-package-price">
           <span class="ps-price-amount">€400</span>
           <span class="ps-price-meta">≈ 2 часа</span>
@@ -172,38 +151,38 @@ import CldImage from '../components/CldImage.astro';
   <!-- What's Included -->
   <section class="ps-section ps-included">
     <div class="section-header reveal">
-      <p class="section-label">03 — Включено в каждую сессию</p>
-      <h2 class="section-title">Без звёздочек<br>и мелкого шрифта</h2>
+
+      <h2 class="section-title">Что входит в съёмку</h2>
     </div>
 
     <div class="ps-included-grid">
       <div class="ps-included-item reveal">
-        <div class="ps-included-num">01</div>
+
         <h3>Консультация до съёмки</h3>
         <p>Созвон или переписка в WhatsApp — обсудим настроение, образ, места. Никаких сюрпризов в день съёмки.</p>
       </div>
       <div class="ps-included-item reveal">
-        <div class="ps-included-num">02</div>
+
         <h3>Профессиональная ретушь</h3>
         <p>Цветокоррекция, аккуратная работа с кожей, киношный колор. Каждый кадр доведён до финальной версии.</p>
       </div>
       <div class="ps-included-item reveal">
-        <div class="ps-included-num">03</div>
+
         <h3>Фото в полном разрешении</h3>
         <p>JPEG в максимальном качестве — хоть печатать 60×90, хоть выкладывать в сторис.</p>
       </div>
       <div class="ps-included-item reveal">
-        <div class="ps-included-num">04</div>
+
         <h3>Локации от местного</h3>
         <p>Проведу по тихим улочкам, террасам с видом и углам, которые не достать по Google. Знаю, во сколько туда приходит свет.</p>
       </div>
       <div class="ps-included-item reveal">
-        <div class="ps-included-num">05</div>
+
         <h3>Направляю по ходу</h3>
         <p>Никакого «постойте здесь неловко». Подскажу, куда повернуть голову, чем занять руки — чтобы получилось живо.</p>
       </div>
       <div class="ps-included-item reveal">
-        <div class="ps-included-num">06</div>
+
         <h3>Онлайн-галерея</h3>
         <p>Закрытая ссылка с доступом на 90 дней. Скачивайте сами, делитесь с родителями и друзьями.</p>
       </div>
@@ -213,8 +192,8 @@ import CldImage from '../components/CldImage.astro';
   <!-- Travel Zones -->
   <section class="ps-section ps-zones">
     <div class="section-header reveal">
-      <p class="section-label">04 — Выезд в другие городки</p>
-      <h2 class="section-title">Куда можем<br>доехать</h2>
+
+      <h2 class="section-title">Стоимость выезда</h2>
     </div>
 
     <div class="ps-zones-table reveal">
@@ -261,8 +240,8 @@ import CldImage from '../components/CldImage.astro';
   <!-- Add-ons -->
   <section class="ps-section">
     <div class="section-header reveal">
-      <p class="section-label">05 — Дополнения</p>
-      <h2 class="section-title">Что можно<br>добавить</h2>
+
+      <h2 class="section-title">Дополнения к съёмке</h2>
     </div>
 
     <div class="ps-addons-grid">
@@ -319,8 +298,8 @@ import CldImage from '../components/CldImage.astro';
   <!-- Seasons -->
   <section class="ps-section ps-seasons">
     <div class="section-header reveal">
-      <p class="section-label">06 — Сезоны и скидки</p>
-      <h2 class="section-title">А что<br>по скидкам?</h2>
+
+      <h2 class="section-title">Сезоны и скидки</h2>
     </div>
 
     <div class="ps-seasons-grid">
@@ -333,8 +312,8 @@ import CldImage from '../components/CldImage.astro';
         <p class="ps-season-desc">Бронируйте за 2–4 недели. Рассветные сессии — чтобы обойти толпу и поймать тихое побережье.</p>
       </article>
 
-      <article class="ps-season ps-season-featured ps-season-featured--orange reveal">
-        <div class="ps-season-badge">−20%</div>
+      <article class="ps-season reveal">
+
         <div class="ps-season-head">
           <h3>Средний сезон</h3>
           <span class="ps-season-months">апрель — май, октябрь</span>
@@ -343,8 +322,8 @@ import CldImage from '../components/CldImage.astro';
         <p class="ps-season-desc">Лучший свет, минимум туристов. Идеальный баланс для неспешной, киношной съёмки — можно выдохнуть и не торопиться.</p>
       </article>
 
-      <article class="ps-season ps-season-featured reveal">
-        <div class="ps-season-badge">−15%</div>
+      <article class="ps-season reveal">
+
         <div class="ps-season-head">
           <h3>Низкий сезон</h3>
           <span class="ps-season-months">ноябрь — март</span>
@@ -360,14 +339,16 @@ import CldImage from '../components/CldImage.astro';
   <!-- Individual Portfolio -->
   <section class="ps-section ps-portfolio">
     <div class="section-header reveal">
-      <p class="section-label">07 — Портфолио: соло</p>
+
       <h2 class="section-title">Индивидуальные<br>съёмки</h2>
     </div>
 
     <div class="ps-gallery">
       <a href="/photosessions/shifa" class="ps-gallery-item reveal">
-        <img src="/images/photosessions/shifa-main.webp" alt="Фотосессия блогера в Амальфи — Шифа" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/shifa-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/shifa-main.webp" alt="Фотосессия блогера в Амальфи — Шифа" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/shifa-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Блогер</span>
           <h3>Амальфи днём</h3>
@@ -377,8 +358,10 @@ import CldImage from '../components/CldImage.astro';
       </a>
 
       <a href="/photosessions/loreana" class="ps-gallery-item reveal">
-        <img src="/images/photosessions/loreana-main.webp" alt="Фотосессия в Равелло — Лореана" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/loreana-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/loreana-main.webp" alt="Фотосессия в Равелло — Лореана" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/loreana-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Личная</span>
           <h3>Подарок самой себе</h3>
@@ -388,8 +371,10 @@ import CldImage from '../components/CldImage.astro';
       </a>
 
       <a href="/photosessions/lashada" class="ps-gallery-item reveal">
-        <img src="/images/photosessions/lashada-main.webp" alt="Утренняя фотосессия в Атрани — Лашанда" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/lashada-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/lashada-main.webp" alt="Утренняя фотосессия в Атрани — Лашанда" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/lashada-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Личная</span>
           <h3>Утренний свет. Настоящий Атрани</h3>
@@ -399,8 +384,10 @@ import CldImage from '../components/CldImage.astro';
       </a>
 
       <a href="/photosessions/julietta" class="ps-gallery-item reveal">
-        <img src="/images/photosessions/julietta-main.webp" alt="Фотосессия в Майори — Джулиетта" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/julietta-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/julietta-main.webp" alt="Фотосессия в Майори — Джулиетта" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/julietta-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Личная</span>
           <h3>Подарочный закат</h3>
@@ -410,8 +397,10 @@ import CldImage from '../components/CldImage.astro';
       </a>
 
       <a href="/photosessions/ravello-photoshooting" class="ps-gallery-item ps-gallery-wide reveal">
-        <img src="/images/photosessions/ravello-editorial-main.webp" alt="Редакторская съёмка в Равелло" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/ravello-editorial-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/ravello-editorial-main.webp" alt="Редакторская съёмка в Равелло" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/ravello-editorial-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Редакторская</span>
           <h3>Равелло. Свет и шёлк</h3>
@@ -421,8 +410,10 @@ import CldImage from '../components/CldImage.astro';
       </a>
 
       <a href="/photosessions/ayuna" class="ps-gallery-item reveal">
-        <img src="/images/photosessions/ayuna-main.webp" alt="Фотоистория в Атрани — Аюна" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/ayuna-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/ayuna-main.webp" alt="Фотоистория в Атрани — Аюна" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/ayuna-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Личная</span>
           <h3>Фотодневник Аюны</h3>
@@ -432,19 +423,23 @@ import CldImage from '../components/CldImage.astro';
       </a>
 
       <a href="/photosessions/camelia" class="ps-gallery-item reveal">
-        <img src="/images/photosessions/camelia-main.webp" alt="Фотосессия с Vespa в Трамонти — Камелия" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/camelia-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/camelia-main.webp" alt="Фотосессия с мото в Трамонти — Камелия" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/camelia-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Мото</span>
-          <h3>Камелия и Vespa</h3>
-          <p>Горные дороги, винтажная Vespa, кадры, как из кино.</p>
+          <h3>Камелия и мото</h3>
+          <p>Мото, горные дороги и кадры, как из кино.</p>
           <span class="ps-gallery-location">Трамонти</span>
         </div>
       </a>
 
       <a href="/photosessions/concept-editorial" class="ps-gallery-item reveal">
-        <img src="/images/photosessions/iiana-main.webp" alt="Концептуальная съёмка в Атрани — Иана" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/iiana-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/iiana-main.webp" alt="Концептуальная съёмка в Атрани — Иана" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/iiana-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Редакторская</span>
           <h3>Цвета Атрани</h3>
@@ -458,14 +453,16 @@ import CldImage from '../components/CldImage.astro';
   <!-- Couple Portfolio -->
   <section class="ps-section ps-portfolio">
     <div class="section-header reveal">
-      <p class="section-label">08 — Портфолио: пары</p>
+
       <h2 class="section-title">Парные<br>истории</h2>
     </div>
 
     <div class="ps-gallery ps-gallery-2col">
       <a href="/photosessions/regan-tay-ravello" class="ps-gallery-item reveal">
-        <img src="/images/photosessions/regan-tay-main.webp" alt="Парная фотосессия в Равелло — Тейлор и Риган" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/regan-tay-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/regan-tay-main.webp" alt="Парная фотосессия в Равелло — Тейлор и Риган" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/regan-tay-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Пара</span>
           <h3>Романтика Равелло</h3>
@@ -475,8 +472,10 @@ import CldImage from '../components/CldImage.astro';
       </a>
 
       <a href="/photosessions/olga-marat" class="ps-gallery-item reveal">
-        <img src="/images/photosessions/olga-marat-main.webp" alt="Парная фотосессия в Атрани — Ольга и Марат" decoding="async" loading="lazy" class="ps-img-main">
-        <img src="/images/photosessions/olga-marat-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        <div class="ps-gallery-frame">
+          <img src="/images/photosessions/olga-marat-main.webp" alt="Парная фотосессия в Атрани — Ольга и Марат" decoding="async" loading="lazy" class="ps-img-main">
+          <img src="/images/photosessions/olga-marat-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+        </div>
         <div class="ps-gallery-overlay">
           <span class="ps-gallery-tag">Пара</span>
           <h3>Симфония любви</h3>
@@ -490,7 +489,7 @@ import CldImage from '../components/CldImage.astro';
   <!-- Locations Narrative -->
   <section class="locations">
     <div class="section-header reveal">
-      <p class="section-label">09 — Локации</p>
+
       <h2 class="section-title">Где мы снимаем</h2>
     </div>
 
@@ -500,7 +499,7 @@ import CldImage from '../components/CldImage.astro';
           <CldImage src="/images/index/atrani-4-index.webp" alt="Атрани — самый маленький город Италии" width={2400} height={1600} sizes="(max-width: 768px) 100vw, 33vw" />
         </div>
         <div class="location-content">
-          <span class="location-number">APT—01</span>
+
           <h3>Атрани</h3>
           <p>Самый маленький город Италии и наш дом. Узкие арки, вертикальные лестницы, площадь у моря — каждый угол здесь создан для камеры. Минимум туристов, максимум аутентичности. Идеально для утренних съёмок, когда свет пробивается сквозь арки старого города.</p>
           <div class="location-tags">
@@ -516,7 +515,7 @@ import CldImage from '../components/CldImage.astro';
           <CldImage src="/images/index/excursion-boat.webp" alt="Вид на побережье с моря" width={2400} height={1800} sizes="(max-width: 768px) 100vw, 33vw" />
         </div>
         <div class="location-content">
-          <span class="location-number">APT—02</span>
+
           <h3>Побережье с моря</h3>
           <p>Арендуем лодку и снимаем с воды. Это абсолютно другой ракурс — горы, террасы, разноцветные домики, уходящие в небо. Бирюзовая вода, белая пена, ваш силуэт на носу лодки. Такие кадры невозможно повторить с берега.</p>
           <div class="location-tags">
@@ -532,7 +531,7 @@ import CldImage from '../components/CldImage.astro';
           <CldImage src="/images/index/excursion-by-car.webp" alt="Серпантин побережья Амальфи" width={2200} height={1467} sizes="(max-width: 768px) 100vw, 33vw" />
         </div>
         <div class="location-content">
-          <span class="location-number">APT—03</span>
+
           <h3>Серпантин SS163</h3>
           <p>Легендарная дорога вдоль побережья — одна из самых красивых в мире. Останавливаемся на смотровых площадках, снимаем на фоне бескрайнего моря и вертикальных скал. Драматичные ракурсы, ощущение свободы и бесконечности.</p>
           <div class="location-tags">
@@ -546,17 +545,11 @@ import CldImage from '../components/CldImage.astro';
   </section>
 
   <!-- Locations Marquee -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-content">
-      <div class="marquee-item">Атрани <span></span> Равелло <span></span> Позитано <span></span> Амальфи <span></span> Фуроре <span></span> Минори <span></span></div>
-      <div class="marquee-item">Атрани <span></span> Равелло <span></span> Позитано <span></span> Амальфи <span></span> Фуроре <span></span> Минори <span></span></div>
-    </div>
-  </div>
 
   <!-- Process -->
   <section class="process">
     <div class="section-header reveal">
-      <p class="section-label">10 — Как это работает</p>
+
       <h2 class="section-title">От заявки<br>до галереи</h2>
     </div>
 
@@ -591,7 +584,7 @@ import CldImage from '../components/CldImage.astro';
   <!-- Testimonials -->
   <section class="ps-section ps-testimonials">
     <div class="section-header reveal">
-      <p class="section-label">11 — Отзывы</p>
+
       <h2 class="section-title">Что говорят</h2>
     </div>
 
@@ -631,7 +624,7 @@ import CldImage from '../components/CldImage.astro';
   </section>
 
   <!-- Stats -->
-  <section class="stats">
+  <section class="stats photo-stats">
     <div class="stats-grid reveal">
       <div class="stat-item">
         <div class="stat-number">500+</div>
@@ -655,7 +648,7 @@ import CldImage from '../components/CldImage.astro';
   <!-- Partners -->
   <section class="ps-section ps-partners">
     <div class="section-header reveal">
-      <p class="section-label">12 — Партнёрства</p>
+
       <h2 class="section-title">Где ещё<br>меня найдут</h2>
     </div>
 
@@ -678,7 +671,7 @@ import CldImage from '../components/CldImage.astro';
   <!-- Policies -->
   <section class="ps-section ps-policies">
     <div class="section-header reveal">
-      <p class="section-label">13 — Условия</p>
+
       <h2 class="section-title">Как проходит<br>бронирование</h2>
     </div>
 
@@ -707,7 +700,7 @@ import CldImage from '../components/CldImage.astro';
           <li>Стандарт — 7 рабочих дней</li>
           <li>Hi-res JPEG, подготовленные под печать и веб</li>
           <li>Онлайн-галерея — 90 дней на скачивание</li>
-          <li>Повторная загрузка после 90 дней — €20</li>
+          <li>Повторная загрузка после 90 дней <strong class="ps-policy-price">€20</strong></li>
         </ul>
       </div>
       <div class="ps-policy reveal">
@@ -725,7 +718,7 @@ import CldImage from '../components/CldImage.astro';
   <!-- Final CTA -->
   <section class="cta ps-final-cta">
     <div class="cta-content reveal">
-      <p class="ps-cta-eyebrow">Готовы забронировать?</p>
+
       <h2 class="section-title">Напишите даты, настроение<br>и идею — остальное я возьму на себя.</h2>
       <p class="ps-cta-sub">План можно скинуть за пару минут. Говорю по-английски, по-итальянски и по-русски.</p>
       <div class="ps-cta-actions">
@@ -737,216 +730,23 @@ import CldImage from '../components/CldImage.astro';
 </Layout>
 
 <style>
-  /* ===== HERO ===== */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    position: relative;
-    background: var(--color-navy-deep);
-    color: white;
-    overflow: hidden;
-    padding: 120px 40px 80px;
-  }
-
-  .hero-bg-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-family: var(--font-display);
-    font-size: clamp(150px, 30vw, 500px);
-    font-weight: 900;
-    color: rgba(255, 255, 255, 0.03);
-    pointer-events: none;
-    white-space: nowrap;
-    user-select: none;
-  }
-
-  .hero-image-strip {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 55%;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .strip {
-    position: absolute;
-    overflow: hidden;
-    opacity: 0;
-    animation: stripReveal 1.2s var(--ease-out) forwards;
-  }
-
-  .strip img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .strip-1 {
-    top: 5%;
-    right: 0;
-    width: 45%;
-    height: 40%;
-    clip-path: polygon(20% 0, 100% 0, 100% 100%, 0% 100%);
-    animation-delay: 0.3s;
-  }
-
-  .strip-2 {
-    top: 35%;
-    right: 20%;
-    width: 35%;
-    height: 35%;
-    clip-path: polygon(15% 0, 100% 0, 85% 100%, 0% 100%);
-    animation-delay: 0.5s;
-  }
-
-  .strip-3 {
-    bottom: 5%;
-    right: 5%;
-    width: 40%;
-    height: 30%;
-    clip-path: polygon(25% 0, 100% 0, 100% 100%, 0% 100%);
-    animation-delay: 0.7s;
-  }
-
-  @keyframes stripReveal {
-    from {
-      opacity: 0;
-      transform: translateX(40px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  .hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 1400px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .hero-label {
-    font-size: 14px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    color: var(--color-gray);
-    margin-bottom: 24px;
-    position: relative;
-    padding-left: 60px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.2s forwards;
-  }
-
-  .hero-label::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 40px;
-    height: 2px;
-    background: var(--color-orange);
-  }
-
-  .hero h1 {
-    font-family: var(--font-display);
-    font-size: clamp(48px, 10vw, 140px);
-    font-weight: 900;
-    line-height: 0.9;
-    letter-spacing: -4px;
-    margin-bottom: 32px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.3s forwards;
-  }
-
-  .hero h1 .highlight {
-    color: var(--color-orange);
-    display: block;
-  }
-
-  .hero-subtitle {
-    font-size: clamp(18px, 2vw, 24px);
-    color: var(--color-gray);
-    max-width: 600px;
-    margin-bottom: 40px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.4s forwards;
-  }
-
-  .hero-actions {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.5s forwards;
-  }
-
-  .scroll-indicator {
-    position: absolute;
-    bottom: 40px;
-    left: 40px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--color-gray);
-  }
-
-  .scroll-indicator::after {
-    content: '';
-    width: 60px;
-    height: 1px;
-    background: var(--color-gray);
-  }
-
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* ===== MANIFESTO ===== */
   .manifesto {
     padding: 120px 40px;
-    background: white;
+    background: var(--surface-raised);
   }
 
   .manifesto-content {
     max-width: 1200px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 60px;
     align-items: start;
   }
 
-  .manifesto-number {
-    font-family: var(--font-display);
-    font-size: clamp(100px, 15vw, 200px);
-    font-weight: 900;
-    line-height: 0.8;
-    color: var(--color-orange);
-    opacity: 0.15;
-  }
 
   .manifesto-lead {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: clamp(24px, 3vw, 36px);
     font-weight: 700;
     line-height: 1.3;
@@ -967,7 +767,7 @@ import CldImage from '../components/CldImage.astro';
     min-height: 560px;
     max-height: 820px;
     overflow: hidden;
-    background: var(--color-navy-deep);
+    background: var(--surface-inverse);
   }
 
   .showcase-slideshow {
@@ -992,7 +792,7 @@ import CldImage from '../components/CldImage.astro';
   .showcase-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0, 10, 39, 0.15) 0%, rgba(0, 10, 39, 0.35) 55%, rgba(0, 10, 39, 0.92) 100%);
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.35) 55%, rgb(0 0 0 / 0.92) 100%);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -1007,17 +807,9 @@ import CldImage from '../components/CldImage.astro';
     margin: 0 auto;
   }
 
-  .showcase-label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    color: var(--color-orange);
-    margin-bottom: 16px;
-  }
 
   .showcase-title {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: clamp(48px, 9vw, 120px);
     font-weight: 900;
     line-height: 0.95;
@@ -1034,36 +826,23 @@ import CldImage from '../components/CldImage.astro';
     margin: 0 0 32px;
   }
 
-  .showcase-dots {
-    max-width: 1400px;
-    margin: 0 auto;
-    display: flex;
-    gap: 12px;
-  }
-
+  .showcase-dots { display: flex; flex-wrap: wrap; gap: 6px; }
   .showcase-dot {
-    width: 44px;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.25);
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    transition: background 0.4s, transform 0.4s;
+    min-height: 44px;
+    padding: 6px 11px;
+    border: 1px solid rgb(255 255 255 / .6);
+    background: var(--surface-inverse);
+    color: var(--white);
   }
-
-  .showcase-dot.is-active {
-    background: var(--color-orange);
-    transform: scaleY(1.6);
-  }
-
-  .showcase-dot:hover {
-    background: rgba(255, 255, 255, 0.5);
+  .showcase-dot:is(:hover, :focus-visible), .showcase-dot[aria-pressed="true"] {
+    background: var(--coast-orange);
+    color: var(--on-orange);
   }
 
   /* ===== PS SECTIONS ===== */
   .ps-section {
     padding: 120px 40px;
-    background: white;
+    background: var(--surface-raised);
   }
 
   .ps-section .section-header {
@@ -1080,20 +859,17 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-testimonials {
-    background: var(--color-navy-deep);
+    background: var(--surface-inverse);
     color: white;
   }
 
-  .ps-testimonials .section-label {
-    color: var(--color-orange);
-  }
 
   .ps-testimonials .section-title {
     color: white;
   }
 
   .ps-partners {
-    background: var(--color-navy-deep);
+    background: var(--surface-inverse);
     color: white;
     padding: 80px 40px;
   }
@@ -1108,59 +884,36 @@ import CldImage from '../components/CldImage.astro';
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 2px;
-    background: var(--color-navy);
+    gap: 1px;
+    background: var(--rule);
   }
 
-  @media (min-width: 769px) {
-    .ps-packages-grid > .ps-package:nth-child(3) {
-      order: 2;
-    }
-  }
 
   .ps-package {
     position: relative;
     padding: 48px 40px;
-    background: white;
+    background: var(--surface-raised);
     display: flex;
     flex-direction: column;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
   }
 
-  .ps-package:hover {
-    transform: translateY(-6px);
-  }
+  .ps-package-featured { background: var(--page-bg); }
 
-  .ps-package-featured {
-    background: var(--color-navy-deep);
-    color: white;
-  }
-
-  .ps-package-ribbon {
-    position: absolute;
-    top: 24px;
-    right: 24px;
-    padding: 8px 14px;
-    background: var(--color-orange);
-    color: white;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-  }
 
   .ps-package-tag {
     align-self: flex-start;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 3px;
     color: var(--color-orange);
     margin-bottom: 20px;
+    color: var(--text-muted);
   }
 
   .ps-package-title {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 32px;
     font-weight: 700;
     line-height: 1.1;
@@ -1174,18 +927,16 @@ import CldImage from '../components/CldImage.astro';
     gap: 14px;
     margin-bottom: 28px;
     padding-bottom: 28px;
-    border-bottom: 1px solid rgba(139, 155, 180, 0.3);
+    border-bottom: 1px solid var(--rule);
   }
 
-  .ps-package-featured .ps-package-price {
-    border-bottom-color: rgba(255, 255, 255, 0.15);
-  }
+
 
   .ps-price-amount {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 48px;
-    font-weight: 900;
-    color: var(--color-orange);
+    font-weight: 800;
+    color: var(--price-ink);
     line-height: 1;
   }
 
@@ -1219,18 +970,15 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-package-for {
-    font-size: 13px;
-    font-style: italic;
+    font-size: 14px;
+    font-style: normal;
     color: var(--color-gray);
     margin-top: auto;
     padding-top: 16px;
-    border-top: 1px solid rgba(139, 155, 180, 0.2);
+    border-top: 1px solid rgb(255 255 255 / 0.2);
   }
 
-  .ps-package-featured .ps-package-for {
-    color: rgba(255, 255, 255, 0.6);
-    border-top-color: rgba(255, 255, 255, 0.1);
-  }
+
 
   .ps-package-cta {
     max-width: 1200px;
@@ -1247,8 +995,8 @@ import CldImage from '../components/CldImage.astro';
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    background: var(--color-navy);
+    gap: 1px;
+    background: var(--rule);
   }
 
   .ps-included-item {
@@ -1256,16 +1004,9 @@ import CldImage from '../components/CldImage.astro';
     background: var(--color-bg-light);
   }
 
-  .ps-included-num {
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--color-orange);
-    margin-bottom: 20px;
-  }
 
   .ps-included-item h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 20px;
     font-weight: 700;
     margin-bottom: 12px;
@@ -1300,9 +1041,9 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-zone-head {
-    background: var(--color-navy);
+    background: var(--surface-inverse-soft);
     color: white;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 2px;
@@ -1310,7 +1051,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-zone-label {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-weight: 700;
     font-size: 14px;
     text-transform: uppercase;
@@ -1319,8 +1060,9 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-zone-price {
-    font-family: var(--font-display);
-    font-weight: 700;
+    color: var(--price-ink);
+    font-family: var(--font-body);
+    font-weight: 800;
     font-size: 16px;
     text-align: right;
   }
@@ -1330,7 +1072,7 @@ import CldImage from '../components/CldImage.astro';
     margin: 32px auto 0;
     font-size: 14px;
     color: var(--color-gray-dark);
-    font-style: italic;
+    font-style: normal;
     line-height: 1.6;
     text-align: center;
   }
@@ -1341,28 +1083,28 @@ import CldImage from '../components/CldImage.astro';
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    background: var(--color-navy);
+    gap: 1px;
+    background: var(--rule);
   }
 
   .ps-addon {
     padding: 32px 28px;
-    background: white;
+    background: var(--surface-raised);
     border: 1px solid var(--color-gray-light);
     position: relative;
   }
 
   .ps-addon-price {
     display: block;
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 20px;
-    font-weight: 700;
-    color: var(--color-orange);
+    font-weight: 800;
+    color: var(--price-ink);
     margin-bottom: 12px;
   }
 
   .ps-addon h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 18px;
     font-weight: 700;
     margin-bottom: 8px;
@@ -1379,10 +1121,10 @@ import CldImage from '../components/CldImage.astro';
   .ps-addons-note {
     max-width: 1200px;
     margin: 32px auto 0;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--color-gray-dark);
     text-align: center;
-    font-style: italic;
+    font-style: normal;
   }
 
   /* ===== SEASONS ===== */
@@ -1391,40 +1133,24 @@ import CldImage from '../components/CldImage.astro';
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    background: var(--color-navy);
+    gap: 1px;
+    background: var(--rule);
   }
 
   .ps-season {
     position: relative;
     padding: 40px 32px;
-    background: white;
+    background: var(--surface-raised);
   }
 
-  .ps-season-featured {
-    background: var(--color-navy-deep);
-    color: white;
-  }
 
-  .ps-season-badge {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    padding: 8px 14px;
-    background: var(--color-orange);
-    color: white;
-    font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 1px;
-  }
 
   .ps-season-head {
     margin-bottom: 20px;
   }
 
   .ps-season h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 24px;
     font-weight: 700;
     margin-bottom: 6px;
@@ -1432,21 +1158,18 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-season-months {
-    font-size: 12px;
+    font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--color-gray);
   }
 
-  .ps-season-featured .ps-season-months {
-    color: rgba(255, 255, 255, 0.6);
-  }
 
   .ps-season-price {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 15px;
-    font-weight: 700;
-    color: var(--color-orange);
+    font-weight: 800;
+    color: var(--price-ink);
     margin-bottom: 14px;
   }
 
@@ -1457,31 +1180,11 @@ import CldImage from '../components/CldImage.astro';
     margin: 0;
   }
 
-  .ps-season-featured .ps-season-desc {
-    color: rgba(255, 255, 255, 0.75);
-  }
 
-  .ps-season-featured--orange {
-    background: var(--color-orange);
-    color: white;
-  }
 
-  .ps-season-featured--orange .ps-season-months {
-    color: rgba(255, 255, 255, 0.85);
-  }
 
-  .ps-season-featured--orange .ps-season-price {
-    color: white;
-  }
 
-  .ps-season-featured--orange .ps-season-desc {
-    color: rgba(255, 255, 255, 0.92);
-  }
 
-  .ps-season-featured--orange .ps-season-badge {
-    background: white;
-    color: var(--color-orange);
-  }
 
   .ps-seasons-loyalty {
     max-width: 800px;
@@ -1489,7 +1192,7 @@ import CldImage from '../components/CldImage.astro';
     font-size: 15px;
     text-align: center;
     color: var(--color-gray-dark);
-    font-style: italic;
+    font-style: normal;
     line-height: 1.6;
   }
 
@@ -1503,78 +1206,26 @@ import CldImage from '../components/CldImage.astro';
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    background: var(--color-navy);
+    gap: 1px;
+    background: var(--rule);
   }
 
   .ps-gallery-2col {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .ps-gallery-item {
-    position: relative;
-    aspect-ratio: 3/4;
-    overflow: hidden;
-    background: var(--color-navy-deep);
-    cursor: pointer;
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .ps-gallery-wide {
-    grid-column: span 2;
-    aspect-ratio: 3/2;
-  }
-
-  .ps-img-main,
-  .ps-img-hover {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .ps-img-hover {
-    opacity: 0;
-  }
-
-  .ps-gallery-item:hover .ps-img-main {
-    opacity: 0;
-  }
-
-  .ps-gallery-item:hover .ps-img-hover {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-
-  .ps-gallery-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 0%, transparent 45%, rgba(0, 10, 39, 0.92) 100%);
-    color: white;
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  .ps-gallery-tag {
-    align-self: flex-start;
-    padding: 4px 10px;
-    background: var(--color-orange);
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    margin-bottom: 14px;
-  }
+  .ps-gallery-item { min-width: 0; display: flex; flex-direction: column; padding: 12px; background: var(--page-panel); color: var(--text-main); text-decoration: none; }
+  .ps-gallery-wide { grid-column: span 2; }
+  .ps-gallery-frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--photo-radius); }
+  .ps-gallery-wide .ps-gallery-frame { aspect-ratio: 8 / 3; }
+  .ps-img-main, .ps-img-hover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s var(--ease-out); }
+  .ps-img-hover { opacity: 0; }
+  .ps-gallery-item:is(:hover, :focus-visible) .ps-img-hover { opacity: 1; }
+  .ps-gallery-overlay { padding: 16px 0 4px; }
+  .ps-gallery-tag { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
 
   .ps-gallery-overlay h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 22px;
     font-weight: 700;
     margin-bottom: 8px;
@@ -1586,62 +1237,20 @@ import CldImage from '../components/CldImage.astro';
     font-size: 14px;
     line-height: 1.5;
     margin-bottom: 10px;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--text-muted);
   }
 
   .ps-gallery-location {
-    font-size: 11px;
+    font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 3px;
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  /* ===== MARQUEE ===== */
-  .marquee {
-    background: var(--color-orange);
-    padding: 16px 0;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .marquee-content {
-    display: flex;
-    animation: marqueeScroll 25s linear infinite;
-  }
-
-  .marquee-item {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    font-family: var(--font-display);
-    font-size: 16px;
-    font-weight: 700;
-    color: white;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    padding-right: 0;
-    flex-shrink: 0;
-  }
-
-  .marquee-item span {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    background: white;
-    border-radius: 50%;
-    margin: 0 24px;
-    opacity: 0.6;
-  }
-
-  @keyframes marqueeScroll {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    color: var(--text-muted);
   }
 
   /* ===== LOCATIONS ===== */
   .locations {
     padding: 120px 40px;
-    background: white;
+    background: var(--surface-raised);
   }
 
   .locations-list {
@@ -1699,18 +1308,9 @@ import CldImage from '../components/CldImage.astro';
     transform: scale(1.05);
   }
 
-  .location-number {
-    font-family: var(--font-display);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--color-orange);
-    letter-spacing: 2px;
-    margin-bottom: 12px;
-    display: block;
-  }
 
   .location-content h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: clamp(28px, 4vw, 42px);
     font-weight: 800;
     letter-spacing: -1px;
@@ -1732,7 +1332,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .tag {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -1762,7 +1362,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .process-step {
-    background: white;
+    background: var(--surface-raised);
     padding: 40px;
     position: relative;
     border: 2px solid transparent;
@@ -1774,7 +1374,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .step-number {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 48px;
     font-weight: 900;
     color: var(--color-orange);
@@ -1791,7 +1391,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .process-step h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 20px;
     font-weight: 800;
     color: var(--color-navy);
@@ -1827,7 +1427,7 @@ import CldImage from '../components/CldImage.astro';
     position: absolute;
     top: -8px;
     left: 20px;
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 80px;
     font-weight: 900;
     color: var(--color-orange);
@@ -1851,14 +1451,14 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-testimonial cite {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-style: normal;
     font-weight: 700;
     font-size: 15px;
   }
 
   .ps-testimonial footer span {
-    font-size: 12px;
+    font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: rgba(255, 255, 255, 0.45);
@@ -1866,7 +1466,7 @@ import CldImage from '../components/CldImage.astro';
 
   /* ===== STATS ===== */
   .stats {
-    background: var(--color-navy-deep);
+    background: var(--surface-inverse);
     padding: 80px 40px;
   }
 
@@ -1880,7 +1480,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .stat-number {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 64px;
     font-weight: 900;
     color: var(--color-orange);
@@ -1907,7 +1507,7 @@ import CldImage from '../components/CldImage.astro';
 
   .ps-partner {
     padding: 40px 28px;
-    background: var(--color-navy-deep);
+    background: var(--surface-inverse);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1917,18 +1517,18 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-partner:hover {
-    background: var(--color-navy);
+    background: var(--surface-inverse-soft);
   }
 
   .ps-partner-name {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.3px;
   }
 
   .ps-partner-badge {
-    font-size: 12px;
+    font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--color-orange);
@@ -1940,17 +1540,17 @@ import CldImage from '../components/CldImage.astro';
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 2px;
-    background: var(--color-navy);
+    gap: 1px;
+    background: var(--rule);
   }
 
   .ps-policy {
     padding: 40px 36px;
-    background: white;
+    background: var(--surface-raised);
   }
 
   .ps-policy h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 22px;
     font-weight: 700;
     margin-bottom: 20px;
@@ -1970,7 +1570,7 @@ import CldImage from '../components/CldImage.astro';
     font-size: 15px;
     line-height: 1.5;
     color: var(--color-gray-dark);
-    border-bottom: 1px solid rgba(139, 155, 180, 0.2);
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
   }
 
   .ps-policy li:last-child {
@@ -1978,7 +1578,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-policy li::before {
-    content: '→';
+    content: ''; display: inline-block; width: 1em; height: 1em; background-color: currentColor; mask: url('/icons/arrow-right-fill.svg') center / contain no-repeat;
     position: absolute;
     left: 0;
     color: var(--color-orange);
@@ -1998,13 +1598,6 @@ import CldImage from '../components/CldImage.astro';
     margin: 16px 0 20px;
   }
 
-  .ps-cta-eyebrow {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    font-weight: 600;
-    opacity: 0.85;
-  }
 
   .ps-cta-sub {
     font-size: 18px;
@@ -2027,7 +1620,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .ps-btn-whatsapp:hover {
-    background: white;
+    background: var(--surface-raised);
     color: var(--color-orange);
   }
 
@@ -2045,17 +1638,9 @@ import CldImage from '../components/CldImage.astro';
     margin: 0 auto 80px;
   }
 
-  .section-label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    color: var(--color-orange);
-    margin-bottom: 16px;
-  }
 
   .section-title {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: clamp(36px, 6vw, 72px);
     font-weight: 800;
     line-height: 1;
@@ -2076,9 +1661,6 @@ import CldImage from '../components/CldImage.astro';
 
   /* ===== RESPONSIVE ===== */
   @media (max-width: 1024px) {
-    .hero-image-strip {
-      display: none;
-    }
 
     .process-steps {
       grid-template-columns: repeat(2, 1fr);
@@ -2110,13 +1692,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   @media (max-width: 768px) {
-    .hero {
-      padding: 100px 20px 60px;
-    }
 
-    .scroll-indicator {
-      left: 20px;
-    }
 
     .manifesto,
     .locations,
@@ -2129,9 +1705,6 @@ import CldImage from '../components/CldImage.astro';
       gap: 20px;
     }
 
-    .manifesto-number {
-      font-size: 80px;
-    }
 
     .showcase {
       height: 70vh;
@@ -2238,6 +1811,28 @@ import CldImage from '../components/CldImage.astro';
       transition: none;
     }
   }
+  .manifesto, .ps-section, .locations, .process {
+    padding: clamp(30px, 6vw, 86px) var(--page-gutter);
+    background: transparent;
+  }
+
+  .ps-section, .locations, .process { border-top: 1px solid var(--rule); }
+  .ps-section .section-header, .locations .section-header, .process .section-header { margin-bottom: 30px; }
+  .ps-testimonials, .ps-partners { background: var(--coast-deep-blue); color: var(--coast-cream); }
+  .photo-stats .stat-label { color: var(--coast-cream); }
+  .ps-package-tag { color: var(--text-muted); letter-spacing: .02em; text-transform: none; }
+  .ps-package-title { margin-bottom: 8px; }
+  .ps-package-for { border-top-color: var(--rule); }
+  .ps-zone-row, .ps-addon { min-width: 0; }
+  .ps-policy-price { color: var(--price-ink); font-weight: 800; }
+  .location-image, .location-image img, .showcase { border-radius: var(--photo-radius); }
+  .showcase { width: min(1440px, 100% - 2 * var(--page-gutter)); margin: 0 auto clamp(30px, 5vw, 68px); }
+  .showcase-overlay { padding: clamp(15px, 4vw, 55px); }
+  .ps-final-cta { background: var(--coast-deep-blue); color: var(--coast-cream); }
+
+  @media (max-width: 640px) {
+    .ps-gallery-wide .ps-gallery-frame { aspect-ratio: 4 / 3; }
+  }
 </style>
 
 <script>
@@ -2252,37 +1847,18 @@ import CldImage from '../components/CldImage.astro';
 
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-  // Showcase carousel
   const slides = document.querySelectorAll<HTMLImageElement>('.showcase-slide');
-  const dots = document.querySelectorAll<HTMLButtonElement>('.showcase-dot');
-  const titleEl = document.getElementById('showcase-title');
-  let current = 0;
-  let autoTimer: number | undefined;
+  const controls = document.querySelectorAll<HTMLButtonElement>('.showcase-dot');
+  const title = document.getElementById('showcase-title');
 
-  const setSlide = (index: number) => {
-    slides[current]?.classList.remove('is-active');
-    dots[current]?.classList.remove('is-active');
-    current = (index + slides.length) % slides.length;
-    slides[current]?.classList.add('is-active');
-    dots[current]?.classList.add('is-active');
-    const caption = slides[current]?.dataset.caption;
-    if (titleEl && caption) titleEl.textContent = caption;
-  };
-
-  const startAuto = () => {
-    autoTimer = window.setInterval(() => setSlide(current + 1), 4500);
-  };
-
-  if (slides.length > 1) {
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => {
-        setSlide(i);
-        if (autoTimer) {
-          clearInterval(autoTimer);
-          startAuto();
-        }
+  controls.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      controls.forEach((control, position) => control.setAttribute('aria-pressed', String(position === index)));
+      slides.forEach((slide, position) => {
+        slide.classList.toggle('is-active', position === index);
+        slide.setAttribute('aria-hidden', String(position !== index));
       });
+      if (title) title.textContent = slides[index].dataset.caption ?? '';
     });
-    startAuto();
-  }
+  });
 </script>

@@ -11,9 +11,8 @@ services:
       database__client: mysql
       database__connection__host: shared-mysql
       database__connection__user: ghost2
-      database__connection__password: EuXORAZQaK-JBQ2VNH5Y1otG
+      database__connection__password: ${GHOST_DATABASE_PASSWORD:?Set GHOST_DATABASE_PASSWORD in the VPS environment}
       database__connection__database: ghost2
-      security__staffDeviceVerification: false
     ports:
       - "127.0.0.1:40002:40002"
     volumes:

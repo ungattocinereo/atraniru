@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptDirectory, '..');
-const distDirectory = join(projectRoot, 'dist');
+
 
 export function latestIsoDate(values) {
   const timestamps = values
@@ -40,7 +40,7 @@ export async function addLastmodToSitemap(xml, resolveLastmod) {
   return output;
 }
 
-function htmlPathForUrl(location) {
+function htmlPathForUrl(location, distDirectory) {
   const pathname = decodeURIComponent(new URL(location).pathname).replace(/^\/+|\/+$/g, '');
   return pathname ? join(distDirectory, pathname, 'index.html') : join(distDirectory, 'index.html');
 }
@@ -48,6 +48,7 @@ function htmlPathForUrl(location) {
 function sourcePathForUrl(location) {
   const pathname = new URL(location).pathname.replace(/^\/+|\/+$/g, '');
   if (!pathname) return join(projectRoot, 'src/pages/index.astro');
+  if (pathname === 'blog') return join(projectRoot, 'src/pages/blog/index.astro');
   if (pathname.startsWith('blog/page/')) return join(projectRoot, 'src/pages/blog/page/[page].astro');
   if (pathname.startsWith('blog/') && pathname !== 'blog') return undefined;
   return join(projectRoot, 'src/pages', `${pathname}.astro`);
@@ -77,12 +78,19 @@ function gitDateForSource(sourceFile) {
   }
 }
 
-function lastmodForUrl(location) {
-  const contentDate = latestIsoDate(contentDatesFromHtml(htmlPathForUrl(location)));
+function lastmodForUrl(location, distDirectory) {
+  const contentDate = latestIsoDate(contentDatesFromHtml(htmlPathForUrl(location, distDirectory)));
   return contentDate || gitDateForSource(sourcePathForUrl(location));
 }
 
-async function finalize() {
+export async function finalize(distDirectory = join(projectRoot, 'dist')) {
+  // These directories are developer sources copied by Vite from public/.
+  for (const path of ['images-original', 'logo-concepts', 'images/concept-amalfi-gate', 'images/concept-amalfi-gate-3d', 'images/atrani-live']) {
+    rmSync(join(distDirectory, path), { recursive: true, force: true });
+  }
+  for (const entry of readdirSync(distDirectory, { recursive: true })) {
+    if (entry.split('/').at(-1) === '.DS_Store') rmSync(join(distDirectory, entry));
+  }
   const sitemapFile = join(distDirectory, 'sitemap-0.xml');
   const sitemapIndexFile = join(distDirectory, 'sitemap-index.xml');
 
@@ -91,7 +99,7 @@ async function finalize() {
   }
 
   const original = readFileSync(sitemapFile, 'utf8');
-  const finalized = await addLastmodToSitemap(original, lastmodForUrl);
+  const finalized = await addLastmodToSitemap(original, location => lastmodForUrl(location, distDirectory));
   writeFileSync(sitemapFile, finalized);
 
   if (existsSync(sitemapIndexFile)) {

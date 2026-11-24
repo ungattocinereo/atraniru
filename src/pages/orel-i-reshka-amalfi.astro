@@ -1,5 +1,8 @@
 ---
+import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
+import GuideHeader from '../components/GuideHeader.astro';
+import '../styles/guides.css';
 import CldImage from '../components/CldImage.astro';
 ---
 
@@ -7,37 +10,21 @@ import CldImage from '../components/CldImage.astro';
   title="Орел и Решка в Амальфи — Как мы помогали снимать Морской сезон | Atrani.ru"
   description="История съемок программы «Орел и Решка» на Амальфитанском побережье. Закулисье, неудачные дубли и интересные факты от участников съемочной группы."
 >
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-bg-text" aria-hidden="true">ОРЁЛ</div>
-
-    <div class="hero-content">
-      <p class="hero-label">Медиа</p>
-      <h1>
-        <span class="highlight">ОРЁЛ И</span>
-        РЕШКА
-      </h1>
-      <p class="hero-subtitle">
-        Как мы помогали снимать Морской сезон на побережье Амальфи
-      </p>
-      <div class="hero-actions">
-        <a href="#video" class="btn btn-white">Смотреть видео</a>
-        <a href="#story" class="btn btn-outline" style="border-color: white; color: white;">Читать историю</a>
-      </div>
-    </div>
-
-    <div class="hero-image">
-      <CldImage src="/images/Orel-and-reshka-Amalfi-Kolya-Serga-1.webp" alt="Съемки Орел и Решка в Амальфи" width={1500} height={1000} sizes="(max-width: 1024px) 0px, 50vw" priority />
-    </div>
-
-    <div class="scroll-indicator">Scroll</div>
-  </section>
+  <div class="paper-guide">
+    <GuideHeader
+      title="Орёл и"
+      lead="Как мы помогали снимать Морской сезон на побережье Амальфи"
+      photo={{ src: "/images/Orel-and-reshka-Amalfi-Kolya-Serga-1.webp", alt: "Съемки Орел и Решка в Амальфи", width: 1500, height: 1000 }}
+    >
+      <span slot="title-tail"> решка</span>
+      <a href="#video" class="guide-link guide-link--primary">Смотреть видео</a>
+      <a href="#story" class="guide-link">Читать историю</a>
+    </GuideHeader>
 
   <!-- Video Section -->
   <section class="video-section" id="video">
     <div class="container">
       <div class="section-header reveal">
-        <p class="section-label">01 — Видео</p>
         <h2 class="section-title">Морской сезон 2 — Сорренто</h2>
       </div>
       <div class="video-container reveal">
@@ -57,9 +44,7 @@ import CldImage from '../components/CldImage.astro';
         <div class="video-link">
           <a href="https://orelireshka.tv/sea/episode-31/sorrento/" target="_blank" rel="noopener" class="btn btn-primary">
             Смотреть на orelireshka.tv
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <Icon name="arrow-up-right" size={16} />
           </a>
         </div>
       </div>
@@ -70,7 +55,6 @@ import CldImage from '../components/CldImage.astro';
   <section class="intro-section" id="story">
     <div class="intro-content reveal">
       <div class="section-header">
-        <p class="section-label">02 — История</p>
         <h2 class="section-title">Да, монетку действительно подкидывают!</h2>
       </div>
       <div class="intro-text">
@@ -96,9 +80,7 @@ import CldImage from '../components/CldImage.astro';
 
       <div class="highlight-content-wrapper reveal">
         <div class="highlight-badge">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <Icon name="star" size={24} />
           <span>Импровизация</span>
         </div>
 
@@ -129,7 +111,6 @@ import CldImage from '../components/CldImage.astro';
         <div class="gallery-image">
           <CldImage src="/images/Orel-reshka-brosanie-monety-napoli.webp" alt="Бросание монеты в Неаполе" width={2400} height={1220} sizes="(max-width: 768px) 100vw, 50vw" />
         </div>
-        <div class="gallery-overlay"></div>
         <div class="gallery-content">
           <h3>Аэропорт Каподикино</h3>
           <p>Начало съемок. Тот самый момент!</p>
@@ -140,7 +121,6 @@ import CldImage from '../components/CldImage.astro';
         <div class="gallery-image">
           <CldImage src="/images/Orel-and-reshka-Amalfi-Kolya-Serga-2.webp" alt="Коля и Гриша на побережье" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 50vw" />
         </div>
-        <div class="gallery-overlay"></div>
         <div class="gallery-content">
           <h3>Коля и Гриша</h3>
           <p>Белый Smart и путешествие по побережью</p>
@@ -151,7 +131,6 @@ import CldImage from '../components/CldImage.astro';
         <div class="gallery-image">
           <CldImage src="/images/orel-reshka-positano-beach3.webp" alt="Пляж Позитано" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 50vw" />
         </div>
-        <div class="gallery-overlay"></div>
         <div class="gallery-content">
           <h3>Позитано</h3>
           <p>Съемки на знаменитом пляже</p>
@@ -162,7 +141,6 @@ import CldImage from '../components/CldImage.astro';
         <div class="gallery-image">
           <CldImage src="/images/Orel-and-reshka-Amalfi-2018-2.webp" alt="Съемочная группа" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 50vw" />
         </div>
-        <div class="gallery-overlay"></div>
         <div class="gallery-content">
           <h3>Съемочная группа</h3>
           <p>Работа на износ ради идеального кадра</p>
@@ -173,7 +151,6 @@ import CldImage from '../components/CldImage.astro';
         <div class="gallery-image">
           <CldImage src="/images/Orel-and-reshka-Amalfi-Kolya-Serga-3.webp" alt="На видовой площадке" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 50vw" />
         </div>
-        <div class="gallery-overlay"></div>
         <div class="gallery-content">
           <h3>Видовая площадка</h3>
           <p>Ранее утро на побережье</p>
@@ -184,7 +161,6 @@ import CldImage from '../components/CldImage.astro';
         <div class="gallery-image">
           <CldImage src="/images/Orel-and-reshka-Amalfi-2018-5.webp" alt="Амальфитанское побережье" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 50vw" />
         </div>
-        <div class="gallery-overlay"></div>
         <div class="gallery-content">
           <h3>Амальфи</h3>
           <p>Самые красивые кадры побережья</p>
@@ -198,9 +174,7 @@ import CldImage from '../components/CldImage.astro';
     <div class="story-container">
       <div class="story-block reveal">
         <div class="story-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <Icon name="boat" size={2} />
         </div>
         <h3>Морской сезон 2</h3>
         <p>
@@ -210,9 +184,7 @@ import CldImage from '../components/CldImage.astro';
 
       <div class="story-block reveal">
         <div class="story-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <Icon name="users" size={2} />
         </div>
         <h3>Коля и Алина</h3>
         <p>
@@ -222,10 +194,7 @@ import CldImage from '../components/CldImage.astro';
 
       <div class="story-block reveal">
         <div class="story-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-            <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+          <Icon name="clock" size={2} />
         </div>
         <h3>Ранние съемки</h3>
         <p>
@@ -236,9 +205,7 @@ import CldImage from '../components/CldImage.astro';
 
       <div class="story-block reveal">
         <div class="story-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <Icon name="camera" size={2} />
         </div>
         <h3>Дрон в Позитано</h3>
         <p>
@@ -248,9 +215,7 @@ import CldImage from '../components/CldImage.astro';
 
       <div class="story-block reveal">
         <div class="story-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <Icon name="seal-check" size={2} />
         </div>
         <h3>Итог</h3>
         <p>
@@ -273,7 +238,6 @@ import CldImage from '../components/CldImage.astro';
   <section class="behind-section">
     <div class="behind-container">
       <div class="section-header reveal">
-        <p class="section-label">04 — Закулисье</p>
         <h2 class="section-title">Интересные факты</h2>
       </div>
 
@@ -317,7 +281,6 @@ import CldImage from '../components/CldImage.astro';
   <section class="bloopers-section">
     <div class="container">
       <div class="section-header reveal">
-        <p class="section-label">05 — Бонус</p>
         <h2 class="section-title">Неудачные дубли</h2>
       </div>
       <div class="video-container reveal">
@@ -339,170 +302,20 @@ import CldImage from '../components/CldImage.astro';
   </section>
 
   <!-- CTA Section -->
-  <section class="cta">
-    <div class="cta-bg-text" aria-hidden="true">АТРАНИ</div>
-    <div class="cta-content reveal">
+  <section class="guide-cta">
+    <div class="guide-cta-content reveal">
       <h2 class="section-title">Хотите побывать на побережье?</h2>
       <p>Мы поможем организовать незабываемое путешествие по Амальфитанскому побережью</p>
-      <div class="cta-actions">
-        <a href="/experience" class="btn btn-white">Экскурсии</a>
-        <a href="/apartments" class="btn btn-outline" style="border-color: white; color: white;">Апартаменты</a>
+      <div class="guide-cta-actions">
+        <a href="/experience" class="guide-link guide-link--primary">Экскурсии</a>
+        <a href="/apartments" class="guide-link">Апартаменты</a>
       </div>
     </div>
   </section>
+  </div>
 </Layout>
 
 <style>
-  /* Hero */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    position: relative;
-    background: var(--color-navy-deep);
-    color: white;
-    overflow: hidden;
-    padding: 120px 40px 80px;
-  }
-
-  .hero-bg-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-family: var(--font-display);
-    font-size: clamp(150px, 25vw, 400px);
-    font-weight: 900;
-    color: rgba(255, 255, 255, 0.03);
-    pointer-events: none;
-    white-space: nowrap;
-    user-select: none;
-  }
-
-  .hero-content {
-    position: relative;
-    z-index: 10;
-    max-width: 1400px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .hero-label {
-    font-size: 14px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    color: var(--color-gray);
-    margin-bottom: 24px;
-    position: relative;
-    padding-left: 60px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.2s forwards;
-  }
-
-  .hero-label::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 40px;
-    height: 2px;
-    background: var(--color-orange);
-  }
-
-  .hero h1 {
-    font-family: var(--font-display);
-    font-size: clamp(60px, 12vw, 180px);
-    font-weight: 900;
-    line-height: 0.9;
-    letter-spacing: -4px;
-    margin-bottom: 32px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.3s forwards;
-  }
-
-  .hero h1 .highlight {
-    color: var(--color-orange);
-    display: block;
-  }
-
-  .hero-subtitle {
-    font-size: clamp(18px, 2vw, 24px);
-    color: var(--color-gray);
-    max-width: 600px;
-    margin-bottom: 40px;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.4s forwards;
-  }
-
-  .hero-actions {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    opacity: 0;
-    animation: fadeInUp 1s var(--ease-out) 0.5s forwards;
-  }
-
-  .hero-image {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 50%;
-    height: 80%;
-    opacity: 0;
-    animation: fadeIn 1s var(--ease-out) 0.6s forwards;
-  }
-
-  .hero-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    clip-path: polygon(20% 0, 100% 0, 100% 100%, 0% 100%);
-  }
-
-  @keyframes fadeIn {
-    to { opacity: 1; }
-  }
-
-  .scroll-indicator {
-    position: absolute;
-    bottom: 40px;
-    left: 40px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--color-gray);
-  }
-
-  .scroll-indicator::after {
-    content: '';
-    width: 60px;
-    height: 1px;
-    background: var(--color-gray);
-  }
-
-  @media (max-width: 1024px) {
-    .hero-image {
-      display: none;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .hero {
-      padding: 100px 20px 60px;
-    }
-
-    .scroll-indicator {
-      left: 20px;
-    }
-  }
-
-  /* Container */
   .container {
     max-width: 1200px;
     margin: 0 auto;
@@ -511,7 +324,7 @@ import CldImage from '../components/CldImage.astro';
 
   /* Video Section */
   .video-section {
-    padding: 120px 0;
+    padding: var(--guide-spacing) var(--guide-gutter);
     background: var(--color-bg-light);
   }
 
@@ -532,8 +345,8 @@ import CldImage from '../components/CldImage.astro';
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    background: var(--color-navy) url('https://img.youtube.com/vi/OP83dBP1vy0/maxresdefault.jpg') center/cover no-repeat;
-    border: 4px solid var(--color-navy);
+    background: var(--surface-inverse-soft) url('https://img.youtube.com/vi/OP83dBP1vy0/maxresdefault.jpg') center/cover no-repeat;
+    border: 1px solid var(--rule);
     overflow: hidden;
     margin-bottom: 24px;
   }
@@ -557,7 +370,7 @@ import CldImage from '../components/CldImage.astro';
 
   /* Intro Section */
   .intro-section {
-    padding: 120px 40px;
+    padding: var(--guide-spacing) var(--guide-gutter);
     max-width: 1000px;
     margin: 0 auto;
   }
@@ -582,8 +395,8 @@ import CldImage from '../components/CldImage.astro';
 
   /* Highlight Section - Positano Story */
   .highlight-section {
-    padding: 120px 40px;
-    background: white;
+    padding: var(--guide-spacing) var(--guide-gutter);
+    background: var(--surface-raised);
   }
 
   .highlight-container {
@@ -601,8 +414,8 @@ import CldImage from '../components/CldImage.astro';
 
   .highlight-image-frame {
     position: relative;
-    border: 8px solid var(--color-orange);
-    background: var(--color-navy-deep);
+    border: 1px solid var(--rule);
+    background: var(--surface-inverse);
     transform: translateX(0);
     transition: transform 0.5s var(--ease-out);
   }
@@ -618,7 +431,7 @@ import CldImage from '../components/CldImage.astro';
     left: 8px;
     right: -8px;
     bottom: -8px;
-    border: 8px solid var(--color-navy-deep);
+    border: 1px solid var(--rule);
     z-index: -1;
     transition: all 0.5s var(--ease-out);
   }
@@ -635,7 +448,7 @@ import CldImage from '../components/CldImage.astro';
 
   .highlight-image-label {
     margin-top: 16px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 2px;
@@ -652,8 +465,8 @@ import CldImage from '../components/CldImage.astro';
     align-items: center;
     gap: 12px;
     padding: 12px 24px;
-    background: var(--color-orange);
-    color: white;
+    background: var(--coast-orange);
+    color: var(--on-orange);
     font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
@@ -680,7 +493,7 @@ import CldImage from '../components/CldImage.astro';
 
   .highlight-number {
     font-size: clamp(60px, 10vw, 120px);
-    color: var(--color-orange);
+    color: var(--price-ink);
     line-height: 0.8;
     opacity: 0.3;
   }
@@ -695,7 +508,7 @@ import CldImage from '../components/CldImage.astro';
     font-family: var(--font-display);
     font-size: 24px;
     font-weight: 800;
-    color: var(--color-orange);
+    color: var(--price-ink);
     line-height: 1.3;
   }
 
@@ -709,7 +522,7 @@ import CldImage from '../components/CldImage.astro';
     margin-top: 24px;
     padding: 32px;
     background: var(--color-bg-light);
-    border: 4px solid var(--color-navy-deep);
+    border: 1px solid var(--rule);
     border-left: 8px solid var(--color-orange);
     font-family: var(--font-display);
     font-size: 20px;
@@ -726,7 +539,7 @@ import CldImage from '../components/CldImage.astro';
     left: 20px;
     font-size: 100px;
     font-weight: 900;
-    color: var(--color-orange);
+    color: var(--price-ink);
     opacity: 0.2;
     line-height: 1;
   }
@@ -745,7 +558,7 @@ import CldImage from '../components/CldImage.astro';
 
   @media (max-width: 768px) {
     .highlight-section {
-      padding: 80px 20px;
+      padding: var(--guide-spacing) var(--guide-gutter);
     }
 
     .highlight-container {
@@ -776,8 +589,8 @@ import CldImage from '../components/CldImage.astro';
 
   /* Gallery Section */
   .gallery-section {
-    padding: 80px 0;
-    background: white;
+    padding: var(--guide-spacing) var(--guide-gutter);
+    background: var(--surface-raised);
   }
 
   .gallery-grid {
@@ -789,79 +602,38 @@ import CldImage from '../components/CldImage.astro';
   }
 
   .gallery-item {
-    position: relative;
-    aspect-ratio: 1;
-    overflow: hidden;
-    cursor: pointer;
-    background: var(--color-navy);
-    border: 4px solid var(--color-navy-deep);
-    transition: border-color 0.3s var(--ease-out);
-  }
-
-  .gallery-item:hover {
-    border-color: var(--color-orange);
-  }
-
-  .gallery-image {
-    position: absolute;
-    inset: 0;
+    padding: clamp(12px, 2vw, 20px);
+    background: var(--page-panel);
+    border: 1px solid var(--rule);
   }
 
   .gallery-image img {
+    display: block;
     width: 100%;
-    height: 100%;
+    aspect-ratio: 4 / 3;
+    height: auto;
     object-fit: cover;
-    transition: all 0.5s var(--ease-out);
-  }
-
-  .gallery-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, rgba(0, 10, 39, 0.3), rgba(0, 10, 39, 0.85));
-    transition: all 0.5s var(--ease-out);
-  }
-
-  .gallery-item:hover .gallery-image img {
-    transform: scale(1.05);
-  }
-
-  .gallery-item:hover .gallery-overlay {
-    background: linear-gradient(to bottom, rgba(255, 87, 34, 0.2), rgba(255, 87, 34, 0.7));
   }
 
   .gallery-content {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 32px;
-    color: white;
-    z-index: 1;
-    background: linear-gradient(to top, rgba(0, 10, 39, 0.95), transparent);
+    padding-top: 14px;
   }
 
   .gallery-content h3 {
-    font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 800;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+    font-size: 1.125rem;
+    font-weight: 700;
   }
 
   .gallery-content p {
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.95);
-    line-height: 1.4;
-  }
-
-  .gallery-item:hover .gallery-content {
-    background: linear-gradient(to top, rgba(255, 87, 34, 0.95), transparent);
+    font-size: .9375rem;
+    color: var(--text-muted);
+    line-height: 1.5;
   }
 
   /* Story Section */
   .story-section {
-    padding: 120px 40px;
+    padding: var(--guide-spacing) var(--guide-gutter);
     background: var(--color-bg-light);
   }
 
@@ -875,7 +647,7 @@ import CldImage from '../components/CldImage.astro';
 
   .story-block {
     padding: 40px;
-    background: white;
+    background: var(--surface-raised);
     transition: transform 0.3s var(--ease-out);
   }
 
@@ -890,8 +662,8 @@ import CldImage from '../components/CldImage.astro';
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-navy-deep);
-    color: var(--color-orange);
+    background: var(--surface-inverse);
+    color: var(--price-ink);
   }
 
   .story-icon svg {
@@ -915,9 +687,9 @@ import CldImage from '../components/CldImage.astro';
 
   /* Quote Section Alt */
   .quote-section-alt {
-    padding: 120px 40px;
-    background: var(--color-navy-deep);
-    color: white;
+    padding: var(--guide-spacing) var(--guide-gutter);
+    background: var(--page-tint);
+    color: var(--text-main);
   }
 
   .quote-wrapper {
@@ -949,8 +721,8 @@ import CldImage from '../components/CldImage.astro';
 
   /* Behind the Scenes */
   .behind-section {
-    padding: 120px 40px;
-    background: white;
+    padding: var(--guide-spacing) var(--guide-gutter);
+    background: var(--surface-raised);
   }
 
   .behind-container {
@@ -974,14 +746,13 @@ import CldImage from '../components/CldImage.astro';
 
   .fact-card:hover {
     transform: translateX(8px);
-    box-shadow: -8px 8px 0 var(--color-navy);
   }
 
   .fact-number {
     font-family: var(--font-display);
     font-size: 48px;
     font-weight: 900;
-    color: var(--color-orange);
+    color: var(--price-ink);
     line-height: 1;
     margin-bottom: 16px;
     opacity: 0.3;
@@ -1003,61 +774,12 @@ import CldImage from '../components/CldImage.astro';
 
   /* Bloopers Video Section */
   .bloopers-section {
-    padding: 120px 0;
-    background: white;
+    padding: var(--guide-spacing) var(--guide-gutter);
+    background: var(--surface-raised);
   }
 
   .bloopers-section .video-embed {
-    background: var(--color-navy) url('https://img.youtube.com/vi/hQcjI1m8x8U/maxresdefault.jpg') center/cover no-repeat;
-  }
-
-  /* CTA Section */
-  .cta {
-    position: relative;
-    background: var(--color-orange);
-    padding: 120px 40px;
-    overflow: hidden;
-    text-align: center;
-  }
-
-  .cta-bg-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-family: var(--font-display);
-    font-size: clamp(100px, 20vw, 300px);
-    font-weight: 900;
-    color: rgba(255, 255, 255, 0.1);
-    pointer-events: none;
-    user-select: none;
-    white-space: nowrap;
-  }
-
-  .cta-content {
-    position: relative;
-    z-index: 1;
-    max-width: 800px;
-    margin: 0 auto;
-    color: white;
-  }
-
-  .cta-content .section-title {
-    color: white;
-    margin-bottom: 24px;
-  }
-
-  .cta-content p {
-    font-size: 20px;
-    line-height: 1.6;
-    margin-bottom: 40px;
-  }
-
-  .cta-actions {
-    display: flex;
-    gap: 16px;
-    justify-content: center;
-    flex-wrap: wrap;
+    background: var(--surface-inverse-soft) url('https://img.youtube.com/vi/hQcjI1m8x8U/maxresdefault.jpg') center/cover no-repeat;
   }
 
   /* Responsive */
@@ -1075,9 +797,8 @@ import CldImage from '../components/CldImage.astro';
     .video-section,
     .intro-section,
     .story-section,
-    .behind-section,
-    .cta {
-      padding: 80px 20px;
+    .behind-section {
+      padding: var(--guide-spacing) var(--guide-gutter);
     }
 
     .gallery-grid {
@@ -1098,14 +819,7 @@ import CldImage from '../components/CldImage.astro';
       width: 4px;
     }
 
-    .cta-actions {
-      flex-direction: column;
-    }
 
-    .cta-actions .btn {
-      width: 100%;
-      justify-content: center;
-    }
   }
 
   /* Animations */

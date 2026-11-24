@@ -7,7 +7,8 @@ www.atrani.ru {
 }
 
 atrani.ru {
-    encode zstd br gzip
+    root * /srv/atraniru/current
+    encode zstd gzip
 
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -19,55 +20,65 @@ atrani.ru {
         -Server
     }
 
+    # Keep service selections, dates and campaign parameters on legacy links.
+    map {query} {redirect_query} {
+        ""      ""
+        default "?{query}"
+    }
+
     @trailingSlash {
         path_regexp trailingSlash ^(.+)/$
-        not path /blog/ghost/* /blog/content/* /webhook/* /hooks/*
+        not path /blog/ghost/* /blog/content/* /blog/members/* /blog/r/* /blog/rss/ /webhook/* /hooks/*
     }
-    redir @trailingSlash {re.trailingSlash.1} 308
+    redir @trailingSlash {re.trailingSlash.1}{redirect_query} 308
 
     @legacyTimetables path /s/FERRY-timetables-Amalfi-Coast.pdf /s/BUS-timetables-Amalfi-Coast.pdf /files/FERRY-timetables.pdf /files/BUS-timetables.pdf /blog/files/BUS-timetables.pdf /blog/files/FERRY-timetables.pdf /blog/s/FERRY-timetables-Amalfi-Coast.pdf /blog/s/BUS-Sorrento.pdf /blog/s/BUS-timetables-Maiori-Tramonti-Nocera.pdf /blog/s/BUS-Amalfi-Agerola-Napoli-2flr.pdf
-    redir @legacyTimetables /transport 308
+    redir @legacyTimetables /transport{redirect_query} 308
 
-    redir /blog/2019/2/20/old-photos-of-amalfi /blog/2019-2-20-old-photos-of-amalfi 308
-    redir /blog/2019/12/21/katastrofa /blog/katastrofa 308
-    redir /blog/2018/6/29/pesce-allacqua-pazza /blog/pesce-allacqua-pazza 308
-    redir /blog/2020/2/1/chiesa-maria-maddalena /blog/chiesa-maria-maddalena 308
-    redir /blog/2020/2/9/47-carnevale-maiori-2020 /blog/carnevale-maiori-2020 308
-    redir /blog/2019/1/25/colatura-di-alici-di-cetara /blog/colatura-di-alici-di-cetara 308
-    redir /blog/2020/3/2/final-carnivale-2020 /blog/final-carnivale-2020 308
-    redir /blog/2020/4/17/8-businessman-amalfi-interview /blog/8-businessman-amalfi-interview 308
-    redir /blog/2020/4/28/la-caravella /blog/la-caravella 308
-    redir /blog/2019/atrani /blog/2019-atrani 308
-    redir /blog/apts /apartments 308
-    redir /apts /apartments 308
-    redir /reshka /orel-i-reshka-amalfi 308
-    redir /blog/book /contacts 308
-    redir /blog/shop /contacts 308
-    redir /blog/eng /blog/eng-atrani 308
-    redir /blog/s/recepie-pasta-grangiano.pdf /blog/visit-pastificio-gentile-grangano 308
+    redir /blog/2019/2/20/old-photos-of-amalfi /blog/2019-2-20-old-photos-of-amalfi{redirect_query} 308
+    redir /blog/2019/12/21/katastrofa /blog/katastrofa{redirect_query} 308
+    redir /blog/2018/6/29/pesce-allacqua-pazza /blog/pesce-allacqua-pazza{redirect_query} 308
+    redir /blog/2020/2/1/chiesa-maria-maddalena /blog/chiesa-maria-maddalena{redirect_query} 308
+    redir /blog/2020/2/9/47-carnevale-maiori-2020 /blog/carnevale-maiori-2020{redirect_query} 308
+    redir /blog/2019/1/25/colatura-di-alici-di-cetara /blog/colatura-di-alici-di-cetara{redirect_query} 308
+    redir /blog/2020/3/2/final-carnivale-2020 /blog/final-carnivale-2020{redirect_query} 308
+    redir /blog/2020/4/17/8-businessman-amalfi-interview /blog/8-businessman-amalfi-interview{redirect_query} 308
+    redir /blog/2020/4/28/la-caravella /blog/la-caravella{redirect_query} 308
+    redir /blog/2019/atrani /blog/2019-atrani{redirect_query} 308
+    redir /blog/apts /apartments{redirect_query} 308
+    redir /blog/2020/6/13/naples /blog/naples{redirect_query} 308
+    redir /blog/transport /transport{redirect_query} 308
+    redir /blog/directions /transport{redirect_query} 308
+    redir /blog/order-photo/* /photos{redirect_query} 308
+    redir /photosessions /photos{redirect_query} 308
+    redir /apts /apartments{redirect_query} 308
+    redir /tours-vespa /tours-moto{redirect_query} 308
+    redir /reshka /orel-i-reshka-amalfi{redirect_query} 308
+    redir /blog/book /contacts{redirect_query} 308
+    redir /blog/shop /contacts{redirect_query} 308
+    redir /blog/eng /blog/eng-atrani{redirect_query} 308
+    redir /blog/s/recepie-pasta-grangiano.pdf /blog/visit-pastificio-gentile-grangano{redirect_query} 308
 
     @fingerprintedAssets path /_astro/*
     header @fingerprintedAssets Cache-Control "public, max-age=31536000, immutable"
 
     @fonts path /fonts/*
-    header @fonts Cache-Control "public, max-age=31536000, immutable"
+    header @fonts Cache-Control "public, max-age=604800"
 
-    @media path /images/* /apartments/* /photosessions/* /index/*
-    header @media Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
+    @media path_regexp media \.(avif|webp|jpe?g|png|gif|svg|ico|mp4|webm|pdf)$
+    header @media Cache-Control "public, max-age=86400, stale-while-revalidate=3600"
 
     @discovery path /robots.txt /llms.txt /sitemap-index.xml /sitemap-*.xml
     header @discovery Cache-Control "public, max-age=3600"
 
     @documents {
-        not path /_astro/* /fonts/* /images/* /apartments/* /photosessions/* /index/* /blog/content/* /ghost* /blog/ghost* /blog/r/* /blog/members/* /webhook/* /hooks/*
+        not path /_astro/* /fonts/* /robots.txt /llms.txt /sitemap-index.xml /sitemap-*.xml /blog/content/* /ghost* /blog/ghost* /blog/r/* /blog/members/* /webhook/* /hooks/*
+        not path_regexp media \.(avif|webp|jpe?g|png|gif|svg|ico|mp4|webm|pdf)$
     }
     header @documents Cache-Control "public, max-age=0, must-revalidate"
 
-    handle /blog/ghost/* {
-        reverse_proxy 127.0.0.1:40002
-    }
-
-    handle /blog/content/* {
+    @ghost path /blog/ghost /blog/ghost/* /blog/content/* /blog/members/* /blog/r/* /blog/rss /blog/rss/
+    handle @ghost {
         reverse_proxy 127.0.0.1:40002
     }
 
@@ -80,14 +91,17 @@ atrani.ru {
     }
 
     handle {
-        root * /srv/atraniru/dist
-        try_files {path} {path}/index.html {path}.html
-        file_server
+        try_files {path}/index.html {path}.html {path}
+        file_server {
+            precompressed br gzip
+        }
     }
 
     handle_errors {
         @notFound expression {http.error.status_code} == 404
-        rewrite @notFound /404.html
-        file_server
+        handle @notFound {
+            rewrite * /404.html
+            file_server
+        }
     }
 }

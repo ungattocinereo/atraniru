@@ -21,7 +21,7 @@ test('AI discovery file describes the canonical brand and service URLs', () => {
   assert.match(llms, /https:\/\/atrani\.ru\/experience/);
   assert.match(llms, /https:\/\/atrani\.ru\/tours-boat/);
   assert.match(llms, /https:\/\/atrani\.ru\/tours-gastronomy/);
-  assert.match(llms, /https:\/\/atrani\.ru\/tours-vespa/);
+  assert.match(llms, /https:\/\/atrani\.ru\/tours-moto/);
   assert.doesNotMatch(llms, /guaranteed|гарантирован/i);
 });
 
@@ -45,7 +45,7 @@ test('blog archive uses crawlable page URLs rather than hiding every post in one
 
 test('dedicated technical landing pages exist and are linked from the experience hub', () => {
   const experience = read('src/pages/experience.astro');
-  const routes = ['tours-boat', 'tours-gastronomy', 'tours-vespa'];
+  const routes = ['tours-boat', 'tours-gastronomy', 'tours-moto'];
 
   for (const route of routes) {
     assert.ok(existsSync(join(root, `src/pages/${route}.astro`)), `${route}.astro is missing`);
@@ -57,16 +57,17 @@ test('contact form supports preselected service context for excursion pages', ()
   const contacts = read('src/pages/contacts.astro');
 
   assert.match(contacts, /new URLSearchParams\(window\.location\.search\)\.get\('service'\)/);
-  assert.match(contacts, /value="boat-tour"/);
-  assert.match(contacts, /value="gastronomy-tour"/);
-  assert.match(contacts, /value="vespa-tour"/);
+  assert.match(contacts, /value: 'boat-tour'/);
+  assert.match(contacts, /value: 'gastronomy-tour'/);
+  assert.match(contacts, /value: 'moto-tour'/);
 });
 
 test('production build finalizes sitemap lastmod values and deploy config covers canonical host and cache headers', () => {
   const pkg = JSON.parse(read('package.json'));
   const caddy = read('Caddyfile');
 
-  assert.match(pkg.scripts.build, /finalize-seo\.mjs/);
+  assert.match(pkg.scripts.build, /astro build/);
+  assert.match(read('astro.config.mjs'), /astro:build:done[\s\S]*?finalize\(fileURLToPath\(dir\)\)/);
   assert.ok(existsSync(join(root, 'scripts/finalize-seo.mjs')));
   assert.match(caddy, /www\.atrani\.ru[\s\S]*redir https:\/\/atrani\.ru\{uri\} 308/);
   assert.match(caddy, /Strict-Transport-Security/);
@@ -90,11 +91,14 @@ test('head starts with charset and article schema always has an absolute fallbac
 test('privacy link resolves and dedicated tours are linked sitewide', () => {
   const contacts = read('src/pages/contacts.astro');
   const layout = read('src/layouts/Layout.astro');
+  const footer = read('src/components/SiteFooter.astro');
 
   assert.doesNotMatch(contacts, /href="\/privacy"/);
   assert.match(contacts, /href="\/privacy-policy"/);
-  for (const route of ['tours-boat', 'tours-gastronomy', 'tours-vespa']) {
-    assert.match(layout, new RegExp(`href=["']/${route}["']`));
+  assert.match(layout, /<SiteFooter \/>/);
+  assert.match(footer, /href="\/privacy-policy"/);
+  for (const route of ['tours-boat', 'tours-gastronomy', 'tours-moto']) {
+    assert.ok(footer.includes(`'/${route}'`), `shared footer includes /${route}`);
   }
 });
 

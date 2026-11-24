@@ -1,0 +1,99 @@
+---
+import Icon from '../Icon.astro';
+import './paper-home.css';
+import PaperGallery from './PaperGallery.astro';
+import PaperJournal from './PaperJournal.astro';
+import PaperNewsletter from './PaperNewsletter.astro';
+
+interface Props { aboutHref?: string; }
+const { aboutHref = '/about' } = Astro.props;
+const trips = [
+  { name: 'Фотопрогулки', href: '/photos', detail: 'Улочки Атрани, сады Равелло или террасы Позитано в вашем фотоальбоме.', image: '/images/index/photoshootings.webp', price: 'от €200' },
+  { name: 'Лодочные туры', href: '/tours-boat', detail: 'Вдоль берега к гротам и бухтам, где можно бросить якорь и искупаться.', image: '/images/atlante/boat.webp', price: 'По запросу' },
+  { name: 'Гастротуры', href: '/tours-gastronomy', detail: 'На машине в горные деревни Трамонти за местным вином и моцареллой.', image: '/images/atlante/wine.webp', price: 'от €450' },
+];
+const rooms = [
+  { name: 'Vintage Room', id: 'vintage-room', note: 'Атрани · 2 гостя' },
+  { name: 'Royal Suite', id: 'royal-suite', note: 'Атрани · до 4 гостей' },
+  { name: 'Villa in Ravello', id: 'villa-ravello', note: 'Равелло · до 6 гостей' },
+  { name: 'Central Room', id: 'central-room', note: 'Атрани · 2 гостя' },
+  { name: 'Solo Room', id: 'solo-room', note: 'Атрани · 1 гость' },
+  { name: 'Apartments with an awesome view', id: 'awesome-view', note: 'Атрани · до 4 гостей' },
+];
+---
+<div class="paper-home">
+  <div class="paper-folio">
+    <section id="coast" class="coast-spread" aria-labelledby="coast-heading">
+      <div class="coast-intro" id="about-coast">
+        <h2 id="coast-heading">В пяти минутах <span class="light-type">от Амальфи</span></h2>
+        <p class="body-copy">Утром на площади Умберто рыбаки пьют кофе после ночного лова. Днём дети гоняют мяч под арками. За арками начинается пляж Атрани.</p>
+        <a class="paper-link" href={aboutHref}>Об Атрани и побережье <Icon name="arrow-right" size={17}/></a>
+      </div>
+      <PaperGallery/>
+    </section>
+
+    <section id="experiences" class="experiences-spread" aria-labelledby="trip-heading">
+      <header class="chapter-head">
+        <h2 id="trip-heading">Планы на день</h2>
+        <a class="paper-link" href="/experience">Все впечатления <Icon name="arrow-up-right" size={17}/></a>
+      </header>
+      <div class="trip-grid">
+        {trips.map(trip => <a class="trip-card" href={trip.href}>
+          <div class="trip-photo"><img src={trip.image} alt="" width="800" height="900" loading="lazy" decoding="async"/></div>
+          <div class="trip-info">
+            <h3>{trip.name}</h3>
+            <p class="body-copy">{trip.detail}</p>
+            <p class="trip-price">{trip.price}</p>
+            <span class="card-go" aria-hidden="true"><Icon name="arrow-up-right" size={20}/></span>
+          </div>
+        </a>)}
+      </div>
+    </section>
+
+    <section id="apartments" class="stays-spread" aria-labelledby="stays-heading">
+      <header class="chapter-head">
+        <h2 id="stays-heading">Где <span class="light-type">остановиться</span></h2>
+        <a class="paper-link" href="/apartments">Все апартаменты <Icon name="arrow-up-right" size={17}/></a>
+      </header>
+      <div class="stays-grid">
+        <a class="featured-room" href="/apartments#apt-casa-carina">
+          <div class="room-picture"><img src="/images/atlante/casa-carina.webp" alt="Спальня Casa Carina со сводчатым потолком и расписной плиткой" loading="lazy" decoding="async" width="800" height="533"/></div>
+          <div class="feature-caption"><div><h3>Casa Carina</h3><p class="room-place">Атрани · до 4 гостей</p></div><span class="card-go" aria-hidden="true"><Icon name="arrow-up-right" size={20}/></span></div>
+        </a>
+        <ul class="rooms">{rooms.map(room => <li><a href={'/apartments#apt-' + room.id}><span><strong>{room.name}</strong><span class="room-place">{room.note}</span></span><Icon name="arrow-up-right" size={17}/></a></li>)}</ul>
+      </div>
+    </section>
+
+    <section id="about" class="host-spread" aria-labelledby="host-heading">
+      <div class="host-photo"><img src="/images/founder.webp" width="1500" height="1800" loading="lazy" decoding="async" alt="Гриша за штурвалом лодки у побережья"/></div>
+      <div class="host-copy">
+        <h2 id="host-heading">Гриша Смирнов</h2>
+        <p class="host-intro">Я фотограф и ваш сосед на&nbsp;время отпуска.</p>
+        <p class="body-copy">Я переехал из Сочи в Италию, выучился на эногастронома и остался с семьёй в Атрани. Покажу дорогу к пляжу, проведу по деревням и расскажу, у кого сегодня обедать.</p>
+        <dl class="host-facts"><div><dt>С 2006</dt><dd>года на побережье</dd></div><div><dt>500+</dt><dd>гостей у нас побывали</dd></div></dl>
+        <a class="paper-link" href="/contacts#contact-form">Написать Грише <Icon name="arrow-up-right" size={17}/></a>
+      </div>
+    </section>
+
+    <PaperJournal/>
+
+    <section class="paper-letters" id="telegram-news" aria-labelledby="telegram-heading">
+      <div class="telegram-note">
+        <div class="telegram-copy">
+          <h2 id="telegram-heading">Меж двух <span class="light-type">лимонов</span></h2>
+          <p class="body-copy">Море, дороги и события глазами местных.</p>
+          <a class="paper-link" href="https://t.me/amalfinovosti">Читать в Telegram <Icon name="arrow-up-right" size={17}/></a>
+        </div>
+        <img src="/images/paper-preview/amalfi-lemons-600.webp"
+          srcset="/images/paper-preview/amalfi-lemons-600.webp 600w, /images/paper-preview/amalfi-lemons-1180.webp 1180w"
+          sizes="(max-width: 980px) 65vw, 37vw" alt="" width="1180" height="1180" loading="lazy" decoding="async"/>
+      </div>
+      <div class="newsletter-note" id="newsletter"><PaperNewsletter/></div>
+    </section>
+
+    <section class="contact-spread" id="contact" aria-labelledby="contact-heading">
+      <div><h2 id="contact-heading">Увидимся <span class="light-type">в Атрани?</span></h2><p class="body-copy">Расскажите, когда приезжаете и сколько вас. Поможем выбрать жильё и спланировать дни у моря.</p></div>
+      <div class="contact-actions"><a class="contact-button" href="/contacts#contact-form"><Icon name="envelope" size={18}/> Написать нам</a><a class="paper-link" href="https://wa.me/393270972329">WhatsApp <Icon name="arrow-up-right" size={16}/></a></div>
+    </section>
+  </div>
+</div>

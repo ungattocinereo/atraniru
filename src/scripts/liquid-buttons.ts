@@ -522,6 +522,27 @@ function finishPointer(event: PointerEvent) {
 document.addEventListener('pointerup', finishPointer, true);
 document.addEventListener('pointercancel', finishPointer, true);
 
+// Native link drags can consume pointerup and pointercancel in WebKit.
+function finishDrag(event: DragEvent) {
+  const control = findControl(event.target);
+  const liquid = control && liquids.get(control);
+  if (!liquid) return;
+
+  liquid.hovering = false;
+  let hadPress = false;
+  for (const [pointer, owner] of pointerPresses) {
+    if (owner !== liquid) continue;
+    pointerPresses.delete(pointer);
+    hadPress = true;
+  }
+  if (hadPress) release(liquid);
+  else decorate(liquid);
+}
+
+document.addEventListener('dragstart', finishDrag, true);
+document.addEventListener('dragend', finishDrag, true);
+
+
 document.addEventListener('focusin', event => {
   const control = findControl(event.target);
   if (!keyboard || !control?.matches(':focus-visible') || !enabled(control)) return;

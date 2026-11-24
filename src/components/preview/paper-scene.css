@@ -74,7 +74,7 @@
   max-width: 100%;
   margin-inline-end: auto;
 }
-.paper-scene-caption::before {
+[data-theme="dark"] .paper-scene-caption::before {
   content: '';
   position: absolute;
   z-index: -1;

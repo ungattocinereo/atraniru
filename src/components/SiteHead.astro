@@ -56,18 +56,20 @@ const absoluteTwitterImage = twitterImage
   import { getCookiePreference, preferenceChanged, preferenceKey } from '../lib/cookiePreferences';
 
   if (import.meta.env.PROD && location.hostname === 'atrani.ru') {
-    const measurementId = 'G-GDX9EM6E0R';
+    const measurementId = 'G-JHSFSESKBS';
+    const disableKey = `ga-disable-${measurementId}` as const;
     const analytics = window as Window & {
       dataLayer?: IArguments[];
-      'ga-disable-G-GDX9EM6E0R'?: boolean;
+      [disableKey]?: boolean;
     };
     let started = false;
 
     function syncAnalytics() {
       const allowed = getCookiePreference() === 'optional';
-      analytics['ga-disable-G-GDX9EM6E0R'] = !allowed;
+      analytics[disableKey] = !allowed;
       if (!allowed) {
-        for (const name of ['_ga', '_ga_GDX9EM6E0R']) {
+        // Include the previous stream's cookie when a visitor withdraws consent.
+        for (const name of ['_ga', '_ga_' + measurementId.slice(2), '_ga_GDX9EM6E0R']) {
           if (!document.cookie.split('; ').some(pair => pair.startsWith(name + '='))) continue;
           document.cookie = name + '=; Max-Age=0; Path=/';
           document.cookie = name + '=; Max-Age=0; Path=/; Domain=atrani.ru';
@@ -78,8 +80,32 @@ const absoluteTwitterImage = twitterImage
       started = true;
       const queue = analytics.dataLayer ??= [];
       function gtag(..._args: unknown[]) { queue.push(arguments); }
+      gtag('consent', 'default', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
       gtag('js', new Date());
-      gtag('config', measurementId);
+      const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!;
+      const pageUrl = new URL(canonical.href);
+      // Keep campaign attribution without including form fields or other user input in the page URL.
+      const campaignKeys = [
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content',
+        'utm_source_platform', 'utm_creative_format', 'utm_marketing_tactic',
+      ];
+      const query = new URLSearchParams(location.search);
+      for (const key of campaignKeys) {
+        const value = query.get(key);
+        if (value && !value.includes('@') && !/\d(?:[\s().-]*\d){7,}/.test(value)) {
+          pageUrl.searchParams.set(key, value);
+        }
+      }
+      const referrer = document.referrer ? new URL(document.referrer) : null;
+      gtag('config', measurementId, {
+        page_location: pageUrl.href,
+        page_referrer: referrer?.origin === location.origin ? referrer.origin + referrer.pathname : referrer?.origin || '',
+      });
       const tag = document.createElement('script');
       tag.async = true;
       tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;

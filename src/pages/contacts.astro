@@ -127,7 +127,7 @@ const localBusinessSchema = {
         <h2 class="section-title">В Атрани отдых прекрасен<br>в любое время года</h2>
       </div>
 
-      <form class="contact-form reveal" id="contactForm" novalidate>
+      <form class="contact-form reveal" id="contactForm" action="/hooks/send-telegram-atrani" method="post" novalidate>
         <div class="form-fields" id="formFields">
           <div class="form-row">
             <div class="form-group">
@@ -880,7 +880,6 @@ const localBusinessSchema = {
   const formStartedAt = document.getElementById('formStartedAt') as HTMLInputElement | null;
   const serviceSelect = document.getElementById('service') as HTMLSelectElement | null;
 
-  const ENDPOINT = '/hooks/send-telegram-atrani';
   const COOLDOWN_KEY = 'atrani_contact_last_submit';
   const COOLDOWN_MS = 60_000;
   const FALLBACK_EMAIL = 'mail@atrani.ru';
@@ -979,7 +978,7 @@ const localBusinessSchema = {
       };
 
       try {
-        const response = await fetch(ENDPOINT, {
+        const response = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),

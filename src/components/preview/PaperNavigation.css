@@ -97,7 +97,7 @@
 /* Keep adjacent destinations reachable while the hover corridor protects the open panel. */
 .paper-nav-item { position: relative; display: flex; align-items: center; pointer-events: auto; }
 .paper-shortcut img, .paper-menu-routes img { flex: none; filter: var(--navigation-icon-filter); }
-.paper-header :is(a, button, summary):focus-visible, .paper-menu-sheet a:focus-visible {
+:root :is(.paper-header, .paper-menu-popup) :is(a, button, summary):focus-visible {
   outline: 2px solid var(--navigation-focus);
   outline-offset: -2px;
 }
@@ -142,7 +142,7 @@
   font: 400 15px/1.35 'Onest', sans-serif;
 }
 .paper-menu-sheet[data-panel="apartments"] { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-.paper-panel-photo { position: relative; isolation: isolate; min-height: 230px; overflow: hidden; border-radius: var(--photo-radius); background-color: var(--page-panel); background-position: center; background-size: cover; filter: grayscale(1); }
+.paper-panel-photo { position: relative; isolation: isolate; min-height: 230px; overflow: hidden; border-radius: var(--photo-radius); background-color: var(--page-panel); background-position: center; background-size: cover; }
 .paper-panel-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .paper-panel-photo::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 76%)); }
 .paper-panel-photo h2 { position: absolute; z-index: 1; left: 14px; bottom: 12px; margin: 0; color: var(--white); font: 620 clamp(22px, 2.2vw, 30px)/1.08 'Onest', sans-serif; letter-spacing: -.025em; }

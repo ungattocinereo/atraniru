@@ -25,14 +25,11 @@ const slides = [
       ))}
     </div>
     <div class="apartment-slider-footer">
-      <div class="apartment-slide-caption"><span class="apartment-slide-count" data-slide-count>01 / 03</span><div><p data-slide-caption>{slides[0].title}</p><span data-slide-location>{slides[0].location}</span></div></div>
+      <div class="apartment-slide-caption" aria-live="off" aria-atomic="true"><span class="apartment-slide-count" data-slide-count>01 / {String(slides.length).padStart(2, '0')}</span><div><p data-slide-caption>{slides[0].title}</p><span data-slide-location>{slides[0].location}</span></div></div>
       <div class="apartment-slider-controls" role="group" aria-label="Фотографии апартаментов" hidden>
-        <div class="apartment-slide-tabs">
-          {slides.map((slide, index) => <button type="button" class="apartment-slide-tab" data-liquid="icon" data-slide-to={index} aria-label={`Фото ${index + 1}: ${slide.title}`} aria-pressed={index === 0 ? 'true' : 'false'}><span></span></button>)}
-        </div>
         <button class="apartment-slider-arrow" data-liquid="icon" type="button" data-slide-prev aria-label="Предыдущее фото"><Icon name="arrow-left" size={21} /></button>
         <button class="apartment-slider-arrow" data-liquid="icon" type="button" data-slide-next aria-label="Следующее фото"><Icon name="arrow-right" size={21} /></button>
-        <button class="apartment-slider-pause" data-liquid="icon" type="button" data-slide-pause aria-label="Приостановить смену фото" aria-pressed="false"><Icon name="pause" size={17} class="slider-pause" /><Icon name="play" size={17} class="slider-play" /></button>
+        <button class="apartment-slider-pause" data-liquid="icon" type="button" data-slide-pause aria-label="Приостановить смену фото" title="Приостановить смену фото"><Icon name="pause" size={17} class="slider-pause" /><Icon name="play" size={17} class="slider-play" /></button>
       </div>
     </div>
   </div>
@@ -63,11 +60,6 @@ const slides = [
   .apartment-slide-caption div > span { font-size: 13px; color: var(--text-muted); }
   .apartment-slider-controls { display: flex; align-items: center; gap: 5px; }
   .apartment-slider-controls[hidden] { display: none; }
-  .apartment-slide-tabs { display: flex; gap: 3px; }
-  .apartment-slide-tab { position: relative; width: 34px; height: 44px; border: 0; background: transparent; cursor: pointer; }
-  .apartment-slide-tab::before, .apartment-slide-tab span { content: ''; width: 100%; height: 2px; background: var(--rule); position: absolute; top: 21px; left: 0; }
-  .apartment-slide-tab span { opacity: 0; background: var(--price-ink); transform-origin: left; }
-  .apartment-slide-tab[aria-pressed='true'] span { opacity: 1; }
   .apartment-slider-arrow, .apartment-slider-pause { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--rule); background: var(--page-panel); color: var(--link-tone); cursor: pointer; }
   .apartment-slider-arrow:hover, .apartment-slider-pause:hover { background: var(--page-tint); }
   .apartment-slider-controls button:focus-visible { outline: 2px solid var(--link-tone); outline-offset: 2px; }
@@ -87,10 +79,11 @@ const slides = [
   const hero = document.querySelector<HTMLElement>('[data-apartment-hero]');
   if (hero) {
     const slides = Array.from(hero.querySelectorAll<HTMLElement>('[data-slide]'));
-    const tabs = Array.from(hero.querySelectorAll<HTMLButtonElement>('[data-slide-to]'));
+    const gallery = hero.querySelector<HTMLElement>('.apartment-slides')!;
     const pauseButton = hero.querySelector<HTMLButtonElement>('[data-slide-pause]')!;
     const controls = hero.querySelector<HTMLElement>('.apartment-slider-controls')!;
     const caption = hero.querySelector<HTMLElement>('[data-slide-caption]')!;
+    const description = hero.querySelector<HTMLElement>('.apartment-slide-caption')!;
     const location = hero.querySelector<HTMLElement>('[data-slide-location]')!;
     const count = hero.querySelector<HTMLElement>('[data-slide-count]')!;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -101,17 +94,17 @@ const slides = [
     let hovered = false;
     let inView = false;
     let timer: ReturnType<typeof setTimeout>;
-    let progress: Animation | undefined;
     let transitions: Animation[] = [];
 
-    const stop = () => { clearTimeout(timer); progress?.cancel(); progress = undefined; };
+    const stop = () => clearTimeout(timer);
     const schedule = () => {
       stop();
       hero.dataset.paused = String(paused);
-      pauseButton.setAttribute('aria-pressed', String(paused));
-      pauseButton.setAttribute('aria-label', paused ? 'Включить смену фото' : 'Приостановить смену фото');
-      if (paused || hovered || !inView || document.hidden || motion.matches || busy) return;
-      progress = tabs[current].querySelector('span')!.animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: interval, fill: 'forwards', easing: 'linear' });
+      const pauseLabel = paused ? 'Включить смену фото' : 'Приостановить смену фото';
+      pauseButton.setAttribute('aria-label', pauseLabel);
+      pauseButton.title = pauseLabel;
+      description.setAttribute('aria-live', paused ? 'polite' : 'off');
+      if (paused || hovered || !inView || document.hidden || busy) return;
       timer = setTimeout(() => void show(current + 1, 1), interval);
     };
     const show = async (index: number, direction = 1) => {
@@ -146,7 +139,6 @@ const slides = [
       transitions.forEach(animation => animation.cancel());
       transitions = [];
       current = next;
-      tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === current)));
       caption.textContent = incoming.dataset.title || '';
       location.textContent = incoming.dataset.location || '';
       count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
@@ -154,10 +146,10 @@ const slides = [
       busy = false;
       schedule();
     };
+    schedule();
     controls.hidden = false;
     hero.querySelector('[data-slide-prev]')!.addEventListener('click', () => void show(current - 1, -1));
     hero.querySelector('[data-slide-next]')!.addEventListener('click', () => void show(current + 1, 1));
-    tabs.forEach((tab, index) => tab.addEventListener('click', () => void show(index, index > current ? 1 : -1)));
     pauseButton.addEventListener('click', () => { paused = !paused; schedule(); });
     controls.addEventListener('focusin', event => { if (event.target !== pauseButton) { paused = true; schedule(); } });
     hero.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hovered = true; schedule(); } });
@@ -165,14 +157,24 @@ const slides = [
     controls.addEventListener('keydown', event => {
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); void show(current + (event.key === 'ArrowRight' ? 1 : -1), event.key === 'ArrowRight' ? 1 : -1); }
     });
-    let touchStart: { x: number; y: number } | undefined;
-    hero.addEventListener('touchstart', event => { touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }, { passive: true });
-    hero.addEventListener('touchend', event => {
-      if (!touchStart || (event.target as HTMLElement).closest('a, button')) return;
-      const dx = event.changedTouches[0].clientX - touchStart.x;
-      const dy = event.changedTouches[0].clientY - touchStart.y;
+    let touchStart: Touch | undefined;
+    gallery.addEventListener('touchstart', event => {
+      touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+    }, { passive: true });
+    gallery.addEventListener('touchcancel', () => { touchStart = undefined; }, { passive: true });
+    gallery.addEventListener('touchend', event => {
+      const start = touchStart;
       touchStart = undefined;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) { paused = true; void show(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
+      const end = event.changedTouches[0];
+      if (!start || start.identifier !== end.identifier) return;
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        paused = true;
+        schedule();
+        const direction = dx < 0 ? 1 : -1;
+        void show(current + direction, direction);
+      }
     }, { passive: true });
     new IntersectionObserver(entries => { inView = entries[0].isIntersecting; schedule(); }, { threshold: .2 }).observe(hero);
     document.addEventListener('visibilitychange', schedule);

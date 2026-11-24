@@ -8,35 +8,25 @@ const selector = '[data-liquid]';
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const minimumPress = 150;
 const rippleDuration = 550;
-const cornerMargin = 12;
+const cornerMargin = 4;
+const retractTimeout = 270;
 
 interface Point {
   x: number;
   y: number;
 }
 
-interface Shape extends Point {
-  tilt: number;
-  stretch: number;
-}
-
 interface Liquid {
   control: HTMLElement;
   width: number;
   height: number;
-  sample: Point;
-  shape: Shape;
-  next: Shape;
-  movedAt: number;
-  lastFrame: number;
-  frame: number;
+  origin: Point;
   hovering: boolean;
   keyboardFocus: boolean;
   pressedAt: number;
   releaseTimer: number;
   rippleTimer: number;
-  radius: number;
-  radiusVelocity: number;
+  retractTimer: number;
   visual?: ReturnType<typeof createWave>;
   observer?: { observer: MutationObserver; resize: ResizeObserver };
 }
@@ -64,10 +54,9 @@ function getLiquid(control: HTMLElement) {
   let liquid = liquids.get(control);
   if (!liquid) {
     liquid = {
-      control, width: 0, height: 0,
-      sample: { x: 0, y: 0 },
-      shape: { x: 0, y: 0, tilt: 0, stretch: 1 }, next: { x: 0, y: 0, tilt: 0, stretch: 1 },
-      movedAt: 0, lastFrame: 0, frame: 0, hovering: false, keyboardFocus: false, pressedAt: 0, releaseTimer: 0, rippleTimer: 0, radius: 0, radiusVelocity: 0,
+      control, width: 0, height: 0, origin: { x: 0, y: 0 },
+      hovering: false, keyboardFocus: false,
+      pressedAt: 0, releaseTimer: 0, rippleTimer: 0, retractTimer: 0,
     };
     liquids.set(control, liquid);
   }
@@ -96,25 +85,10 @@ function svgPart<K extends keyof SVGElementTagNameMap>(name: K, attributes: Reco
 }
 
 function createWave(control: HTMLElement) {
-  const key = 'atrani-liquid-' + ++visualNumber;
-  const definitions = svgPart('svg', { 'data-liquid-definitions': '', 'aria-hidden': 'true', focusable: 'false', width: '0', height: '0' });
-  const defs = svgPart('defs');
-  const filter = svgPart('filter', { id: key + '-noise', x: '-45%', y: '-45%', width: '190%', height: '190%', 'color-interpolation-filters': 'sRGB' });
-  const noise = svgPart('feTurbulence', { type: 'fractalNoise', baseFrequency: '.035 .08', numOctaves: '2', seed: '8', result: 'inkNoise' });
-  const displacement = svgPart('feDisplacementMap', { in: 'SourceGraphic', in2: 'inkNoise', scale: '0', xChannelSelector: 'R', yChannelSelector: 'G' });
-  filter.append(noise, displacement);
-  const mask = svgPart('mask', { id: key + '-mask', maskUnits: 'userSpaceOnUse', maskContentUnits: 'userSpaceOnUse', x: '0', y: '0' });
-  const edge = svgPart('ellipse', { fill: 'white', rx: '0', ry: '0', filter: 'url(#' + filter.id + ')' });
-  mask.append(edge);
-  defs.append(filter, mask);
-  definitions.append(defs);
-
   const wave = document.createElement('span');
   wave.setAttribute('data-liquid-wave', '');
   wave.setAttribute('aria-hidden', 'true');
   wave.inert = true;
-  wave.style.setProperty('mask-image', 'url(#' + mask.id + ')');
-  wave.style.setProperty('-webkit-mask-image', 'url(#' + mask.id + ')');
   const words = document.createElement('span');
   words.setAttribute('data-liquid-mirror', '');
   wave.append(words);
@@ -123,9 +97,8 @@ function createWave(control: HTMLElement) {
   ring.setAttribute('data-liquid-ring', '');
   ring.setAttribute('aria-hidden', 'true');
   ring.inert = true;
-  ring.style.filter = 'url(#' + filter.id + ')';
-  control.append(definitions, wave, ring);
-  return { definitions, wave, words, ring, mask, edge, displacement };
+  control.append(wave, ring);
+  return { id: 'atrani-liquid-' + ++visualNumber, wave, words, ring };
 }
 
 function copyLabel(liquid: Liquid) {
@@ -199,7 +172,7 @@ function copyLabel(liquid: Liquid) {
     let id = 0;
     copies.forEach((copy, index) => {
       if (copy.id) {
-        const mapped = visual!.mask.id + '-icon-' + contents.childNodes.length + '-' + ++id;
+        const mapped = visual!.id + '-icon-' + contents.childNodes.length + '-' + ++id;
         ids.set(copy.id, mapped);
         copy.id = mapped;
       }
@@ -229,7 +202,7 @@ function copyLabel(liquid: Liquid) {
   function visit(parent: HTMLElement) {
     for (const node of parent.childNodes) {
       if (node instanceof Text) addText(node, parent);
-      else if (node === visual!.wave || node === visual!.definitions || node === visual!.ring) continue;
+      else if (node === visual!.wave || node === visual!.ring) continue;
       else if (node instanceof SVGSVGElement && getComputedStyle(node).visibility === 'visible') addIcon(node);
       else if (node instanceof HTMLElement && !node.matches('script, style, template, [hidden]')) {
         const style = getComputedStyle(node);
@@ -247,14 +220,14 @@ function watchVisual(liquid: Liquid) {
   const { control } = liquid;
   const observer = new MutationObserver(records => {
     const visual = liquid.visual;
-    if (!visual || records.every(record => visual.wave.contains(record.target) || visual.definitions.contains(record.target) || visual.ring.contains(record.target) ||
+    if (!visual || records.every(record => visual.wave.contains(record.target) || visual.ring.contains(record.target) ||
         (record.target === control && record.attributeName === 'style'))) return;
     if (!enabled(control)) {
       cancel(liquid);
       return;
     }
-    if (!visual.wave.isConnected || !visual.definitions.isConnected || !visual.ring.isConnected) {
-      control.append(visual.definitions, visual.wave, visual.ring);
+    if (!visual.wave.isConnected || !visual.ring.isConnected) {
+      control.append(visual.wave, visual.ring);
     }
     copyLabel(liquid);
   });
@@ -266,57 +239,34 @@ function watchVisual(liquid: Liquid) {
   const slider = control.closest('[data-apartment-hero]');
   if (slider) observer.observe(slider, { attributes: true, attributeFilter: ['data-paused'] });
   const resize = new ResizeObserver(() => {
-    liquid.width = control.clientWidth;
-    liquid.height = control.clientHeight;
+    const width = control.clientWidth;
+    const height = control.clientHeight;
+    if (width === liquid.width && height === liquid.height) return;
+    liquid.origin.x *= width / (liquid.width || 1);
+    liquid.origin.y *= height / (liquid.height || 1);
+    liquid.width = width;
+    liquid.height = height;
+    setWaveGeometry(liquid);
     copyLabel(liquid);
-    decorate(liquid);
   });
   resize.observe(control);
   liquid.observer = { observer, resize };
 }
 
-function drawWave(liquid: Liquid) {
-  const { visual, width, height, radius, shape } = liquid;
-  if (!visual) return;
-  visual.mask.setAttribute('width', String(width));
-  visual.mask.setAttribute('height', String(height));
-  const ratio = Math.sqrt(shape.stretch);
-  visual.edge.setAttribute('cx', shape.x.toFixed(2));
-  visual.edge.setAttribute('cy', shape.y.toFixed(2));
-  visual.edge.setAttribute('rx', (radius * ratio).toFixed(2));
-  visual.edge.setAttribute('ry', (radius / ratio).toFixed(2));
-  visual.edge.setAttribute('transform', 'rotate(' + shape.tilt.toFixed(2) + ' ' + shape.x.toFixed(2) + ' ' + shape.y.toFixed(2) + ')');
-  const distortion = motion.matches ? 0 : Math.min(4.5 + (shape.stretch - 1) * 70, radius * .28);
-  visual.displacement.setAttribute('scale', distortion.toFixed(2));
-}
-
-function cornerRadius(liquid: Liquid) {
-  const { width, height, shape: { x, y, stretch } } = liquid;
-  return Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) * Math.sqrt(stretch) * 1.14 + cornerMargin;
-}
-
-function paint(liquid: Liquid) {
-  const { control, shape: { x, y, tilt, stretch } } = liquid;
+function setWaveGeometry({ control, width, height, origin: { x, y } }: Liquid) {
+  const farCorner = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
   control.style.setProperty('--liquid-x', x.toFixed(2) + 'px');
   control.style.setProperty('--liquid-y', y.toFixed(2) + 'px');
-  control.style.setProperty('--liquid-radius', cornerRadius(liquid).toFixed(2) + 'px');
-  control.style.setProperty('--liquid-tilt', tilt.toFixed(2) + 'deg');
-  control.style.setProperty('--liquid-stretch', stretch.toFixed(3));
-  drawWave(liquid);
-}
-
-function stop(liquid: Liquid) {
-  if (liquid.frame) cancelAnimationFrame(liquid.frame);
-  liquid.frame = liquid.lastFrame = 0;
+  control.style.setProperty('--liquid-radius', (farCorner + cornerMargin).toFixed(2) + 'px');
 }
 
 function finishWave(liquid: Liquid) {
-  stop(liquid);
+  clearTimeout(liquid.retractTimer);
+  liquid.retractTimer = 0;
   liquid.observer?.observer.disconnect();
   liquid.observer?.resize.disconnect();
   liquid.observer = undefined;
   liquid.visual?.wave.remove();
-  liquid.visual?.definitions.remove();
   liquid.visual?.ring.remove();
   liquid.visual = undefined;
   engaged.delete(liquid);
@@ -324,83 +274,42 @@ function finishWave(liquid: Liquid) {
 
 function decorate(liquid: Liquid) {
   const { control } = liquid;
-  const available = enabled(control);
-  const active = available && (liquid.hovering || liquid.keyboardFocus || control.hasAttribute('data-liquid-pressed'));
-  control.toggleAttribute('data-liquid-active', active);
-  if (!available) {
-    liquid.radius = liquid.radiusVelocity = 0;
-    clearRipple(liquid);
-    finishWave(liquid);
+  if (!enabled(control)) {
+    cancel(liquid);
     return;
   }
-  if (!liquid.visual) return;
-  engaged.add(liquid);
-  if (motion.matches) {
-    stop(liquid);
-    liquid.radius = active ? cornerRadius(liquid) : 0;
-    liquid.radiusVelocity = 0;
-    paint(liquid);
-    if (!active) finishWave(liquid);
-  } else animate(liquid);
+  const active = liquid.hovering || liquid.keyboardFocus || control.hasAttribute('data-liquid-pressed');
+  control.toggleAttribute('data-liquid-active', active);
+  if (active) {
+    clearTimeout(liquid.retractTimer);
+    liquid.retractTimer = 0;
+  } else if (!liquid.retractTimer && liquid.visual) {
+    if (motion.matches) finishWave(liquid);
+    else liquid.retractTimer = window.setTimeout(() => finishWhenIdle(liquid), retractTimeout);
+  }
+}
+
+function finishWhenIdle(liquid: Liquid) {
+  clearTimeout(liquid.retractTimer);
+  liquid.retractTimer = 0;
+  if (!liquid.control.hasAttribute('data-liquid-active') && !liquid.rippleTimer) finishWave(liquid);
 }
 
 function start(liquid: Liquid, point: Point) {
-  if (!liquid.visual) liquid.visual = createWave(liquid.control);
-  liquid.sample = point;
-  liquid.shape = { ...point, tilt: 0, stretch: 1 };
-  liquid.next = { ...liquid.shape };
-  liquid.movedAt = performance.now();
-  copyLabel(liquid);
-  watchVisual(liquid);
-  paint(liquid);
+  if (!liquid.visual) {
+    liquid.visual = createWave(liquid.control);
+    liquid.origin = point;
+    setWaveGeometry(liquid);
+    copyLabel(liquid);
+    watchVisual(liquid);
+    engaged.add(liquid);
+    // Commit the collapsed clip before revealing the layer for the first time.
+    if (!motion.matches) void getComputedStyle(liquid.visual.wave).clipPath;
+  } else if (!liquid.control.hasAttribute('data-liquid-active')) {
+    liquid.origin = point;
+    setWaveGeometry(liquid);
+  }
   decorate(liquid);
-}
-
-function animate(liquid: Liquid) {
-  if (liquid.frame || motion.matches) return;
-  liquid.frame = requestAnimationFrame(time => {
-    liquid.frame = 0;
-    if (!enabled(liquid.control)) {
-      cancel(liquid);
-      return;
-    }
-    const dt = liquid.lastFrame ? Math.min(32, time - liquid.lastFrame) : 16;
-    liquid.lastFrame = time;
-    const pull = 1 - Math.exp(-dt / 42);
-    if (time - liquid.movedAt > 50) {
-      liquid.next.tilt = 0;
-      liquid.next.stretch = 1;
-    }
-
-    const { shape, next } = liquid;
-    shape.x += (next.x - shape.x) * pull;
-    shape.y += (next.y - shape.y) * pull;
-    const angle = ((next.tilt - shape.tilt + 90) % 180 + 180) % 180 - 90;
-    shape.tilt += angle * pull;
-    shape.stretch += (next.stretch - shape.stretch) * pull;
-    const shapeSettled = Math.abs(next.x - shape.x) < .06 && Math.abs(next.y - shape.y) < .06 &&
-      Math.abs(angle) < .08 && Math.abs(next.stretch - shape.stretch) < .002;
-    if (shapeSettled) liquid.shape = { ...next };
-
-    const active = liquid.control.hasAttribute('data-liquid-active');
-    const target = active ? cornerRadius(liquid) : 0;
-    const step = dt / 2000;
-    for (let i = 0; i < 2; i++) {
-      liquid.radiusVelocity += ((target - liquid.radius) * 150 - liquid.radiusVelocity * 24) * step;
-      liquid.radius += liquid.radiusVelocity * step;
-    }
-    if (liquid.radius < 0) liquid.radius = liquid.radiusVelocity = 0;
-    const radiusSettled = Math.abs(target - liquid.radius) < .18 && Math.abs(liquid.radiusVelocity) < 2;
-    if (radiusSettled) {
-      liquid.radius = target;
-      liquid.radiusVelocity = 0;
-    }
-
-    paint(liquid);
-    if (!shapeSettled || next.tilt || next.stretch !== 1 || !radiusSettled) animate(liquid);
-    else if (!active && !liquid.control.hasAttribute('data-liquid-ripple')) finishWave(liquid);
-    else liquid.lastFrame = 0;
-  });
 }
 
 function clearRipple(liquid: Liquid) {
@@ -428,14 +337,9 @@ function press(liquid: Liquid, point: Point) {
   liquid.releaseTimer = 0;
   liquid.control.setAttribute('data-liquid-pressed', '');
   if (!liquid.visual) start(liquid, point);
-  else if (liquid.hovering) {
-    liquid.next.x = point.x;
-    liquid.next.y = point.y;
-  }
   liquid.pressedAt = performance.now();
   liquid.control.style.setProperty('--liquid-press-x', point.x.toFixed(2) + 'px');
   liquid.control.style.setProperty('--liquid-press-y', point.y.toFixed(2) + 'px');
-  if (!motion.matches) liquid.radiusVelocity += 150;
   ripple(liquid);
   decorate(liquid);
 }
@@ -459,7 +363,6 @@ function cancel(liquid: Liquid) {
   liquid.control.removeAttribute('data-liquid-pressed');
   clearRipple(liquid);
   liquid.control.removeAttribute('data-liquid-active');
-  liquid.radius = liquid.radiusVelocity = 0;
   finishWave(liquid);
 }
 
@@ -480,27 +383,6 @@ document.addEventListener('pointerout', event => {
   liquid.hovering = false;
   decorate(liquid);
 }, true);
-
-document.addEventListener('pointermove', event => {
-  if (motion.matches || event.pointerType === 'touch') return;
-  const control = findControl(event.target);
-  const liquid = control && liquids.get(control);
-  if (!liquid?.hovering || !enabled(liquid.control)) return;
-
-  const point = localPoint(liquid, event);
-  const dx = point.x - liquid.sample.x;
-  const dy = point.y - liquid.sample.y;
-  const distance = Math.hypot(dx, dy);
-  const now = performance.now();
-  const speed = clamp(distance / Math.max(8, now - liquid.movedAt) / 1.65, 0, 1);
-  liquid.movedAt = now;
-  liquid.sample = point;
-  liquid.next.x = point.x;
-  liquid.next.y = point.y;
-  if (distance > .5) liquid.next.tilt = Math.atan2(dy, dx) * 180 / Math.PI;
-  liquid.next.stretch = 1 + speed * .55;
-  animate(liquid);
-}, { capture: true, passive: true });
 
 document.addEventListener('pointerdown', event => {
   keyboard = false;
@@ -601,6 +483,14 @@ document.addEventListener('animationend', event => {
   decorate(liquid);
 });
 
+document.addEventListener('transitionend', event => {
+  if (event.propertyName !== 'clip-path' && event.propertyName !== '-webkit-clip-path') return;
+  if (!(event.target instanceof HTMLElement) || !event.target.hasAttribute('data-liquid-wave')) return;
+  const control = findControl(event.target);
+  const liquid = control && liquids.get(control);
+  if (liquid && !control.hasAttribute('data-liquid-active')) finishWhenIdle(liquid);
+});
+
 window.addEventListener('blur', () => {
   pointerPresses.clear();
   keyPresses.clear();
@@ -610,11 +500,8 @@ window.addEventListener('blur', () => {
 motion.addEventListener('change', () => {
   if (!motion.matches) return;
   engaged.forEach(liquid => {
-    stop(liquid);
-    liquid.shape.tilt = 0;
-    liquid.shape.stretch = 1;
     clearRipple(liquid);
     if (liquid.releaseTimer) release(liquid);
-    else decorate(liquid);
+    else if (!liquid.control.hasAttribute('data-liquid-active')) finishWave(liquid);
   });
 });

@@ -1,12 +1,4 @@
-/* One alpha mask clips the ink and both kinds of mirrored glyphs. */
-[data-liquid] > [data-liquid-definitions] {
-  position: absolute !important;
-  inset: 0 auto auto 0 !important;
-  width: 0 !important;
-  height: 0 !important;
-  pointer-events: none !important;
-}
-
+/* A native circular clip reveals the ink and the mirrored glyphs together. */
 [data-liquid] > [data-liquid-wave] {
   position: absolute !important;
   display: block !important;
@@ -21,7 +13,15 @@
   color: var(--liquid-active-text) !important;
   opacity: 1 !important;
   transform: none !important;
+  clip-path: circle(0px at var(--liquid-x, 50%) var(--liquid-y, 50%));
+  transition: clip-path .20s ease-in;
   pointer-events: none !important;
+}
+
+[data-liquid-active] > [data-liquid-wave] {
+  clip-path: circle(var(--liquid-radius, 150%) at var(--liquid-x, 50%) var(--liquid-y, 50%));
+  transition-timing-function: cubic-bezier(.22, .68, .26, 1);
+  transition-duration: .28s;
 }
 
 [data-liquid-wave] :is([data-liquid-mirror], [data-liquid-glyphs], [data-liquid-icon]) {
@@ -74,19 +74,12 @@
   100% { transform: translate(-47%, -53%) scale(1.4); opacity: 0; }
 }
 
-.apartment-slide-tab > [data-liquid-wave]::before {
-  content: '';
-  position: absolute;
-  inset: calc(50% - 1px) 0 auto;
-  height: 2px;
-  background: var(--liquid-active-text);
-}
-
 [data-liquid]:is(:disabled, [disabled], [aria-disabled="true"]) > :is([data-liquid-wave], [data-liquid-ring]) {
   display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-liquid] > [data-liquid-wave] { transition: none !important; }
   [data-liquid][data-liquid-ripple] > [data-liquid-ring] { display: none !important; animation: none; }
 }
 

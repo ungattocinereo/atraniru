@@ -84,8 +84,9 @@ function lastmodForUrl(location, distDirectory) {
 }
 
 export async function finalize(distDirectory = join(projectRoot, 'dist')) {
-  // These directories are developer sources copied by Vite from public/.
-  for (const path of ['images-original', 'logo-concepts', 'images/concept-amalfi-gate', 'images/concept-amalfi-gate-3d', 'images/atrani-live']) {
+  // These paths are developer sources or concept-only assets copied by Vite from public/.
+  // /index/*.mp4 and /index/gastronomy.jpg stay: production cards use them.
+  for (const path of ['images-original', 'logo-concepts', 'images/concept-amalfi-gate', 'images/concept-amalfi-gate-3d', 'images/atrani-live', 'index/boat.jpg', 'index/photoshootings.jpg']) {
     rmSync(join(distDirectory, path), { recursive: true, force: true });
   }
   for (const entry of readdirSync(distDirectory, { recursive: true })) {

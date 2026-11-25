@@ -15,8 +15,18 @@ import TourLanding from '../components/TourLanding.astro';
   position="55% 44%"
   serviceKey="moto-tour"
   serviceName="Экскурсия на мото по Амальфи"
-  priceLabel="От €350"
+  priceLabel="от €350"
   offerPrice="350"
+  facts={[
+    { label: 'Формат', value: 'Небольшая группа' },
+    { label: 'Старт', value: 'Точку согласуем с вами' },
+    { label: 'Цена', value: 'от €350' },
+  ]}
+  gallery={[
+    { src: '/images/photosessions/camelia/003-camelia-photoshooting-moto.webp', alt: 'Закат над долиной и силуэт Везувия на горной дороге', width: 2000, height: 1339, position: '50% 45%' },
+    { src: '/images/photosessions/camelia/004-camelia-photoshooting-moto.webp', alt: 'Остановка на скалистом склоне у побережья', width: 2000, height: 1339, position: '60% 40%' },
+    { src: '/images/photosessions/camelia/005-camelia-photoshooting-moto.webp', alt: 'Остановка на деревенской улице в горах', width: 2000, height: 1339, position: '70% 40%' },
+  ]}
   details={[
     { title: 'Небольшой формат', text: 'Маршрут согласуется индивидуально с учётом опыта, состава группы и точки старта.' },
     { title: 'Панорамные дороги', text: 'Остановки на видовых точках между Атрани, Амальфи, Равелло и соседними городами.' },

@@ -1,4 +1,4 @@
-import { getCookiePreference, preferenceKey, setCookiePreference } from '../lib/cookiePreferences';
+import { getCookiePreference, preferenceChanged, preferenceKey, setCookiePreference } from '../lib/cookiePreferences';
 
 type Choice = NonNullable<ReturnType<typeof getCookiePreference>>;
 
@@ -90,6 +90,8 @@ export function mountCookieBite(banner: HTMLElement) {
 
   settleFromStorage();
   window.addEventListener('pageshow', settleFromStorage);
+  // A choice made elsewhere on the page, such as the controls on /privacy-policy, closes the notice in this tab too.
+  window.addEventListener(preferenceChanged, settleFromStorage);
   window.addEventListener('storage', event => {
     if (event.key === preferenceKey || event.key === null) settleFromStorage();
   });

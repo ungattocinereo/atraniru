@@ -28,7 +28,8 @@ test('the brand tokens match the four Color Hunt swatches', () => {
   assert.deepEqual(found, swatches);
 });
 
-const archive = /^src\/(?:components\/atlante\/|pages\/(?:concept-[^/]+|api-test)\.astro$|styles\/(?:amalfi-gate-3d|amalfi-gate-concept|atrani-live|atlante)\.css$)/;
+// Concept-only sources (src/local-pages and what only they import) are exempt.
+const archive = /^src\/(?:components\/atlante\/|styles\/(?:amalfi-gate-3d|amalfi-gate-concept|atrani-blender|atrani-live|atlante)\.css$)/;
 
 function colorLiteral(node) {
   if (node.type === 'Hash') {

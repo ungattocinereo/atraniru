@@ -1,4 +1,5 @@
 ---
+import { SITE_URL } from '../data/site.mjs';
 interface Crumb {
   name: string;
   url: string;
@@ -10,7 +11,7 @@ interface Props {
 }
 
 const { items, hideVisually = false } = Astro.props;
-const siteUrl = 'https://atrani.ru';
+const siteUrl = SITE_URL;
 
 const jsonLd = {
   "@context": "https://schema.org",

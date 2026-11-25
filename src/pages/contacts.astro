@@ -5,15 +5,16 @@ import Layout from '../layouts/Layout.astro';
 import GuideHeader from '../components/GuideHeader.astro';
 import '../styles/guides.css';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY, EMAIL, EMAIL_URL, FACEBOOK_URL, INSTAGRAM_URL, INSTAGRAM_HANDLE, TELEGRAM_CHAT_URL, TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE } from '../data/site.mjs';
 
 const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "TravelAgency",
-  "@id": "https://atrani.ru/#agency",
+  "@id": `${SITE_URL}/#agency`,
   "name": "Atrani.ru — АМАЛЬФИГЕТЬ",
-  "url": "https://atrani.ru",
-  "telephone": "+39 327 097 2329",
-  "email": "hello@atrani.ru",
+  "url": SITE_URL,
+  "telephone": WHATSAPP_DISPLAY,
+  "email": EMAIL,
   "image": "https://atrani.ru/meta.webp",
   "address": {
     "@type": "PostalAddress",
@@ -29,445 +30,448 @@ const localBusinessSchema = {
     "longitude": 14.6078
   },
   "sameAs": [
-    "https://facebook.com/atrani.ru",
-    "https://instagram.com/atrani.ru",
-    "https://t.me/atraniru"
+    FACEBOOK_URL,
+    INSTAGRAM_URL,
+    TELEGRAM_CHAT_URL
   ]
 };
+
+const channels = [
+  { name: 'WhatsApp', value: WHATSAPP_DISPLAY, href: WHATSAPP_URL, icon: 'whatsapp-logo' },
+  { name: 'Telegram', value: TELEGRAM_CONTACT_HANDLE, href: TELEGRAM_CONTACT_URL, icon: 'telegram-logo' },
+  { name: 'Почта', value: EMAIL, href: EMAIL_URL, icon: 'envelope' },
+  { name: 'Instagram', value: INSTAGRAM_HANDLE, href: INSTAGRAM_URL, icon: 'instagram-logo' },
+] as const;
 ---
 
 <Layout
-  title="Связаться с Atrani.ru — WhatsApp, Telegram, email"
-  description="Связаться с Atrani.ru: WhatsApp, Telegram @atraniru, email. Ответим в течение часа по вопросам апартаментов, экскурсий и фотосессий на Амальфи."
+  title="Контакты Atrani.ru: WhatsApp, Telegram, почта"
+  description="Связаться с Atrani.ru: WhatsApp, Telegram @atraniru, почта. Поможем с апартаментами, экскурсиями и фотосессиями на Амальфитанском побережье."
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(localBusinessSchema)} />
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Контакты', url: '/contacts' }]} hideVisually={true} />
-  <div class="paper-guide">
+  <div class="paper-guide contacts-page">
     <GuideHeader
-      title="Наши"
+      title="Мы"
       position="65% center"
-      lead="Быстрее и надёжнее любого Пинтереста"
+      lead="Ответим в WhatsApp, Telegram или по почте. Расскажите, когда приезжаете и что хотите увидеть."
       photo={{ src: "/images/paper-preview/atrani-from-sea.webp", alt: "Вид на Атрани с моря", width: 1500, height: 1125,
         srcset: "/images/paper-preview/atrani-from-sea-780.webp 780w, /images/paper-preview/atrani-from-sea.webp 1500w" }}
     >
-      <span slot="title-tail"> люди</span>
-      <a href="#contact-form" data-liquid="accent">Написать нам</a>
+      <span slot="title-tail"> на связи</span>
+      <a class="contacts-primary" href={WHATSAPP_URL} data-liquid><Icon name="whatsapp-logo" size={18} /> Написать в WhatsApp</a>
+      <a href="#contact-form" data-liquid>Написать нам</a>
       <a slot="meta" href="#contact-info">Способы связи</a>
     </GuideHeader>
 
-  <!-- Intro Section -->
-  <section class="intro-section">
-    <div class="intro-content reveal">
-      <div class="section-header">
-        <h2 class="section-title">Чудеса Побережья</h2>
-      </div>
-
-      <div class="intro-text">
-        <p>
-          На побережье Амальфи происходят чудеса. Для нас главным чудом является то, что мы полюбили это место всей душой — и кажется, оно полюбило нас. С каждым днем мы узнаём всё больше новых и интересных мест, и этими впечатлениями хотим поделиться с вами.
-        </p>
-        <p>
-          Мы можем показать вам намного больше, чем вы сможете увидеть самостоятельно. Узкие улочки, пустынные набережные, прекрасный вид на море и потрясающие закаты — всё это ждёт вас в Атрани.
-        </p>
-        <a href="/experience" class="btn btn-primary" data-liquid="accent">Смотреть экскурсии</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Trust Factors -->
-  <section class="trust-section">
-    <div class="trust-grid">
-      <div class="trust-card reveal">
-        <div class="trust-icon">
-          <Icon name="map-pin" />
+    <section class="contacts-section contact-channels" id="contact-info" aria-labelledby="channels-title">
+      <div class="contacts-inner">
+        <div class="channels-head reveal">
+          <h2 class="contacts-title" id="channels-title">Способы <span>связи</span></h2>
+          <p>Пишите туда, где вам удобнее. Ответим в том же канале.</p>
         </div>
-        <h3>Знаем многое</h3>
-        <p>После доброго десятка лет на побережье завели множество знакомств</p>
+        <ul class="channel-list reveal">
+          {channels.map(channel => (
+            <li>
+              <a class="channel" href={channel.href} {...(channel.href.startsWith('https://instagram') ? { target: '_blank', rel: 'noopener' } : {})}>
+                <Icon name={channel.icon} size={24} class="channel-icon" />
+                <span class="channel-name">{channel.name}</span>
+                <span class="channel-value">{channel.value}</span>
+                <Icon name="arrow-up-right" size={18} class="channel-go" />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
+    </section>
 
-      <div class="trust-card reveal">
-        <div class="trust-icon">
-          <Icon name="seal-check" />
+    <section class="contacts-section contact-form-section" id="contact-form" aria-labelledby="form-title">
+      <div class="contacts-inner form-layout">
+        <div class="form-intro reveal">
+          <h2 class="contacts-title" id="form-title">Расскажите <span>о поездке</span></h2>
+          <p>Даты, место и пара слов о планах помогут сразу предложить жильё, маршрут или фотосессию. Ответим на почту или телефон, которые вы укажете.</p>
         </div>
-        <h3>Официальные</h3>
-        <p>Мы работаем официально — S.R.L., это как российское ООО</p>
-      </div>
-
-      <div class="trust-card reveal">
-        <div class="trust-icon">
-          <Icon name="graduation-cap" />
+        <div class="form-facts reveal">
+          <dl class="team-facts">
+            <div><dt>Опыт</dt><dd>Больше десяти лет на побережье и множество знакомств</dd></div>
+            <div><dt>Статус</dt><dd>Работаем официально: S.R.L., это как российское ООО</dd></div>
+            <div><dt>Образование</dt><dd>Итальянский, дизайн, туризм, маркетинг, литература, эногастрономия</dd></div>
+            <div><dt>Профессии</dt><dd>Гостеприимство, фотография и программирование</dd></div>
+          </dl>
+          <p><a class="contacts-link" href="/experience">Готовые маршруты в разделе «Впечатления»</a></p>
         </div>
-        <h3>Образованные</h3>
-        <p>Итальянский, дизайн, туризм, маркетинг, литература, эно-гастрономия</p>
-      </div>
 
-      <div class="trust-card reveal">
-        <div class="trust-icon">
-          <Icon name="briefcase" />
-        </div>
-        <h3>Профессиональные</h3>
-        <p>Гостеприимство, фотография и программирование</p>
-      </div>
-    </div>
-  </section>
+        <form class="contact-form" id="contactForm" action="/hooks/send-telegram-atrani" method="post" novalidate>
+          <div class="form-message" id="formMessage" role="alert" tabindex="-1"></div>
 
-  <!-- Quote Section -->
-  <section class="quote-section">
-    <div class="quote-wrapper reveal">
-      <blockquote class="quote-large">
-        Атрани как будто специально создан для влюблённых. Узкие улочки, пустынные набережные, прекрасный вид на море и потрясающие закаты — всё настраивает на романтичный лад.
-      </blockquote>
-    </div>
-  </section>
+          <div class="form-fields" id="formFields">
+            <p class="form-note">Поля со звёздочкой обязательны</p>
 
-  <!-- Contact Form Section -->
-  <section class="contact-form-section" id="contact-form">
-    <div class="contact-form-container">
-      <div class="section-header reveal">
-        <h2 class="section-title">В Атрани отдых прекрасен<br>в любое время года</h2>
-      </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="name" class="form-label">Имя <span class="required" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  class="form-input"
+                  required
+                  autocomplete="name"
+                  maxlength="80"
+                >
+                <p class="field-error" id="name-error"></p>
+              </div>
 
-      <form class="contact-form reveal" id="contactForm" action="/hooks/send-telegram-atrani" method="post" novalidate>
-        <div class="form-fields" id="formFields">
-          <div class="form-row">
+              <div class="form-group">
+                <label for="contact" class="form-label">Почта или телефон <span class="required" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="contact"
+                  name="contact"
+                  class="form-input"
+                  placeholder="hello@example.com или +39…"
+                  required
+                  autocomplete="email"
+                  maxlength="120"
+                >
+                <p class="field-error" id="contact-error"></p>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <CustomSelect id="service" name="service" label="Что интересует" options={[
+                  { value: '', label: 'Выберите направление', icon: 'compass' },
+                  { value: 'apartments', label: 'Апартаменты', icon: 'house' },
+                  { value: 'car-tour', label: 'Экскурсия на машине', icon: 'car' },
+                  { value: 'boat-tour', label: 'Морская экскурсия', icon: 'boat' },
+                  { value: 'gastronomy-tour', label: 'Гастрономическая экскурсия', icon: 'wine' },
+                  { value: 'moto-tour', label: 'Мото', icon: 'motorcycle' },
+                  { value: 'photosession', label: 'Фотосессия', icon: 'camera' },
+                  { value: 'transfer', label: 'Трансфер / портер', icon: 'taxi' },
+                  { value: 'other', label: 'Другое', icon: 'chat-circle' },
+                ]} />
+              </div>
+
+              <div class="form-group">
+                <label for="dates" class="form-label">Даты и место</label>
+                <input
+                  type="text"
+                  id="dates"
+                  name="dates"
+                  class="form-input"
+                  placeholder="15–22 июня, Атрани"
+                  maxlength="160"
+                >
+              </div>
+            </div>
+
             <div class="form-group">
-              <label for="name" class="form-label">Имя <span class="required">*</span></label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                class="form-input"
-                placeholder="Ваше имя"
+              <label for="message" class="form-label">Сообщение <span class="required" aria-hidden="true">*</span></label>
+              <textarea
+                id="message"
+                name="message"
+                class="form-textarea"
+                placeholder="Сколько вас, что хотите увидеть, есть ли пожелания"
+                rows="6"
                 required
-                autocomplete="name"
-                maxlength="80"
-              >
+                maxlength="2000"
+              ></textarea>
+              <p class="field-error" id="message-error"></p>
             </div>
 
-            <div class="form-group">
-              <label for="contact" class="form-label">Email или телефон <span class="required">*</span></label>
+            <div class="form-checkbox-group">
+              <label class="form-checkbox-label" for="gdpr">
+                <input type="checkbox" id="gdpr" name="gdpr" class="form-checkbox" required>
+                <span class="checkbox-text">
+                  Соглашаюсь на обработку персональных данных по
+                  <a href="/privacy-policy" class="privacy-link">политике конфиденциальности</a>
+                </span>
+              </label>
+              <p class="field-error" id="gdpr-error"></p>
+            </div>
+
+            <!-- Honeypot: leave empty, hidden from humans -->
+            <div class="form-honeypot" aria-hidden="true">
+              <label for="company_website">Company website</label>
               <input
                 type="text"
-                id="contact"
-                name="contact"
-                class="form-input"
-                placeholder="hello@example.com или +39..."
-                required
-                autocomplete="email"
-                maxlength="120"
+                id="company_website"
+                name="company_website"
+                tabindex="-1"
+                autocomplete="off"
               >
             </div>
+            <input type="hidden" id="formStartedAt" name="_form_started_at" value="0">
+
+            <button type="submit" class="btn-submit" data-liquid>
+              <span class="btn-text">Отправить сообщение</span>
+              <Icon name="paper-plane-tilt" class="btn-icon" />
+            </button>
           </div>
 
-          <div class="form-row">
-            <div class="form-group">
-              <CustomSelect id="service" name="service" label="Что интересует" options={[
-                { value: '', label: 'Выберите направление', icon: 'compass' },
-                { value: 'apartments', label: 'Апартаменты', icon: 'house' },
-                { value: 'car-tour', label: 'Экскурсия на машине', icon: 'car' },
-                { value: 'boat-tour', label: 'Морская экскурсия', icon: 'boat' },
-                { value: 'gastronomy-tour', label: 'Гастрономическая экскурсия', icon: 'wine' },
-                { value: 'moto-tour', label: 'Мото', icon: 'motorcycle' },
-                { value: 'photosession', label: 'Фотосессия', icon: 'camera' },
-                { value: 'transfer', label: 'Трансфер / портер', icon: 'taxi' },
-                { value: 'other', label: 'Другое', icon: 'chat-circle' },
-              ]} />
+          <div class="form-success" id="formSuccess" tabindex="-1" aria-labelledby="formSuccessTitle" hidden>
+            <div class="success-envelope">
+              <Icon name="envelope" class="envelope-icon" />
+              <div class="success-checkmark">
+                <Icon name="check-circle" />
+              </div>
             </div>
-
-            <div class="form-group">
-              <label for="dates" class="form-label">Даты и место</label>
-              <input
-                type="text"
-                id="dates"
-                name="dates"
-                class="form-input"
-                placeholder="15–22 июня, Атрани"
-                maxlength="160"
-              >
-            </div>
+            <h3 class="success-title" id="formSuccessTitle">Сообщение отправлено</h3>
+            <p class="success-text">
+              Мы получили ваше сообщение и свяжемся с вами по почте или телефону, которые вы указали.
+            </p>
+            <button type="button" class="success-again" data-liquid id="sendAnother">
+              Отправить ещё одно
+            </button>
           </div>
-
-          <div class="form-group">
-            <label for="message" class="form-label">Сообщение <span class="required">*</span></label>
-            <textarea
-              id="message"
-              name="message"
-              class="form-textarea"
-              placeholder="Расскажите, чем мы можем помочь..."
-              rows="6"
-              required
-              maxlength="2000"
-            ></textarea>
-          </div>
-
-          <div class="form-checkbox-group">
-            <label class="form-checkbox-label" for="gdpr">
-              <input type="checkbox" id="gdpr" name="gdpr" class="form-checkbox" required>
-              <span class="checkbox-text">
-                Согласен на обработку персональных данных согласно
-                <a href="/privacy-policy" class="privacy-link">политике конфиденциальности</a>.
-              </span>
-            </label>
-          </div>
-
-          <!-- Honeypot: leave empty, hidden from humans -->
-          <div class="form-honeypot" aria-hidden="true">
-            <label for="company_website">Company website</label>
-            <input
-              type="text"
-              id="company_website"
-              name="company_website"
-              tabindex="-1"
-              autocomplete="off"
-            >
-          </div>
-          <input type="hidden" id="formStartedAt" name="_form_started_at" value="0">
-
-          <button type="submit" class="btn btn-primary btn-submit" data-liquid="accent">
-            <span class="btn-text">Отправить сообщение</span>
-            <Icon name="paper-plane-tilt" class="btn-icon" />
-          </button>
-        </div>
-
-        <div class="form-success" id="formSuccess" tabindex="-1" aria-labelledby="formSuccessTitle" hidden>
-          <div class="success-envelope">
-            <Icon name="envelope" class="envelope-icon" />
-            <div class="success-checkmark">
-              <Icon name="check-circle" />
-            </div>
-          </div>
-          <h3 class="success-title" id="formSuccessTitle">Спасибо за сообщение!</h3>
-          <p class="success-text">
-            Ваше сообщение принято и будет доставлено.<br>
-            Мы свяжемся с вами в ближайшее время.
-          </p>
-          <button type="button" class="btn btn-outline btn-small" data-liquid id="sendAnother">
-            Отправить ещё сообщение
-          </button>
-        </div>
-
-        <div class="form-message" id="formMessage" role="alert"></div>
-      </form>
-    </div>
-  </section>
-
-  <!-- Contact Info -->
-  <section class="contact-info-section" id="contact-info" aria-label="Способы связи">
-    <div class="contact-info-grid reveal">
-      <div class="contact-info-card">
-        <div class="contact-info-icon">
-          <Icon name="envelope" />
-        </div>
-        <h3>Email</h3>
-        <a href="mailto:hello@atrani.ru">hello@atrani.ru</a>
+        </form>
       </div>
-
-      <div class="contact-info-card">
-        <div class="contact-info-icon">
-          <Icon name="whatsapp-logo" />
-        </div>
-        <h3>WhatsApp</h3>
-        <a href="https://wa.me/393270972329">+39 327 097 2329</a>
-      </div>
-
-      <div class="contact-info-card">
-        <div class="contact-info-icon">
-          <Icon name="instagram-logo" />
-        </div>
-        <h3>Instagram</h3>
-        <a href="https://instagram.com/atrani.ru" target="_blank" rel="noopener">@atrani.ru</a>
-      </div>
-    </div>
-  </section>
+    </section>
   </div>
 </Layout>
 
 <style>
-  /* ==========================================================================
-     Contact Page Styles
-     ========================================================================== */
-
-  /* Intro Section */
-  .intro-section {
-    padding: var(--guide-spacing) var(--guide-gutter);
-    max-width: 1200px;
-    margin: 0 auto;
+  /* Page tokens fall back to their own values, so guides.css can change freely. */
+  .contacts-page {
+    --contacts-gutter: var(--guide-gutter, clamp(20px, 4vw, 56px));
+    --contacts-space: var(--guide-spacing, clamp(40px, 7vw, 96px));
+    --contacts-ease: var(--ease-out, cubic-bezier(.16, 1, .3, 1));
   }
 
-  .intro-content {
+  .contacts-page > .contacts-section {
+    padding: var(--contacts-space) var(--contacts-gutter);
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .contacts-inner {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  .contacts-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: clamp(2rem, 4vw, 3.75rem);
+    font-weight: 720;
+    line-height: 1.08;
+    letter-spacing: -.05em;
+    color: var(--text-main);
+    text-transform: none;
+    text-wrap: balance;
+  }
+
+  .contacts-title span { font-weight: 270; }
+
+  .contacts-link {
+    color: var(--link-tone);
+    font-weight: 550;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  /* Channels */
+  .channels-head {
     display: grid;
-    grid-template-columns: 1fr 1.5fr;
-    gap: clamp(20px, 5vw, 60px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 16px clamp(24px, 5vw, 64px);
+    margin-bottom: clamp(24px, 4vw, 48px);
+  }
+
+  .channels-head p {
+    margin: 0;
+    max-width: 44ch;
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .channel-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block: 1px solid var(--rule);
+  }
+
+  .channel-list li { min-width: 0; }
+  .channel-list li + li { border-inline-start: 1px solid var(--rule); }
+
+  .channel {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 8px;
+    min-height: 100%;
+    padding: 24px 20px 28px;
+    color: var(--text-main);
+    text-decoration: none;
+    transition: background-color .2s ease;
+  }
+
+  .channel:hover { background: var(--note-surface); }
+
+  .channel :global(.channel-icon) {
+    margin-bottom: 20px;
+    color: var(--link-tone);
+  }
+
+  .channel-name {
+    color: var(--text-muted);
+    font-size: .9375rem;
+    font-weight: 500;
+  }
+
+  .channel-value {
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+    font-weight: 620;
+    letter-spacing: -.02em;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: .2em;
+    transition: text-decoration-color .2s ease;
+  }
+
+  .channel:is(:hover, :focus-visible) .channel-value { text-decoration-color: currentColor; }
+
+  .channel :global(.channel-go) {
+    position: absolute;
+    top: 24px;
+    right: 20px;
+    color: var(--text-muted);
+    transition: transform .2s ease, color .2s ease;
+  }
+
+  .channel:is(:hover, :focus-visible) :global(.channel-go) {
+    color: var(--link-tone);
+    transform: translate(2px, -2px);
+  }
+
+  .contacts-page .channel:focus-visible { outline-offset: -3px; }
+
+  /* Form section */
+  .form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'intro form' 'facts form';
+    gap: 0 clamp(32px, 6vw, 96px);
     align-items: start;
   }
 
-  .intro-text {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+  .form-intro { grid-area: intro; }
+  .form-facts { grid-area: facts; }
+  .contact-form { grid-area: form; }
+
+  .form-facts > p {
+    margin: 20px 0 0;
+    font-size: 1rem;
   }
 
-  .intro-text p {
-    font-size: 18px;
-    line-height: 1.7;
-    color: var(--color-gray-dark);
-  }
-
-  /* Trust Section */
-  .trust-section {
-    padding: var(--guide-spacing) var(--guide-gutter);
-    background: var(--color-bg-light);
-  }
-
-  .trust-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-    gap: 2px;
-  }
-
-  .trust-card {
-    background: var(--surface-raised);
-    padding: 40px 32px;
-    text-align: center;
-    transition: transform 0.3s var(--ease-out);
-  }
-
-  .trust-card:hover {
-    transform: translateY(-4px);
-  }
-
-  .trust-icon {
-    width: 64px;
-    height: 64px;
-    margin: 0 auto 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--note-surface);
-    color: var(--link-tone);
-    border-radius: 0;
-  }
-
-  .trust-icon svg {
-    width: 32px;
-    height: 32px;
-  }
-
-  .trust-card h3 {
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 12px;
-    color: var(--color-navy-deep);
-  }
-
-  .trust-card p {
-    font-size: 14px;
+  .form-intro > p {
+    margin: 20px 0 0;
+    max-width: 46ch;
+    color: var(--text-muted);
+    font-size: 1.125rem;
     line-height: 1.6;
-    color: var(--color-gray-dark);
   }
 
-  /* Quote Section */
-  .quote-section {
-    padding: var(--guide-spacing) var(--guide-gutter);
-    background: var(--page-tint);
-    color: var(--text-main);
-  }
-
-  .quote-wrapper {
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .quote-large {
-    font-family: var(--font-display);
-    font-size: clamp(24px, 4vw, 36px);
-    font-weight: 700;
-    line-height: 1.4;
+  .team-facts {
+    margin: 32px 0 0;
     padding: 0;
-    border: none;
-    background: transparent;
-    position: relative;
-    padding-left: 40px;
+    border-block-start: 1px solid var(--rule);
   }
 
-  .quote-large::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 6px;
-    background: var(--color-orange);
+  .team-facts > div {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 4px 16px;
+    padding-block: 12px;
+    border-block-end: 1px solid var(--rule);
+    font-size: .9375rem;
+    line-height: 1.5;
   }
 
-  /* Contact Form Section */
-  .contact-form-section {
-    padding: var(--guide-spacing) var(--guide-gutter);
-    background: var(--surface-raised);
-  }
-
-  .contact-form-container {
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .contact-form-container .section-header {
-    margin-bottom: 60px;
-  }
+  .team-facts dt { color: var(--text-main); font-weight: 600; }
+  .team-facts dd { margin: 0; color: var(--text-muted); }
 
   .contact-form {
+    --field-surface: var(--page-panel);
+    --field-ink: var(--text-main);
+    --field-placeholder: var(--text-muted);
+    --field-focus: var(--link-tone);
+    /* One edge for inputs, textarea and select, readable at 3:1 on the panel. */
+    --field-edge: color-mix(in srgb, var(--text-main) 50%, var(--page-panel));
+    --field-edge-hover: var(--text-muted);
     position: relative;
-    min-height: 0;
+    padding: clamp(20px, 4vw, 40px);
+    background: var(--page-panel);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
   }
 
   .form-fields {
     display: flex;
     flex-direction: column;
-    gap: 32px;
-    opacity: 1;
-    transform: scale(1);
-    transition: all 0.5s var(--ease-out);
+    gap: 24px;
+  }
+
+  .form-note {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .875rem;
   }
 
   .form-row {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
   }
 
   .form-group {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
+    min-width: 0;
   }
 
-  .form-label {
-    font-size: .9375rem;
-    font-weight: 650;
+  .form-label,
+  .contact-form :global(.custom-select label) {
     color: var(--text-main);
+    font-size: .9375rem;
+    font-weight: 550;
+    text-transform: none;
+    letter-spacing: normal;
   }
 
-  .required {
-    color: var(--price-ink);
-  }
+  .contact-form :global(.custom-select) { gap: 8px; }
+
+  .required { color: var(--price-ink); }
 
   .form-input,
   .form-textarea {
     width: 100%;
-    padding: 16px 20px;
+    min-height: 56px;
+    padding: 14px 16px;
     font-family: var(--font-body);
     font-size: 16px;
     line-height: 1.5;
     color: var(--field-ink);
     background: var(--field-surface);
     border: 1px solid var(--field-edge);
-    border-radius: var(--field-radius);
-    transition: all 0.3s var(--ease-out);
+    border-radius: var(--field-radius, 8px);
+    transition: border-color .2s ease, box-shadow .2s ease;
   }
 
+  .form-input:hover,
+  .form-textarea:hover { border-color: var(--field-edge-hover); }
+
+  .contacts-page .form-input:focus-visible,
+  .contacts-page .form-textarea:focus-visible,
   .form-input:focus,
   .form-textarea:focus {
     outline: 2px solid var(--field-focus);
@@ -476,24 +480,46 @@ const localBusinessSchema = {
   }
 
   .form-input::placeholder,
-  .form-textarea::placeholder {
-    color: var(--field-placeholder);
-  }
+  .form-textarea::placeholder { color: var(--field-placeholder); }
 
   .form-textarea {
     resize: vertical;
     min-height: 150px;
   }
 
-  .form-select {
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url('/icons/caret-down-fill.svg');
-    background-repeat: no-repeat;
-    background-position: right 20px center;
-    padding-right: 48px;
-    cursor: pointer;
+  /* The custom select is a liquid control whose edge follows --liquid-ink. */
+  .contact-form :global(.select-trigger) {
+    min-height: 56px;
+    padding: 14px 16px;
+    --liquid-ink: var(--field-edge);
+    --liquid-edge: var(--field-edge);
+    --liquid-type: var(--field-ink);
+    --liquid-active-text: var(--field-ink);
   }
+
+  .contact-form :global(.select-trigger:hover) {
+    --liquid-ink: var(--field-edge-hover);
+    --liquid-edge: var(--field-edge-hover);
+  }
+
+  .contact-form :global(.select-trigger:is([aria-expanded='true'], :focus-visible)) {
+    --liquid-ink: var(--field-focus);
+    --liquid-edge: var(--field-focus);
+  }
+
+  .contact-form :global(.select-trigger > [data-liquid-wave]) {
+    background: var(--note-surface) !important;
+  }
+
+  .contact-form :global(.select-listbox) {
+    background: var(--page-panel);
+    border-color: var(--rule);
+    border-radius: 8px;
+  }
+
+  .contact-form :global(.select-option) { color: var(--text-main); border-radius: 4px; }
+  .contact-form :global(.select-option[data-active='true']) { background: var(--note-surface); }
+  .contact-form :global(:is(.select-option-icon, .select-check)) { color: var(--link-tone); }
 
   /* Honeypot field: visually hidden, still interactable for bots */
   .form-honeypot {
@@ -505,370 +531,291 @@ const localBusinessSchema = {
     overflow: hidden;
   }
 
-  /* Custom Checkbox */
-  .form-checkbox-group {
-    margin-top: 8px;
-  }
-
+  /* Consent */
   .form-checkbox-label {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
+    min-height: 44px;
+    padding-block: 4px;
     cursor: pointer;
-    user-select: none;
   }
 
   .form-checkbox {
     appearance: none;
+    flex: 0 0 auto;
+    position: relative;
     width: 24px;
     height: 24px;
-    min-width: 24px;
-    border: 2px solid var(--color-gray-light);
-    background: var(--surface-raised);
+    margin: 0;
+    border: 2px solid var(--text-muted);
+    border-radius: 4px;
+    background: var(--page-panel);
     cursor: pointer;
-    position: relative;
-    transition: all 0.3s var(--ease-out);
-    margin-top: 2px;
+    transition: background-color .2s ease, border-color .2s ease;
   }
 
+  .form-checkbox:hover { border-color: var(--text-main); }
+
   .form-checkbox:checked {
-    background: var(--surface-inverse);
-    border-color: var(--color-navy-deep);
+    background: var(--link-tone);
+    border-color: var(--link-tone);
   }
 
   .form-checkbox:checked::after {
     content: '';
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 12px;
-    height: 12px;
-    background: var(--color-orange);
-    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    inset: 0;
+    margin: auto;
+    width: 14px;
+    height: 14px;
+    background: var(--page-panel);
+    clip-path: polygon(14% 44%, 0 65%, 40% 100%, 100% 22%, 84% 6%, 40% 66%);
   }
 
-  .form-checkbox:focus {
-    outline: 3px solid var(--color-orange);
-    outline-offset: 2px;
+  .contacts-page .form-checkbox:focus-visible {
+    outline: 2px solid var(--field-focus);
+    outline-offset: 3px;
   }
 
   .checkbox-text {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--color-gray-dark);
+    color: var(--text-muted);
+    font-size: .9375rem;
+    line-height: 1.5;
   }
 
   .privacy-link {
-    color: var(--color-navy-deep);
+    color: var(--link-tone);
     text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  /* Errors: one summary above the fields, one line under each failing field. */
+  .field-error {
+    margin: 0;
+    color: var(--error-text);
+    font-size: .875rem;
+    font-weight: 550;
+    line-height: 1.4;
+  }
+
+  .field-error:empty { display: none; }
+
+  .contact-form [aria-invalid='true'] {
+    border-color: var(--error-text);
+    box-shadow: 0 0 0 1px var(--error-text);
+  }
+
+  .form-checkbox[aria-invalid='true']:not(:checked) { border-color: var(--error-text); }
+
+  .form-message:empty { display: none; }
+
+  .form-message {
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    border-inline-start: 3px solid var(--error-text);
+    border-radius: 4px;
+    background: var(--error-surface, var(--warm-surface));
+    color: var(--text-main);
+    font-size: .9375rem;
+    line-height: 1.5;
+  }
+
+  /* Keep focused fields and the summary clear of the floating header. */
+  .contact-form :is(input, textarea, button, .form-message) { scroll-margin-block: 112px 24px; }
+
+  .form-message:focus { outline: none; }
+  .form-message:focus-visible { outline: 2px solid var(--field-focus); outline-offset: 2px; }
+
+  .form-message :global(strong) { display: block; color: var(--error-text); font-weight: 650; }
+  .form-message :global(ul) { margin: 8px 0 0; padding-inline-start: 1.2em; list-style: disc; }
+  .form-message :global(li + li) { margin-top: 4px; }
+  .form-message :global(a) { color: var(--link-tone); text-decoration: underline; text-underline-offset: .2em; }
+
+  /* Primary actions: the hero WhatsApp link and the submit button. */
+  .contacts-page .contacts-primary,
+  .contacts-page .btn-submit {
+    --liquid-face: var(--coast-blue);
+    --liquid-edge: var(--coast-blue);
+    --liquid-type: var(--on-blue);
+    --liquid-ink: var(--coast-deep-blue);
+    --liquid-active-text: var(--on-blue);
     font-weight: 600;
-    transition: color 0.3s var(--ease-out);
   }
 
-  .privacy-link:hover {
-    color: var(--price-ink);
-  }
+  .contacts-page .contacts-primary :global(svg) { flex: 0 0 auto; }
 
-  /* Submit Button */
   .btn-submit {
-    width: 100%;
-    justify-content: center;
-    padding: 20px 40px;
-    font-size: 16px;
-    margin-top: 16px;
+    align-self: flex-start;
+    gap: 10px;
+    min-height: 52px;
+    margin-top: 4px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    cursor: pointer;
   }
 
-  .btn-icon {
+  .btn-submit :global(.btn-icon) {
     width: 20px;
     height: 20px;
-    transition: transform 0.3s var(--ease-out);
+    transition: transform .2s ease;
   }
 
-  .btn-submit:hover .btn-icon {
-    transform: translateX(4px);
-  }
+  .btn-submit:hover :global(.btn-icon) { transform: translate(2px, -1px); }
+  .btn-submit:disabled { opacity: .65; cursor: wait; }
+  .btn-submit .btn-text { white-space: normal; }
 
-  /* Success State */
+  /* Success */
   .form-fields[hidden],
-  .form-success[hidden] {
-    display: none;
-  }
+  .form-success[hidden] { display: none; }
 
   .form-success {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    padding: clamp(24px, 5vw, 56px) 0;
     text-align: center;
-    padding: clamp(24px, 5vw, 60px) 0;
   }
+
+  .form-success:focus { outline: none; }
 
   .success-envelope {
     position: relative;
-    width: 160px;
-    height: 160px;
-    margin-bottom: 32px;
+    display: grid;
+    place-items: center;
+    width: 136px;
+    height: 136px;
+    margin-bottom: 28px;
+    border-radius: 8px;
     background: var(--note-surface);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: envelopeBounce 0.6s var(--ease-out) 0.3s both;
   }
 
-  .envelope-icon {
-    width: 80px;
-    height: 80px;
-    color: var(--price-ink);
+  .success-envelope :global(.envelope-icon) {
+    width: 68px;
+    height: 68px;
+    color: var(--link-tone);
   }
 
   .success-checkmark {
     position: absolute;
-    top: -8px;
-    right: -8px;
-    width: 48px;
-    height: 48px;
-    background: var(--color-orange);
-    border: 4px solid white;
+    top: -10px;
+    right: -10px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 4px solid var(--page-panel);
     border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: checkmarkPop 0.4s var(--ease-out) 0.7s both;
+    background: var(--coast-orange);
   }
 
-  .success-checkmark svg {
-    width: 28px;
-    height: 28px;
+  .success-checkmark :global(svg) {
+    width: 26px;
+    height: 26px;
     color: var(--on-orange);
   }
 
   .success-title {
-    font-family: var(--font-display);
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--color-navy-deep);
-    margin-bottom: 16px;
+    margin: 0 0 12px;
+    font-family: var(--font-body);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 720;
+    letter-spacing: -.035em;
+    color: var(--text-main);
   }
 
   .success-text {
-    font-size: 16px;
+    max-width: 40ch;
+    margin: 0 0 28px;
+    color: var(--text-muted);
+    font-size: 1rem;
     line-height: 1.6;
-    color: var(--color-gray-dark);
-    margin-bottom: 32px;
   }
 
-  .form-success .btn {
+  .success-again {
+    font-family: var(--font-body);
+    font-size: .9375rem;
+    cursor: pointer;
   }
 
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
+  /* The panel swaps at once so focus can move; the content then rises in a short stagger. */
+  @media (prefers-reduced-motion: no-preference) {
+    .form-success:not([hidden]) > * {
+      animation: contactSuccessRise .45s var(--contacts-ease) both;
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .form-success:not([hidden]) > .success-envelope { animation: envelopeBounce .45s var(--contacts-ease) both; }
+    .form-success:not([hidden]) .success-checkmark { animation: checkmarkPop .35s var(--contacts-ease) .3s both; }
+    .form-success:not([hidden]) > .success-title { animation-delay: .08s; }
+    .form-success:not([hidden]) > .success-text { animation-delay: .14s; }
+    .form-success:not([hidden]) > .success-again { animation-delay: .2s; }
   }
 
-  /* Form Message */
-  .form-message {
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
-    padding: 0;
-    margin: 0;
+  @keyframes envelopeBounce {
+    0% { opacity: 0; transform: scale(.85); }
+    60% { opacity: 1; transform: scale(1.04); }
+    100% { opacity: 1; transform: scale(1); }
   }
 
-  .form-message.error {
-    padding: 16px 20px;
-    margin-top: 16px;
-    background: var(--error-surface);
-    color: var(--error-text);
-    border: 2px solid var(--error-text);
+  @keyframes checkmarkPop {
+    0% { transform: scale(0); }
+    65% { transform: scale(1.15); }
+    100% { transform: scale(1); }
   }
 
-  /* Contact Info Section */
-  .contact-info-section {
-    padding: var(--guide-spacing) var(--guide-gutter);
-    background: var(--color-bg-light);
+  @keyframes contactSuccessRise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
   }
 
-  .contact-info-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: 2px;
-  }
-
-  .contact-info-card {
-    background: var(--surface-raised);
-    padding: 40px;
-    text-align: center;
-    transition: all 0.3s var(--ease-out);
-  }
-
-  .contact-info-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 32px rgb(0 0 0 / 0.12);
-  }
-
-  .contact-info-icon {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--note-surface);
-    color: var(--link-tone);
-  }
-
-  .contact-info-icon svg {
-    width: 28px;
-    height: 28px;
-  }
-
-  .contact-info-card h3 {
-    font-family: var(--font-display);
-    font-size: 16px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 12px;
-    color: var(--color-navy-deep);
-  }
-
-  .contact-info-card a {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--link-tone);
-    text-decoration: underline;
-  }
-
-  .contact-info-card a:hover {
-    color: var(--price-ink);
+  @media (prefers-reduced-motion: reduce) {
+    .success-envelope,
+    .success-checkmark,
+    .form-success > * { animation: none; }
+    .channel,
+    .channel :global(.channel-go),
+    .btn-submit :global(.btn-icon) { transition: none; }
+    .channel:is(:hover, :focus-visible) :global(.channel-go),
+    .btn-submit:hover :global(.btn-icon) { transform: none; }
   }
 
   /* Responsive */
-  @media (max-width: 768px) {
-    .intro-content {
-      grid-template-columns: 1fr;
-      gap: 20px;
+  @media (max-width: 1023px) {
+    .channel-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .channel-list li + li { border-inline-start: 0; }
+    .channel-list li:nth-child(even) { border-inline-start: 1px solid var(--rule); }
+    .channel-list li:nth-child(n + 3) { border-block-start: 1px solid var(--rule); }
+    .form-layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas: 'intro' 'form' 'facts';
     }
-
-    .form-row {
-      grid-template-columns: 1fr;
-    }
-
-    .contact-form-section {
-      padding: 80px 20px;
-    }
-
-    .contact-form {
-      min-height: 500px;
-    }
-
-    .form-success {
-      padding: 40px 20px;
-    }
-
-    .success-envelope {
-      width: 120px;
-      height: 120px;
-      margin-bottom: 24px;
-    }
-
-    .envelope-icon {
-      width: 60px;
-      height: 60px;
-    }
-
-    .success-checkmark {
-      width: 40px;
-      height: 40px;
-    }
-
-    .success-checkmark svg {
-      width: 24px;
-      height: 24px;
-    }
-
-    .success-title {
-      font-size: 24px;
-    }
-
-    .success-text {
-      font-size: 14px;
-    }
-
-    .quote-section {
-      padding: 80px 20px;
-    }
-
-    .quote-large {
-      font-size: 24px;
-      padding-left: 24px;
-    }
-
-    .quote-large::before {
-      width: 4px;
-    }
+    .contact-form { margin-top: 32px; }
+    .form-facts { margin-top: 16px; }
+    .form-intro > p, .team-facts { max-width: 640px; }
   }
 
-  /* Animations */
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
+  @media (max-width: 760px) {
+    .channels-head { grid-template-columns: minmax(0, 1fr); }
+    .form-row { grid-template-columns: minmax(0, 1fr); }
+    .btn-submit { align-self: stretch; }
+  }
+
+  @media (max-width: 520px) {
+    .channel-list { grid-template-columns: minmax(0, 1fr); }
+    .channel-list li:nth-child(even) { border-inline-start: 0; }
+    .channel-list li + li { border-block-start: 1px solid var(--rule); }
+    .channel {
+      grid-template-columns: 24px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: 16px;
+      row-gap: 2px;
+      padding: 18px 44px 18px 4px;
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .channel :global(.channel-icon) { grid-row: 1 / 3; align-self: center; margin: 0; }
+    .channel :global(.channel-go) { top: 50%; right: 8px; margin-top: -9px; }
+    .team-facts > div { grid-template-columns: minmax(0, 1fr); }
+    .contact-form { margin-inline: calc(var(--contacts-gutter) * -.5); }
   }
-
-  .reveal {
-    opacity: 0;
-    animation: fadeInUp 0.6s var(--ease-out) forwards;
-  }
-
-  .reveal.visible {
-    animation: fadeInUp 0.6s var(--ease-out) forwards;
-  }
-
-  /* Prefers Reduced Motion */
-  @media (prefers-reduced-motion: reduce) {
-    .reveal,
-    .trust-card,
-    .contact-info-card {
-      animation: none;
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  .contact-form {
-    --field-surface: var(--page-panel);
-    --field-ink: var(--text-main);
-    --field-placeholder: var(--text-muted);
-    --field-focus: var(--link-tone);
-    --field-edge: var(--rule);
-  }
-
-  :global([data-theme='dark']) .contact-form { --field-surface: var(--page-bg); }
-
-  .contact-form :global(.custom-select label) {
-    font-size: .9375rem;
-    font-weight: 650;
-    text-transform: none;
-    letter-spacing: normal;
-  }
-
-  .btn-submit:disabled { opacity: .65; cursor: wait; }
-  .btn-submit .btn-text { white-space: normal; }
 </style>
 
 <script>
@@ -901,23 +848,107 @@ const localBusinessSchema = {
     }
   }
 
-  const showError = (msg: string, submitBtn: HTMLButtonElement, btnText: HTMLSpanElement, originalText: string | null, field?: HTMLElement | null) => {
-    if (formMessage) {
-      formMessage.className = 'form-message error';
-      formMessage.textContent = msg;
-    }
+  // ?apartment=<name> from the /apartments booking links starts the message as plain text.
+  const apartmentParameter = new URLSearchParams(window.location.search).get('apartment');
+  const apartmentName = (apartmentParameter || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const messageField = document.getElementById('message') as HTMLTextAreaElement | null;
+  if (messageField && apartmentName && !messageField.value.trim()) {
+    messageField.value = `Апартаменты: ${apartmentName}\n`;
+  }
+
+  type FieldError = { field: HTMLInputElement | HTMLTextAreaElement; message: string };
+
+  const errorFor = (field: HTMLElement) => document.getElementById(`${field.id}-error`);
+
+  const clearFieldError = (field: HTMLElement) => {
+    const error = errorFor(field);
+    if (error) error.textContent = '';
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+  };
+
+  const setFieldError = ({ field, message }: FieldError) => {
+    const error = errorFor(field);
+    if (error) error.textContent = message;
+    field.setAttribute('aria-invalid', 'true');
+    if (error) field.setAttribute('aria-describedby', error.id);
+  };
+
+  const clearMessage = () => {
+    if (formMessage) formMessage.replaceChildren();
+  };
+
+  const resetButton = (submitBtn: HTMLButtonElement, btnText: HTMLSpanElement, originalText: string | null) => {
     btnText.textContent = originalText || 'Отправить сообщение';
     submitBtn.disabled = false;
-    field?.focus();
+  };
+
+  // Server, network and cooldown problems: one summary above the fields, brought into view.
+  const showError = (msg: string, submitBtn: HTMLButtonElement, btnText: HTMLSpanElement, originalText: string | null, field?: HTMLElement | null) => {
+    if (formMessage) {
+      const text = document.createElement('p');
+      text.textContent = msg;
+      formMessage.replaceChildren(text);
+    }
+    resetButton(submitBtn, btnText, originalText);
+    if (field) field.focus();
+    else formMessage?.focus();
+  };
+
+  // Client validation: mark every failing field and list them in the summary.
+  const showFieldErrors = (errors: FieldError[]) => {
+    errors.forEach(setFieldError);
+    if (formMessage) {
+      const title = document.createElement('strong');
+      title.textContent = errors.length === 1 ? 'Проверьте одно поле' : 'Проверьте отмеченные поля';
+      const list = document.createElement('ul');
+      for (const { field, message } of errors) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `#${field.id}`;
+        link.textContent = message;
+        link.addEventListener('click', event => { event.preventDefault(); field.focus(); });
+        item.append(link);
+        list.append(item);
+      }
+      formMessage.replaceChildren(title, list);
+    }
+    // Show the summary together with the first field when both fit on screen.
+    const first = errors[0].field;
+    const top = formMessage?.getBoundingClientRect().top ?? 0;
+    const bottom = first.getBoundingClientRect().bottom;
+    if (formMessage && bottom - top < window.innerHeight - 160) {
+      formMessage.scrollIntoView({ block: 'start' });
+      first.focus({ preventScroll: true });
+    } else {
+      first.focus();
+    }
   };
 
   if (form && formFields && formSuccess) {
+    const nameInput = form.querySelector<HTMLInputElement>('#name')!;
+    const contactInput = form.querySelector<HTMLInputElement>('#contact')!;
+    const messageInput = form.querySelector<HTMLTextAreaElement>('#message')!;
+    const gdprInput = form.querySelector<HTMLInputElement>('#gdpr')!;
+    const validated = [nameInput, contactInput, messageInput, gdprInput];
+
+    for (const field of validated) {
+      field.addEventListener(field === gdprInput ? 'change' : 'input', () => {
+        if (field.getAttribute('aria-invalid') !== 'true') return;
+        clearFieldError(field);
+        if (!form.querySelector('[aria-invalid="true"]')) clearMessage();
+      });
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const submitBtn = form.querySelector('.btn-submit') as HTMLButtonElement;
       const btnText = submitBtn.querySelector('.btn-text') as HTMLSpanElement;
       const originalText = btnText.textContent;
+
+      validated.forEach(clearFieldError);
+      clearMessage();
 
       const last = readCooldown();
       if (last && Date.now() - last < COOLDOWN_MS) {
@@ -939,28 +970,23 @@ const localBusinessSchema = {
       const honeypot = String(formData.get('company_website') || '');
       const startedAt = Number(formData.get('_form_started_at') || 0);
 
-      if (!name || !contact || !message) {
-        const field = form.querySelector<HTMLElement>(!name ? '#name' : !contact ? '#contact' : '#message');
-        showError('Пожалуйста, заполните имя, контакт и сообщение.', submitBtn, btnText, originalText, field);
-        return;
-      }
-      if (!gdpr) {
-        showError('Нужно согласие на обработку персональных данных.', submitBtn, btnText, originalText, form.querySelector('#gdpr'));
-        return;
-      }
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       const phoneDigits = contact.replace(/\D/g, '');
-      if (!emailRegex.test(contact) && phoneDigits.length < 7) {
-        showError('Укажите корректный email или телефон.', submitBtn, btnText, originalText, form.querySelector('#contact'));
+      const errors: FieldError[] = [];
+      if (!name) errors.push({ field: nameInput, message: 'Укажите имя' });
+      if (!contact) errors.push({ field: contactInput, message: 'Укажите почту или телефон' });
+      else if (!emailRegex.test(contact) && phoneDigits.length < 7) {
+        errors.push({ field: contactInput, message: 'Укажите корректный email или телефон' });
+      }
+      if (!message) errors.push({ field: messageInput, message: 'Напишите пару слов о поездке' });
+      if (!gdpr) errors.push({ field: gdprInput, message: 'Нужно согласие на обработку персональных данных' });
+      if (errors.length) {
+        showFieldErrors(errors);
         return;
       }
 
-      btnText.textContent = 'Отправка...';
+      btnText.textContent = 'Отправляем';
       submitBtn.disabled = true;
-      if (formMessage) {
-        formMessage.classList.remove('error');
-        formMessage.textContent = '';
-      }
 
       const payload = {
         name,
@@ -993,6 +1019,9 @@ const localBusinessSchema = {
         }
         if (!response.ok || result.ok !== true) {
           const serverError = typeof result.error === 'string' ? result.error : null;
+          if (serverError === 'Invalid contact field') {
+            setFieldError({ field: contactInput, message: 'Укажите корректный email или телефон' });
+          }
           const readable =
             serverError === 'Missing required fields' ? 'Пожалуйста, заполните обязательные поля.' :
             serverError === 'Invalid contact field' ? 'Укажите корректный email или телефон.' :
@@ -1003,11 +1032,12 @@ const localBusinessSchema = {
           const readableWithFallback = readable.includes(FALLBACK_EMAIL)
             ? readable
             : `${readable} Если ошибка повторится, напишите на ${FALLBACK_EMAIL}.`;
-          showError(readableWithFallback, submitBtn, btnText, originalText);
+          showError(readableWithFallback, submitBtn, btnText, originalText, serverError === 'Invalid contact field' ? contactInput : null);
           return;
         }
 
         try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch {}
+        clearMessage();
         formFields.hidden = true;
         formSuccess.hidden = false;
         formSuccess.focus();
@@ -1021,12 +1051,13 @@ const localBusinessSchema = {
         formSuccess.hidden = true;
         formFields.hidden = false;
         form.reset();
+        validated.forEach(clearFieldError);
+        clearMessage();
         if (formStartedAt) formStartedAt.value = String(Date.now());
         const submitBtn = form.querySelector('.btn-submit') as HTMLButtonElement;
         const btnText = submitBtn.querySelector('.btn-text') as HTMLSpanElement;
-        btnText.textContent = 'Отправить сообщение';
-        submitBtn.disabled = false;
-        form.querySelector<HTMLElement>('#name')?.focus();
+        resetButton(submitBtn, btnText, 'Отправить сообщение');
+        nameInput.focus();
       });
     }
   }

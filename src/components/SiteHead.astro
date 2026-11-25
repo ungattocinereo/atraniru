@@ -1,4 +1,5 @@
 ---
+import { SITE_URL } from '../data/site.mjs';
 import '../styles/liquid-buttons.css';
 import themeInit from '../scripts/theme-init.js?raw';
 
@@ -34,7 +35,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const siteUrl = 'https://atrani.ru';
+const siteUrl = SITE_URL;
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
 const absoluteOgImage = ogImage.startsWith('http') ? ogImage : new URL(ogImage, siteUrl).href;
 const absoluteTwitterImage = twitterImage

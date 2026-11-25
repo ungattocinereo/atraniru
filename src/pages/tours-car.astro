@@ -1,9 +1,10 @@
 ---
+import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../data/site.mjs';
 import Layout from '../layouts/Layout.astro';
 import AtlasIntro from '../components/AtlasIntro.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 
-const SITE = 'https://atrani.ru';
+const SITE = SITE_URL;
 
 const toursCarSchema = {
   "@context": "https://schema.org",
@@ -48,7 +49,7 @@ const toursCarSchema = {
           "@id": `${SITE}/#agency`,
           "name": "Atrani.ru — АМАЛЬФИГЕТЬ",
           "url": SITE,
-          "telephone": "+39 327 097 2329"
+          "telephone": WHATSAPP_DISPLAY
         }
       }
     },
@@ -112,7 +113,7 @@ const toursCarSchema = {
 ---
 
 <Layout
-  title="Экскурсии на машине по Амальфи — 3 маршрута | Atrani.ru"
+  title="Экскурсии на машине по Амальфи: 3 маршрута | Atrani.ru"
   description="Автомобильные экскурсии по Амальфи за один день: вдоль побережья, горные деревни с дегустациями или маршрут под вас. От €400 за экскурсию."
   ogImage="/images/index/excursion-by-car.webp"
   ogImageAlt="Экскурсия на машине по Амальфитанскому побережью"
@@ -129,32 +130,26 @@ const toursCarSchema = {
     imageHeight={1467}
     position="61% center"
   >
-    <a href="#tours" class="btn btn-primary" data-liquid="on-dark">Выбрать маршрут</a>
-    <a href="/contacts?service=car-tour#contact-form" class="btn btn-outline" data-liquid="on-dark">Задать вопрос</a>
-    <p class="hero-price" slot="meta">От €400 за экскурсию</p>
+    <a href="/contacts?service=car-tour#contact-form" class="btn btn-primary" data-liquid="on-dark">Запросить даты</a>
+    <a href={WHATSAPP_URL} class="btn btn-outline" data-liquid="on-dark" target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
+    <p class="hero-price price" slot="meta">от&#8239;€400 за экскурсию</p>
   </AtlasIntro>
 
   <!-- Story -->
   <section class="story">
     <div class="section-header">
 
-      <h2 class="section-title">Уникальный взгляд на Амальфи</h2>
+      <h2 class="section-title">Как проходит <span>день</span></h2>
     </div>
     <div class="story-content">
-      <p>Амальфи — это не просто место на карте. Это чувство, которое захватывает с первой минуты и остается с вами навсегда.</p>
+      <p>Экскурсия длится до 3 часов или 4–6 часов. Начинаем там, где вам удобно: в Сорренто, Салерно, Амальфи или горном Равелло.</p>
 
-      <p>Мы окончательно перебрались на побережье в 2014 году. Тогда мы сами были почти туристами: лимонные сады казались сказкой, извилистые дороги — приключением, а море — живой картиной, от которой невозможно отвести взгляд. Прошли годы, но страсть к этому месту не угасла.</p>
+      <p>Мы окончательно перебрались на побережье в 2014 году. Тогда мы сами были почти туристами: лимонные сады казались сказкой, извилистые дороги приключением, а море живой картиной. Прошли годы, но страсть к этому месту не угасла.</p>
 
-      <blockquote>
-        <p>Мы хотим, чтобы вы, наши гости, почувствовали тот же восторг, который охватил нас в первую поездку. Чтобы каждая смотровая площадка, каждый поворот дороги стал для вас открытием.</p>
-      </blockquote>
-
-      <p>Жизнь здесь немного притупила наше ощущение новизны — так бывает, когда чудо становится частью будней. Но знаете, что возвращает его? Ваши глаза. Когда вы впервые видите Позитано, цепляющееся за скалы, или замираете перед панорамой Гальских островов, мы будто заново переживаем свою первую встречу с побережьем.</p>
-
-      <p>Это магия, которой мы никогда не устанем делиться.</p>
+      <p>Когда вы впервые видите Позитано, цепляющееся за скалы, или панораму Гальских островов, мы будто заново переживаем свою первую встречу с побережьем.</p>
 
       <div class="info-box">
-        <p><strong>Почему выбрать нас?</strong> Мы не просто показываем красоту — мы проживаем ее заново вместе с вами. Каждая экскурсия гибкая: начинаем там, где удобно вам — в Сорренто, Салерно, Амальфи или горном Равелло. Каждый маршрут уникален, но всегда полон открытий.</p>
+        <p><strong>Что входит:</strong> остановки для дегустаций, от лимончелло до местных деликатесов. Маршрут гибкий: точки и продолжительность меняем под вас.</p>
       </div>
     </div>
   </section>
@@ -163,12 +158,12 @@ const toursCarSchema = {
   <section class="tours" id="tours">
     <div class="section-header">
 
-      <h2 class="section-title">Три маршрута на выбор</h2>
+      <h2 class="section-title">Три маршрута <span>на выбор</span></h2>
     </div>
 
     <div class="tours-grid">
       <!-- Tour 1: Вдоль побережья -->
-      <article class="tour-card">
+      <article class="tour-card reveal">
         <div class="tour-header">
 
           <h3 class="tour-title">Вдоль побережья</h3>
@@ -188,27 +183,27 @@ const toursCarSchema = {
 
           <div class="tour-price">
             <p class="price-label">Стоимость экскурсии</p>
-            <div class="price-amount">€400 / €600</div>
-            <p class="price-details">до 3 часов / 4-6 часов</p>
+            <div class="price-amount price">от&#8239;€400</div>
+            <p class="price-details price">€400 до 3 часов, €600 на 4–6 часов</p>
           </div>
 
-          <a href="/contacts?service=car-tour#contact-form" class="btn btn-primary tour-cta" data-liquid="accent">Заказать экскурсию</a>
+          <a href="/contacts?service=car-tour#contact-form" class="btn btn-primary tour-cta" data-liquid="accent">Запросить даты</a>
         </div>
       </article>
 
       <!-- Tour 2: Вкус гор -->
-      <article class="tour-card">
+      <article class="tour-card reveal">
         <div class="tour-header">
 
           <h3 class="tour-title">Вкус гор</h3>
           <p class="tour-subtitle">Гастрономическое путешествие в долину Трамонти</p>
         </div>
         <div class="tour-body">
-          <p class="tour-description">Эксклюзивный тур вглубь гор для тех, кто ищет что-то новое — без толп туристов, с чистым воздухом и аутентичными вкусами.</p>
+          <p class="tour-description">Маршрут вглубь гор, без толп туристов: сыроварня, винодельня и ресторан на выбор.</p>
 
           <ul class="tour-highlights">
             <li>Равелло: виллы, сады и панорамы в облаках</li>
-            <li>Caseficio Vicedomini: секретная моцарелла для своих</li>
+            <li>Caseficio Vicedomini: моцарелла</li>
             <li>Смотровая на 880 м с видом на Везувий</li>
             <li>Винодельня Cantine Apicella: редкие сорта винограда</li>
             <li>Ресторан на выбор: метровая пицца или стейки на углях</li>
@@ -217,72 +212,79 @@ const toursCarSchema = {
 
           <div class="tour-price">
             <p class="price-label">Стоимость экскурсии</p>
-            <div class="price-amount">€450 / €650</div>
-            <p class="price-details">до 3 часов / 4-6 часов</p>
+            <div class="price-amount price">от&#8239;€450</div>
+            <p class="price-details price">€450 до 3 часов, €650 на 4–6 часов</p>
           </div>
 
-          <a href="/contacts?service=gastronomy-tour#contact-form" class="btn btn-primary tour-cta" data-liquid="accent">Заказать экскурсию</a>
+          <a href="/contacts?service=gastronomy-tour#contact-form" class="btn btn-primary tour-cta" data-liquid="accent">Запросить даты</a>
         </div>
       </article>
 
-      <!-- Tour 3: Твой Амальфи -->
-      <article class="tour-card">
+      <!-- Tour 3: Свой маршрут -->
+      <article class="tour-card reveal">
         <div class="tour-header">
 
-          <h3 class="tour-title">Твой Амальфи</h3>
+          <h3 class="tour-title">Свой маршрут</h3>
           <p class="tour-subtitle">Персональный маршрут по вашим желаниям</p>
         </div>
         <div class="tour-body">
-          <p class="tour-description">Создадим уникальный маршрут специально для вас — от пляжей до тайных уголков, которые знают только местные.</p>
+          <p class="tour-description">Составим маршрут под ваши интересы: от пляжей до мест, которые знают только местные.</p>
 
           <ul class="tour-highlights">
             <li>Индивидуальный план под ваши интересы</li>
-            <li>Секретные места вне туристических троп</li>
+            <li>Места вне туристических маршрутов</li>
             <li>Гибкое расписание и длительность</li>
             <li>Комбинация побережья и гор</li>
             <li>Особые пожелания: фотосессии, дегустации, шопинг</li>
-            <li>Максимум внимания вашим мечтам</li>
+            <li>Старт в Сорренто, Салерно, Амальфи или Равелло</li>
           </ul>
 
           <div class="tour-price">
             <p class="price-label">Стоимость экскурсии</p>
-            <div class="price-amount">от €550</div>
+            <div class="price-amount price">от&#8239;€550</div>
             <p class="price-details">зависит от маршрута и длительности</p>
           </div>
 
-          <a href="/contacts?service=car-tour#contact-form" class="btn btn-primary tour-cta" data-liquid="accent">Обсудить детали</a>
+          <a href="/contacts?service=car-tour#contact-form" class="btn btn-primary tour-cta" data-liquid="accent">Запросить даты</a>
         </div>
       </article>
     </div>
 
-    <div class="info-box" style="max-width: 900px; margin: 80px auto 0;">
-      <p><strong>Важно знать:</strong> 90% разговоров в Италии — о еде. И не зря! Каждая экскурсия включает остановки для дегустаций: от лимончелло до местных деликатесов. Мы покажем вам настоящий вкус Амальфи.</p>
+    <div class="info-box info-box--note">
+      <p><strong>Важно знать:</strong> каждая экскурсия включает остановки для дегустаций, от лимончелло до местных деликатесов.</p>
     </div>
   </section>
 
   <!-- CTA -->
   <section class="cta">
     <div class="cta-content">
-      <h2 class="section-title">Готовы увидеть Амальфи?</h2>
-      <p>Побережье ждет вас. От извилистых дорог Позитано до горных вкусов Трамонти — мы покажем вам эту красоту так, как видели ее сами впервые. Каждый поворот, каждый кусочек — это наша любовь, которой мы делимся с вами.</p>
-      <a href="/contacts#contact-form" class="btn btn-white" data-liquid="on-dark">Забронировать экскурсию</a>
+      <h2 class="section-title">Три маршрута, <span>один день</span></h2>
+      <p>Напишите, откуда вам удобно стартовать и сколько времени у вас есть: до 3 часов или 4–6 часов.</p>
+      <div class="cta-actions">
+        <a href="/contacts?service=car-tour#contact-form" class="btn btn-white" data-liquid="on-dark">Запросить даты</a>
+        <a href={WHATSAPP_URL} class="btn btn-outline" data-liquid="on-dark" target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
+      </div>
     </div>
   </section>
 </Layout>
 
 <style>
   .hero-price { margin: 0; color: var(--coast-orange); font-weight: 800; }
-  .story, .tours, .cta-content { width: min(1440px, 100% - 2 * var(--page-gutter)); margin-inline: auto; }
+  .story, .tours, .cta-content { width: min(1440px, 100% - 2 * var(--page-gutter)); max-width: none; margin-inline: auto; }
   .story, .tours { padding: clamp(30px, 6vw, 88px) 0; }
   .tours { scroll-margin-top: 90px; border-top: 1px solid var(--rule); }
   .section-header { margin: 0 0 24px; text-align: start; }
-  .section-title { font-size: clamp(31px, 4.4vw, 64px); }
+  .section-title { font-size: clamp(31px, 4.4vw, 64px); font-weight: 720; letter-spacing: -.05em; }
+  .section-title span { font-weight: 270; }
+  .price { font-variant-numeric: tabular-nums; }
   .story { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 24px; }
   .story-content { padding-inline-start: clamp(15px, 4vw, 60px); border-inline-start: 1px solid var(--rule); max-width: 74ch; }
   .story-content p { margin-bottom: 15px; }
   .story-content blockquote { border-top: 1px solid var(--rule); padding-block: 18px 0; margin: 18px 0; }
   .info-box { padding: 20px; border: 1px solid var(--rule); background: var(--page-panel); }
   .info-box p { margin: 0; }
+  .info-box--note { margin-top: clamp(32px, 5vw, 64px); }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .tours-note { max-width: 78ch; margin: clamp(20px, 4vw, 50px) auto 0; }
   .tours-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; padding: 1px; background: var(--rule); }
   .tour-card { display: flex; flex-direction: column; padding: clamp(16px, 2vw, 32px); background: var(--page-panel); }
@@ -295,7 +297,7 @@ const toursCarSchema = {
   .price-amount { color: var(--price-ink); font-size: 1.5rem; font-weight: 800; }
   .price-label, .price-details { font-size: .9rem; }
   .tour-cta { align-self: start; }
-  .cta { padding-block: clamp(36px, 6vw, 88px); background: var(--coast-deep-blue); color: var(--coast-cream); text-align: start; }
+  .cta { padding: clamp(36px, 6vw, 88px) 0; background: var(--coast-deep-blue); color: var(--coast-cream); text-align: start; }
   .cta .section-title { color: inherit; }
   .cta p { max-width: 68ch; margin: 15px 0 24px; }
 

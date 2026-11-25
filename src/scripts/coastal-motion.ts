@@ -1,4 +1,6 @@
-// Small, event-driven enhancements. Server-rendered content stays readable without JS.
+// Scroll reveal for .reveal elements on both layouts. Server-rendered content stays readable without JS:
+// the head script in PaperLayout sets html.motion-ready before the first paint and drops it if this never runs.
+const root = document.documentElement;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reveals = document.querySelectorAll<HTMLElement>('.reveal');
 const revealObserver = new IntersectionObserver(entries => {
@@ -9,40 +11,10 @@ const revealObserver = new IntersectionObserver(entries => {
     }
   });
 }, { threshold: 0.08 });
-if (!reducedMotion.matches) document.body.classList.add('motion-ready');
+root.setAttribute('data-motion-live', '');
+root.classList.toggle('motion-ready', !reducedMotion.matches);
 reveals.forEach(element => revealObserver.observe(element));
 reducedMotion.addEventListener('change', event => {
-  document.body.classList.toggle('motion-ready', !event.matches);
+  root.classList.toggle('motion-ready', !event.matches);
   if (event.matches) reveals.forEach(element => element.classList.add('visible'));
 });
-
-const counterObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    counterObserver.unobserve(entry.target);
-    const element = entry.target as HTMLElement;
-    const end = Number(element.dataset.counter);
-    if (!Number.isFinite(end) || reducedMotion.matches) return;
-    const start = performance.now();
-    const frame = (now: number) => {
-      const progress = reducedMotion.matches ? 1 : Math.min((now - start) / 1500, 1);
-      element.textContent = String(Math.round(end * (1 - Math.pow(1 - progress, 4))));
-      if (progress < 1) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  });
-}, { threshold: 0.7 });
-document.querySelectorAll<HTMLElement>('[data-counter]').forEach(element => counterObserver.observe(element));
-
-const hero = document.querySelector<HTMLElement>('[data-hero]');
-const heroPhoto = document.querySelector<HTMLElement>('[data-hero-photo]');
-let heroFrame = 0;
-const updateHero = () => {
-  heroFrame = 0;
-  if (!hero || !heroPhoto || reducedMotion.matches) return;
-  const rect = hero.getBoundingClientRect();
-  if (rect.bottom > 0) heroPhoto.style.setProperty('--hero-shift', `${Math.min(Math.max(-rect.top, 0) * 0.14, 110)}px`);
-};
-window.addEventListener('scroll', () => {
-  if (!heroFrame && !reducedMotion.matches && hero) heroFrame = requestAnimationFrame(updateHero);
-}, { passive: true });

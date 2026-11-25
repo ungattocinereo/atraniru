@@ -1,6 +1,7 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteHead from '../components/SiteHead.astro';
+import CookieBite from '../components/CookieBite.astro';
 import type { ComponentProps } from 'astro/types';
 import '../styles/palette.css';
 import '../styles/paper-crosses.css';
@@ -9,23 +10,37 @@ import '../styles/theme-transition.css';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/fonts.css';
 import '../styles/form-fields.css';
+import '../styles/motion.css';
 
-type Props = ComponentProps<typeof SiteHead> & { preview?: boolean };
-const { preview = false, ...metadata } = Astro.props;
+// The shared shell of every page. Layout adds its legacy sheets and the body class on top.
+type Props = ComponentProps<typeof SiteHead> & { preview?: boolean; bodyClass?: string; section?: string };
+const { preview = false, bodyClass, section, ...metadata } = Astro.props;
 ---
 <!doctype html>
 <html lang="ru" class="paper-edition">
   <head>
     <meta charset="UTF-8" />
     <SiteHead {...metadata} noindex={preview || metadata.noindex} />
+    <script is:inline>
+      // Hide scroll reveals before the first paint; undo it if the motion script never runs.
+      (function () {
+        var root = document.documentElement;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        root.classList.add('motion-ready');
+        addEventListener('load', function () { if (!root.hasAttribute('data-motion-live')) root.classList.remove('motion-ready'); });
+      })();
+    </script>
     <slot name="head" />
   </head>
-  <body id="top">
+  <body id="top" class={bodyClass} data-section={section}>
     <a class="paper-skip" href="#main">К содержанию</a>
     <SiteHeader preview={preview} />
-    <main id="main" tabindex="-1"><slot /></main>
+    <main id="main" tabindex="-1"><slot /><CookieBite /></main>
     <SiteFooter preview={preview} />
-    <script>import '../scripts/theme';</script>
+    <script>
+      import '../scripts/coastal-motion';
+      import '../scripts/theme';
+    </script>
   </body>
 </html>
 
@@ -51,6 +66,8 @@ const { preview = false, ...metadata } = Astro.props;
   .paper-edition :where(img) { max-width: 100%; }
   .paper-edition :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
   .paper-edition ::selection { color: var(--paper); background: var(--link-tone); }
+  /* Shown only for keyboard focus, so a tap or Escape on mobile does not leave it on screen. */
   .paper-skip { position: fixed; left: var(--gutter); top: 8px; z-index: 1000; padding: 12px 18px; color: var(--paper); background: var(--link-tone); transform: translateY(-150%); }
-  .paper-skip:focus { transform: none; }
+  html.paper-edition .paper-skip { text-decoration: underline; text-underline-offset: .2em; }
+  html.paper-edition .paper-skip:focus-visible { transform: none; outline: 2px solid var(--link-tone); outline-offset: 2px; }
 </style>

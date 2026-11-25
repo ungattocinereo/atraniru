@@ -31,7 +31,7 @@ const articles = posts.length ? posts.map(post => ({
     <h2 id="paper-journal-title">Бложенька</h2>
     <a class="all" href="/blog">Все статьи <Icon name="arrow-up-right" size={17}/></a>
   </header>
-  <div class="journal-articles">
+  <div class:list={['journal-articles', articles.length <= 3 && 'journal-articles--3']}>
     {articles.map(article => (
       <article><a href={article.href}>
         <div class="journal-photo"><GhostImage src={article.image} alt={article.imageAlt} width={700} height={470} widths={[600, 960, 1200]} sizes="(max-width: 740px) 24vw, (max-width: 1050px) 50vw, 25vw" loading="lazy" /></div>
@@ -68,7 +68,14 @@ const articles = posts.length ? posts.map(post => ({
     .journal-articles article:nth-child(4n + 1) { padding-inline-start: 0; }
     .journal-articles article:nth-child(4n) { padding-inline-end: 0; }
   }
+  .journal-articles--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (min-width: 1051px) {
+    .journal-articles--3 article:not(:nth-child(4n)) { border-inline-end: 0; }
+    .journal-articles--3 article:not(:nth-child(3n)) { border-inline-end: 1px solid var(--rule); }
+    .journal-articles.journal-articles--3 article:nth-child(n) { padding-inline: var(--inset); }
+  }
   @media (741px <= width <= 1050px) {
+    .journal-articles--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .journal-articles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .journal-articles article:nth-child(odd) { padding-inline-start: 0; border-inline-end: 1px solid var(--rule); }
     .journal-articles article:nth-child(even) { padding-inline-end: 0; }

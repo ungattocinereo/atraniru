@@ -6,28 +6,28 @@ import '../styles/guides.css';
 ---
 
 <Layout
-  title="Страница не найдена — 404 | Atrani.ru"
-  description="Этот уголок Амальфи мы ещё не открыли. Вернитесь на главную или выберите раздел: апартаменты, экскурсии, фотосессии, блог."
+  title="Ошибка 404: страница не найдена | Atrani.ru"
+  description="Страница не найдена. Вернитесь на главную или выберите раздел: апартаменты, впечатления, фотопрогулки, блог."
   noindex={true}
 >
   <div class="paper-guide">
     <GuideHeader
-      title="Ошибка 404."
+      title="Ошибка 404"
       position="72% 42%"
       photo={{ src: "/images/index/imagehero.webp", alt: "Набережная Атрани в золотой час", width: 2000, height: 2500 }}
       lead="Этот уголок Амальфи мы ещё не открыли. Но не беда, в Атрани и без него есть куда пойти. Выберите направление ниже."
     >
       <span slot="title-tail"> Страница не найдена</span>
-      <a href="/" data-liquid="accent">Вернуться на главную</a>
+      <a href="/" class="btn btn-primary" data-liquid="on-dark">Вернуться на главную</a>
       <nav slot="meta" aria-label="Помощь с навигацией">
-        <a href="#sections">Куда дальше</a>
-        <a href="/contacts">Написать нам</a>
+        <a class="guide-jump" href="#sections">Куда дальше</a>
+        <a class="guide-jump" href="/contacts">Написать нам</a>
       </nav>
     </GuideHeader>
 
-  <section class="nf-nav" id="sections" aria-label="Основные разделы">
-    <div class="nf-nav-header">
-      <h2 class="section-title">Куда дальше</h2>
+  <section class="guide-section" id="sections" aria-labelledby="sections-title">
+    <div class="section-header">
+      <h2 class="section-title" id="sections-title">Куда дальше</h2>
     </div>
 
     <ul class="nf-nav-grid" role="list">
@@ -40,7 +40,7 @@ import '../styles/guides.css';
       </li>
       <li>
         <a href="/experience" class="nf-card">
-          <h3 class="nf-card-title">Экскурсии</h3>
+          <h3 class="nf-card-title">Впечатления</h3>
           <p class="nf-card-text">Лодки, гастрономия, прогулки по Амальфи и Равелло.</p>
           <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
         </a>
@@ -48,20 +48,20 @@ import '../styles/guides.css';
       <li>
         <a href="/apartments" class="nf-card">
           <h3 class="nf-card-title">Апартаменты</h3>
-          <p class="nf-card-text">Жильё в Атрани от собственников — без посредников.</p>
+          <p class="nf-card-text">Жильё в Атрани от собственников, без посредников.</p>
           <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
         </a>
       </li>
       <li>
         <a href="/photos" class="nf-card">
-          <h3 class="nf-card-title">Фотосессии</h3>
-          <p class="nf-card-text">Снимаем побережье, вас и закаты — как в журнале.</p>
+          <h3 class="nf-card-title">Фотопрогулки</h3>
+          <p class="nf-card-text">Снимаем побережье, вас и закаты, как в журнале.</p>
           <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
         </a>
       </li>
       <li>
         <a href="/blog" class="nf-card">
-          <h3 class="nf-card-title">Блог</h3>
+          <h3 class="nf-card-title">Бложенька</h3>
           <p class="nf-card-text">Истории, маршруты и наблюдения с побережья.</p>
           <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
         </a>
@@ -69,7 +69,7 @@ import '../styles/guides.css';
       <li>
         <a href="/contacts" class="nf-card">
           <h3 class="nf-card-title">Контакты</h3>
-          <p class="nf-card-text">WhatsApp, Telegram, email — отвечаем в течение часа.</p>
+          <p class="nf-card-text">WhatsApp, Telegram, email: отвечаем в течение часа.</p>
           <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
         </a>
       </li>
@@ -79,21 +79,15 @@ import '../styles/guides.css';
 </Layout>
 
 <style>
-  .nf-nav { padding-inline: var(--guide-gutter); }
-
-  .nf-nav-header,
-  .nf-nav-grid {
-    max-width: calc(1240px - 2 * var(--guide-gutter));
-    margin-inline: auto;
-  }
-
-  .nf-nav-header { margin-bottom: 24px; }
-
   .nf-nav-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1px;
+    margin: 0;
+    padding: 0;
     border: 1px solid var(--rule);
+    border-radius: var(--guide-panel-radius, 8px);
+    overflow: hidden;
     background: var(--rule);
     list-style: none;
   }
@@ -103,16 +97,30 @@ import '../styles/guides.css';
     grid-template-columns: minmax(0, 1fr) auto;
     align-content: start;
     align-items: center;
-    gap: 12px;
+    gap: 8px 12px;
     height: 100%;
     padding: clamp(20px, 3vw, 32px);
     color: var(--text-main);
     background: var(--page-panel);
+    text-decoration: none;
+    transition: background-color .2s var(--ease-out), color .2s var(--ease-out);
   }
 
   .nf-card:is(:hover, :focus-visible) { background: var(--note-surface); color: var(--link-tone); }
   .nf-card:focus-visible { outline-offset: -3px; }
-  .nf-card-title { font-size: 1.3rem; line-height: 1.2; }
+  .nf-card-title { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
   .nf-card-text { grid-row: 2; grid-column: 1 / -1; color: var(--text-muted); line-height: 1.55; }
-  .nf-card-arrow { grid-row: 1; grid-column: 2; color: var(--link-tone); }
+  .nf-card-arrow { display: inline-flex; grid-row: 1; grid-column: 2; color: currentColor; transition: transform .2s ease; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nf-card:is(:hover, :focus-visible) .nf-card-arrow { transform: translateX(3px); }
+  }
+
+  @media (max-width: 1024px) {
+    .nf-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 600px) {
+    .nf-nav-grid { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

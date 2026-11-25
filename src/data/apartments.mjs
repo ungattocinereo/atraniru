@@ -84,7 +84,7 @@ export const apartments = [
   {
     id: 'villa-ravello',
     number: 'APT—10',
-    title: 'Villa In Ravello',
+    title: 'Villa in Ravello',
     description: 'Роскошная вилла в Равелло с потрясающим видом на горы и море. Идеальное уединение для особого отдыха.',
     guests: 6,
     beds: 3,

@@ -33,6 +33,7 @@ const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.
       if (button.disabled) return;
       button.disabled = true;
       button.textContent = 'Отправляем';
+      form.setAttribute('aria-busy', 'true');
       message.textContent = '';
       message.classList.remove('is-visible');
       try {
@@ -52,6 +53,7 @@ const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.
       } finally {
         button.disabled = false;
         button.textContent = 'Подписаться';
+        form.removeAttribute('aria-busy');
       }
     });
   }
@@ -87,6 +89,13 @@ const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.
 .newsletter.is-success .newsletter-success { display: block; }
 .newsletter-success-check { margin-bottom: .5rem; color: var(--link-tone); }
 .newsletter-btn:disabled { cursor: wait; opacity: .65; }
+@keyframes newsletter-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes check-pop { from { opacity: 0; transform: scale(.6); } 60% { transform: scale(1.12); } to { opacity: 1; transform: none; } }
+.newsletter-success-check { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .newsletter.is-success .newsletter-success { animation: newsletter-in .35s ease-out both; }
+  .newsletter.is-success .newsletter-success-check { animation: check-pop .3s .15s ease-out both; }
+}
 @media (max-width: 360px) {
   .newsletter-form { display: grid; }
   .newsletter-input { flex: auto; }

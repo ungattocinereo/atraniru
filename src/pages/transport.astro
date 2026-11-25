@@ -1,6 +1,5 @@
 ---
 import Icon from '../components/Icon.astro';
-import SpeedboatIcon from '../components/SpeedboatIcon.astro';
 import Layout from '../layouts/Layout.astro';
 import GuideHeader from '../components/GuideHeader.astro';
 import '../styles/guides.css';
@@ -63,223 +62,168 @@ const faqSchema = {
       photo={{ src: "/images/transport/sitasud-amalfi-bus-amalfi-1350x770.webp", alt: "Автобус SITA на побережье Амальфи", width: 1350, height: 770 }}
     >
       <span slot="title-tail"> на Амальфи</span>
-      <a href="#buses" data-liquid="accent">Расписание</a>
-      <nav slot="meta" aria-label="Другие разделы справочника">
-        <a href="#tickets">Как купить билет</a>
-        <a href="#a">Паромы</a>
+      <a href="#buses" class="btn btn-primary" data-liquid="on-dark">Расписание</a>
+      <nav slot="meta" aria-label="Разделы страницы">
+        <a class="guide-jump" href="#buses">Автобусы</a>
+        <a class="guide-jump" href="#tickets">Билеты</a>
+        <a class="guide-jump" href="#ferries">Паромы</a>
+        <a class="guide-jump" href="#transfer">Трансфер и такси</a>
       </nav>
     </GuideHeader>
 
-
-    <!-- Introduction -->
-    <section class="intro-section">
-        <div class="intro-grid">
-            <div class="intro-content reveal">
+    <section class="guide-section">
+        <div class="guide-split">
+            <div class="reveal">
                 <div class="section-header">
                     <h2 class="section-title">Как перемещаться по Амальфи</h2>
                 </div>
-                <p class="intro-text">
-                    Амальфитанское побережье славится своими живописными серпантинами и захватывающими видами на Средиземное море.
-                    Планируете ли вы посетить Позитано, Равелло или Салерно — у вас есть несколько удобных вариантов транспорта.
-                </p>
-                <p class="intro-text">
-                    Новые расписания 2026 года уже доступны! Загрузите актуальные маршруты и спланируйте своё путешествие по самому красивому побережью Италии.
-                </p>
+                <div class="guide-text">
+                    <p>
+                        Амальфитанское побережье славится своими живописными серпантинами и видами на Средиземное море.
+                        Планируете ли вы посетить Позитано, Равелло или Салерно, у вас есть несколько удобных вариантов транспорта.
+                    </p>
+                    <p>
+                        Новые расписания 2026 года уже доступны. Скачайте актуальные маршруты ниже и спланируйте поездку по побережью.
+                    </p>
+                </div>
             </div>
-            <div class="intro-image reveal">
+            <figure class="guide-figure reveal">
                 <CldImage src="/images/transport/bus-amalfi-atrani-salerno.webp" alt="Автобус на побережье" width={950} height={1000} sizes="(max-width: 1024px) 100vw, 50vw" />
-            </div>
+            </figure>
         </div>
     </section>
 
-    <!-- Bus Timetables -->
-    <section class="buses" id="buses">
+    <section class="guide-section" id="buses">
         <div class="section-header reveal">
             <h2 class="section-title">Расписания SITA</h2>
         </div>
 
-        <p class="section-intro reveal">Обновлено: 4 февраля 2026</p>
+        <p class="guide-intro reveal">Обновлено 4 февраля 2026</p>
 
-        <div class="bus-routes">
-            <!-- Route 5120 -->
-            <article class="route-card reveal">
-                <div class="route-header">
-                    <span class="route-number">5120</span>
-                    <span class="route-badge">Обновлено</span>
-                </div>
-                <div class="route-path">
-                    <div class="route-stops">
-                        Amalfi → Atrani → Minori → Maiori → Cetara → Vietri sul Mare → Salerno
-                    </div>
-                </div>
+        <ul class="guide-ruled bus-routes" role="list">
+            <li class="route-card reveal">
+                <h3 class="route-number">5120</h3>
+                <p class="route-stops">Amalfi → Atrani → Minori → Maiori → Cetara → Vietri sul Mare → Salerno</p>
                 <a href="https://amalfi.day/files/BUS-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
-            </article>
+            </li>
 
-            <!-- Route 5110 -->
-            <article class="route-card reveal">
-                <div class="route-header">
-                    <span class="route-number">5110</span>
-                    <span class="route-badge">Обновлено</span>
-                </div>
-                <div class="route-path">
-                    <div class="route-stops">
-                        Scala → Minuta → San Pietro → Sambuco → Ravello → Pontone → Ravello → Amalfi
-                    </div>
-                </div>
+            <li class="route-card reveal">
+                <h3 class="route-number">5110</h3>
+                <p class="route-stops">Scala → Minuta → San Pietro → Sambuco → Ravello → Pontone → Ravello → Amalfi</p>
                 <a href="https://amalfi.day/files/BUS-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
-            </article>
+            </li>
 
-            <!-- Route 5080 -->
-            <article class="route-card reveal">
-                <div class="route-header">
-                    <span class="route-number">5080</span>
-                    <span class="route-badge">Обновлено</span>
-                </div>
-                <div class="route-path">
-                    <div class="route-stops">
-                        Amalfi → Conca → Furore → Agerola → Pimonte → Gragnano → Castellammare → Napoli
-                    </div>
-                </div>
+            <li class="route-card reveal">
+                <h3 class="route-number">5080</h3>
+                <p class="route-stops">Amalfi → Conca → Furore → Agerola → Pimonte → Gragnano → Castellammare → Napoli</p>
                 <a href="https://amalfi.day/files/BUS-5080-AMALFI-AGEROLA-GRAGNANO-CASTELLAMMARE-NAPOLI.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
-            </article>
+            </li>
 
-            <!-- Route 5020 -->
-            <article class="route-card reveal">
-                <div class="route-header">
-                    <span class="route-number">5020</span>
-                    <span class="route-badge">Обновлено</span>
-                </div>
-                <div class="route-path">
-                    <div class="route-stops">
-                        Amalfi → Atrani → Minori → Maiori → Cetara → Vietri sul Mare → Cava de' Tirreni → Nocera → Napoli
-                    </div>
-                </div>
+            <li class="route-card reveal">
+                <h3 class="route-number">5020</h3>
+                <p class="route-stops">Amalfi → Atrani → Minori → Maiori → Cetara → Vietri sul Mare → Cava de' Tirreni → Nocera → Napoli</p>
                 <a href="https://amalfi.day/files/BUS-5020-AMALFI-NAPOLI.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
-            </article>
+            </li>
 
-            <!-- Route 5010 -->
-            <article class="route-card reveal">
-                <div class="route-header">
-                    <span class="route-number">5010</span>
-                    <span class="route-badge">Обновлено</span>
-                </div>
-                <div class="route-path">
-                    <div class="route-stops">
-                        Maiori → Tramonti → Corbara → San Egidio → Pagani → Nocera → Cava de' Tirreni → Salerno
-                    </div>
-                </div>
+            <li class="route-card reveal">
+                <h3 class="route-number">5010</h3>
+                <p class="route-stops">Maiori → Tramonti → Corbara → San Egidio → Pagani → Nocera → Cava de' Tirreni → Salerno</p>
                 <a href="https://amalfi.day/files/BUS-5010-MAIORI-TRAMONTI-NOCERA-INFERIORE-CAVA-SALERNO.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
-            </article>
+            </li>
 
-            <!-- Route 5070 -->
-            <article class="route-card reveal">
-                <div class="route-header">
-                    <span class="route-number">5070</span>
-                    <span class="route-badge">Популярный</span>
-                </div>
-                <div class="route-path">
-                    <div class="route-stops">
-                        Amalfi → Conca → Praiano → Positano → Colli San Pietro → Meta → San Agnello → Sorrento → Piano di Sorrento
-                    </div>
-                </div>
+            <li class="route-card reveal">
+                <h3 class="route-number">5070 <span class="guide-meta">Популярный</span></h3>
+                <p class="route-stops">Amalfi → Conca → Praiano → Positano → Colli San Pietro → Meta → San Agnello → Sorrento → Piano di Sorrento</p>
                 <a href="https://amalfi.day/files/BUS-5070-AMALFI-POSITANO-SORRENTO.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
                     Скачать расписание
                     <Icon name="arrow-up-right" size={16} />
                 </a>
-            </article>
-        </div>
+            </li>
+        </ul>
 
-        <!-- Amico Shuttle -->
-        <div class="shuttle-box reveal">
-            <div class="shuttle-content">
-                <h3 class="shuttle-title">Amico Shuttle: Amalfi — Ravello</h3>
+        <div class="guide-panel shuttle-box reveal">
+            <div class="shuttle-copy">
+                <h3 class="shuttle-title">Amico Shuttle: Amalfi → Ravello</h3>
                 <p class="shuttle-description">Прямой шаттл без багажа. Удобная онлайн-покупка билетов.</p>
-                <div class="shuttle-price">
-                    <div class="price-item">
-                        <span class="price-label">В одну сторону</span>
-                        <span class="price-value">10€</span>
-                    </div>
-                    <div class="price-item">
-                        <span class="price-label">Туда-обратно</span>
-                        <span class="price-value">16€</span>
-                    </div>
+                <p class="guide-meta">Дети 0–3 лет бесплатно. Багаж не разрешён.</p>
+            </div>
+            <dl class="shuttle-price">
+                <div>
+                    <dt class="guide-meta">В одну сторону</dt>
+                    <dd class="guide-price">€10</dd>
                 </div>
-                <div class="shuttle-actions">
-                    <a href="https://www.amicoshuttle.com/en/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">Купить билет онлайн</a>
-                    <a href="https://cnr.pw/amico" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>Расписание</a>
+                <div>
+                    <dt class="guide-meta">Туда и обратно</dt>
+                    <dd class="guide-price">€16</dd>
                 </div>
-                <p class="shuttle-note">Дети 0-3 лет бесплатно. Багаж не разрешён.</p>
+            </dl>
+            <div class="shuttle-actions">
+                <a href="https://www.amicoshuttle.com/en/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">Купить билет онлайн</a>
+                <a href="https://cnr.pw/amico" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>Расписание</a>
             </div>
         </div>
     </section>
 
-    <!-- How to Buy Tickets -->
-    <section class="tickets" id="tickets">
-        <div class="tickets-wrapper">
-            <div class="tickets-content reveal">
+    <section class="guide-section" id="tickets">
+        <div class="guide-split">
+            <div class="reveal">
                 <div class="section-header">
                     <h2 class="section-title">Как купить билет на автобус</h2>
                 </div>
-                <p class="tickets-text">
-                    Билеты на автобус можно приобрести заранее в газетном киоске на вокзале или в любом магазине Tabacchi (ищите вывеску с буквой "T").
-                    Важно: не забудьте прокомпостировать билет при посадке в автобус.
-                </p>
-                <p class="tickets-text">
-                    Для тех, у кого есть электронный билет, требуется активация через приложение перед поездкой.
-                </p>
+                <div class="guide-text">
+                    <p>
+                        Билеты на автобус можно купить заранее в газетном киоске на вокзале или в любом магазине Tabacchi (ищите вывеску с буквой «T»).
+                        Важно: не забудьте прокомпостировать билет при посадке в автобус.
+                    </p>
+                    <p>
+                        Если у вас электронный билет, активируйте его в приложении перед поездкой.
+                    </p>
+                </div>
                 <div class="app-links">
                     <a href="https://apps.apple.com/it/app/unico-campania-app/id1504055273" target="_blank" rel="noopener noreferrer" class="app-link" data-liquid>
-                        <Icon name="apple-logo" size={24} />
-                        <span>
-                            <small>Скачать для</small>
-                            <strong>iPhone</strong>
-                        </span>
+                        <Icon name="apple-logo" size={20} />
+                        <span>Unico Campania для iPhone</span>
                     </a>
                     <a href="https://play.google.com/store/apps/details?id=net.pluservice.unicoc&gl=IT" target="_blank" rel="noopener noreferrer" class="app-link" data-liquid>
-                        <Icon name="google-play-logo" size={24} />
-                        <span>
-                            <small>Скачать для</small>
-                            <strong>Android</strong>
-                        </span>
+                        <Icon name="google-play-logo" size={20} />
+                        <span>Unico Campania для Android</span>
                     </a>
                 </div>
             </div>
-            <div class="tickets-image reveal">
+            <figure class="guide-figure reveal">
                 <CldImage src="/images/transport/bus-timetables-amalfi-coast-1536x816.webp" alt="Автобусная остановка на побережье" width={1536} height={816} sizes="(max-width: 1024px) 100vw, 50vw" />
-            </div>
+            </figure>
         </div>
     </section>
 
-    <!-- Ferries -->
-    <section class="ferries" id="a">
+    <section class="guide-section" id="ferries">
         <div class="section-header reveal">
             <h2 class="section-title">Морское сообщение</h2>
         </div>
 
-        <p class="section-intro reveal">
-            Самый живописный способ перемещения между городами побережья — паромы. Сезон работы: апрель — октябрь.
-            Обратите внимание: при плохой погоде рейсы могут быть отменены.
+        <p class="guide-intro reveal">
+            Самый живописный способ перемещаться между городами побережья: паромы. Сезон работы с апреля по октябрь.
+            Обратите внимание: при плохой погоде рейсы могут отменить.
         </p>
 
         <div class="ferry-companies">
-            <!-- TravelMar -->
             <article class="ferry-card reveal">
-                <div class="ferry-image">
+                <div class="ferry-image guide-zoom">
                     <CldImage src="/images/transport/travelmar.webp" alt="Паром TravelMar" width={2400} height={1800} sizes="(max-width: 1024px) 100vw, 400px" />
                 </div>
                 <div class="ferry-content">
@@ -288,18 +232,17 @@ const faqSchema = {
                         Самый удобный способ путешествия между городами Амальфитанского побережья. Маршруты соединяют все прибрежные города,
                         а также курсируют до Капри и Сорренто.
                     </p>
-                    <div class="ferry-route">
-                        <strong>Маршрут:</strong> Salerno → Cetara → Maiori → Minori → Vietri sul Mare → Amalfi
+                    <p class="ferry-route"><strong>Маршрут:</strong> Salerno → Cetara → Maiori → Minori → Vietri sul Mare → Amalfi</p>
+                    <div class="ferry-actions">
+                        <a href="https://amalfi.day/files/FERRY-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">
+                            Скачать расписание
+                        </a>
                     </div>
-                    <a href="https://amalfi.day/files/FERRY-timetables.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">
-                        Скачать расписание
-                    </a>
                 </div>
             </article>
 
-            <!-- PositanoJet -->
             <article class="ferry-card reveal">
-                <div class="ferry-image">
+                <div class="ferry-image guide-zoom">
                     <CldImage src="/images/transport/positanojet.webp" alt="Паром PositanoJet" width={2400} height={3200} sizes="(max-width: 1024px) 100vw, 400px" />
                 </div>
                 <div class="ferry-content">
@@ -309,11 +252,11 @@ const faqSchema = {
                         Удобное бронирование онлайн.
                     </p>
                     <div class="ferry-extras">
-                        <strong>Дополнительные услуги:</strong>
-                        <ul>
-                            <li>Багаж: <strong class="fare">3,00€</strong></li>
-                            <li>Багаж XL: <strong class="fare">5,00€</strong></li>
-                            <li>Билет для питомца: <strong class="fare">5,00€</strong></li>
+                        <h4>Дополнительные услуги</h4>
+                        <ul class="guide-list">
+                            <li><span>Багаж</span> <span class="guide-price">€3,00</span></li>
+                            <li><span>Багаж XL</span> <span class="guide-price">€5,00</span></li>
+                            <li><span>Билет для питомца</span> <span class="guide-price">€5,00</span></li>
                         </ul>
                     </div>
                     <div class="ferry-actions">
@@ -323,9 +266,8 @@ const faqSchema = {
                 </div>
             </article>
 
-            <!-- Alicost -->
             <article class="ferry-card reveal">
-                <div class="ferry-image">
+                <div class="ferry-image guide-zoom">
                     <CldImage src="/images/transport/alicost.webp" alt="Паром Alicost" width={2400} height={1800} sizes="(max-width: 1024px) 100vw, 400px" />
                 </div>
                 <div class="ferry-content">
@@ -334,667 +276,226 @@ const faqSchema = {
                         Маршруты до Капри, Сорренто и других направлений. Бронирование билетов доступно онлайн.
                     </p>
                     <div class="ferry-extras">
-                        <strong>Дополнительные сборы:</strong>
-                        <ul>
-                            <li>Налог Капри: <strong class="fare">+5,00€</strong></li>
-                            <li>Налог Прочида: <strong class="fare">+3,50€</strong></li>
-                            <li>Налог Салерно: <strong class="fare">+1,50€</strong></li>
+                        <h4>Дополнительные сборы</h4>
+                        <ul class="guide-list">
+                            <li><span>Налог Капри</span> <span class="guide-price">+€5,00</span></li>
+                            <li><span>Налог Прочида</span> <span class="guide-price">+€3,50</span></li>
+                            <li><span>Налог Салерно</span> <span class="guide-price">+€1,50</span></li>
                         </ul>
                     </div>
-                    <a href="https://amalfi.day/files/orari-positano-jet-2025.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">
-                        Скачать расписание
-                    </a>
+                    <div class="ferry-actions">
+                        <a href="https://amalfi.day/files/orari-positano-jet-2025.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small" data-liquid="accent">
+                            Скачать расписание
+                        </a>
+                    </div>
                 </div>
             </article>
         </div>
     </section>
 
-    <!-- Airport & Other Transport -->
-    <section class="other-transport">
+    <section class="guide-section" id="transfer">
         <div class="section-header reveal">
             <h2 class="section-title">Трансфер и такси</h2>
         </div>
 
-        <div class="transport-grid">
-            <!-- Shuttle -->
-            <article class="transport-card reveal">
-                <div class="transport-icon">
-                    <Icon name="bus" size={48} />
-                </div>
-                <h3 class="transport-title">Шаттл из аэропорта</h3>
+        <ul class="guide-ruled transport-grid" role="list">
+            <li class="transport-card reveal">
+                <Icon name="bus" size={24} class="guide-icon" />
+                <h3>Шаттл из аэропорта</h3>
                 <p class="transport-description">
                     Шаттлы PinTourBus курсируют из аэропорта Неаполя в Амальфи. 6 рейсов ежедневно.
                     Удобное бронирование онлайн.
                 </p>
-                <a href="https://cnr.pw/shuttle" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
-                    Забронировать шаттл
-                </a>
-            </article>
-
-            <!-- Taxi -->
-            <article class="transport-card reveal">
-                <div class="transport-icon">
-                    <Icon name="taxi" size={48} />
+                <div class="transport-action">
+                    <a href="https://cnr.pw/shuttle" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
+                        Забронировать шаттл
+                    </a>
                 </div>
-                <h3 class="transport-title">Такси</h3>
+            </li>
+
+            <li class="transport-card reveal">
+                <Icon name="taxi" size={24} class="guide-icon" />
+                <h3>Такси</h3>
                 <p class="transport-description">
-                    Из аэропорта Неаполя в Амальфи — около 180€. Из Салерно в Амальфи — около 100€.
+                    Из аэропорта Неаполя в Амальфи около €180, из Салерно в Амальфи около €100.
                     Бронирование на официальном сайте.
                 </p>
-                <div class="transport-price">
-                    <div class="price-row">
-                        <span>Неаполь → Амальфи</span>
-                        <strong>~180€</strong>
-                    </div>
-                    <div class="price-row">
-                        <span>Салерно → Амальфи</span>
-                        <strong>~100€</strong>
-                    </div>
+                <ul class="guide-list price-rows">
+                    <li><span>Неаполь → Амальфи</span> <span class="guide-price">около €180</span></li>
+                    <li><span>Салерно → Амальфи</span> <span class="guide-price">около €100</span></li>
+                </ul>
+                <div class="transport-action">
+                    <a href="https://radiotaxisalerno.it/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
+                        Заказать такси
+                    </a>
                 </div>
-                <a href="https://radiotaxisalerno.it/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small" data-liquid>
-                    Заказать такси
-                </a>
-            </article>
+            </li>
 
-            <!-- Train -->
-            <article class="transport-card reveal">
-                <div class="transport-icon">
-                    <Icon name="train" size={48} />
-                </div>
-                <h3 class="transport-title">Из других городов Италии</h3>
+            <li class="transport-card reveal">
+                <Icon name="train" size={24} class="guide-icon" />
+                <h3>Из других городов Италии</h3>
                 <p class="transport-description">
-                    Самый простой способ добраться до Амальфитанского побережья — поезд до Салерно,
+                    Самый простой способ добраться до Амальфитанского побережья: поезд до Салерно,
                     затем автобус или паром до Амальфи. Из Рима до Салерно около 2 часов.
                 </p>
-                <div class="transport-route">
-                    <span class="route-step">Рим</span>
-                    <Icon name="arrow-right" size={16} />
-                    <span class="route-step">Салерно</span>
-                    <Icon name="arrow-right" size={16} />
-                    <span class="route-step">Амальфи</span>
-                </div>
-            </article>
-        </div>
+                <p class="transport-route">Рим → Салерно → Амальфи</p>
+            </li>
+        </ul>
     </section>
 
-    <!-- CTA -->
     <section class="guide-cta">
         <div class="guide-cta-content reveal">
-            <h2 class="section-title">Готовы исследовать побережье?</h2>
-            <p>Забронируйте апартаменты и начните своё приключение на Амальфитанском побережье</p>
+            <h2 class="section-title">Где остановиться</h2>
+            <p>Атрани стоит на линиях SITA 5120 и 5020. Поможем выбрать жильё и трансфер из аэропорта.</p>
             <div class="guide-cta-actions">
-                <a href="/apartments" class="guide-link guide-link--primary" data-liquid="accent">Апартаменты</a>
-                <a href="/contacts" class="guide-link" data-liquid>Связаться</a>
+                <a href="/apartments" class="guide-link" data-liquid="accent">Апартаменты</a>
+                <a href="/contacts?service=transfer#contact-form" class="guide-link" data-liquid>Связаться</a>
             </div>
         </div>
     </section>
   </div>
 <style>
-        /* Intro Section */
-        .intro-section {
-            padding: var(--guide-spacing) var(--guide-gutter);
-            background: var(--surface-raised);
-        }
-
-        .intro-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 80px;
-            max-width: 1400px;
-            margin: 0 auto;
-            align-items: center;
-        }
-
-        .intro-text {
-            font-size: 18px;
-            line-height: 1.7;
-            color: var(--color-gray-dark);
-            margin-bottom: 20px;
-        }
-
-        .intro-image {
-            border-radius: 0;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .intro-image::before {
-            content: '';
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            right: -20px;
-            bottom: -20px;
-            border: 1px solid var(--rule);
-            z-index: -1;
-        }
-
-        .intro-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        /* Buses Section */
-        .buses {
-            padding: var(--guide-spacing) var(--guide-gutter);
-            background: var(--color-bg-light);
-        }
-
-        .section-intro {
-            text-align: center;
-            font-size: 16px;
-            color: var(--color-gray);
-            margin: -20px auto 60px;
-            max-width: 600px;
-        }
-
-        .bus-routes {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-            gap: 24px;
-            max-width: 1400px;
-            margin: 0 auto 80px;
-        }
-
-        .route-card {
-            background: var(--surface-raised);
-            padding: 32px;
-            border: 1px solid var(--rule);
-            transition: all 0.3s var(--ease-out);
-            position: relative;
-        }
-
-        .route-card:hover {
-            transform: translate(-4px, -4px);
-        }
-
-        .route-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-        }
-
-        .route-number {
-            font-family: var(--font-display);
-            font-size: 32px;
-            font-weight: 900;
-            color: var(--price-ink);
-            letter-spacing: -1px;
-        }
-
-        .route-badge {
-            font-size: 13px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            padding: 6px 12px;
-            background: var(--surface-inverse);
-            color: white;
-        }
-
-        .route-path {
-            margin-bottom: 24px;
-        }
-
-        .route-stops {
-            font-size: 15px;
-            line-height: 1.7;
-            color: var(--color-gray-dark);
-            position: relative;
-            padding-left: 24px;
-        }
-
-        .route-stops::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 8px;
-            bottom: 8px;
-            width: 3px;
-            background: var(--color-orange);
-        }
-
-        /* Shuttle Box */
-        .shuttle-box {
-            max-width: 900px;
-            margin: 0 auto;
-            background: var(--note-surface);
-            border: 1px solid var(--rule);
-            color: var(--text-main);
-            padding: 48px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .shuttle-content {
-            position: relative;
-            z-index: 1;
-        }
-
-        .shuttle-title {
-            font-family: var(--font-display);
-            font-size: 32px;
-            font-weight: 800;
-            margin-bottom: 16px;
-            color: var(--price-ink);
-        }
-
-        .shuttle-description {
-            font-size: 18px;
-            line-height: 1.6;
-            margin-bottom: 32px;
-            color: var(--text-muted);
-        }
-
-        .shuttle-price {
-            display: flex;
-            gap: 40px;
-            margin-bottom: 32px;
-        }
-
-        .price-item {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .price-label {
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-muted);
-        }
-
-        .price-value {
-            font-family: var(--font-display);
-            font-size: 36px;
-            font-weight: 800;
-            color: var(--price-ink);
-        }
-
-        .shuttle-actions {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            margin-bottom: 24px;
-        }
-
-        .shuttle-note {
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-
-        /* Tickets Section */
-        .tickets {
-            padding: var(--guide-spacing) var(--guide-gutter);
-            background: var(--surface-raised);
-        }
-
-        .tickets-wrapper {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 80px;
-            max-width: 1400px;
-            margin: 0 auto;
-            align-items: center;
-        }
-
-        .tickets-text {
-            font-size: 18px;
-            line-height: 1.7;
-            color: var(--color-gray-dark);
-            margin-bottom: 20px;
-        }
-
-        .app-links {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            margin-top: 40px;
-        }
-
-        .app-link {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 20px 24px;
-            background: var(--surface-inverse);
-            color: white;
-            text-decoration: none;
-            transition: all 0.3s var(--ease-out);
-            border: 1px solid var(--rule);
-        }
-
-        .app-link:hover {
-            background: var(--coast-orange);
-            color: var(--on-orange);
-            border-color: var(--color-orange);
-            transform: translateX(8px);
-        }
-
-        .app-link svg {
-            flex-shrink: 0;
-        }
-
-        .app-link span {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .app-link small {
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--color-gray);
-        }
-
-        .app-link strong {
-            font-size: 18px;
-            font-weight: 600;
-        }
-
-        .tickets-image {
-            border-radius: 0;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .tickets-image::before {
-            content: '';
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            left: -20px;
-            bottom: -20px;
-            border: 1px solid var(--rule);
-            z-index: -1;
-        }
-
-        .tickets-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        /* Ferries Section */
-        .ferries {
-            padding: var(--guide-spacing) var(--guide-gutter);
-            background: var(--color-bg-light);
-        }
-
-        .ferry-companies {
-            display: flex;
-            flex-direction: column;
-            gap: 40px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .ferry-card {
-            display: grid;
-            grid-template-columns: 400px 1fr;
-            gap: 40px;
-            background: var(--surface-raised);
-            border: 1px solid var(--rule);
-            overflow: hidden;
-            transition: all 0.3s var(--ease-out);
-        }
-
-        .ferry-card:hover {
-            transform: translate(-4px, -4px);
-        }
-
-        .ferry-image {
-            height: 100%;
-            overflow: hidden;
-        }
-
-        .ferry-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s var(--ease-out);
-        }
-
-        .ferry-card:hover .ferry-image img {
-            transform: scale(1.05);
-        }
-
-        .ferry-content {
-            padding: 40px 40px 40px 0;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .ferry-name {
-            font-family: var(--font-display);
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--color-navy-deep);
-        }
-
-        .ferry-description {
-            font-size: 16px;
-            line-height: 1.7;
-            color: var(--color-gray-dark);
-        }
-
-        .ferry-route {
-            font-size: 15px;
-            line-height: 1.7;
-            color: var(--color-gray-dark);
-            padding: 16px;
-            background: var(--color-bg-light);
-        }
-
-        .ferry-route strong {
-            color: var(--color-navy-deep);
-        }
-
-        .ferry-extras {
-            font-size: 15px;
-            color: var(--color-gray-dark);
-        }
-
-        .ferry-extras > strong {
-            display: block;
-            margin-bottom: 12px;
-            color: var(--color-navy-deep);
-        }
-
-        .ferry-extras ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .ferry-extras li {
-            padding: 8px 0 8px 24px;
-            position: relative;
-        }
-
-        .ferry-extras li::before {
-            content: ''; display: inline-block; width: 1em; height: 1em; background-color: currentColor; mask: url('/icons/arrow-right-fill.svg') center / contain no-repeat;
-            position: absolute;
-            left: 0;
-            color: var(--price-ink);
-            font-weight: 700;
-        }
-
-        .ferry-actions {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        /* Other Transport Section */
-        .other-transport {
-            padding: var(--guide-spacing) var(--guide-gutter);
-            background: var(--surface-raised);
-        }
-
-        .transport-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 32px;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .transport-card {
-            background: var(--color-bg-light);
-            padding: 40px;
-            border: 2px solid transparent;
-            transition: all 0.3s var(--ease-out);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .transport-card:hover {
-            border-color: var(--color-navy);
-            transform: translate(-4px, -4px);
-        }
-
-        .transport-icon {
-            width: 64px;
-            height: 64px;
-            background: var(--coast-orange);
-            color: var(--on-orange);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 0;
-        }
-
-        .transport-title {
-            font-family: var(--font-display);
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--color-navy-deep);
-        }
-
-        .transport-description {
-            font-size: 16px;
-            line-height: 1.7;
-            color: var(--color-gray-dark);
-            flex: 1;
-        }
-
-        .transport-price {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            padding: 20px;
-            background: var(--surface-raised);
-            margin: 12px 0;
-        }
-
-        .price-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 15px;
-        }
-
-        .price-row span {
-            color: var(--color-gray-dark);
-        }
-
-        .fare { font-weight: 800; color: var(--price-ink); }
-
-        .price-row strong {
-          font-weight: 800;
-            font-family: var(--font-display);
-            font-size: 20px;
-            color: var(--price-ink);
-        }
-
-        .transport-route {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 20px;
-            background: var(--surface-raised);
-            margin: 12px 0;
-            flex-wrap: wrap;
-        }
-
-        .route-step {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--color-navy-deep);
-        }
-
-        .transport-route svg {
-            color: var(--price-ink);
-            flex-shrink: 0;
-        }
-
-        /* Responsive */
-        @media (max-width: 1024px) {
-            .intro-grid,
-            .tickets-wrapper {
-                grid-template-columns: 1fr;
-                gap: 60px;
-            }
-
-            .ferry-card {
-                grid-template-columns: 1fr;
-            }
-
-            .ferry-content {
-                padding: 40px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .intro-section,
-            .buses,
-            .tickets,
-            .ferries,
-            .other-transport {
-                padding: var(--guide-spacing) var(--guide-gutter);
-            }
-
-            .bus-routes {
-                grid-template-columns: 1fr;
-            }
-
-            .shuttle-box {
-                padding: 32px 20px;
-            }
-
-            .shuttle-price {
-                flex-direction: column;
-                gap: 20px;
-            }
-
-            .transport-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <script>
-        // Scroll reveal animations
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
-            });
-        }, {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        });
-
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-    </script>
+    .bus-routes { margin-bottom: clamp(32px, 5vw, 56px); }
+
+    .paper-guide .route-number {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -.03em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .route-number .guide-meta { letter-spacing: 0; }
+
+    .paper-guide .route-stops {
+        flex: 1;
+        color: var(--text-muted);
+        font-size: .9375rem;
+        line-height: 1.7;
+    }
+
+    .route-card .btn { align-self: flex-start; }
+
+    /* Amico Shuttle */
+    .shuttle-box {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) auto auto;
+        align-items: center;
+        gap: 20px clamp(24px, 4vw, 56px);
+    }
+
+    .shuttle-title {
+        margin-bottom: 8px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -.02em;
+    }
+
+    .shuttle-description {
+        margin-bottom: 8px;
+        color: var(--text-muted);
+        line-height: 1.6;
+    }
+
+    .shuttle-price {
+        display: flex;
+        gap: clamp(24px, 3vw, 40px);
+        margin: 0;
+    }
+
+    .shuttle-price dd {
+        margin: 4px 0 0;
+        font-size: 2rem;
+        line-height: 1;
+    }
+
+    .shuttle-actions,
+    .ferry-actions,
+    .app-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .app-links { margin-top: 32px; }
+
+    .app-link { gap: 10px; }
+
+    /* Ferries */
+    .ferry-companies {
+        display: grid;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .ferry-card {
+        display: grid;
+        grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+        gap: clamp(24px, 4vw, 56px);
+        padding-block: clamp(24px, 3vw, 40px);
+        border-top: 1px solid var(--rule);
+    }
+
+    .ferry-image img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        height: auto;
+        object-fit: cover;
+    }
+
+    .ferry-content {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        max-width: 65ch;
+    }
+
+    .ferry-name {
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -.02em;
+    }
+
+    .paper-guide :is(.ferry-description, .ferry-route, .transport-description, .transport-route) {
+        color: var(--text-muted);
+        line-height: 1.65;
+    }
+
+    .ferry-route strong { color: var(--text-main); }
+
+    .ferry-extras h4 {
+        margin-bottom: 8px;
+        font-size: 1rem;
+        font-weight: 650;
+    }
+
+    .paper-guide .ferry-extras li,
+    .paper-guide .price-rows li {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--text-muted);
+    }
+
+    .ferry-extras .guide-list { max-width: 420px; }
+
+    /* Transfer */
+    .transport-description { flex: 1; }
+
+    .transport-route { color: var(--text-main); font-weight: 600; }
+
+    .transport-action { margin-top: auto; }
+
+    @media (max-width: 1024px) {
+        .shuttle-box { grid-template-columns: minmax(0, 1fr) auto; }
+        .shuttle-copy { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 760px) {
+        .shuttle-box { grid-template-columns: minmax(0, 1fr); }
+        .ferry-card { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>
 </Layout>

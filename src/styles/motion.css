@@ -1,0 +1,36 @@
+/* Shared motion for both layouts: easing token, scroll reveal, smooth anchors, reduced-motion fallback. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Content is visible by default. The head script sets html.motion-ready before the first paint,
+   so off-screen blocks start hidden instead of fading out after load. */
+html.motion-ready .reveal {
+  transition:
+    opacity .85s var(--ease-out) var(--reveal-delay, 0ms),
+    transform .85s var(--ease-out) var(--reveal-delay, 0ms);
+}
+html.motion-ready .reveal:not(.visible) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+
+/* Printed pages show every block, scrolled past or not. */
+@media print {
+  .reveal { opacity: 1 !important; transform: none !important; }
+}

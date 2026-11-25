@@ -1,4 +1,5 @@
 ---
+import { SITE_URL, whatsappUrl } from '../data/site.mjs';
 import Icon from '../components/Icon.astro';
 import SectionHero from '../components/SectionHero.astro';
 import Layout from './Layout.astro';
@@ -18,7 +19,7 @@ interface Props {
 
 const { title, description, ogImage, heroTitle, heroAccent, location, heroImage, galleryImages, caseStudyName } = Astro.props;
 
-const SITE = 'https://atrani.ru';
+const SITE = SITE_URL;
 const slug = Astro.url.pathname.split('/').filter(Boolean).pop() || '';
 const galleryName = caseStudyName || `${heroTitle}${heroAccent ? ' ' + heroAccent : ''}`;
 
@@ -78,35 +79,117 @@ const imageGallerySchema = {
         <h2>Договоримся о вашей фотосессии</h2>
         <p>Напишите, когда будете на побережье и где хотите сниматься.</p>
         <div class="cs-cta-actions">
-          <a href="/contacts#contact-form" class="btn btn-primary" data-liquid="accent">Написать</a>
-          <a href="https://wa.me/393270972329" target="_blank" rel="noopener" class="btn btn-outline" data-liquid>WhatsApp</a>
+          <a href="/contacts?service=photosession#contact-form" class="btn btn-primary" data-liquid="accent">Запросить даты</a>
+          <a href={whatsappUrl('Здравствуйте, хочу обсудить фотосессию на побережье')} target="_blank" rel="noopener" class="btn btn-outline" data-liquid>Написать в WhatsApp</a>
         </div>
         <p class="cs-cta-meta"><a href="/photos">Посмотреть все пакеты <Icon name="arrow-right" /></a></p>
       </div>
     </section>
+
+    <dialog class="paper-lightbox cs-lightbox" aria-label={`Фотографии: ${galleryName}`} data-cs-lightbox>
+      <div class="lightbox-bar">
+        <span data-lightbox-count aria-live="polite"></span>
+        <button data-liquid="icon" type="button" aria-label="Закрыть фотографию" data-close><Icon name="x" size={22}/></button>
+      </div>
+      <img data-zoom-image alt="" />
+      <div class="lightbox-nav">
+        <button data-liquid="icon" type="button" aria-label="Предыдущее фото" data-step="-1"><Icon name="arrow-left"/></button>
+        <button data-liquid="icon" type="button" aria-label="Следующее фото" data-step="1"><Icon name="arrow-right"/></button>
+      </div>
+    </dialog>
   </article>
 </Layout>
+
+<script>
+  // Each case-study photo opens in the same dark lightbox as the paper gallery.
+  const dialog = document.querySelector<HTMLDialogElement>('[data-cs-lightbox]');
+  const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.cs-body .cs-gallery img'));
+  if (dialog && photos.length) {
+    const enlarged = dialog.querySelector<HTMLImageElement>('[data-zoom-image]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-lightbox-count]')!;
+    const name = dialog.getAttribute('aria-label')!.replace(/^Фотографии: /, '');
+    const openers: HTMLButtonElement[] = [];
+    let index = 0;
+
+    const describe = (i: number) => photos[i].alt || `${name}, фото ${i + 1}`;
+    function show(position: number) {
+      index = (position + photos.length) % photos.length;
+      enlarged.src = photos[index].currentSrc || photos[index].src;
+      enlarged.alt = describe(index);
+      count.textContent = `${index + 1} / ${photos.length}`;
+    }
+
+    photos.forEach((photo, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cs-photo-open';
+      button.setAttribute('aria-label', `Увеличить фото ${i + 1} из ${photos.length}${photo.alt ? `: ${photo.alt}` : ''}`);
+      photo.replaceWith(button);
+      button.append(photo);
+      button.addEventListener('click', () => {
+        show(i);
+        dialog.showModal();
+      });
+      openers.push(button);
+    });
+
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+      button.addEventListener('click', () => show(index + Number(button.dataset.step)));
+    });
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+      }
+    });
+    // Return focus to the photo now on screen, so the page keeps the reader's place.
+    dialog.addEventListener('close', () => openers[index]?.focus());
+  }
+</script>
 
 <style>
   .cs-cta { width: min(1440px, 100% - 2 * var(--page-gutter)); margin-inline: auto; }
   .cs-back a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; }
   .cs-accent { font-weight: 300; }
   .cs-body { width: min(1440px, 100% - 2 * var(--page-gutter)); margin: clamp(36px, 6vw, 96px) auto; }
-  .cs-body > :global(:is(h2, p, blockquote)) { max-width: 72ch; margin-inline: auto; }
-  .cs-body :global(h2) { width: min(100%, 760px); font-size: clamp(26px, 3.8vw, 45px); font-weight: 750; line-height: 1.1; margin-top: 45px; margin-bottom: 18px; }
+  .cs-body > :global(:is(h2, p, blockquote, ul, ol)) { max-width: 72ch; margin-inline: auto; }
+  .cs-body :global(h2), .cs-cta h2 { font-weight: 720; letter-spacing: -.05em; }
+  .cs-body :global(h2) { width: min(100%, 760px); font-size: clamp(26px, 3.8vw, 45px); line-height: 1.1; margin-top: 45px; margin-bottom: 18px; }
+  .cs-body :global(h2 .cs-accent) { font-weight: 300; }
   .cs-body :global(p) { width: min(100%, 760px); margin-bottom: 18px; font-size: 18px; line-height: 1.65; }
+  .cs-body > :global(:is(ul, ol)) { box-sizing: border-box; width: min(100%, 760px); margin-bottom: 18px; padding-inline-start: 22px; font-size: 18px; line-height: 1.7; color: var(--text-main); }
   .cs-body :global(.cs-lead) { font-size: clamp(20px, 2.5vw, 26px); color: var(--text-main); }
   .cs-body :global(blockquote) { width: min(100%, 760px); margin-block: 36px; padding: 20px 0 20px 16px; border-inline-start: 1px solid var(--rule); color: var(--text-muted); }
   .cs-body :global(blockquote cite) { font-style: normal; }
   .cs-body :global(.cs-gallery) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: 36px; }
   .cs-body :global(.cs-gallery-tight) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cs-body :global(.cs-gallery img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; border-radius: var(--photo-radius); }
+  .cs-body :global(.cs-photo-open) { display: block; width: 100%; padding: 0; border: 0; background: none; overflow: hidden; border-radius: var(--photo-radius); cursor: zoom-in; }
+  .cs-body :global(.cs-photo-open img) { transition: transform .45s var(--ease-out); }
+  .cs-body :global(.cs-photo-open:focus-visible) { outline: 2px solid var(--link-tone); outline-offset: 3px; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .cs-body :global(.cs-photo-open:hover img) { transform: scale(1.025); }
+  }
+  @media (prefers-reduced-motion: reduce) { .cs-body :global(.cs-photo-open img) { transition: none; } }
   .cs-body :global(.cs-divider) { border: 0; border-top: 1px solid var(--rule); margin-block: 40px; }
   .cs-cta { border-top: 1px solid var(--rule); padding-block: clamp(36px, 6vw, 84px); }
+  .cs-cta-content { width: min(100%, 760px); margin-inline: auto; }
   .cs-cta h2 { font-size: clamp(30px, 4vw, 58px); line-height: 1.08; margin-bottom: 18px; }
   .cs-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px; }
-  .cs-cta-meta a { color: var(--link-tone); }
+  .cs-cta-meta a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--link-tone); }
+  .cs-lightbox { width: min(94vw, 1200px); max-height: 95svh; border: 0; margin: auto; padding: 12px 18px; color: var(--coast-cream); background: var(--charcoal); box-sizing: border-box; }
+  .cs-lightbox::backdrop { background: rgb(0 0 0 / .88); }
+  .cs-lightbox img { display: block; width: 100%; height: min(76svh, 900px); object-fit: contain; }
+  .lightbox-bar, .lightbox-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .lightbox-bar { padding-bottom: 8px; font: 520 .9rem/1 Onest, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  .lightbox-nav { justify-content: flex-end; padding-top: 8px; }
+  .cs-lightbox button { color: inherit; background: transparent; border: 1px solid rgb(255 255 255 / 40%); width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+  .cs-lightbox button:focus-visible { outline: 2px solid var(--coast-orange); outline-offset: 2px; }
+  .cs-lightbox button:hover { background: var(--coast-deep-blue); }
   @media (max-width: 740px) {
     .cs-body :global(.cs-gallery) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-lightbox { padding: 10px; }
   }
 </style>

@@ -8,6 +8,9 @@ interface Props { variant?: 'home' | 'about' }
 const { variant = 'home' } = Astro.props;
 const home = variant === 'home';
 const helpId = `paper-camera-help-${variant}`;
+// The dock button switches the theme of the whole site, not just the scene.
+const siteDark = 'Включить тёмную тему сайта';
+const siteLight = 'Включить светлую тему сайта';
 const directions = [
   { name: 'left', label: copy.turnLeft },
   { name: 'up', label: copy.turnUp },
@@ -19,9 +22,12 @@ const directions = [
   <div class="paper-crop">
     <div class="paper-viewport" data-blender-viewport data-custom-frame data-state="fallback">
       <script is:inline>
-        {
+        (() => {
           const view = document.currentScript.parentElement;
           view.dataset.state = 'loading';
+          // Only the home panorama loads with the page. Further down a page the poster
+          // shows until the model arrives, with no introductory overlay on top of it.
+          if (!view.closest('[data-paper-scene="home"]')) return;
           view.dataset.showLoader = '';
           // Renderer state can return to "starting" after a slow load or a
           // restored context. The introductory overlay only runs once.
@@ -35,7 +41,7 @@ const directions = [
           });
           const deadline = window.setTimeout(dismiss, 2400);
           observer.observe(view, { attributes: true, attributeFilter: ['data-state'] });
-        }
+        })();
       </script>
       <div class="paper-poster" role="img" aria-label={copy.description}></div>
       <canvas data-blender-canvas tabindex="-1" aria-label={copy.panorama} aria-describedby={helpId} aria-hidden="true"></canvas>
@@ -51,11 +57,12 @@ const directions = [
       <p class="paper-location">Амальфитанское побережье, Италия</p>
     </div>}
     {!home && <button data-liquid="icon" type="button" class="paper-panel-toggle" aria-label="Управление панорамой" title="Управление панорамой" aria-controls="paper-dock-about" aria-expanded="false">
-      <CityControlIcon name="orbit"/>
+      <svg data-panel-glyph="open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7.5h8.5M16.5 7.5H20M4 16.5h3.5M11.5 16.5H20"/><circle cx="14.5" cy="7.5" r="2"/><circle cx="9.5" cy="16.5" r="2"/></svg>
+      <svg data-panel-glyph="close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
     </button>}
     <div id={`paper-dock-${variant}`} class="paper-dock" role="group" aria-label="Управление панорамой">
       <div class="paper-dock-group" data-city-moments role="group" aria-label={copy.moments}>
-        <button data-liquid="icon" type="button" data-blender-theme data-theme-toggle aria-pressed="false" aria-label={copy.darkTheme} title={copy.darkTheme} data-dark-label={copy.darkTheme} data-light-label={copy.lightTheme}>
+        <button data-liquid="icon" type="button" data-blender-theme data-theme-toggle aria-pressed="false" aria-label={siteDark} title={siteDark} data-dark-label={siteDark} data-light-label={siteLight}>
           <CityControlIcon name="moon"/><CityControlIcon name="sun"/>
         </button>
         <button data-liquid="icon" type="button" data-moment="fireworks" aria-label={copy.fireworks} title={copy.fireworks} disabled>

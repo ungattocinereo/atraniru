@@ -42,7 +42,9 @@
 .paper-home :is(.trip-photo, .room-picture, .host-photo) img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .paper-home :is(.trip-photo,.room-picture) img { transition: transform .45s ease; }
 .paper-home :is(.trip-card,.featured-room):hover img { transform: scale(1.025); }
-.paper-home .trip-photo { aspect-ratio: 1.15; }
+.paper-home .trip-photo { position: relative; aspect-ratio: 1.15; }
+.paper-home .trip-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+.paper-home .trip-video.is-playing { opacity: 1; }
 .paper-home .trip-card:first-child img { object-position: 65% center; }
 .paper-home .trip-info { position: relative; flex: 1; display: flex; flex-direction: column; padding-top: 20px; }
 .paper-home .trip-info h3 { margin: 0 0 .7rem; padding-right: 2.3rem; }
@@ -94,7 +96,7 @@
 .paper-home .telegram-copy { position: relative; z-index: 1; width: 48%; }
 .paper-home .telegram-copy h2 { font: 720 clamp(2.05rem,3.45vw,4.5rem)/1.06 Onest, Arial, sans-serif; letter-spacing: -.05em; }
 .paper-home .telegram-copy h2 { margin: 0 0 .7rem; }
-.paper-home .telegram-copy .light-type { display: block; color: var(--coast-orange); }
+.paper-home .telegram-copy .light-type { display: block; color: inherit; }
 .paper-home .telegram-copy .body-copy { color: var(--coast-cream); font-size: 1rem; max-width: 22ch; }
 .paper-home .telegram-copy .paper-link { margin-top: .8rem; color: var(--coast-orange); }
 .paper-home .telegram-copy a:focus-visible { outline-color: var(--coast-orange); }
@@ -105,6 +107,7 @@
 .paper-home .contact-actions { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
 .paper-home .contact-button { display: inline-flex; min-height: 48px; align-items: center; gap: .65em; padding: .85em 1.15em; color: #fff; background: var(--coast-blue); text-decoration: none; transition: background .2s; }
 .paper-home .contact-button:hover { background: var(--coast-deep-blue); }
+.paper-home .contact-button[data-liquid] { --liquid-face: var(--coast-blue); --liquid-edge: var(--coast-blue); --liquid-type: #fff; --liquid-ink: var(--coast-deep-blue); --liquid-active-text: #fff; }
 
 @media (min-width: 741px) and (max-width: 980px) {
   .paper-home .coast-spread { grid-template-columns: .95fr 1.1fr; }
@@ -146,4 +149,5 @@
 @media (prefers-reduced-motion: reduce) {
   .paper-home :is(a, a img, a svg) { transition: none!important; }
   .paper-home :is(.trip-card,.featured-room):hover img, .paper-home .paper-link:hover svg { transform: none; }
+  .paper-home .trip-video { display: none; }
 }

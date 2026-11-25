@@ -7,6 +7,9 @@
     --liquid-type: var(--liquid-ink);
     --liquid-face: transparent;
     --liquid-edge: var(--liquid-ink);
+    /* The focus ring sits on the page, not on the face: a pressed (orange) control keeps a ring
+       in the surrounding ink instead of its dark label colour. */
+    --liquid-ring: var(--liquid-type);
     position: relative;
     isolation: isolate;
     overflow: hidden !important;
@@ -36,6 +39,7 @@
   [data-liquid="on-dark"], :is(.paper-footer, .paper-lightbox, .section-hero) [data-liquid] {
     --liquid-ink: var(--white);
     --liquid-active-text: var(--charcoal);
+    --liquid-pressed-ring: var(--white);
   }
 
   /* Over the panorama an opaque resting surface keeps each glyph legible. */
@@ -59,11 +63,12 @@
     --liquid-edge: var(--liquid-ink);
     --liquid-type: var(--on-orange);
     --liquid-active-text: var(--on-orange);
+    --liquid-ring: var(--liquid-pressed-ring, var(--text-main));
   }
 
   [data-liquid]:has(> [data-liquid-wave]) { border-color: var(--liquid-ink) !important; }
   [data-liquid]:focus-visible {
-    outline: 2px solid currentColor !important;
+    outline: 2px solid var(--liquid-ring) !important;
     outline-offset: 3px !important;
   }
 

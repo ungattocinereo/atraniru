@@ -1,6 +1,9 @@
 .paper-guide {
   --guide-gutter: var(--page-gutter, clamp(20px, 4vw, 56px));
   --guide-spacing: clamp(40px, 7vw, 96px);
+  --guide-width: 1440px;
+  --guide-gap: clamp(32px, 6vw, 80px);
+  --guide-panel-radius: 8px;
   background: var(--paper-grain) repeat, var(--page-bg);
   color: var(--text-main);
 }
@@ -35,18 +38,6 @@
   background: var(--note-surface);
 }
 
-.paper-guide .guide-link--primary {
-  color: var(--on-blue);
-  background: var(--coast-blue);
-  border-color: var(--coast-blue);
-}
-
-.paper-guide .guide-link--primary:hover {
-  color: var(--on-blue);
-  background: var(--coast-deep-blue);
-  border-color: var(--coast-deep-blue);
-}
-
 .paper-guide :where(a, button, input, textarea, select):focus-visible {
   outline: 2px solid var(--link-tone);
   outline-offset: 3px;
@@ -68,6 +59,210 @@
   margin-bottom: 0;
 }
 
+/* ==========================================================================
+   Guide section primitives (opt-in by class, shared by the guide pages)
+   ========================================================================== */
+
+/* One paper section with the shared spacing and one content box. */
+.paper-guide .guide-section {
+  padding: var(--guide-spacing) var(--guide-gutter);
+  background: transparent;
+}
+
+.paper-guide .guide-section > * {
+  max-width: var(--guide-width);
+  margin-inline: auto;
+}
+
+.paper-guide .guide-section .section-header {
+  margin-bottom: clamp(20px, 3vw, 36px);
+}
+
+.paper-guide .guide-section .section-title {
+  color: var(--text-main);
+  font-size: clamp(2rem, 4.4vw, 4rem);
+  font-weight: 720;
+  line-height: 1.08;
+}
+
+/* An intro or note under a heading: left-aligned on the heading's edge. */
+.paper-guide .guide-intro {
+  max-width: 65ch;
+  margin-block: 0 clamp(28px, 4vw, 48px);
+  color: var(--text-muted);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+/* Keep the 65ch measure but start on the left edge of the content box. */
+.paper-guide .guide-section > :is(.guide-intro, .guide-text) {
+  max-width: 65ch;
+  margin-inline: max(0px, (100% - var(--guide-width)) / 2) auto;
+}
+
+.paper-guide .guide-text {
+  max-width: 65ch;
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.paper-guide .guide-text + .guide-text,
+.paper-guide .guide-text > p + p {
+  margin-top: 1em;
+}
+
+.paper-guide .guide-text strong {
+  color: var(--text-main);
+}
+
+/* Text beside a photograph. */
+.paper-guide .guide-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--guide-gap);
+  align-items: center;
+}
+
+.paper-guide .guide-figure {
+  margin: 0;
+}
+
+.paper-guide .guide-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--photo-radius, 4px);
+  object-fit: cover;
+}
+
+.paper-guide .guide-caption {
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: .875rem;
+}
+
+/* Columns divided by a single hairline on top of each entry, never boxed. */
+.paper-guide .guide-ruled {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ruled-min, 300px)), 1fr));
+  gap: 0 clamp(24px, 3vw, 40px);
+  list-style: none;
+  margin-block: 0;
+  padding: 0;
+}
+
+.paper-guide .guide-ruled > * {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: clamp(20px, 2.4vw, 28px);
+  border-top: 1px solid var(--rule);
+}
+
+.paper-guide .guide-ruled h3 {
+  color: var(--text-main);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.paper-guide .guide-ruled p {
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* A light, slightly rounded field for a notice or a contact block. */
+.paper-guide .guide-panel {
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--rule);
+  border-radius: var(--guide-panel-radius);
+  background: var(--page-panel);
+  color: var(--text-main);
+}
+
+.paper-guide .guide-panel--warm {
+  border-inline-start: 3px solid var(--price-ink);
+  background: var(--warm-surface);
+}
+
+/* Quiet sentence-case meta line in place of uppercase badges. */
+.paper-guide .guide-meta {
+  color: var(--text-muted);
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.paper-guide .guide-price {
+  color: var(--price-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rows separated by one hairline. */
+.paper-guide .guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.paper-guide .guide-list > li {
+  padding-block: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.paper-guide .guide-list > li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.paper-guide .guide-icon {
+  color: var(--text-muted);
+  flex: none;
+}
+
+/* Photo zoom on hover, the site-wide cue for media inside a card. */
+.paper-guide .guide-zoom {
+  overflow: hidden;
+  border-radius: var(--photo-radius, 4px);
+}
+
+.paper-guide .guide-zoom img {
+  transition: transform .45s var(--ease-out);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .paper-guide :is(article, a):hover > .guide-zoom img,
+  .paper-guide :is(article, a):hover > * > .guide-zoom img {
+    transform: scale(1.025);
+  }
+}
+
+/* In-page section list in the hero meta of the long guides. */
+.paper-guide .guide-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 1024px) {
+  .paper-guide .guide-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 48px);
+  }
+
+  /* Stacked, a tall photo would push the next section a screen away. */
+  .paper-guide .guide-split .guide-figure img {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* ==========================================================================
+   Closing call to action
+   ========================================================================== */
+
 .paper-guide .guide-cta {
   padding: var(--guide-spacing) var(--guide-gutter);
   background: var(--page-tint);
@@ -76,6 +271,18 @@
 .guide-cta-content {
   max-width: 850px;
   margin-inline: auto;
+}
+
+.paper-guide .guide-cta .guide-cta-content {
+  max-width: var(--guide-width);
+}
+
+.paper-guide .guide-cta .guide-cta-content > * {
+  max-width: 850px;
+}
+
+.paper-guide .guide-cta .section-title {
+  color: var(--text-main);
 }
 
 .guide-cta-content p {

@@ -5,3 +5,21 @@ import Icon from './Icon.astro';
   <Icon name="moon" class="theme-icon-moon" size={21} />
   <Icon name="sun" class="theme-icon-sun" size={21} />
 </button>
+
+<style>
+  /* The toggle owns its size and states, so it looks the same under Layout and PaperLayout.
+     liquid-buttons.css paints the round face, the edge, the hover wave and the focus ring. */
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    cursor: pointer;
+  }
+  .theme-toggle[aria-busy='true'] { cursor: progress; }
+  .theme-toggle :global(.phosphor-icon) { grid-area: 1 / 1; }
+  .theme-toggle :global(.theme-icon-sun) { display: none; }
+  :global([data-theme='dark']) .theme-toggle :global(.theme-icon-moon) { display: none; }
+  :global([data-theme='dark']) .theme-toggle :global(.theme-icon-sun) { display: block; }
+</style>

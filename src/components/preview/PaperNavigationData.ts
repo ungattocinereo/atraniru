@@ -7,6 +7,8 @@ import diningIcon from '@phosphor-icons/core/assets/regular/fork-knife.svg?url';
 import cameraIcon from '@phosphor-icons/core/assets/regular/camera.svg?url';
 import bedIcon from '@phosphor-icons/core/assets/regular/bed.svg?url';
 import telegramIcon from '@phosphor-icons/core/assets/regular/telegram-logo.svg?url';
+import channelIcon from '@phosphor-icons/core/assets/regular/megaphone-simple.svg?url';
+import allIcon from '@phosphor-icons/core/assets/regular/arrow-right.svg?url';
 import mailIcon from '@phosphor-icons/core/assets/regular/envelope-simple-open.svg?url';
 import hostIcon from '@phosphor-icons/core/assets/regular/user-circle.svg?url';
 import coastIcon from '@phosphor-icons/core/assets/regular/waves.svg?url';
@@ -17,8 +19,9 @@ import filmIcon from '@phosphor-icons/core/assets/regular/video-camera.svg?url';
 import boatPreview from '../../assets/menu/boat-preview.webp?inline';
 import roomPreview from '../../assets/menu/casa-carina-preview.webp?inline';
 import { apartments } from '../../data/apartments.mjs';
+import { WHATSAPP_URL, WHATSAPP_DISPLAY, TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE, TELEGRAM_CHANNEL_URL } from '../../data/site.mjs';
 
-type MenuLink = { href: string; label: string; icon: string };
+type MenuLink = { href: string; label: string; icon: string; note?: string; all?: boolean };
 export type PaperMenuSection = {
   id: string;
   label: string;
@@ -26,7 +29,13 @@ export type PaperMenuSection = {
   href?: string;
   image?: { src: string; preview: string };
   groups?: { title?: string; links: MenuLink[] }[];
+  /** Adds the site theme switch after the last group. */
+  themeSwitch?: boolean;
 };
+
+// The same words name a page in the header panels and in the footer.
+export const whatsapp = { href: WHATSAPP_URL, number: WHATSAPP_DISPLAY };
+export const telegramChat = { href: TELEGRAM_CONTACT_URL, handle: TELEGRAM_CONTACT_HANDLE };
 
 export function getMenuSections(preview: boolean): PaperMenuSection[] {
   return [
@@ -36,9 +45,10 @@ export function getMenuSections(preview: boolean): PaperMenuSection[] {
       groups: [{ links: [
         { href: '/tours-boat', label: 'По морю', icon: boatIcon },
         { href: '/tours-car', label: 'На машине', icon: carIcon },
-        { href: '/tours-moto', label: 'На мото', icon: motoIcon },
+        { href: '/tours-moto', label: 'Мото', icon: motoIcon },
         { href: '/tours-gastronomy', label: 'Гастрономия', icon: diningIcon },
         { href: '/photos', label: 'Фотопрогулки', icon: cameraIcon },
+        { href: '/experience', label: 'Все впечатления', icon: allIcon, all: true },
       ] }],
     },
     {
@@ -46,16 +56,18 @@ export function getMenuSections(preview: boolean): PaperMenuSection[] {
       image: { src: '/images/atlante/casa-carina.webp', preview: roomPreview },
       groups: [{ links: apartments.map(room => ({
         href: '/apartments#apt-' + room.id,
-        label: room.title, icon: bedIcon,
+        // Latin names keep sentence case in Russian copy: «Villa in Ravello».
+        label: room.title.replace(/ In /g, ' in '), icon: bedIcon,
       })) }],
     },
     {
-      id: 'more', label: 'Меню', icon: '/icons/coast-directory.svg',
+      id: 'more', label: 'Меню', icon: '/icons/coast-directory.svg', themeSwitch: true,
       groups: [
-        { title: 'Блог и связь', links: [
-          { href: '/blog', label: 'Бложенька', icon: bookIcon },
+        { title: 'Связь и блог', links: [
+          { href: telegramChat.href, label: 'Написать в Telegram', note: telegramChat.handle, icon: telegramIcon },
           { href: '/contacts', label: 'Контакты', icon: contactIcon },
-          { href: 'https://t.me/amalfinovosti', label: 'Меж двух лимонов', icon: telegramIcon },
+          { href: '/blog', label: 'Бложенька', icon: bookIcon },
+          { href: TELEGRAM_CHANNEL_URL, label: 'Меж двух лимонов', icon: channelIcon },
           { href: preview ? '/preview#news-title' : '/#newsletter', label: 'Письма из Атрани', icon: mailIcon },
         ] },
         { title: 'Побережье', links: [
@@ -63,8 +75,8 @@ export function getMenuSections(preview: boolean): PaperMenuSection[] {
           { href: preview ? '/preview#coast' : '/#about-coast', label: 'Побережье Атрани', icon: coastIcon },
           { href: 'https://guide.amalfi.day/ru', label: 'Гришин гид', icon: guideIcon },
           { href: '/transport', label: 'Как добраться', icon: busIcon },
-          { href: '/parking', label: 'Где припарковаться', icon: parkingIcon },
-          { href: '/orel-i-reshka-amalfi', label: '«Орёл и решка» в Амальфи', icon: filmIcon },
+          { href: '/parking', label: 'Парковки', icon: parkingIcon },
+          { href: '/orel-i-reshka-amalfi', label: '«Орёл и решка»', icon: filmIcon },
         ] },
       ],
     },

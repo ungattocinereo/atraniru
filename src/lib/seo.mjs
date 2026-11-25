@@ -1,5 +1,6 @@
+import { SITE_URL } from '../data/site.mjs';
 const MAX_DESCRIPTION_LENGTH = 160;
-const SITE_ORIGIN = 'https://atrani.ru';
+const SITE_ORIGIN = SITE_URL;
 
 const LEGACY_PATH_REDIRECTS = new Map([
   ['/blog/2019/2/20/old-photos-of-amalfi', '/blog/2019-2-20-old-photos-of-amalfi'],

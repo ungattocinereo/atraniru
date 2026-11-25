@@ -15,6 +15,7 @@ const { post, lead = false, heading: Heading = 'h2', showExcerpt = true } = Astr
 
 <article class:list={['journal-card', lead && 'journal-card--lead']} data-tag={post.primary_tag?.slug || ''}>
   <a href={`/blog/${post.slug}`}>
+    <span class="journal-card-frame">
     <GhostImage
       src={rewriteGhostUrl(post.feature_image) || '/images/index/atrani-4-index.webp'}
       alt={post.feature_image_alt || ''}
@@ -24,6 +25,7 @@ const { post, lead = false, heading: Heading = 'h2', showExcerpt = true } = Astr
       loading={lead ? 'eager' : 'lazy'}
       fetchpriority={lead ? 'high' : undefined}
     />
+    </span>
     <div class="journal-card-copy">
       <Heading>{post.title}</Heading>
       {showExcerpt && (post.custom_excerpt || post.excerpt) && <p>{post.custom_excerpt || post.excerpt}</p>}

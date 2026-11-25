@@ -161,13 +161,16 @@ const otherTags = post.tags?.filter(tag => tag.slug !== post.primary_tag?.slug) 
 <script>
   const copy = document.querySelector<HTMLButtonElement>('[data-copy-url]');
   const status = document.querySelector<HTMLElement>('.share-status');
+  let clearTimer: number | undefined;
   copy?.addEventListener('click', async () => {
     if (!status || !copy.dataset.copyUrl) return;
+    clearTimeout(clearTimer);
     try {
       await navigator.clipboard.writeText(copy.dataset.copyUrl);
       status.textContent = 'Ссылка скопирована';
     } catch {
       status.textContent = 'Скопируйте адрес из строки браузера';
     }
+    clearTimer = window.setTimeout(() => { status.textContent = ''; }, 2500);
   });
 </script>

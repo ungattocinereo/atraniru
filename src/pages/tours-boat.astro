@@ -16,6 +16,14 @@ import TourLanding from '../components/TourLanding.astro';
   serviceKey="boat-tour"
   serviceName="Морская экскурсия по Амальфитанскому побережью"
   priceLabel="Стоимость по запросу"
+  facts={[
+    { label: 'Старт', value: 'Точку согласуем с вами' },
+    { label: 'Цена', value: 'По запросу' },
+  ]}
+  gallery={[
+    { src: '/images/atlante/boat.webp', alt: 'Гостья на носу катера у скал побережья', width: 800, height: 900, position: '50% 40%' },
+    { src: '/images/atrani-blender/experience-boat.webp', alt: 'Вид на Позитано с борта катера', width: 640, height: 640, position: '50% 35%' },
+  ]}
   details={[
     { title: 'Маршрут под погоду', text: 'Точки и продолжительность подтверждаем с учётом моря, ветра и места отправления.' },
     { title: 'Побережье без пробок', text: 'Атрани, Амальфи и Позитано открываются с воды с совершенно другого ракурса.' },

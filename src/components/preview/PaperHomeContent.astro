@@ -1,4 +1,5 @@
 ---
+import { WHATSAPP_URL } from '../../data/site.mjs';
 import Icon from '../Icon.astro';
 import './paper-home.css';
 import PaperGallery from './PaperGallery.astro';
@@ -8,9 +9,9 @@ import PaperNewsletter from './PaperNewsletter.astro';
 interface Props { aboutHref?: string; }
 const { aboutHref = '/about' } = Astro.props;
 const trips = [
-  { name: 'Фотопрогулки', href: '/photos', detail: 'Улочки Атрани, сады Равелло или террасы Позитано в вашем фотоальбоме.', image: '/images/index/photoshootings.webp', price: 'от €200' },
-  { name: 'Лодочные туры', href: '/tours-boat', detail: 'Вдоль берега к гротам и бухтам, где можно бросить якорь и искупаться.', image: '/images/atlante/boat.webp', price: 'По запросу' },
-  { name: 'Гастротуры', href: '/tours-gastronomy', detail: 'На машине в горные деревни Трамонти за местным вином и моцареллой.', image: '/images/atlante/wine.webp', price: 'от €450' },
+  { name: 'Фотопрогулки', href: '/photos', detail: 'Улочки Атрани, сады Равелло или террасы Позитано в вашем фотоальбоме.', image: '/images/index/photoshootings.webp', price: 'от €200', video: '/index/photoshootings.mp4' },
+  { name: 'Лодочные туры', href: '/tours-boat', detail: 'Вдоль берега к гротам и бухтам, где можно бросить якорь и искупаться.', image: '/images/atlante/boat.webp', price: 'По запросу', video: '/index/boat.mp4' },
+  { name: 'Гастротуры', href: '/tours-gastronomy', detail: 'На машине в горные деревни Трамонти за местным вином и моцареллой.', image: '/images/atlante/wine.webp', price: 'от €450', video: '/index/gastronomy.mp4' },
 ];
 const rooms = [
   { name: 'Vintage Room', id: 'vintage-room', note: 'Атрани · 2 гостя' },
@@ -26,21 +27,21 @@ const rooms = [
     <section id="coast" class="coast-spread" aria-labelledby="coast-heading">
       <div class="coast-intro" id="about-coast">
         <h2 id="coast-heading">В пяти минутах <span class="light-type">от Амальфи</span></h2>
-        <p class="body-copy">Утром на площади Умберто рыбаки пьют кофе после ночного лова. Днём дети гоняют мяч под арками. За арками начинается пляж Атрани.</p>
-        <a class="paper-link" href={aboutHref}>Об Атрани и побережье <Icon name="arrow-right" size={17}/></a>
+        <p class="body-copy">Атрани считается самым маленьким городом Италии. До Амальфи пять минут пешком, а за арками начинается пляж.</p>
+        <a class="paper-link" href={aboutHref}>Побережье Атрани <Icon name="arrow-right" size={17}/></a>
       </div>
       <PaperGallery/>
     </section>
 
 
     <section id="experiences" class="experiences-spread" aria-labelledby="trip-heading">
-      <header class="chapter-head">
+      <header class="chapter-head reveal">
         <h2 id="trip-heading">Планы на день</h2>
         <a class="paper-link" href="/experience">Все впечатления <Icon name="arrow-up-right" size={17}/></a>
       </header>
-      <div class="trip-grid">
+      <div class="trip-grid reveal">
         {trips.map(trip => <a class="trip-card" href={trip.href}>
-          <div class="trip-photo"><img src={trip.image} alt="" width="800" height="900" loading="lazy" decoding="async"/></div>
+          <div class="trip-photo"><img src={trip.image} alt="" width="800" height="900" loading="lazy" decoding="async"/><video class="trip-video" src={trip.video} muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video></div>
           <div class="trip-info">
             <h3>{trip.name}</h3>
             <p class="body-copy">{trip.detail}</p>
@@ -52,11 +53,11 @@ const rooms = [
     </section>
 
     <section id="apartments" class="stays-spread" aria-labelledby="stays-heading">
-      <header class="chapter-head">
+      <header class="chapter-head reveal">
         <h2 id="stays-heading">Где <span class="light-type">остановиться</span></h2>
         <a class="paper-link" href="/apartments">Все апартаменты <Icon name="arrow-up-right" size={17}/></a>
       </header>
-      <div class="stays-grid">
+      <div class="stays-grid reveal">
         <a class="featured-room" href="/apartments#apt-casa-carina">
           <div class="room-picture"><img src="/images/atlante/casa-carina.webp" alt="Спальня Casa Carina со сводчатым потолком и расписной плиткой" loading="lazy" decoding="async" width="800" height="533"/></div>
           <div class="feature-caption"><div><h3>Casa Carina</h3><p class="room-place">Атрани · до 4 гостей</p></div><span class="card-go" aria-hidden="true"><Icon name="arrow-up-right" size={20}/></span></div>
@@ -65,7 +66,7 @@ const rooms = [
       </div>
     </section>
 
-    <section id="about" class="host-spread" aria-labelledby="host-heading">
+    <section id="about" class="host-spread reveal" aria-labelledby="host-heading">
       <div class="host-photo"><img src="/images/founder.webp" width="1500" height="1800" loading="lazy" decoding="async" alt="Гриша за штурвалом лодки у побережья"/></div>
       <div class="host-copy">
         <h2 id="host-heading" lang="it">
@@ -86,7 +87,7 @@ const rooms = [
         <div class="telegram-copy">
           <h2 id="telegram-heading">Меж двух <span class="light-type">лимонов</span></h2>
           <p class="body-copy">Море, дороги и события глазами местных.</p>
-          <a class="paper-link" data-liquid="on-dark" href="https://t.me/amalfinovosti">Читать в Telegram <Icon name="arrow-up-right" size={17}/></a>
+          <a class="paper-link telegram-link" data-liquid="on-dark" href="https://t.me/amalfinovosti">Читать в Telegram <Icon name="arrow-up-right" size={17}/></a>
         </div>
         <img src="/images/paper-preview/amalfi-lemons-600.webp"
           srcset="/images/paper-preview/amalfi-lemons-600.webp 600w, /images/paper-preview/amalfi-lemons-1180.webp 1180w"
@@ -97,7 +98,27 @@ const rooms = [
 
     <section class="contact-spread" id="contact" aria-labelledby="contact-heading">
       <div><h2 id="contact-heading">Увидимся <span class="light-type">в Атрани?</span></h2><p class="body-copy">Расскажите, когда приезжаете и сколько вас. Поможем выбрать жильё и спланировать дни у моря.</p></div>
-      <div class="contact-actions"><a class="contact-button" data-liquid="accent" href="/contacts#contact-form"><Icon name="envelope" size={18}/> Написать нам</a><a class="paper-link" href="https://wa.me/393270972329">WhatsApp <Icon name="arrow-up-right" size={16}/></a></div>
+      <div class="contact-actions"><a class="contact-button" data-liquid="accent" href="/contacts#contact-form"><Icon name="envelope" size={18}/> Написать нам</a><a class="paper-link" href={WHATSAPP_URL}>WhatsApp <Icon name="arrow-up-right" size={16}/></a></div>
     </section>
   </div>
 </div>
+<script>
+  const canHover = matchMedia('(hover: hover)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const card of document.querySelectorAll<HTMLElement>('.paper-home .trip-card')) {
+    const video = card.querySelector<HTMLVideoElement>('.trip-video');
+    if (!video) continue;
+    card.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || !canHover.matches || reduced.matches) return;
+      video.play().then(() => video.classList.add('is-playing')).catch(() => {});
+    });
+    card.addEventListener('pointerleave', () => {
+      video.classList.remove('is-playing');
+      setTimeout(() => { if (!video.classList.contains('is-playing')) { video.pause(); video.currentTime = 0; } }, 450);
+    });
+  }
+</script>
+<style>
+  /* Keep «Читать в Telegram» on one line on narrow phones. */
+  .telegram-link { white-space: nowrap; }
+</style>

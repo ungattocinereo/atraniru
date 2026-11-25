@@ -81,9 +81,12 @@ test('webhook is only exposed to the local reverse proxy', () => {
 
 test('head starts with charset and article schema always has an absolute fallback image', () => {
   const layout = read('src/layouts/Layout.astro');
+  const shell = read('src/layouts/PaperLayout.astro');
   const blogLayout = read('src/layouts/BlogLayout.astro');
 
-  assert.match(layout, /<head>\s*<meta charset="UTF-8"/);
+  // Layout renders through the shared PaperLayout shell, which owns <head>.
+  assert.match(layout, /<PaperLayout[\s>]/);
+  assert.match(shell, /<head>\s*<meta charset="UTF-8"/);
   assert.match(blogLayout, /const schemaImage = new URL\(ogImage, siteUrl\)\.href/);
   assert.match(blogLayout, /"image": schemaImage/);
 });
@@ -91,11 +94,13 @@ test('head starts with charset and article schema always has an absolute fallbac
 test('privacy link resolves and dedicated tours are linked sitewide', () => {
   const contacts = read('src/pages/contacts.astro');
   const layout = read('src/layouts/Layout.astro');
+  const shell = read('src/layouts/PaperLayout.astro');
   const footer = read('src/components/SiteFooter.astro');
 
   assert.doesNotMatch(contacts, /href="\/privacy"/);
   assert.match(contacts, /href="\/privacy-policy"/);
-  assert.match(layout, /<SiteFooter \/>/);
+  assert.match(layout, /<PaperLayout[\s>]/);
+  assert.match(shell, /<SiteFooter preview=\{preview\} \/>/);
   assert.match(footer, /href="\/privacy-policy"/);
   for (const route of ['tours-boat', 'tours-gastronomy', 'tours-moto']) {
     assert.ok(footer.includes(`'/${route}'`), `shared footer includes /${route}`);

@@ -6,11 +6,13 @@ const { id, title } = Astro.props;
 <div class="apt-calendar" data-apartment-id={id} role="group" aria-label={`Свободные даты в ${title}`}>
   <p class="calendar-fallback">Свободные даты можно <a href="/contacts">уточнить у нас</a>.</p>
   <div class="calendar-months-grid"></div>
+  <p class="calendar-status" aria-live="polite"></p>
   <div class="calendar-tools" hidden>
     <div class="calendar-legend">
-      <span><i></i>Свободно</span>
-      <span><i class="booked"></i>Занято</span>
-      <span><i class="today"></i>Сегодня</span>
+      <span><b class="calendar-day available" aria-hidden="true">12</b>Свободно</span>
+      <span><b class="calendar-day booked" aria-hidden="true">12</b>Занято</span>
+      <span><b class="calendar-day past" aria-hidden="true">12</b>Прошло</span>
+      <span><b class="calendar-day today" aria-hidden="true">12</b>Сегодня</span>
     </div>
     <div class="calendar-nav">
       <button data-liquid="icon" type="button" data-dir="prev" aria-label="Предыдущие два месяца" disabled><Icon name="arrow-left" size={16}/></button>
@@ -29,32 +31,38 @@ const { id, title } = Astro.props;
   .apt-calendar [hidden] { display: none; }
   .apt-calendar .calendar-fallback, .apt-calendar .calendar-legend { color: var(--text-muted); }
   .apt-calendar .calendar-fallback a { color: var(--link-tone); text-decoration: underline; }
+  .apt-calendar .calendar-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
   .apt-calendar .calendar-months-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .apt-calendar .calendar-months-grid.is-single { grid-template-columns: minmax(0,1fr); }
   .apt-calendar table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; align-self: start; }
   .apt-calendar .calendar-month + .calendar-month { border-inline-start: 1px solid var(--rule); padding-inline-start: clamp(9px,3cqi,20px); }
-  .apt-calendar .calendar-month:first-child { padding-inline-end: clamp(9px,3cqi,20px); }
+  .apt-calendar .calendar-month:first-child:not(:only-child) { padding-inline-end: clamp(9px,3cqi,20px); }
   .apt-calendar caption { text-align: left; font-size: clamp(18px,4.7cqi,24px); font-weight: 650; letter-spacing: -.045em; margin-bottom: .75rem; white-space: nowrap; }
-  .apt-calendar th { color: var(--text-muted); font-size: .73rem; font-weight: 550; padding-bottom: .35rem; }
-  .apt-calendar td { padding: 1px; height: 1.9rem; font-size: .85rem; }
-  .apt-calendar td time { display: grid; place-items: center; min-height: 1.7rem; }
-  .apt-calendar .past { color: var(--text-muted); }
-  .apt-calendar .booked { background: var(--text-main); color: var(--page-panel); text-decoration: line-through; }
+  .apt-calendar th { color: var(--text-muted); font-size: .8rem; font-weight: 550; padding-bottom: .4rem; }
+  .apt-calendar td { padding: 1px; height: 2.25rem; font-size: 15px; }
+  .apt-calendar td time { display: grid; place-items: center; min-height: 2.1rem; }
+  /* Free days carry the weight; booked and past days step back. */
+  .apt-calendar .available { font-weight: 600; }
+  .apt-calendar .past { color: var(--text-muted); opacity: .4; }
+  .apt-calendar .booked { background: color-mix(in srgb, var(--text-main) 8%, var(--page-panel)); color: var(--text-muted); text-decoration: line-through; }
+  :root[data-theme='dark'] .apt-calendar .booked { background: var(--page-tint); }
   .apt-calendar .today { box-shadow: inset 0 0 0 2px var(--price-ink); font-weight: 750; }
-  .apt-calendar .calendar-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin-top: .9rem; padding-top: .55rem; border-top: 1px solid var(--rule); }
+  .apt-calendar .calendar-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem .75rem; flex-wrap: wrap; margin-top: .9rem; padding-top: .55rem; border-top: 1px solid var(--rule); }
   .apt-calendar .calendar-legend, .apt-calendar .calendar-legend span, .apt-calendar .calendar-nav { display: flex; align-items: center; }
-  .apt-calendar .calendar-legend { gap: .7rem; flex-wrap: wrap; font-size: .75rem; }
-  .apt-calendar .calendar-legend span { gap: .3rem; white-space: nowrap; }
-  .apt-calendar .calendar-legend i { width: 8px; height: 8px; border: 1px solid var(--text-muted); }
-  .apt-calendar .calendar-legend .today { border: 0; }
+  .apt-calendar .calendar-legend { gap: .4rem .9rem; flex-wrap: wrap; font-size: .82rem; }
+  .apt-calendar .calendar-legend span { gap: .4rem; white-space: nowrap; }
+  .apt-calendar .calendar-legend b { display: inline-grid; place-items: center; width: 1.9rem; height: 1.5rem; font-size: .78rem; color: var(--text-main); }
+  .apt-calendar .calendar-legend b.available { box-shadow: inset 0 0 0 1px var(--rule); }
+  .apt-calendar .calendar-legend b:is(.booked, .past) { color: var(--text-muted); font-weight: 400; }
   .apt-calendar .calendar-nav { margin-inline-start: auto; gap: .2rem; }
   .apt-calendar button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: transparent; border: 1px solid var(--rule); color: var(--text-main); cursor: pointer; }
   .apt-calendar button:disabled { opacity: .4; cursor: default; }
   .apt-calendar button:enabled:hover { background: var(--page-bg); border-color: var(--text-main); }
   .apt-calendar button:focus-visible { outline: 2px solid var(--link-tone); outline-offset: 2px; }
-  @container (max-width: 320px) {
-    .apt-calendar .calendar-months-grid { grid-template-columns: 1fr; }
-    .apt-calendar .calendar-month:first-child { padding-inline-end: 0; }
-    .apt-calendar .calendar-month + .calendar-month { padding: .9rem 0 0; margin-top: .9rem; border: 0; border-top: 1px solid var(--rule); }
+  @container (max-width: 439px) {
+    /* Legend and arrows share a row when they fit; on the narrowest phones the arrows drop below. */
+    .apt-calendar .calendar-tools { flex-wrap: wrap; row-gap: .5rem; }
+    .apt-calendar .calendar-legend { display: grid; grid-template-columns: repeat(2, max-content); }
   }
 </style>
 
@@ -86,7 +94,8 @@ const { id, title } = Astro.props;
         const state = key < today ? 'past' : booked.has(key) ? 'booked' : 'available';
         const label = state === 'booked' ? 'занято' : state === 'available' ? 'свободно' : 'прошедшая дата';
         const current = key === today;
-        cells.push(`<td><time datetime="${key}" class="calendar-day ${state}${current ? ' today' : ''}"${current ? ' aria-current="date"' : ''} aria-label="${day}, ${label}">${day}</time></td>`);
+        const extra = (current ? ' aria-current="date"' : '') + (state === 'past' ? ' aria-disabled="true"' : '');
+        cells.push(`<td><time datetime="${key}" class="calendar-day ${state}${current ? ' today' : ''}"${extra} aria-label="${day}, ${label}">${day}</time></td>`);
       }
       rows.push(`<tr>${cells.join('')}</tr>`);
     }
@@ -106,18 +115,30 @@ const { id, title } = Astro.props;
       const grid = calendar.querySelector<HTMLElement>('.calendar-months-grid')!;
       const previous = calendar.querySelector<HTMLButtonElement>('[data-dir="prev"]')!;
       const next = calendar.querySelector<HTMLButtonElement>('[data-dir="next"]')!;
+      const status = calendar.querySelector<HTMLElement>('.calendar-status')!;
+      // A narrow container shows one month at a time instead of two stacked months.
+      const monthsFor = (width: number) => (width < 440 ? 1 : 2);
+      let perPage = monthsFor(calendar.clientWidth);
       let offset = 0;
-      function render() {
-        grid.innerHTML = [offset, offset + 1].map(i =>
-          monthTable(new Date(now.getFullYear(), now.getMonth() + i, 1), today, booked)).join('');
+      function render(announce = false) {
+        const shown = Array.from({ length: perPage }, (_, i) => new Date(now.getFullYear(), now.getMonth() + offset + i, 1));
+        grid.innerHTML = shown.map(date => monthTable(date, today, booked)).join('');
+        grid.classList.toggle('is-single', perPage === 1);
         previous.disabled = offset === 0;
+        previous.setAttribute('aria-label', perPage === 1 ? 'Предыдущий месяц' : 'Предыдущие два месяца');
+        next.setAttribute('aria-label', perPage === 1 ? 'Следующий месяц' : 'Следующие два месяца');
+        if (announce) status.textContent = Array.from(grid.querySelectorAll('caption'), caption => caption.textContent).join(', ');
       }
       previous.addEventListener('click', () => {
-        offset -= 2;
-        render();
+        offset = Math.max(0, offset - perPage);
+        render(true);
         if (previous.disabled) next.focus({ preventScroll: true });
       });
-      next.addEventListener('click', () => { offset += 2; render(); });
+      next.addEventListener('click', () => { offset += perPage; render(true); });
+      new ResizeObserver(([entry]) => {
+        const fits = monthsFor(entry.contentRect.width);
+        if (fits !== perPage) { perPage = fits; render(); }
+      }).observe(calendar);
       render();
       calendar.querySelector<HTMLElement>('.calendar-fallback')!.hidden = true;
       calendar.querySelector<HTMLElement>('.calendar-tools')!.hidden = false;

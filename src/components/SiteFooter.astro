@@ -1,20 +1,51 @@
 ---
-import Icon from './Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import { telegramChat, whatsapp } from './preview/PaperNavigationData';
+import { TELEGRAM_CHANNEL_URL, INSTAGRAM_URL, FACEBOOK_URL, EMAIL, EMAIL_URL } from '../data/site.mjs';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 const home = preview ? '/preview' : '/';
-import type { PhosphorIconName } from '../lib/phosphor';
-const groups: { title: string; links: [string, string, PhosphorIconName][] }[] = [
-  { title: 'Открыть побережье', links: [ ['Впечатления', '/experience', 'compass'], ['На машине', '/tours-car', 'car'], ['По морю', '/tours-boat', 'boat'], ['Гастрономия', '/tours-gastronomy', 'fork-knife'], ['Мото', '/tours-moto', 'motorcycle'], ['Фотопрогулки', '/photos', 'camera'] ] },
-  { title: 'Планировать поездку', links: [ ['Апартаменты', '/apartments', 'house'], ['Транспорт', '/transport', 'bus'], ['Парковки', '/parking', 'letter-circle-p'], ['Шаттл в аэропорт', 'https://cnr.pw/shuttle', 'airplane'], ['Гришин гид', 'https://guide.amalfi.day/ru', 'map-trifold'] ] },
-  { title: 'Быть ближе', links: [ ['Бложенька', '/blog', 'newspaper'], ['Орёл и решка', '/orel-i-reshka-amalfi', 'video-camera'], ['Новости побережья', 'https://t.me/amalfinovosti', 'telegram-logo'], ['О нас', preview ? '/preview/about' : '/about', 'person'], ['Контакты', '/contacts', 'chat-circle'], ['hello@atrani.ru', 'mailto:hello@atrani.ru', 'envelope'] ] },
+
+// The footer draws the same line icons as the header panels: Phosphor regular, and the
+// header's own coast-* glyphs (painted as masks) for the two sections.
+import sailboat from '@phosphor-icons/core/assets/regular/sailboat.svg?raw';
+import car from '@phosphor-icons/core/assets/regular/car.svg?raw';
+import motorcycle from '@phosphor-icons/core/assets/regular/motorcycle.svg?raw';
+import forkKnife from '@phosphor-icons/core/assets/regular/fork-knife.svg?raw';
+import camera from '@phosphor-icons/core/assets/regular/camera.svg?raw';
+import bus from '@phosphor-icons/core/assets/regular/bus.svg?raw';
+import letterCircleP from '@phosphor-icons/core/assets/regular/letter-circle-p.svg?raw';
+import airplane from '@phosphor-icons/core/assets/regular/airplane.svg?raw';
+import bookOpenText from '@phosphor-icons/core/assets/regular/book-open-text.svg?raw';
+import bookOpen from '@phosphor-icons/core/assets/regular/book-open.svg?raw';
+import videoCamera from '@phosphor-icons/core/assets/regular/video-camera.svg?raw';
+import megaphoneSimple from '@phosphor-icons/core/assets/regular/megaphone-simple.svg?raw';
+import userCircle from '@phosphor-icons/core/assets/regular/user-circle.svg?raw';
+import chatCircle from '@phosphor-icons/core/assets/regular/chat-circle.svg?raw';
+import envelopeSimpleOpen from '@phosphor-icons/core/assets/regular/envelope-simple-open.svg?raw';
+import telegramLogo from '@phosphor-icons/core/assets/regular/telegram-logo.svg?raw';
+import instagramLogo from '@phosphor-icons/core/assets/regular/instagram-logo.svg?raw';
+import whatsappLogo from '@phosphor-icons/core/assets/regular/whatsapp-logo.svg?raw';
+import facebookLogo from '@phosphor-icons/core/assets/regular/facebook-logo.svg?raw';
+import shieldCheck from '@phosphor-icons/core/assets/regular/shield-check.svg?raw';
+import arrowUpRight from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?raw';
+import arrowUp from '@phosphor-icons/core/assets/regular/arrow-up.svg?raw';
+const phosphor: Record<string, string> = { 'sailboat': sailboat, 'car': car, 'motorcycle': motorcycle, 'fork-knife': forkKnife, 'camera': camera, 'bus': bus, 'letter-circle-p': letterCircleP, 'airplane': airplane, 'book-open-text': bookOpenText, 'book-open': bookOpen, 'video-camera': videoCamera, 'megaphone-simple': megaphoneSimple, 'user-circle': userCircle, 'chat-circle': chatCircle, 'envelope-simple-open': envelopeSimpleOpen, 'telegram-logo': telegramLogo, 'instagram-logo': instagramLogo, 'whatsapp-logo': whatsappLogo, 'facebook-logo': facebookLogo, 'shield-check': shieldCheck, 'arrow-up-right': arrowUpRight, 'arrow-up': arrowUp };
+const icon = (name: string, size: number) => name.startsWith('coast-')
+  ? `<span class="footer-icon footer-mask" style="--glyph: url(/icons/${name}.svg); width: ${size}px; height: ${size}px" aria-hidden="true"></span>`
+  : phosphor[name].replace('<svg', `<svg class="footer-icon" width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
+
+// Labels match the header panels word for word.
+const groups: { title: string; links: [string, string, string][] }[] = [
+  { title: 'Открыть побережье', links: [ ['Впечатления', '/experience', 'coast-map'], ['По морю', '/tours-boat', 'sailboat'], ['На машине', '/tours-car', 'car'], ['Мото', '/tours-moto', 'motorcycle'], ['Гастрономия', '/tours-gastronomy', 'fork-knife'], ['Фотопрогулки', '/photos', 'camera'] ] },
+  { title: 'Планировать поездку', links: [ ['Апартаменты', '/apartments', 'coast-houses'], ['Как добраться', '/transport', 'bus'], ['Парковки', '/parking', 'letter-circle-p'], ['Шаттл в аэропорт', 'https://cnr.pw/shuttle', 'airplane'], ['Гришин гид', 'https://guide.amalfi.day/ru', 'book-open-text'] ] },
+  { title: 'Быть ближе', links: [ ['Бложенька', '/blog', 'book-open'], ['«Орёл и решка»', '/orel-i-reshka-amalfi', 'video-camera'], ['Меж двух лимонов', TELEGRAM_CHANNEL_URL, 'megaphone-simple'], ['О нас', preview ? '/preview/about' : '/about', 'user-circle'], ['Контакты', '/contacts', 'chat-circle'], [EMAIL, EMAIL_URL, 'envelope-simple-open'] ] },
 ];
-const socials: { icon: PhosphorIconName; href: string; name: string }[] = [
-  { icon: 'telegram-logo', href: 'https://t.me/atraniru', name: 'Telegram' },
-  { icon: 'instagram-logo', href: 'https://instagram.com/atrani.ru', name: 'Instagram' },
-  { icon: 'whatsapp-logo', href: 'https://wa.me/393270972329', name: 'WhatsApp' },
-  { icon: 'facebook-logo', href: 'https://facebook.com/atrani.ru', name: 'Facebook' },
+const socials = [
+  { icon: 'telegram-logo', href: telegramChat.href, name: 'Telegram' },
+  { icon: 'instagram-logo', href: INSTAGRAM_URL, name: 'Instagram' },
+  { icon: 'whatsapp-logo', href: whatsapp.href, name: 'WhatsApp' },
+  { icon: 'facebook-logo', href: FACEBOOK_URL, name: 'Facebook' },
 ];
 ---
 
@@ -22,17 +53,17 @@ const socials: { icon: PhosphorIconName; href: string; name: string }[] = [
   <div class="footer-inner">
     <div class="footer-main">
       <div class="footer-signature">
-        <a href={home} aria-label="Главная Atrani.ru">ATRANI<span>.RU</span></a>
+        <a class="footer-wordmark" href={home} aria-label="Главная Atrani.ru">ATRANI<span>.RU</span></a>
         <p>На Амальфитанском побережье с&nbsp;2006&nbsp;года.</p>
         <div class="footer-socials">{socials.map(item =>
-          <a href={item.href} aria-label={item.name} title={item.name}><Icon name={item.icon} size={20} /></a>
+          <a href={item.href} aria-label={item.name} title={item.name}><Fragment set:html={icon(item.icon, 22)} /></a>
         )}</div>
       </div>
       {groups.map(group => (
         <nav aria-label={group.title}>
           <h2>{group.title}</h2>
-          <ul>{group.links.map(([label, href, icon]) => (
-            <li><a href={href}><Icon name={icon} size={17} /><span>{label}</span></a></li>
+          <ul>{group.links.map(([label, href, glyph]) => (
+            <li><a href={href}><Fragment set:html={icon(glyph, 18)} /><span>{label}</span></a></li>
           ))}</ul>
         </nav>
       ))}
@@ -41,10 +72,10 @@ const socials: { icon: PhosphorIconName; href: string; name: string }[] = [
   <div class="footer-strip">
     <div class="footer-inner footer-bottom">
       <small>© 2006–{new Date().getFullYear()} CristallPont S.R.L.</small>
-      <a href="/privacy-policy"><Icon name="shield-check" size={15} />Конфиденциальность</a>
-      <a href="https://cinereo.it"><Icon name="arrow-up-right" size={15} />Разработка Cinereo</a>
-      <ThemeToggle />
-      <a class="back-top" href="#top"><Icon name="arrow-up" size={15} />Наверх</a>
+      <a href="/privacy-policy"><Fragment set:html={icon('shield-check', 16)} />Конфиденциальность</a>
+      <a href="https://cinereo.it"><Fragment set:html={icon('arrow-up-right', 16)} />Разработка Cinereo</a>
+      <label class="footer-theme"><ThemeToggle /><span class="footer-theme-dark" aria-hidden="true">Тёмная тема</span><span class="footer-theme-light" aria-hidden="true">Светлая тема</span></label>
+      <a class="back-top" href="#top"><Fragment set:html={icon('arrow-up', 16)} />Наверх</a>
     </div>
   </div>
 </footer>
@@ -58,19 +89,21 @@ const socials: { icon: PhosphorIconName; href: string; name: string }[] = [
   .paper-footer a:hover { text-decoration: underline; text-underline-offset: .3em; }
   .paper-footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .footer-signature { padding-right: 1.5rem; }
-  .footer-signature > a { font: 650 clamp(32px, 4.8vw, 74px)/.95 Onest, Arial, sans-serif; letter-spacing: -.035em; }
-  .footer-signature > a:hover { text-decoration: none; }
-  .footer-signature > a span { font-weight: 280; }
+  .footer-wordmark { font: 650 clamp(32px, 4.8vw, 74px)/.95 Onest, Arial, sans-serif; letter-spacing: -.035em; }
+  .footer-wordmark:hover { text-decoration: none; }
+  .footer-wordmark span { font-weight: 280; }
   .footer-signature p { max-width: 23em; margin: 16px 0 0; color: var(--coast-cream); font-size: .95rem; }
-  .footer-socials { display: flex; flex-wrap: wrap; margin-top: 12px; }
+  .footer-socials { display: flex; flex-wrap: wrap; margin: 2px 0 0 -11px; }
   .footer-socials a { display: inline-grid; place-items: center; width: 44px; height: 44px; }
-  .paper-footer :global(.phosphor-icon) { flex: none; }
+  .paper-footer :global(.footer-icon) { flex: none; }
+  .paper-footer :global(.footer-mask) { display: inline-block; background: currentColor; mask: var(--glyph) center / contain no-repeat; }
+  .paper-footer a:hover :global(.footer-mask) { background: var(--coast-orange); }
   .paper-footer a:hover :global(svg) { color: var(--coast-orange); }
-  .paper-footer :global(.theme-toggle) { color: inherit; border: 1px solid currentColor; border-radius: 50%; width: 38px; height: 38px; display: grid; place-items: center; background: transparent; cursor: pointer; }
-  .paper-footer :global(.theme-icon-sun), :global([data-theme="dark"]) .paper-footer :global(.theme-icon-moon) { display: none; }
-  :global([data-theme="dark"]) .paper-footer :global(.theme-icon-sun) { display: block; }
+  .footer-theme { display: inline-flex; align-items: center; gap: .6em; cursor: pointer; }
+  .footer-theme-light, :global([data-theme="dark"]) .footer-theme-dark { display: none; }
+  :global([data-theme="dark"]) .footer-theme-light { display: inline; }
   .footer-main ul { list-style: none; padding: 0; margin: 0; }
-  .footer-main li a { display: inline-flex; align-items: center; min-height: 38px; gap: 8px; font-size: .94rem; }
+  .footer-main li a { display: inline-flex; align-items: center; min-height: 38px; gap: 9px; font-size: .94rem; }
   .footer-strip { background: var(--footer-bottom-bg); border-top: 1px solid rgb(255 255 255 / 16%); }
   .footer-bottom { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 2rem; padding-block: 10px; color: var(--coast-cream); font-size: .77rem; }
   .footer-bottom small { font-size: inherit; }
@@ -87,5 +120,9 @@ const socials: { icon: PhosphorIconName; href: string; name: string }[] = [
     .footer-main nav:last-of-type { border: 0; padding: 0; }
     .footer-bottom { gap: 0 1rem; }
     .footer-bottom small { flex-basis: 100%; margin: .5rem 0 0; }
+  }
+  @media (max-width: 399px) {
+    .footer-main { grid-template-columns: minmax(0, 1fr); }
+    .footer-main nav { border: 0; padding: 0; }
   }
 </style>

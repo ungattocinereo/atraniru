@@ -1,11 +1,12 @@
-/* Primary actions share the ink and geometry of the paper navigation. */
-body.coastal-site #main :is(.btn, .coastal-button) {
-  width: fit-content;
-  max-width: 100%;
-  flex: 0 1 auto;
-  align-self: flex-start;
-}
-body.coastal-site #main :is(.pop-button, .btn-primary, .btn-white, .button-dark, .button-light, .newsletter-submit, .newsletter-btn, .telegram-cta) {
+/* One action system for Layout pages: every .btn shares one geometry and is
+   coloured only through the --action-* variables. On [data-liquid] controls
+   liquid-buttons.css paints the face, edge and label; these rules still set
+   the size, type and states. */
+body.coastal-site #main :is(.btn, .newsletter-btn) {
+  --action-fill: var(--coast-blue);
+  --action-hover: var(--coast-deep-blue);
+  --action-text: var(--on-blue);
+  --action-edge: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14,10 +15,10 @@ body.coastal-site #main :is(.pop-button, .btn-primary, .btn-white, .button-dark,
   max-width: 100%;
   min-height: 46px;
   padding: .72rem 1.2rem;
-  border: 1px solid transparent;
+  border: 1px solid var(--action-edge);
   border-radius: var(--field-radius);
-  background: var(--action-fill, var(--coast-blue));
-  color: var(--action-text, var(--on-blue));
+  background: var(--action-fill);
+  color: var(--action-text);
   font: 600 1rem/1.35 var(--font-body);
   letter-spacing: normal;
   text-transform: none;
@@ -25,44 +26,41 @@ body.coastal-site #main :is(.pop-button, .btn-primary, .btn-white, .button-dark,
   text-decoration: none;
   box-shadow: none;
   cursor: pointer;
-  transition: background-color .18s ease, color .18s ease;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
 }
-body.coastal-site #main :is(.newsletter-submit, .newsletter-btn) {
+body.coastal-site #main .btn { flex: 0 1 auto; align-self: flex-start; }
+body.coastal-site #main .btn-white {
+  --action-fill: var(--white);
+  --action-hover: var(--coast-cream);
+  --action-text: var(--coast-deep-blue);
+}
+body.coastal-site #main .btn-outline {
+  --action-fill: transparent;
+  --action-hover: var(--surface-gallery);
+  --action-text: var(--ink);
+  --action-edge: currentColor;
+}
+body.coastal-site #main .newsletter-btn {
   --action-fill: var(--coast-orange);
   --action-hover: var(--orange-hover);
   --action-text: var(--on-orange);
 }
-body.coastal-site #main :is(.btn-white, .button-light) {
-  --action-fill: var(--white);
-  --action-text: var(--coast-deep-blue);
-  --action-hover: var(--coast-cream);
+body.coastal-site #main .btn-small { padding-inline: 1rem; }
+body.coastal-site #main :is(.btn, .newsletter-btn):not(:disabled, [aria-disabled='true']):is(:hover, :active) {
+  background: var(--action-hover);
+  color: var(--action-text);
 }
-body.coastal-site #main :is(.pop-button, .btn-primary, .btn-white, .button-dark, .button-light, .newsletter-submit, .newsletter-btn, .telegram-cta):not(:disabled):is(:hover, :active) {
-  background: var(--action-hover, var(--coast-deep-blue));
-  color: var(--action-text, var(--on-blue));
-  transform: none;
-  box-shadow: none;
-}
-body.coastal-site #main :is(.pop-button, .btn, .coastal-button, .newsletter-submit, .newsletter-btn, .telegram-cta):focus-visible {
+body.coastal-site #main :is(.btn, .newsletter-btn):focus-visible {
   outline: 2px solid var(--link-tone);
   outline-offset: 3px;
 }
-body.coastal-site #main :is(.pop-button, .btn-primary, .newsletter-submit, .newsletter-btn):disabled {
+body.coastal-site #main :is(.btn, .newsletter-btn):is(:disabled, [aria-disabled='true']) {
   opacity: .6;
   cursor: not-allowed;
 }
-body.coastal-site #main .btn-small { min-height: 44px; padding: 11px 18px; font-size: 15px; }
 body.coastal-site #main .newsletter-form { align-items: start; }
-body.coastal-site #main form :is(.newsletter-submit, .newsletter-btn, .btn-submit) { border-radius: var(--field-radius); }
+body.coastal-site #main form :is(.newsletter-btn, .btn-submit) { border-radius: var(--field-radius); }
 body.coastal-site #main form :is(input[type="email"], .form-input, .form-textarea)::placeholder { color: var(--field-placeholder); opacity: 1; }
-.home-composition .newsletter-field input:focus-visible { outline: 2px solid var(--field-focus); outline-offset: 2px; }
-body.coastal-site #main .coastal-hero-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px; }
-body.coastal-site #main .button-glass { min-height: 52px; padding: 15px 25px; font-size: 16px; }
-
-@media (max-width: 760px) {
-  body.coastal-site #main .coastal-hero { height: auto; min-height: max(640px, calc(100svh - 72px)); }
-  body.coastal-site #main .coastal-hero-actions { gap: 16px; padding-bottom: 8px; }
-}
 
 /* Standalone Fill glyphs replace the heavy square icon backplates. */
 body.coastal-site #main :is(.trust-icon, .contact-info-icon, .story-icon, .transport-icon, .alert-icon) {
@@ -80,6 +78,7 @@ body.coastal-site #main .contact-info-card h3 { font-size: 14px; letter-spacing:
 body.coastal-site #main .contact-info-card a { color: var(--ink); font-size: clamp(17px, 1.6vw, 22px); font-weight: 500; }
 body.coastal-site #main .contact-info-card a:hover { color: var(--accent-text); }
 
+
 @media (prefers-reduced-motion: reduce) {
-  body.coastal-site #main :is(.pop-button, .btn-primary, .btn-white, .button-dark, .button-light, .newsletter-submit, .newsletter-btn, .telegram-cta) { transition: none; }
+  body.coastal-site #main :is(.btn, .newsletter-btn) { transition: none; }
 }

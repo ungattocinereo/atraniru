@@ -11,3 +11,8 @@ const { name, size = 20, class: className, ...attributes } = Astro.props;
 const content = phosphorIcons[name].match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1] || '';
 ---
 <svg {...attributes} class:list={['phosphor-icon', className]} data-phosphor={name} data-weight="fill" width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false" set:html={content} />
+
+<style>
+  /* Global and low-specificity, so any component can still size, hide or move an icon. */
+  :global(.phosphor-icon) { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+</style>

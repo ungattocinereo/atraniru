@@ -1,8 +1,0 @@
----
-const stats = [
-  { value: 20, suffix: '', label: 'лет в Атрани', note: 'Живём здесь и знаем своих' },
-  { value: 500, suffix: '+', label: 'довольных гостей', note: 'Истории, которые продолжаются' },
-  { value: 12, suffix: '+', label: 'апартаментов', note: 'Место для вашей итальянской жизни' },
-];
----
-<section class="coastal-stats" aria-label="Atrani.ru в цифрах"><p class="micro-label">Маленький город. Большая история.</p><div class="coastal-stats-grid">{stats.map((s, i) => <div class="coastal-stat reveal"><span class="stat-index">/ 0{i + 1}</span><p class="coastal-stat-number" aria-label={`${s.value}${s.suffix} ${s.label}`}><span data-counter={s.value} aria-hidden="true">{s.value}</span><span aria-hidden="true">{s.suffix}</span></p><h2>{s.label}</h2><p class="stat-note">{s.note}</p></div>)}</div></section>

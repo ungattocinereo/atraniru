@@ -1,17 +1,17 @@
 ---
 import PaperLayout from '../layouts/PaperLayout.astro';
-import CookieBite from '../components/CookieBite.astro';
 import PaperScene from '../components/preview/PaperScene.astro';
 import PaperHomeContent from '../components/preview/PaperHomeContent.astro';
+import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, TELEGRAM_CHAT_URL } from '../data/site.mjs';
 
 const travelAgencySchema = {
   "@context": "https://schema.org",
   "@type": "TravelAgency",
-  "@id": "https://atrani.ru/#agency",
+  "@id": `${SITE_URL}/#agency`,
   "name": "Atrani.ru — АМАЛЬФИГЕТЬ",
   "alternateName": "АМАЛЬФИГЕТЬ",
   "slogan": "Аутентичный отдых на Амальфитанском побережье",
-  "url": "https://atrani.ru",
+  "url": SITE_URL,
   "logo": "https://atrani.ru/icon-512.png",
   "image": [
     "https://atrani.ru/images/index/atrani-4-index.webp",
@@ -20,8 +20,8 @@ const travelAgencySchema = {
   ],
   "description": "Русскоязычный сервис на Амальфитанском побережье: апартаменты, экскурсии, фотосессии, трансферы и гастрономические впечатления от местных.",
   "priceRange": "€€",
-  "telephone": "+39 327 097 2329",
-  "email": "hello@atrani.ru",
+  "telephone": WHATSAPP_DISPLAY,
+  "email": EMAIL,
   "areaServed": [
     { "@type": "City", "name": "Atrani" },
     { "@type": "City", "name": "Amalfi" },
@@ -42,22 +42,22 @@ const travelAgencySchema = {
     "longitude": 14.6078
   },
   "sameAs": [
-    "https://facebook.com/atrani.ru",
-    "https://instagram.com/atrani.ru",
-    "https://t.me/atraniru"
+    FACEBOOK_URL,
+    INSTAGRAM_URL,
+    TELEGRAM_CHAT_URL
   ],
   "contactPoint": [
     {
       "@type": "ContactPoint",
       "contactType": "customer support",
       "availableLanguage": ["ru", "en", "it"],
-      "url": "https://wa.me/393270972329"
+      "url": WHATSAPP_URL
     },
     {
       "@type": "ContactPoint",
       "contactType": "customer support",
       "availableLanguage": ["ru", "en", "it"],
-      "email": "hello@atrani.ru"
+      "email": EMAIL
     }
   ]
 };
@@ -72,5 +72,4 @@ const travelAgencySchema = {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(travelAgencySchema)} />
   <PaperScene />
   <PaperHomeContent />
-  <CookieBite />
 </PaperLayout>

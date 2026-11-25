@@ -1,4 +1,5 @@
 :root {
+  --font-body: 'Onest', Arial, sans-serif;
   /* The four swatches from the Atrani Color Hunt reference. */
   --coast-deep-blue: #001bb7;
   --coast-blue: #0046ff;
@@ -12,7 +13,6 @@
   --on-orange: var(--charcoal);
   --orange-ink: color-mix(in srgb, var(--coast-orange) 64%, black);
   --orange-hover: color-mix(in srgb, var(--coast-orange) 83%, var(--coast-cream));
-  --header-hover: color-mix(in srgb, var(--coast-blue) 6%, var(--white));
 
   --text-main: var(--charcoal);
   --text-muted: #545454;
@@ -29,7 +29,6 @@
   --glass-shadow: 0 3px 14px rgb(0 0 0 / 14%);
   --footer-bg: color-mix(in srgb, var(--coast-deep-blue) 44%, var(--charcoal));
   --footer-bottom-bg: color-mix(in srgb, var(--footer-bg) 46%, black);
-  --icon-filter: none;
   --note-surface: color-mix(in srgb, var(--coast-blue) 7%, var(--page-panel));
   --warm-surface: color-mix(in srgb, var(--coast-orange) 14%, var(--page-panel));
   --error-text: var(--price-ink);
@@ -47,5 +46,4 @@
   --glass: rgb(36 36 36 / 86%);
   --glass-hover: rgb(255 255 255 / 13%);
   --glass-edge: rgb(255 255 255 / 23%);
-  --icon-filter: invert(1);
 }

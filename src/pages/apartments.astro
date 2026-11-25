@@ -5,8 +5,12 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ApartmentHero from '../components/ApartmentHero.astro';
 import AvailabilityCalendar from '../components/AvailabilityCalendar.astro';
 import { apartments } from '../data/apartments.mjs';
+import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY, whatsappUrl } from '../data/site.mjs';
 
-const SITE = 'https://atrani.ru';
+const SITE = SITE_URL;
+const requestDatesFor = (title: string) => `/contacts?service=apartments&apartment=${encodeURIComponent(title)}#contact-form`;
+const whatsappFor = (title: string) =>
+  whatsappUrl(`Здравствуйте, подскажите свободные даты в ${title}`);
 
 const apartmentsListSchema = {
   "@context": "https://schema.org",
@@ -35,7 +39,7 @@ const apartmentsListSchema = {
           "postalCode": city === "Ravello" ? "84010" : "84010",
           "addressCountry": "IT"
         },
-        "telephone": "+39 327 097 2329",
+        "telephone": WHATSAPP_DISPLAY,
         "containedInPlace": {
           "@type": "TouristDestination",
           "name": `${city}, Amalfi Coast`
@@ -83,7 +87,7 @@ const apartmentsListSchema = {
       <h2 id="stay-heading">Где <span>остановиться</span></h2>
       {apartments.map(apt => (
         <article class="stay-entry" id={`apt-${apt.id}`} aria-labelledby={`name-${apt.id}`}>
-          <div class="stay-photo"><img src={apt.image} alt={apt.title} width="1200" height="800" loading="lazy" decoding="async" /></div>
+          <div class="stay-photo"><span class="stay-photo-frame"><img src={apt.image} alt={apt.title} width="1200" height="800" loading="lazy" decoding="async" /></span></div>
           <div class="stay-copy">
             <h3 id={`name-${apt.id}`}>{apt.title}</h3>
             <p>{apt.description}</p>
@@ -96,8 +100,11 @@ const apartmentsListSchema = {
             {apt.inquiryOnly ? <>
               <h4>Даты по запросу</h4>
               <p>Уточним свободные даты и условия в переписке.</p>
-              <a href="/contacts" data-liquid>Уточнить даты <Icon name="arrow-right" size={16}/></a>
             </> : <AvailabilityCalendar id={apt.id} title={apt.title}/>}
+            <div class="stay-request">
+              <a href={requestDatesFor(apt.title)} class="btn btn-primary" data-liquid="accent">Запросить даты<span class="visually-hidden"> в {apt.title}</span></a>
+              <a href={whatsappFor(apt.title)} class="stay-whatsapp" target="_blank" rel="noopener"><Icon name="whatsapp-logo" size={18}/>Написать в WhatsApp<span class="visually-hidden"> о {apt.title}</span></a>
+            </div>
           </div>
         </article>
       ))}
@@ -112,7 +119,7 @@ const apartmentsListSchema = {
       <p>Напишите нам — мы поможем выбрать идеальное жильё и организуем ваш отдых от А до Я.</p>
       <div class="cta-actions">
         <a href="/contacts" class="btn btn-white" data-liquid="on-dark">Связаться с нами</a>
-        <a href="https://wa.me/393270972329" class="btn btn-outline" data-liquid="on-dark" target="_blank" rel="noopener">WhatsApp</a>
+        <a href={WHATSAPP_URL} class="btn btn-outline" data-liquid="on-dark" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
   </section>
@@ -131,7 +138,6 @@ const apartmentsListSchema = {
   .stay-facts dl > div { display: grid; grid-template-rows: auto 1fr; align-items: start; padding: clamp(1.3rem,3.5vw,3.5rem) var(--stay-inset); }
   .stay-facts dl > div + div { border-inline-start: 1px solid var(--rule); }
   .stay-facts dd { grid-row: 1; margin: 0; font-size: clamp(2.25rem,5vw,5.25rem); font-weight: 660; line-height: 1; letter-spacing: -.065em; white-space: nowrap; }
-  .stay-facts dl > div:nth-child(2) dd { color: var(--price-ink); }
   .stay-facts dt { grid-row: 2; color: var(--text-muted); line-height: 1.3; font-size: clamp(.85rem,1.2vw,1.1rem); margin-top: .75rem; }
   .stay-list > h2 { font-weight: 720; font-size: clamp(2rem,4.4vw,5rem); line-height: 1.08; letter-spacing: -.055em; padding: clamp(2rem,5vw,5rem) var(--stay-inset) clamp(1.25rem,3vw,3rem); margin: 0; }
   .stay-list > h2 span { font-weight: 270; }
@@ -139,22 +145,35 @@ const apartmentsListSchema = {
   .stay-entry:last-child { border-bottom: 1px solid var(--rule); }
   .stay-photo, .stay-copy, .stay-dates { min-width: 0; padding: var(--stay-inset); }
   .stay-photo { grid-area: photo; }
-  .stay-photo img { display: block; width: 100%; height: 100%; min-height: 0; max-height: 26rem; object-fit: cover; border-radius: var(--photo-radius); }
+  .stay-photo-frame { display: block; height: 100%; max-height: 26rem; overflow: hidden; border-radius: var(--photo-radius); }
+  .stay-photo img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; transition: transform .45s var(--ease-out); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .stay-photo:hover img { transform: scale(1.025); }
+  }
+  @media (prefers-reduced-motion: reduce) { .stay-photo img { transition: none; } }
   .stay-copy { grid-area: description; border-inline-start: 1px solid var(--rule); }
   .stay-copy h3, .by-inquiry h4 { font-size: clamp(1.65rem,2.35vw,2.75rem); font-weight: 680; line-height: 1.09; letter-spacing: -.045em; margin: 0; }
   .stay-copy p, .by-inquiry p { color: var(--text-muted); margin: .8rem 0 1rem; line-height: 1.55; max-width: 45ch; }
   .stay-meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--text-muted); font-size: .85rem; font-weight: 550; }
-  .stay-meta span, .by-inquiry a { display: inline-flex; gap: .4rem; align-items: center; white-space: nowrap; }
+  .stay-meta span { display: inline-flex; gap: .4rem; align-items: center; white-space: nowrap; }
   .stay-dates { grid-area: dates; align-content: center; border-inline-start: 1px solid var(--rule); background: var(--page-panel); }
   .by-inquiry h4 { font-size: 1.4rem; }
-  .by-inquiry a { min-height: 44px; color: var(--link-tone); font-weight: 620; }
-  .by-inquiry a:hover { text-decoration: underline; }
+  .stay-request { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: 1.1rem; }
+  .stay-whatsapp { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: var(--link-tone); font-weight: 600; }
+  .stay-whatsapp:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .stay-whatsapp:focus-visible { outline: 2px solid var(--link-tone); outline-offset: 2px; border-radius: 2px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cta { background: var(--coast-deep-blue); color: var(--coast-cream); }
   @media (min-width: 721px) and (max-width: 1150px) {
-    .stay-entry { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); grid-template-areas: "photo dates" "description dates"; }
+    .stay-entry { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); grid-template-areas: "photo dates" "description dates"; grid-template-rows: auto 1fr; }
     .stay-photo { padding-bottom: 0; }
+    .stay-photo-frame { height: auto; }
     .stay-photo img { height: auto; aspect-ratio: 2 / 1; }
     .stay-copy { border-inline-start: 0; }
+  }
+  @media (max-width: 480px) {
+    :global([data-apartment-hero] .section-hero__actions) { display: grid; grid-template-columns: minmax(0,1fr); }
+    :global(#main [data-apartment-hero] .section-hero__actions .btn) { width: 100%; }
   }
   @media (max-width: 720px) {
     .stay-facts dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -162,6 +181,7 @@ const apartmentsListSchema = {
     .stay-facts dl > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
     .stay-entry { grid-template-columns: minmax(0,1fr); grid-template-areas: "photo" "description" "dates"; }
     .stay-photo { padding-bottom: 0; }
+    .stay-photo-frame { height: auto; }
     .stay-photo img { height: auto; aspect-ratio: 3 / 2; }
     .stay-copy, .stay-dates { border-inline-start: 0; }
     .stay-dates { border-top: 1px solid var(--rule); }

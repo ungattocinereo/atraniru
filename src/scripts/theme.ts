@@ -66,12 +66,19 @@ const changeTheme = async (preference: string, origin?: HTMLButtonElement) => {
   }
 };
 
+/** Switch and remember the site theme, the way the theme buttons do. Other UI can call this directly. */
+export function setTheme(preference: 'light' | 'dark' | 'system', origin?: HTMLButtonElement) {
+  if (switching) return;
+  void changeTheme(preference, origin);
+  try {
+    if (preference === 'system') localStorage.removeItem('atrani-theme');
+    else localStorage.setItem('atrani-theme', preference);
+  } catch { /* Keep the current page usable. */ }
+}
+
 applyTheme(root.dataset.themePreference || 'system');
 buttons.forEach(button => button.addEventListener('click', () => {
-  if (switching) return;
-  const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  void changeTheme(theme, button);
-  try { localStorage.setItem('atrani-theme', theme); } catch { /* Keep the current page usable. */ }
+  setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', button);
 }));
 systemTheme.addEventListener('change', () => {
   if (root.dataset.themePreference === 'system') {

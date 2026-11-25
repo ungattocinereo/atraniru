@@ -6,3 +6,10 @@
   --field-focus: var(--coast-blue);
   --field-radius: 8px;
 }
+
+:root[data-theme='dark'] {
+  --field-surface: var(--page-bg);
+  --field-ink: var(--text-main);
+  --field-placeholder: var(--text-muted);
+  --field-edge: var(--rule);
+}

@@ -31,23 +31,25 @@ const { id, name, label, options } = Astro.props;
 </div>
 
 <style>
-  .custom-select { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .custom-select label { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--ink); }
+  .custom-select { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .custom-select label { font-size: .9375rem; font-weight: 550; color: var(--text-main); }
   .custom-select [hidden] { display: none; }
-  .custom-select select, .select-trigger { width: 100%; min-height: 60px; padding: 16px 20px; border: 1px solid var(--field-edge); border-radius: var(--field-radius); background: var(--field-surface); color: var(--field-ink); font: 400 16px/1.5 var(--font-body); }
+  .custom-select select, .select-trigger { width: 100%; min-height: 56px; padding: 14px 16px; border: 1px solid var(--field-edge); border-radius: var(--field-radius); background: var(--field-surface); color: var(--field-ink); font: 400 16px/1.5 var(--font-body); }
   .custom-select select { background-size: 16px; }
-  .select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; cursor: pointer; transition: border-color .2s; }
+  .select-trigger { --liquid-ink: var(--field-edge); --liquid-edge: var(--field-edge); --liquid-type: var(--field-ink); --liquid-active-text: var(--field-ink); display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; cursor: pointer; transition: border-color .2s; }
+  .select-trigger:hover { --liquid-ink: var(--field-edge-hover, var(--field-edge)); --liquid-edge: var(--field-edge-hover, var(--field-edge)); border-color: var(--field-edge-hover, var(--field-edge)); }
+  .select-trigger > :global([data-liquid-wave]) { background: var(--note-surface) !important; }
   .select-trigger:focus-visible { outline: 2px solid var(--field-focus); outline-offset: 3px; }
-  .select-trigger[aria-expanded='true'] { border-color: var(--field-focus); }
+  .select-trigger:is([aria-expanded='true'], :focus-visible) { --liquid-ink: var(--field-focus); --liquid-edge: var(--field-focus); border-color: var(--field-focus); }
   .select-chevron { flex-shrink: 0; transition: transform .25s var(--ease-out); }
   .select-trigger[aria-expanded='true'] .select-chevron { transform: rotate(180deg); }
-  .select-listbox { position: absolute; top: calc(100% + 8px); inset-inline: 0; z-index: 20; padding: 6px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); background: var(--surface-raised); box-shadow: 0 12px 35px rgb(0 0 0 / .12); animation: select-enter .2s var(--ease-out) both; scrollbar-width: thin; }
+  .select-listbox { position: absolute; top: calc(100% + 8px); inset-inline: 0; z-index: 20; padding: 6px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--rule); border-radius: 8px; background: var(--page-panel); box-shadow: 0 12px 35px rgb(0 0 0 / .12); animation: select-enter .2s var(--ease-out) both; scrollbar-width: thin; }
   .custom-select[data-placement='above'] .select-listbox { top: auto; bottom: 68px; }
-  .select-option { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 47px; font-size: 15px; line-height: 1.5; color: var(--ink); cursor: pointer; }
-  .select-option[data-active='true'] { background: var(--surface-gallery); }
+  .select-option { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 47px; font-size: 15px; line-height: 1.5; color: var(--text-main); border-radius: 4px; cursor: pointer; }
+  .select-option[data-active='true'] { background: var(--note-surface); }
   .select-option[aria-selected='true'] { font-weight: 600; }
-  .select-option-icon { color: var(--accent-text); }
-  .select-check { margin-left: auto; flex-shrink: 0; color: var(--accent-text); visibility: hidden; }
+  .select-option-icon { color: var(--link-tone); }
+  .select-check { margin-left: auto; flex-shrink: 0; color: var(--link-tone); visibility: hidden; }
   .select-option[aria-selected='true'] .select-check { visibility: visible; }
   @keyframes select-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   @media (prefers-reduced-motion: reduce) { .select-listbox { animation: none; } .select-chevron { transition: none; } }

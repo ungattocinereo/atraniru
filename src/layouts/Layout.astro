@@ -1,32 +1,13 @@
 ---
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import SiteHead from '../components/SiteHead.astro';
+import PaperLayout from './PaperLayout.astro';
 import type { ComponentProps } from 'astro/types';
-type Props = ComponentProps<typeof SiteHead>;
+// The shared shell, plus the legacy sheets and the body class that inner pages still rely on.
+type Props = ComponentProps<typeof PaperLayout>;
 ---
-
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <SiteHead {...Astro.props} />
-    <slot name="head" />
-  </head>
-  <body id="top" class="coastal-site" data-section={Astro.url.pathname.split('/')[1] || 'home'}>
-    <a href="#main" class="skip-link">Перейти к содержимому</a>
-
-    <SiteHeader />
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-    <SiteFooter />
-    <script>
-      import '../scripts/coastal-motion';
-      import '../scripts/theme';
-    </script>
-  </body>
-</html>
+<PaperLayout {...Astro.props} bodyClass="coastal-site" section={Astro.url.pathname.split('/')[1] || 'home'}>
+  <slot name="head" slot="head" />
+  <slot />
+</PaperLayout>
 
 <style is:global>
   @import '../styles/palette.css';

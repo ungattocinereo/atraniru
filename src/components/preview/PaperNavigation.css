@@ -33,10 +33,17 @@
   -webkit-backdrop-filter: grayscale(1) blur(16px);
   backdrop-filter: grayscale(1) blur(16px);
 }
-.coastal-site .paper-header {
+.coastal-site .paper-header,
+.paper-header[data-docked] {
   position: fixed;
   z-index: 45;
 }
+/* PaperLayout pages: the header rides over the first screen, then docks once it is scrolled past. */
+.paper-header[data-docked] { animation: paper-header-dock .18s var(--ease-out, cubic-bezier(.16, 1, .3, 1)) both; }
+@keyframes paper-header-dock {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+}
+html.paper-edition [id] { scroll-margin-top: 88px; }
 .paper-wordmark, .paper-header .paper-shortcut, .paper-header .paper-disclosure {
   display: inline-flex;
   align-items: center;
@@ -101,7 +108,7 @@
   outline: 2px solid var(--navigation-focus);
   outline-offset: -2px;
 }
-.paper-header .paper-disclosure { width: 36px; padding: 0; }
+.paper-header .paper-disclosure { width: 44px; padding: 0; }
 .paper-header .paper-touch-disclosure { display: none; }
 .paper-caret { width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
 [aria-expanded="true"] > .paper-caret { transform: translateY(2px) rotate(225deg); }
@@ -115,7 +122,7 @@
 .paper-menu-popup {
   position: relative;
   width: 100%;
-  height: min(332px, calc(100svh - 100px));
+  height: min(384px, calc(100svh - 100px));
   overflow: hidden;
   color: var(--text-main);
   background: var(--page-panel);
@@ -139,21 +146,63 @@
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Short windows still scroll, but without a visible bar inside the rounded panel. */
+  scrollbar-width: none;
   font: 400 15px/1.35 'Onest', sans-serif;
 }
+.paper-menu-sheet::-webkit-scrollbar { display: none; }
 .paper-menu-sheet[data-panel="apartments"] { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 .paper-panel-photo { position: relative; isolation: isolate; min-height: 230px; overflow: hidden; border-radius: var(--photo-radius); background-color: var(--page-panel); background-position: center; background-size: cover; }
 .paper-panel-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .paper-panel-photo::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 76%)); }
 .paper-panel-photo h2 { position: absolute; z-index: 1; left: 14px; bottom: 12px; margin: 0; color: var(--white); font: 620 clamp(22px, 2.2vw, 30px)/1.08 'Onest', sans-serif; letter-spacing: -.025em; }
-.paper-menu-group { align-self: center; min-width: 0; }
+.paper-menu-group { align-self: start; min-width: 0; }
 .paper-menu-routes { list-style: none; margin: 0; padding: 0; }
-.paper-menu-routes a {
+.paper-menu-routes a, .paper-theme-switch {
   display: flex; align-items: center; gap: 10px; min-height: 44px;
-  padding: 7px 10px; border-radius: 5px; color: inherit; text-decoration: none; font-size: 14px;
+  padding: 7px 10px; border-radius: 5px; color: inherit; text-decoration: none; font-size: 16px;
   -webkit-tap-highlight-color: transparent;
 }
-.paper-menu-routes a:hover { background: var(--navigation-hover); }
+.paper-menu-routes a:hover, .paper-theme-switch:hover { background: var(--navigation-hover); }
+.paper-route-text { display: flex; flex-direction: column; min-width: 0; }
+.paper-route-text small { color: var(--text-muted); font-size: 13px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.paper-menu-routes a[data-all] { justify-content: space-between; margin-top: 4px; font-weight: 550; }
+.paper-theme-switch {
+  position: relative;
+  width: 100%;
+  margin: 9px 0 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  line-height: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.paper-theme-switch::before { content: ''; position: absolute; inset: -5px 10px auto; border-top: 1px solid var(--rule); }
+.paper-theme-switch img { flex: none; filter: var(--navigation-icon-filter); }
+.paper-switch-track {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 22px;
+  margin-inline-start: auto;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  transition: background-color .2s ease;
+}
+.paper-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform .2s var(--ease-out, cubic-bezier(.16, 1, .3, 1)), background-color .2s ease;
+}
+[aria-checked="true"] > .paper-switch-track { background: var(--navigation-focus); border-color: var(--navigation-focus); }
+[aria-checked="true"] > .paper-switch-track::after { background: var(--page-panel); transform: translateX(14px); }
 [data-panel="apartments"] .paper-menu-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-panel="more"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-panel="more"] .paper-menu-group { align-self: start; }
@@ -175,17 +224,19 @@
   .paper-header .paper-shortcut, .paper-wordmark { width: 40px; }
 }
 @media (max-width: 580px) {
-  .paper-menu-popup { height: min(390px, calc(100svh - 80px)); }
+  .paper-menu-popup { height: min(680px, calc(100svh - 80px)); }
   .paper-menu-sheet, .paper-menu-sheet[data-panel="apartments"] { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; }
   .paper-panel-photo { min-height: clamp(115px, 30vw, 170px); }
   .paper-panel-photo > img { object-position: 50% 55%; }
   .paper-menu-routes a { padding-inline: 8px; }
-  .paper-menu-sheet[data-panel="more"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  [data-panel="more"] .paper-menu-group + .paper-menu-group { padding-left: 4px; }
+  /* One column keeps every label on one line; the contact rows stay first. */
+  .paper-menu-sheet[data-panel="more"] { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  [data-panel="more"] .paper-menu-group + .paper-menu-group { padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--rule); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .paper-menu-popup { transition: none; }
+  .paper-menu-popup, .paper-switch-track, .paper-switch-track::after { transition: none; }
+  .paper-header[data-docked] { animation: none; }
 }
 
 :root[data-theme="dark"] .paper-header {

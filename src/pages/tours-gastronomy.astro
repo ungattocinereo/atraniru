@@ -6,8 +6,8 @@ import TourLanding from '../components/TourLanding.astro';
   title="Гастрономические экскурсии из Амальфи в Трамонти | Atrani.ru"
   description="Гастрономическая экскурсия от местных жителей в горную долину Трамонти: винодельни, сыроварня, деревни, панорамы и кухня Амальфитанского побережья."
   heading="Вкус гор"
-  headingAccent="в долине Трамонти"
-  intro="Маршрут вглубь гор без прибрежной толпы — к местным продуктам, семейным хозяйствам и панорамам Кампании."
+  headingAccent={'в долине Трамонти'}
+  intro="Маршрут вглубь гор без прибрежной толпы: к местным продуктам, семейным хозяйствам и панорамам Кампании."
   image="/images/gastronomy-wine.webp"
   imageAlt="Бокал красного вина во время гастрономической экскурсии в Трамонти"
   imageWidth={2000}
@@ -15,8 +15,19 @@ import TourLanding from '../components/TourLanding.astro';
   position="58% 55%"
   serviceKey="gastronomy-tour"
   serviceName="Гастрономическая экскурсия в долину Трамонти"
-  priceLabel="€450 до 3 часов · €650 на 4–6 часов"
+  priceLabel="от €450"
+  priceNote="€450 до 3 часов, €650 на 4–6 часов"
   offerPrice="450"
+  facts={[
+    { label: 'Длительность', value: 'До 3 часов или 4–6 часов' },
+    { label: 'Старт', value: 'Там, где удобно вам' },
+    { label: 'Цена', value: 'от €450' },
+  ]}
+  gallery={[
+    { src: '/images/photosessions/camelia/002-camelia-photoshooting-moto.webp', alt: 'Гроздья винограда на виноградниках в горах', width: 2000, height: 1339, position: '50% 40%' },
+    { src: '/images/atrani-blender/experience-gastronomy.webp', alt: 'Гостья с десертом на смотровой площадке над побережьем', width: 640, height: 640, position: '50% 40%' },
+    { src: '/images/photosessions/camelia/001-camelia-photoshooting-moto.webp', alt: 'Виноградник в долине Трамонти', width: 2000, height: 1339, position: '40% 45%' },
+  ]}
   details={[
     { title: 'Локальные хозяйства', text: 'Знакомимся с продуктами Трамонти и местами, которые обычно не входят в стандартные маршруты.' },
     { title: 'Горы и панорамы', text: 'Соединяем гастрономические остановки с видами на Везувий и Амальфитанское побережье.' },

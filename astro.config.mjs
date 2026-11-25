@@ -47,7 +47,6 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !['/404', '/tours-vespa'].includes(new URL(page).pathname.replace(/\/$/, '')) &&
-        !page.includes('/api-test') &&
         !page.includes('/privacy-policy') &&
         !page.match(/\/photosessions\/?$/) &&
         !page.endsWith('/edit') &&

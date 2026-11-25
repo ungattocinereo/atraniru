@@ -1,11 +1,12 @@
 ---
+import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../data/site.mjs';
 import Layout from '../layouts/Layout.astro';
 import SectionHero from '../components/SectionHero.astro';
 import Icon from '../components/Icon.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CldImage from '../components/CldImage.astro';
 
-const SITE = 'https://atrani.ru';
+const SITE = SITE_URL;
 const coastPhoto = '/index/gastronomy.jpg';
 const coastPhotoAlt = 'Гостья с десертом на смотровой площадке над Амальфитанским побережьем';
 
@@ -14,7 +15,7 @@ const provider = {
   "@id": `${SITE}/#agency`,
   "name": "Atrani.ru — АМАЛЬФИГЕТЬ",
   "url": SITE,
-  "telephone": "+39 327 097 2329"
+  "telephone": WHATSAPP_DISPLAY
 };
 
 const experiencesSchema = {
@@ -102,7 +103,7 @@ const experiencesSchema = {
         "@type": "Service",
         "@id": `${SITE}/photos#service`,
         "name": "Фотосессии на Амальфитанском побережье",
-        "description": "Соло, пары, блогеры — четыре пакета от €200 до €400. Локации: Атрани, Равелло, Амальфи, Позитано. С местным фотографом.",
+        "description": "Соло, пары, блогеры: четыре пакета от €200 до €400. Локации: Атрани, Равелло, Амальфи, Позитано. С местным фотографом.",
         "image": `${SITE}/images/index/photoshootings.webp`,
         "url": `${SITE}/photos`,
         "provider": provider,
@@ -137,7 +138,7 @@ const experiencesSchema = {
     <p slot="description">По побережью на машине, катере и мотоцикле. Снимаем фотосессии и ездим на дегустации в горы.</p>
     <Fragment slot="actions">
       <a class="experience-link" data-liquid="on-dark" href="#experiences">Выбрать впечатление <Icon name="arrow-down" size={17} /></a>
-      <a class="experience-link" data-liquid="on-dark" href="/contacts#contact-form">Задать вопрос <Icon name="arrow-up-right" size={17} /></a>
+      <a class="experience-link" data-liquid="on-dark" href="/contacts#contact-form">Запросить даты <Icon name="arrow-up-right" size={17} /></a>
     </Fragment>
     <a slot="meta" class="section-hero__back" href="/tours-gastronomy">На гастрономической прогулке <Icon name="arrow-up-right" size={16} /></a>
   </SectionHero>
@@ -146,30 +147,30 @@ const experiencesSchema = {
       <h2 class="experience-list-title" id="experience-list-title">Выберите впечатление</h2>
       <div class="experience-grid">
         <!-- Card 1: Экскурсии на машине -->
-        <a class="experience-card reveal" href="/tours-car" aria-label="Подробнее: На машине по побережью">
+        <a class="experience-card reveal" href="/tours-car">
           <div class="card-image">
             <CldImage src="/images/index/excursion-by-car.webp" alt="Автомобильная экскурсия по Амальфитанскому побережью с видом на море" width={2200} height={1467} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
           </div>
           <div class="card-body">
             <h3 class="card-title">На машине по побережью</h3>
-            <p class="card-tagline">Каждый поворот — новая панорама</p>
-            <p class="card-description">Классические маршруты вдоль SS163, гастрономические путешествия в горы, или ваш персональный тур — показываем побережье так, как его знают только местные.</p>
+            <p class="card-tagline">Три маршрута на один день</p>
+            <p class="card-description">Вдоль SS163 от Сорренто до Равелло, в горы Трамонти на дегустации или по вашему собственному маршруту.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount">от €400</span>
+            <span class="price-amount">от&#8239;€400</span>
             <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
           </div>
         </a>
 
         <!-- Card 2: Экскурсии на катере -->
-        <a class="experience-card reveal" href="/tours-boat" aria-label="Подробнее: На катере">
+        <a class="experience-card reveal" href="/tours-boat">
           <div class="card-image">
             <CldImage src="/images/index/excursion-boat.webp" alt="Лодочная экскурсия вдоль скал Амальфи" width={2400} height={1800} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
           </div>
           <div class="card-body">
             <h3 class="card-title">На катере</h3>
             <p class="card-tagline">Скрытые бухты и гроты</p>
-            <p class="card-description">Увидеть Позитано с моря, заплыть в Изумрудный грот, искупаться в уединенных бухтах, куда не добраться по суше. Побережье открывается с воды совсем иначе.</p>
+            <p class="card-description">Увидеть Позитано с моря, заплыть в Изумрудный грот, искупаться в уединённых бухтах, куда не добраться по суше. Побережье открывается с воды совсем иначе.</p>
           </div>
           <div class="card-footer">
             <span class="price-amount price-on-request">по запросу</span>
@@ -178,23 +179,23 @@ const experiencesSchema = {
         </a>
 
         <!-- Card 3: Экскурсии на мотоцикле -->
-        <a class="experience-card reveal" href="/tours-moto" aria-label="Подробнее: На мотоцикле">
+        <a class="experience-card reveal" href="/tours-moto">
           <div class="card-image">
             <CldImage src="/images/photosessions/camelia/007-camelia-photoshooting-moto.webp" alt="Камелия на красной Vespa на дороге в Трамонти" width={2000} height={1339} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
           </div>
           <div class="card-body">
             <h3 class="card-title">На мотоцикле</h3>
             <p class="card-tagline">Свобода горных серпантинов</p>
-            <p class="card-description">Для тех, кто хочет почувствовать ветер в волосах и адреналин на извилистых дорогах. Туры на мото с гидом по самым живописным маршрутам.</p>
+            <p class="card-description">Горные и прибрежные серпантины, панорамные остановки и свой темп. Маршрут подбираем по погоде и уровню опыта.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount">от €350</span>
+            <span class="price-amount">от&#8239;€350</span>
             <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
           </div>
         </a>
 
         <!-- Card 4: Гастрономические экскурсии -->
-        <a class="experience-card reveal" href="/tours-gastronomy" aria-label="Подробнее: Вкус гор">
+        <a class="experience-card reveal" href="/tours-gastronomy">
           <div class="card-image">
             <CldImage src="/images/gastronomy-wine.webp" alt="Бокал местного вина на гастрономической экскурсии в Трамонти" width={2000} height={2000} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
           </div>
@@ -204,23 +205,23 @@ const experiencesSchema = {
             <p class="card-description">Гастрономический маршрут вглубь гор: местные сыры, редкие сорта винограда, семейные хозяйства и панорамы вдали от прибрежной толпы.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount">от €450</span>
+            <span class="price-amount">от&#8239;€450</span>
             <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
           </div>
         </a>
 
         <!-- Card 5: Фотосессии -->
-        <a class="experience-card reveal" href="/photos" aria-label="Подробнее: Фотосессии">
+        <a class="experience-card reveal" href="/photos">
           <div class="card-image">
             <CldImage src="/images/index/photoshootings.webp" alt="Фотосессия на Амальфитанском побережье" width={2400} height={1600} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
           </div>
           <div class="card-body">
             <h3 class="card-title">Фотосессии</h3>
             <p class="card-tagline">Киношная съёмка на побережье</p>
-            <p class="card-description">Соло, пары, блогеры — четыре пакета от €200 до €400. Локации от тихого Атрани до Равелло, Амальфи и Позитано. С местным фотографом, который знает, где и когда свет ложится правильно.</p>
+            <p class="card-description">Соло, пары, блогеры: четыре пакета от €200 до €400. Локации от тихого Атрани до Равелло, Амальфи и Позитано. С местным фотографом, который знает, где и когда свет ложится правильно.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount">от €200</span>
+            <span class="price-amount">от&#8239;€200</span>
             <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
           </div>
         </a>
@@ -233,7 +234,7 @@ const experiencesSchema = {
           <div class="card-body">
             <h3 class="card-title">Кулинарные мастер-классы</h3>
             <p class="card-tagline">Вкусы Италии своими руками</p>
-            <p class="card-description">Готовим настоящую неаполитанскую пиццу, лепим пасту с нонной, учимся выбирать сыры и вина. Скоро откроется — следите за обновлениями!</p>
+            <p class="card-description">Готовим настоящую неаполитанскую пиццу, лепим пасту с нонной, учимся выбирать сыры и вина. Скоро откроется, следите за обновлениями.</p>
           </div>
           <div class="card-footer">
             <span class="price-amount price-on-request">Открытие в 2026 году</span>
@@ -249,16 +250,16 @@ const experiencesSchema = {
         <h2 class="section-title">Как проходят наши экскурсии</h2>
       </div>
       <div class="story-content">
-        <p>Побывать на побережье Амальфи — это не просто сделать фото у церкви. Это почувствовать запах лимонов, услышать шум волн о камни, попробовать граните с видом на закат.</p>
+        <p>Мы возим на машине, катере и мотоцикле, снимаем фотосессии и ездим на дегустации в горы Трамонти.</p>
 
-        <p>Мы не продаем экскурсии — мы создаем впечатления, которые остаются с вами навсегда. Каждый наш тур, каждая фотосессия, каждый мастер-класс — это кусочек нашей жизни здесь, которым мы делимся с вами.</p>
+        <p>Мы местные жители Атрани, поэтому маршрут, время старта и остановки согласуем с вами заранее.</p>
 
         <blockquote>
-          <p>Потому что Амальфи — это не место на карте. Это чувство, которое нельзя сфотографировать, но можно прожить.</p>
+          <p>Амальфи не просто место на карте. Это чувство, которое нельзя сфотографировать, но можно прожить.</p>
         </blockquote>
 
         <div class="info-box">
-          <p><strong>Как это работает:</strong> Все наши впечатления полностью персонализируются под вас: выбирайте время старта, продолжительность, точки интереса. Мы встречаем вас там, где удобно — в отеле, порту, или прямо на площади Атрани. Бронируйте заранее через форму или напишите нам в Telegram.</p>
+          <p><strong>Как это работает:</strong> Все впечатления собираем под вас: вы выбираете время старта, продолжительность и точки интереса. Мы встречаем вас там, где удобно: в отеле, порту или прямо на площади Атрани. Бронируйте заранее через форму или напишите нам в Telegram.</p>
         </div>
       </div>
     </section>
@@ -268,7 +269,10 @@ const experiencesSchema = {
         <h2>Обсудим маршрут?</h2>
         <p>Расскажите, когда приезжаете и что хотите увидеть. Поможем спланировать поездку по побережью.</p>
       </div>
-      <a class="experience-link" data-liquid="accent" href="/contacts#contact-form">Написать нам <Icon name="arrow-up-right" size={17} /></a>
+      <div class="experience-contact-actions">
+        <a class="experience-link" data-liquid="accent" href="/contacts#contact-form">Запросить даты <Icon name="arrow-up-right" size={17} /></a>
+        <a class="experience-link" data-liquid="accent" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Написать в WhatsApp <Icon name="arrow-up-right" size={17} /></a>
+      </div>
     </section>
   </div>
 </Layout>
@@ -330,7 +334,7 @@ const experiencesSchema = {
   }
 
   :global(body.coastal-site #main) .experience-grid .experience-card:hover { transform: none; }
-  .experience-card:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--link-tone); outline-offset: -3px; }
+  .experience-card:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--link-tone); outline-offset: 3px; }
   .card-image { aspect-ratio: 1.15; overflow: hidden; border-radius: var(--photo-radius); }
   .card-image :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--ease-out); }
   .experience-card[href="/tours-moto"] .card-image :global(img) { object-position: 50% 44%; }
@@ -375,6 +379,7 @@ const experiencesSchema = {
   .story-content blockquote, .info-box { border-top: 1px solid var(--rule); padding-block: 18px 0; margin: 18px 0 0; }
   .experience-contact p { margin: 12px 0 0; }
   .experience-contact { align-items: center; }
+  .experience-contact-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 28px; justify-self: end; }
 
   @media (min-width: 961px) {
     :global(body.coastal-site #main) .experience-grid .experience-card:not(:nth-child(3n)) { border-inline-end: 1px solid var(--rule); }
@@ -387,6 +392,7 @@ const experiencesSchema = {
 
   @media (max-width: 700px) {
     .story, .experience-contact { grid-template-columns: minmax(0, 1fr); }
+    .experience-contact-actions { justify-content: flex-start; justify-self: start; }
   }
 
   @media (max-width: 580px) {

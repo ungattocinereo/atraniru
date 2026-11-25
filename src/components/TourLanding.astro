@@ -1,11 +1,33 @@
 ---
+import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../data/site.mjs';
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import AtlasIntro from './AtlasIntro.astro';
+import CldImage from './CldImage.astro';
 
 interface Detail {
   title: string;
   text: string;
+}
+
+interface Fact {
+  label: string;
+  value: string;
+}
+
+interface GalleryPhoto {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  position?: string;
+  /** Extra line under the price in the booking box, for example price tiers. */
+  priceNote?: string;
+  /** Duration, shown next to the price only when the tour page states it. */
+  duration?: string;
+  /** Only facts already written on the tour page. */
+  facts?: Fact[];
+  gallery?: GalleryPhoto[];
 }
 
 interface Props {
@@ -46,9 +68,19 @@ const {
   imageWidth = 2400,
   imageHeight = 1600,
   position,
+  priceNote,
+  duration,
+  facts = [],
+  gallery = [],
 } = Astro.props;
 
-const canonicalUrl = `https://atrani.ru${Astro.url.pathname}`;
+// One price format on the site: "от €350", thin no-break space after "от".
+const formatPrice = (value: string) => value.replace(/\bот\s+€/gi, 'от\u202F€');
+const price = formatPrice(priceLabel);
+const priceFacts = facts.map((fact) => ({ ...fact, value: formatPrice(fact.value) }));
+const whatsappUrl = WHATSAPP_URL;
+
+const canonicalUrl = `${SITE_URL}${Astro.url.pathname}`;
 const contactUrl = `/contacts?service=${encodeURIComponent(serviceKey)}#contact-form`;
 const schema = {
   '@context': 'https://schema.org',
@@ -69,8 +101,8 @@ const schema = {
     '@type': 'TravelAgency',
     '@id': 'https://atrani.ru/#agency',
     name: 'Atrani.ru — АМАЛЬФИГЕТЬ',
-    url: 'https://atrani.ru',
-    telephone: '+39 327 097 2329',
+    url: SITE_URL,
+    telephone: WHATSAPP_DISPLAY,
   },
   ...(offerPrice ? {
     offers: {
@@ -93,15 +125,36 @@ const schema = {
   ]} hideVisually={true} />
 
   <AtlasIntro title={heading} accent={headingAccent} description={intro} image={image} imageAlt={imageAlt} imageWidth={imageWidth} imageHeight={imageHeight} position={position}>
-    <a class="btn btn-primary" data-liquid="on-dark" href={contactUrl}>Узнать доступность</a>
-    <p class:list={['tour-hero-price', { 'tour-hero-price--numeric': offerPrice }]} slot="meta">{priceLabel}</p>
+    <a class="btn btn-primary" data-liquid="on-dark" href={contactUrl}>Запросить даты</a>
+    <p class:list={['tour-hero-price', 'price', { 'tour-hero-price--numeric': offerPrice }]} slot="meta">{price}</p>
   </AtlasIntro>
 
   <section class="tour-content">
     <div class="summary">
-      <h2>Что вас ждёт</h2>
+      <h2>Что вас <span>ждёт</span></h2>
       <p>{description}</p>
     </div>
+
+    {priceFacts.length > 0 && (
+      <dl class="facts">
+        {priceFacts.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd class="price">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
+    {gallery.length > 0 && (
+      <div class="gallery" data-count={gallery.length}>
+        {gallery.map((photo) => (
+          <figure>
+            <CldImage src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 740px) 100vw, 33vw" style={photo.position ? `object-position:${photo.position}` : undefined} />
+          </figure>
+        ))}
+      </div>
+    )}
 
     <div class="details-grid">
       {details.map((detail) => (
@@ -113,18 +166,26 @@ const schema = {
     </div>
 
     <div class="highlights">
-      <h2>В маршруте</h2>
+      <h2>В <span>маршруте</span></h2>
       <ul>
         {highlights.map((highlight) => <li>{highlight}</li>)}
       </ul>
     </div>
 
     <div class="booking">
-      <div>
-        <h2>Обсудим маршрут и даты</h2>
+      <div class="booking-text">
+        <h2>Обсудим маршрут и <span>даты</span></h2>
         <p>Укажите желаемые даты и оставьте контакты. Оплата при отправке заявки не требуется.</p>
       </div>
-      <a class="btn btn-primary" data-liquid="accent" href={contactUrl}>Отправить заявку</a>
+      <div class="booking-aside">
+        <p class="booking-price price">{price}</p>
+        {priceNote && <p class="booking-note price">{formatPrice(priceNote)}</p>}
+        {duration && <p class="booking-note">{duration}</p>}
+        <div class="booking-actions">
+          <a class="btn btn-primary" data-liquid="accent" href={contactUrl}>Запросить даты</a>
+          <a class="btn btn-outline" data-liquid="accent" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
+        </div>
+      </div>
     </div>
   </section>
 </Layout>
@@ -136,21 +197,57 @@ const schema = {
     padding-block: clamp(32px, 5vw, 72px) clamp(35px, 6vw, 96px);
   }
   .summary { max-width: 75ch; padding-bottom: 26px; }
-  h2 { font-size: clamp(29px, 4.2vw, 60px); line-height: 1.1; font-weight: 750; margin-bottom: 16px; }
+  h2 {
+    font-size: clamp(1.75rem, 3.4vw, 3.6rem);
+    line-height: 1.08;
+    font-weight: 720;
+    letter-spacing: -.05em;
+    margin-bottom: 16px;
+    hyphens: none;
+    overflow-wrap: normal;
+  }
+  h2 span { font-weight: 270; }
   .summary p, .booking p { max-width: 65ch; color: var(--text-muted); }
+  .price { font-variant-numeric: tabular-nums; }
   .tour-hero-price { margin: 0; font-weight: 650; }
   .tour-hero-price--numeric { color: var(--coast-orange); font-weight: 800; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 0 0 clamp(24px, 3.5vw, 48px); border-block: 1px solid var(--rule); }
+  .facts > div { padding: 18px 20px 18px 0; }
+  .facts > div + div { padding-inline-start: 20px; border-inline-start: 1px solid var(--rule); }
+  .facts dt { margin-bottom: 4px; color: var(--text-muted); font-size: .9rem; }
+  .facts dd { margin: 0; font-size: 1.1rem; font-weight: 650; }
+
+  .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); margin: 0 0 clamp(24px, 3.5vw, 48px); }
+  .gallery[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gallery figure { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--photo-radius); }
+  .gallery figure :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--ease-out); }
+  .gallery figure:hover :global(img) { transform: scale(1.025); }
+
   .details-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; padding: 1px; background: var(--rule); }
   .details-grid .detail-card { padding: clamp(18px, 2.7vw, 40px); background: var(--page-panel); border: 0; }
-  h3 { font-size: clamp(21px, 2vw, 29px); line-height: 1.2; margin-bottom: 12px; }
+  h3 { font-size: clamp(1.3rem, 2vw, 1.8rem); line-height: 1.15; font-weight: 720; letter-spacing: -.03em; margin-bottom: 12px; }
   .detail-card p, .highlights li { color: var(--text-muted); }
   .highlights { padding-block: clamp(26px, 5vw, 72px); }
-  .highlights ul { columns: 2; gap: 36px; padding-inline-start: 20px; }
-  .highlights li { margin-bottom: 10px; break-inside: avoid; }
-  .booking { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: clamp(18px, 4vw, 50px); border: 1px solid var(--rule); background: var(--page-panel); }
+  .highlights ul { columns: 2; column-gap: clamp(24px, 4vw, 64px); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+  .highlights li { padding-block: 13px; border-bottom: 1px solid var(--rule); break-inside: avoid; }
+
+  .booking { display: flex; justify-content: space-between; gap: clamp(20px, 4vw, 56px); align-items: center; padding: clamp(18px, 4vw, 50px); border: 1px solid var(--rule); background: var(--page-panel); }
+  .booking h2 { font-size: clamp(1.5rem, 2.4vw, 2.4rem); }
+  .booking-aside { display: grid; justify-items: start; gap: 4px; }
+  .booking-aside p { margin: 0; }
+  .booking-price { color: var(--price-ink); font-size: 1.6rem; font-weight: 800; }
+  .booking-note { font-size: .95rem; }
+  .booking-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   @media (max-width: 740px) {
-    .details-grid { grid-template-columns: minmax(0, 1fr); }
+    .details-grid, .gallery, .gallery[data-count] { grid-template-columns: minmax(0, 1fr); }
     .highlights ul { columns: 1; }
+    .facts > div, .facts > div + div { padding: 14px 0; border-inline-start: 0; }
+    .facts > div + div { border-top: 1px solid var(--rule); }
     .booking { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery figure:hover :global(img) { transform: none; }
   }
 </style>

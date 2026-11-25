@@ -1,11 +1,12 @@
 ---
+import { EMAIL, EMAIL_URL, TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../data/site.mjs';
 import Layout from '../layouts/Layout.astro';
 import GuideHeader from '../components/GuideHeader.astro';
 import '../styles/guides.css';
 ---
 
 <Layout
-  title="Политика конфиденциальности — Atrani.ru"
+  title="Политика конфиденциальности Atrani.ru"
   description="Политика обработки персональных данных и конфиденциальности atrani.ru"
   noindex={true}
 >
@@ -27,7 +28,7 @@ import '../styles/guides.css';
       <div class="privacy-section">
         <h2>1. Общие положения</h2>
         <p>
-          Настоящая Политика конфиденциальности персональных данных (далее — Политика) действует в отношении всех персональных данных, которые сайт atrani.ru (далее — Сайт) может получить от Пользователя во время использования Сайта, его программ и продуктов.
+          Настоящая Политика конфиденциальности персональных данных (далее «Политика») действует в отношении всех персональных данных, которые сайт atrani.ru (далее «Сайт») может получить от Пользователя во время использования Сайта, его программ и продуктов.
         </p>
         <p>
           Использование Сайта означает безоговорочное согласие Пользователя с настоящей Политикой и указанными в ней условиями обработки его персональных данных.
@@ -41,18 +42,26 @@ import '../styles/guides.css';
         </p>
         <ul>
           <li>Персональные данные, которые Пользователь предоставляет о себе самостоятельно при регистрации на Сайте или в процессе использования Сайта, включая имя, фамилию, электронную почту, номер телефона.</li>
-          <li>Данные, которые автоматически передаются в процессе их использования с помощью установленного на устройстве Пользователя программного обеспечения, в том числе IP-адрес, информация из cookies, информация о браузере пользователя.</li>
+          <li>Данные, которые автоматически передаются в процессе их использования с помощью установленного на устройстве Пользователя программного обеспечения, в том числе IP-адрес, информация из cookies, информация о браузере Пользователя.</li>
         </ul>
       </div>
 
-      <aside class="privacy-section" aria-labelledby="analytics-settings">
-        <h2 id="analytics-settings">Настройки аналитики</h2>
-        <p>С вашего разрешения Google Analytics собирает статистику посещений Atrani.ru. Выбор сохраняется в этом браузере.</p>
-        <p><a class="guide-link" data-liquid href="/" data-review-cookies>Изменить выбор на главной</a></p>
-      </aside>
+      <section class="privacy-section analytics-settings" aria-labelledby="analytics-settings">
+        <h2 id="analytics-settings">3. Настройки аналитики</h2>
+        <p>С вашего разрешения Google Analytics собирает статистику посещений Atrani.ru. Выбор сохраняется в этом браузере, изменить его можно здесь в любой момент.</p>
+        <div class="analytics-controls" data-analytics-controls hidden>
+          <p class="analytics-current">Сейчас: <strong data-analytics-current></strong></p>
+          <div class="analytics-choice" role="group" aria-label="Cookie аналитики">
+            <button type="button" data-liquid data-analytics-choice="essential" aria-pressed="false">Без аналитики</button>
+            <button type="button" data-liquid data-analytics-choice="optional" aria-pressed="false">Разрешить</button>
+          </div>
+        </div>
+        <p class="analytics-status" role="status" aria-live="polite" data-analytics-status></p>
+        <noscript><p>Чтобы изменить выбор, включите JavaScript в браузере.</p></noscript>
+      </section>
 
       <div class="privacy-section">
-        <h2>3. Цели обработки персональных данных</h2>
+        <h2>4. Цели обработки персональных данных</h2>
         <p>
           Сайт собирает и хранит только те персональные данные, которые необходимы для предоставления сервисов и оказания услуг (исполнения соглашений и договоров с Пользователем).
         </p>
@@ -65,41 +74,41 @@ import '../styles/guides.css';
       </div>
 
       <div class="privacy-section">
-        <h2>4. Обработка персональных данных</h2>
+        <h2>5. Обработка персональных данных</h2>
         <p>
           Обработка персональных данных осуществляется на основе принципов:
         </p>
         <ul>
           <li>Законности целей и способов обработки персональных данных.</li>
           <li>Добросовестности.</li>
-          <li>Соответствия целей обработки персональных данных целям, заранее определенным и заявленным при сборе персональных данных.</li>
-          <li>Соответствия объема и характера обрабатываемых персональных данных заявленным целям обработки.</li>
+          <li>Соответствия целей обработки персональных данных целям, заранее определённым и заявленным при сборе персональных данных.</li>
+          <li>Соответствия объёма и характера обрабатываемых персональных данных заявленным целям обработки.</li>
         </ul>
       </div>
 
       <div class="privacy-section">
-        <h2>5. Защита персональных данных</h2>
+        <h2>6. Защита персональных данных</h2>
         <p>
-          Сайт принимает необходимые и достаточные организационные и технические меры для защиты персональных данных Пользователя от неправомерного или случайного доступа, уничтожения, изменения, блокирования, копирования, распространения, а также от иных неправомерных действий с ней третьих лиц.
+          Сайт принимает необходимые и достаточные организационные и технические меры для защиты персональных данных Пользователя от неправомерного или случайного доступа, уничтожения, изменения, блокирования, копирования, распространения, а также от иных неправомерных действий с ними третьих лиц.
         </p>
       </div>
 
       <div class="privacy-section">
-        <h2>6. Изменение Политики конфиденциальности</h2>
+        <h2>7. Изменение Политики конфиденциальности</h2>
         <p>
-          Сайт имеет право вносить изменения в настоящую Политику конфиденциальности. Новая редакция Политики вступает в силу с момента ее размещения на Сайте, если иное не предусмотрено новой редакцией Политики.
+          Сайт имеет право вносить изменения в настоящую Политику конфиденциальности. Новая редакция Политики вступает в силу с момента её размещения на Сайте, если иное не предусмотрено новой редакцией Политики.
         </p>
       </div>
 
       <div class="privacy-section">
-        <h2>7. Контактная информация</h2>
+        <h2>8. Контактная информация</h2>
         <p>
           По всем вопросам, связанным с обработкой персональных данных, вы можете обратиться к нам:
         </p>
         <ul>
-          <li>Email: <a href="mailto:hello@atrani.ru">hello@atrani.ru</a></li>
-          <li>Telegram: <a href="https://t.me/atraniru">@atraniru</a></li>
-          <li>WhatsApp: <a href="https://wa.me/393270972329">+39 327 097 2329</a></li>
+          <li>Email: <a href={EMAIL_URL}>{EMAIL}</a></li>
+          <li>Telegram: <a href={TELEGRAM_CONTACT_URL}>{TELEGRAM_CONTACT_HANDLE}</a></li>
+          <li>WhatsApp: <a href={WHATSAPP_URL}>{WHATSAPP_DISPLAY}</a></li>
         </ul>
       </div>
 
@@ -112,8 +121,42 @@ import '../styles/guides.css';
 </Layout>
 
 <script>
-  import { setCookiePreference } from '../lib/cookiePreferences';
-  document.querySelector('[data-review-cookies]')?.addEventListener('click', () => setCookiePreference(null));
+  import { getCookiePreference, preferenceChanged, preferenceKey, setCookiePreference, type CookiePreference } from '../lib/cookiePreferences';
+
+  const controls = document.querySelector<HTMLElement>('[data-analytics-controls]');
+  const current = document.querySelector<HTMLElement>('[data-analytics-current]');
+  const status = document.querySelector<HTMLElement>('[data-analytics-status]');
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-analytics-choice]'));
+  const labels: Record<CookiePreference | 'none', string> = {
+    optional: 'аналитика разрешена',
+    essential: 'аналитика отключена',
+    none: 'выбор не сделан, аналитика отключена',
+  };
+
+  // Mirror the saved choice; SiteHead starts or stops Google Analytics on the same event.
+  const render = () => {
+    const saved = getCookiePreference();
+    if (current) current.textContent = labels[saved ?? 'none'];
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.analyticsChoice === saved));
+  };
+
+  if (controls && current && status) {
+    controls.hidden = false;
+    render();
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const choice = button.dataset.analyticsChoice;
+        if (choice !== 'essential' && choice !== 'optional') return;
+        setCookiePreference(choice);
+        status.textContent = 'Выбор сохранён';
+      });
+    }
+    window.addEventListener(preferenceChanged, render);
+    window.addEventListener('pageshow', render);
+    window.addEventListener('storage', event => {
+      if (event.key === preferenceKey || event.key === null) render();
+    });
+  }
 </script>
 
 <style>
@@ -148,6 +191,19 @@ import '../styles/guides.css';
   li::marker { color: var(--price-ink); }
   li a { color: var(--link-tone); text-decoration: underline; }
   .privacy-back { margin-top: 36px; }
+  .analytics-current strong { color: var(--text-main); font-weight: 600; }
+  .analytics-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .analytics-choice button {
+    font: 550 .9375rem/1.25 var(--font-body);
+    cursor: pointer;
+  }
+  .analytics-status { min-height: 1.75em; margin-top: 12px; color: var(--text-main); }
+  .analytics-status:empty { margin-top: 0; }
 
   @media (max-width: 390px) {
     .privacy-page :global(.section-hero--compact .section-hero__title) {

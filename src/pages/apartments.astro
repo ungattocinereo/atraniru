@@ -79,7 +79,6 @@ const apartmentsListSchema = {
       <dl>
         <div><dt>Апартаментов</dt><dd>{apartments.length}</dd></div>
         <div><dt>Довольных гостей</dt><dd>2000+</dd></div>
-        <div><dt>Лет опыта</dt><dd>15</dd></div>
         <div><dt>С этого года мы на побережье</dt><dd>2006</dd></div>
       </dl>
     </section>
@@ -134,7 +133,7 @@ const apartmentsListSchema = {
     border-inline: 1px solid var(--rule);
     color: var(--text-main);
   }
-  .stay-facts dl { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0; border-block: 1px solid var(--rule); }
+  .stay-facts dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0; border-block: 1px solid var(--rule); }
   .stay-facts dl > div { display: grid; grid-template-rows: auto 1fr; align-items: start; padding: clamp(1.3rem,3.5vw,3.5rem) var(--stay-inset); }
   .stay-facts dl > div + div { border-inline-start: 1px solid var(--rule); }
   .stay-facts dd { grid-row: 1; margin: 0; font-size: clamp(2.25rem,5vw,5.25rem); font-weight: 660; line-height: 1; letter-spacing: -.065em; white-space: nowrap; }
@@ -179,6 +178,7 @@ const apartmentsListSchema = {
     .stay-facts dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .stay-facts dl > div:nth-child(odd) { border-inline-start: 0; }
     .stay-facts dl > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .stay-facts dl > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .stay-entry { grid-template-columns: minmax(0,1fr); grid-template-areas: "photo" "description" "dates"; }
     .stay-photo { padding-bottom: 0; }
     .stay-photo-frame { height: auto; }

@@ -1,7 +1,9 @@
+/* Consent notice in «Ночной Атрани»: a panel card with two capsule choices of equal weight.
+   Colours come from night-tokens.css; the consent logic lives in scripts/cookie-bite.ts. */
 .cookie-bite {
-  --cookie-dough: color-mix(in srgb, var(--coast-orange) 53%, var(--coast-cream));
-  --cookie-crust: color-mix(in srgb, var(--coast-orange) 64%, var(--charcoal));
-  --cookie-chip: color-mix(in srgb, var(--coast-orange) 25%, var(--charcoal));
+  --cookie-dough: color-mix(in srgb, var(--lantern) 53%, var(--wash));
+  --cookie-crust: color-mix(in srgb, var(--lantern) 64%, var(--night));
+  --cookie-chip: color-mix(in srgb, var(--lantern) 25%, var(--night));
   position: fixed;
   z-index: 25; /* The header and its open navigation panel stay above the notice. */
   inset-inline-end: max(16px, env(safe-area-inset-right));
@@ -9,14 +11,14 @@
   width: min(350px, calc(100% - 32px));
   max-width: calc(100% - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right)));
   border: 1px solid var(--rule);
-  border-radius: 20px;
-  background: var(--page-panel);
-  box-shadow: var(--glass-shadow);
-  color: var(--text-main);
-  font: 450 .875rem/1.45 Onest, Arial, sans-serif;
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  font: 500 14px/1.45 var(--font-text);
 }
 .cookie-bite[hidden], .cookie-bite [hidden] { display: none; }
-.cookie-bite-content { padding: 16px; }
+.cookie-bite-content { padding: 18px; }
 .cookie-bite-intro {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
@@ -26,11 +28,22 @@
 .cookie-bite h2 {
   margin: 0;
   color: inherit;
-  font: 700 1.05rem/1.24 Onest, Arial, sans-serif;
+  font: 700 15px/1.25 var(--font-heading);
   letter-spacing: -.02em;
+  text-wrap: balance;
 }
-.cookie-bite-intro p { margin: 4px 0; color: var(--text-muted); }
-.cookie-bite-intro a { color: var(--link-tone); font-size: .75rem; text-underline-offset: .16em; }
+.cookie-bite-intro p { margin: 6px 0 0; color: var(--text-soft); }
+/* The policy link is a full 44px touch target; the underline stays on the text. */
+.cookie-bite-intro a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 .cookie-bite-plate { position: relative; width: 48px; aspect-ratio: 1; }
 .cookie-bite-pastry { display: block; width: 100%; height: 100%; }
 .cookie-bite-highlight { stop-color: color-mix(in srgb, var(--cookie-dough) 45%, var(--white)); }
@@ -47,44 +60,45 @@
   background: var(--cookie-crust);
 }
 .cookie-bite-crumbs i:nth-child(even) { background: var(--cookie-dough); }
-/* Cookie Bite's original button colors, scoped to this prompt. */
+/* Two choices of equal size: an outlined capsule and a navy one (white in the dark theme). */
 .cookie-bite-actions {
-  --cookie-button-fill: rgb(23 24 26 / 7%);
-  --cookie-button-text: #17181a;
-  --cookie-button-inverse: #0e0f11;
-  --cookie-button-on-inverse: #f4f3f1;
+  --cookie-button-edge: var(--rule);
+  --cookie-button-text: var(--text);
+  --cookie-button-inverse: var(--night);
+  --cookie-button-on-inverse: var(--white);
   display: flex;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 10px;
 }
 [data-theme="dark"] .cookie-bite-actions {
-  --cookie-button-fill: rgb(255 255 255 / 9%);
-  --cookie-button-text: var(--white);
+  --cookie-button-edge: var(--rule-dark);
   --cookie-button-inverse: var(--white);
-  --cookie-button-on-inverse: black;
+  --cookie-button-on-inverse: var(--night);
 }
 .cookie-bite-actions button {
   flex: 1;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 0;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 1.5px solid var(--cookie-button-edge);
   border-radius: 999px;
-  background: var(--cookie-button-fill);
+  background: transparent;
   color: var(--cookie-button-text);
-  font: 600 .9375rem/1.2 Onest, Arial, sans-serif;
-  letter-spacing: -.01em;
+  font: 700 15px/1.2 var(--font-text);
   cursor: pointer;
+  transition: border-color .15s var(--ease-out), background-color .15s var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
+.cookie-bite-actions button:hover { border-color: currentColor; }
 .cookie-bite-actions button[data-cookie-choice="optional"] {
+  border-color: var(--cookie-button-inverse);
   background: var(--cookie-button-inverse);
   color: var(--cookie-button-on-inverse);
 }
 .cookie-bite-actions button:disabled { cursor: default; }
-.cookie-bite :is(button, a):focus-visible { outline: 2px solid var(--link-tone); outline-offset: 2px; }
+.cookie-bite :is(button, a):focus-visible { outline: 3px solid var(--lantern); outline-offset: 3px; }
 .cookie-bite[data-cookie-folded] { width: fit-content; border-radius: 999px; overflow: hidden; }
-.cookie-bite-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 11px 14px; font-weight: 620; }
-.cookie-bite-note svg { color: var(--link-tone); flex: none; }
+.cookie-bite-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 11px 16px; font-weight: 700; }
+.cookie-bite-note svg { color: var(--text-accent); flex: none; }
 .cookie-bite-announcement { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 
 main:has(> .cookie-bite) { position: relative; }
@@ -101,10 +115,10 @@ main:has(> .cookie-bite) { position: relative; }
   .cookie-bite-content { padding: 10px; }
   .cookie-bite-intro { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; }
   .cookie-bite-plate { width: 32px; }
-  .cookie-bite h2 { font-size: .9375rem; }
+  .cookie-bite h2 { font-size: 14px; }
   .cookie-bite-intro p { margin-block: 3px; }
   .cookie-bite-actions { margin-block-start: 8px; gap: 6px; }
-  .cookie-bite-actions button { font-size: .875rem; }
+  .cookie-bite-actions button { min-height: 44px; font-size: 14px; }
 }
 
 @media (orientation: landscape) and (max-height: 440px) and (min-width: 460px) {
@@ -121,4 +135,8 @@ main:has(> .cookie-bite) { position: relative; }
     padding-inline-start: 40px;
   }
   .cookie-bite-intro p { font-size: .8125rem; line-height: 1.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cookie-bite-actions button { transition: none; }
 }

@@ -1,42 +1,19 @@
 @import './night-tokens.css';
 
-/* Legacy names from the paper design, kept as aliases of the night tokens so pages that are not
-   redesigned yet keep working. Each alias keeps its old role (light stays light, ink stays ink).
-   New code reads night-tokens.css directly. Remove an alias once nothing references it (T09). */
+/* Legacy names from the paper design that the legacy sheets (global.css, interactions.css,
+   theme.css, coastal.css) and the local concept pages still read, as aliases of the night tokens.
+   New code reads night-tokens.css directly. Remove an alias once nothing references it. */
 :root {
   --font-body: var(--font-text);
 
-  --coast-deep-blue: var(--night);
   --coast-blue: var(--night-sea);
   --coast-orange: var(--lantern);
   --coast-cream: var(--wash);
-
-  --charcoal: var(--night);
-  --on-blue: var(--white);
-  --on-orange: var(--on-lantern);
-  --orange-ink: var(--terracotta);
   --orange-hover: color-mix(in srgb, var(--lantern) 86%, var(--night));
 
   --text-main: var(--text);
   --text-muted: var(--text-soft);
   --page-bg: var(--ground);
-  --paper-grain: none;
-  --page-panel: var(--panel);
   --page-tint: var(--tint);
   --link-tone: var(--text-accent);
-  --price-ink: var(--text-accent);
-  --glass: color-mix(in srgb, var(--wash) 86%, transparent);
-  --glass-hover: rgb(255 255 255 / 75%);
-  --glass-edge: rgb(255 255 255 / 65%);
-  --glass-shadow: 0 3px 14px rgb(0 0 0 / 14%);
-  --footer-bg: var(--night);
-  --footer-bottom-bg: var(--night-deep);
-  --note-surface: color-mix(in srgb, var(--text) 6%, var(--panel));
-  --warm-surface: color-mix(in srgb, var(--lantern) 12%, var(--panel));
-  --error-text: var(--text-accent);
-}
-:root[data-theme='dark'] {
-  --glass: color-mix(in srgb, var(--night-sea) 86%, transparent);
-  --glass-hover: rgb(255 255 255 / 13%);
-  --glass-edge: rgb(255 255 255 / 23%);
 }

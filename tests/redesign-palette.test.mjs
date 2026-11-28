@@ -18,12 +18,6 @@ const swatches = {
   '--rule-light': '#d5dbe8',
   '--photo-ground-light': '#d9dfea',
 };
-const cookieButtonColors = {
-  '--cookie-button-fill': 'rgb(23 24 26/7%)',
-  '--cookie-button-text': '#17181a',
-  '--cookie-button-inverse': '#0e0f11',
-  '--cookie-button-on-inverse': '#f4f3f1',
-};
 
 test('the night tokens match the palette of the approved design', () => {
   const found = {};
@@ -37,7 +31,7 @@ test('the night tokens match the palette of the approved design', () => {
 });
 
 // Concept-only sources (src/local-pages and what only they import) are exempt.
-const archive = /^src\/(?:components\/atlante\/|styles\/(?:amalfi-gate-3d|amalfi-gate-concept|atrani-blender|atrani-live|atlante)\.css$)/;
+const archive = /^src\/styles\/(?:atrani-blender|atrani-live)\.css$/;
 
 function colorLiteral(node) {
   if (node.type === 'Hash') {
@@ -73,13 +67,10 @@ test('visitor-facing UI styles take chromatic paint from the brand palette', () 
       // The token file is the palette: it may declare any colour as a custom property.
       if (file === palette && property.startsWith('--')) return;
       const selector = this.rule && generate(this.rule.prelude);
-      // The consent buttons retain the original Cookie Bite light-theme colors.
-      if (file === 'src/styles/cookie-bite.css' && selector === '.cookie-bite-actions' && cookieButtonColors[property] === color) return;
-      // These literal colors depict real objects, independently of interface theming.
-      if (file === 'src/pages/parking.astro' && selector === '.legend-yellow .legend-bar' && property === 'background' && color === '#facc15') return;
+      // The panorama's night sky and sea depict the real scene, independently of interface theming.
       if (file === 'src/components/preview/paper-scene.css' && selector === '.paper-scene[data-paper-scene="home"] .paper-viewport' && property === 'background' && ['#071324', '#3b888e'].includes(color)) return;
       violations.push(file + ' • ' + selector + ' • ' + property + ' ' + color);
     });
   }
-  assert.deepEqual(violations, [], 'Use a token from src/styles/palette.css.\n' + violations.join('\n'));
+  assert.deepEqual(violations, [], 'Use a token from src/styles/night-tokens.css.\n' + violations.join('\n'));
 });

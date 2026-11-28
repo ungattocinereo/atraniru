@@ -368,7 +368,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     box-shadow: 0 10px 28px color-mix(in srgb, var(--night) 18%, transparent);
     transition: transform .55s cubic-bezier(.3, .7, .2, 1);
   }
-  .apts-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .apts-shot img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
   .apts-shot[data-slot='0'] { z-index: 3; transform: rotate(-2deg); }
   .apts-shot[data-slot='1'] { z-index: 2; transform: translate(30px, 6px) rotate(5deg) scale(.96); }
   .apts-shot[data-slot='2'] { z-index: 1; transform: translate(-22px, 14px) rotate(-8deg) scale(.93); }

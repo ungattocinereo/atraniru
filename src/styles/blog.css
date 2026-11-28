@@ -1,6 +1,6 @@
 /* Blog in «Ночной Атрани»: list (/blog), archive pages (/blog/page/N) and the article (/blog/<slug>).
-   Colours come from night-tokens.css only. Class names carry a blog-/entry- prefix so the legacy
-   rules for .journal-* (paper-crosses.css) no longer reach these pages. .article-content stays:
+   Colours come from night-tokens.css only. Class names carry a blog-/entry- prefix.
+   .article-content stays:
    liquid-buttons.ts and theme.css look for it inside Ghost articles.
 
    .blog-page          root of every blog page, scopes the focus ring
@@ -461,8 +461,13 @@
     border-top: 1px solid var(--rule);
 }
 
+/* One column on the page ground, no panel around it; the field itself is a panel so it reads as a field. */
 .blog-letters .newsletter {
     max-width: 640px;
+}
+
+.blog-letters .newsletter .newsletter-form {
+    background: var(--panel);
 }
 
 /* Article: hero and cover

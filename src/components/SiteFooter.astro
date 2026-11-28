@@ -39,7 +39,7 @@ const icon = (name: string, size: number) =>
 const groups: { title: string; icon: string; links: [string, string, string][] }[] = [
   { title: 'Открыть побережье', icon: 'map-trifold', links: [ ['Впечатления', '/experience', 'map-trifold'], ['По морю', '/tours-boat', 'sailboat'], ['На машине', '/tours-car', 'car'], ['Мото', '/tours-moto', 'motorcycle'], ['Гастрономия', '/tours-gastronomy', 'fork-knife'], ['Фотопрогулки', '/photos', 'camera'] ] },
   { title: 'Планировать поездку', icon: 'bed', links: [ ['Апартаменты', '/apartments', 'bed'], ['Как добраться', '/transport', 'bus'], ['Парковки', '/parking', 'letter-circle-p'], ['Шаттл в аэропорт', 'https://cnr.pw/shuttle', 'airplane'], ['Гришин гид', 'https://guide.amalfi.day/ru', 'book-open-text'] ] },
-  { title: 'Быть ближе', icon: 'chat-circle', links: [ ['Бложенька', '/blog', 'book-open'], ['«Орёл и решка»', '/orel-i-reshka-amalfi', 'video-camera'], ['Меж двух лимонов', TELEGRAM_CHANNEL_URL, 'megaphone-simple'], ['О нас', preview ? '/preview/about' : '/about', 'user-circle'], ['Контакты', '/contacts', 'chat-circle'], [EMAIL, EMAIL_URL, 'envelope-simple'] ] },
+  { title: 'Быть ближе', icon: 'chat-circle', links: [ ['Бложенька', '/blog', 'book-open'], ['«Орёл и решка»', '/orel-i-reshka-amalfi', 'video-camera'], ['Меж двух лимонов', TELEGRAM_CHANNEL_URL, 'megaphone-simple'], ['О нас', '/about', 'user-circle'], ['Контакты', '/contacts', 'chat-circle'], [EMAIL, EMAIL_URL, 'envelope-simple'] ] },
 ];
 // Telegram goes to @cinereo; the menu and the footer carry no WhatsApp number.
 const socials = [

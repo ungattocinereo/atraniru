@@ -4,7 +4,6 @@ import SiteHead from '../components/SiteHead.astro';
 import CookieBite from '../components/CookieBite.astro';
 import type { ComponentProps } from 'astro/types';
 import '../styles/palette.css';
-import '../styles/paper-crosses.css';
 import '../styles/photos.css';
 import '../styles/theme-transition.css';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -48,8 +47,7 @@ const { preview = false, bodyClass, section, ...metadata } = Astro.props;
 
 <style is:global>
   html.paper-edition {
-    /* Legacy names some page styles still read. */
-    --paper: var(--ground);
+    /* Legacy name some page styles still read. */
     --ink: var(--text);
     color-scheme: light dark;
     background: var(--ground);

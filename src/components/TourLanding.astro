@@ -132,7 +132,7 @@ const schema = {
     { name: serviceName, url: Astro.url.pathname },
   ]} hideVisually={true} />
 
-  <SectionHero variant="night" titleId="atlas-title" position={position}>
+  <SectionHero titleId="atlas-title" position={position}>
     <Fragment slot="title">{looseTitle(heading)}{headingAccent && <> <span>{looseTitle(headingAccent)}</span></>}</Fragment>
     <p slot="description">{intro}</p>
     <Fragment slot="actions">
@@ -317,6 +317,8 @@ const schema = {
     .detail-card { display: flex; }
     .detail-number { margin-bottom: 20px; }
     .booking-actions .n-btn { flex: 1 1 100%; }
+    /* The long tag («Стоимость по запросу») stays inside the card on a 360px screen. */
+    .booking-price .n-tag { --n-tag-height: 44px; --n-tag-point: 16px; --n-tag-hole: 24px; padding: 0 16px 0 38px; font-size: clamp(13px, 3.9vw, 16px); }
   }
   @media (prefers-reduced-motion: reduce) {
     .gallery :global(img) { transition: none; }

@@ -22,7 +22,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  [data-liquid]:not([data-liquid="field"], [data-liquid="icon"]) {
+  [data-liquid]:not([data-liquid="icon"]) {
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -40,17 +40,17 @@
     --liquid-edge: var(--text-accent);
     --liquid-active-text: var(--on-lantern);
   }
-  [data-liquid="field"] { border-radius: var(--field-radius, 8px) !important; }
-
+  /* Dark sections weigh no more than one attribute, so the lantern button below keeps its own
+     colours there (white type on orange, terracotta wave) instead of a white fill. */
   [data-liquid="on-dark"], [data-tone="on-dark"][data-liquid],
-  :is(.night-footer, .night-menu, .paper-lightbox, .section-hero) [data-liquid] {
+  :where(.night-footer, .night-menu, .paper-lightbox, .section-hero) [data-liquid] {
     --liquid-ink: var(--white);
     --liquid-active-text: var(--night);
   }
 
   /* Over the panorama an opaque resting surface keeps each glyph legible. */
   .paper-scene [data-liquid] {
-    --liquid-face: var(--page-panel);
+    --liquid-face: var(--panel);
     --liquid-edge: var(--liquid-face);
   }
 
@@ -73,7 +73,10 @@
     --liquid-active-text: var(--on-lantern);
   }
 
-  [data-liquid]:has(> [data-liquid-wave]) { border-color: var(--liquid-ink) !important; }
+  /* A page can keep its own edge on an engaged control through --liquid-engaged-edge. */
+  [data-liquid]:has(> [data-liquid-wave]) { border-color: var(--liquid-engaged-edge, var(--liquid-ink)) !important; }
+  /* The hidden attribute always wins over the inline-flex of a liquid control. */
+  [data-liquid][hidden] { display: none !important; }
   [data-liquid]:focus-visible {
     outline: 3px solid var(--liquid-ring) !important;
     outline-offset: 3px !important;

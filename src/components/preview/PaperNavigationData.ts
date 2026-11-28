@@ -155,7 +155,7 @@ export function getMenuSections(preview: boolean): PaperMenuSection[] {
           { href: '/contacts', label: 'Контакты', note: 'Форма и адрес', icon: contactIcon },
           { href: '/blog', label: 'Бложенька', note: 'Истории и советы', icon: bookIcon },
           { href: preview ? '/preview#news-title' : '/#newsletter', label: 'Письма из Атрани', icon: mailIcon },
-          { href: preview ? '/preview/about' : '/about', label: 'О нас', note: 'Кто вас встречает', icon: hostIcon },
+          { href: '/about', label: 'О нас', note: 'Кто вас встречает', icon: hostIcon },
         ] },
         { title: 'Побережье', icon: pinIcon, links: [
           { href: preview ? '/preview#coast' : '/#about-coast', label: 'Побережье Атрани', icon: coastIcon },

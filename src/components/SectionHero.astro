@@ -3,6 +3,8 @@ import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
 import '../styles/section-hero.css';
 
+// «Ночной Атрани» first screen: the copy sits at the bottom left over a navy scrim, the meta slot
+// (price tag, photo caption) at the bottom right. The look lives in section-hero.css.
 interface Props extends HTMLAttributes<'section'> {
   image?: string;
   alt?: string;
@@ -11,19 +13,13 @@ interface Props extends HTMLAttributes<'section'> {
   imageHeight?: number;
   position?: string;
   titleId?: string;
-  compactTitle?: boolean;
-  /** «Ночной Атрани» first screen: the copy sits at the bottom left over a navy scrim, the meta
-      slot (price tag, photo caption) at the bottom right. Without it the hero keeps the old look,
-      so pages that have not been redesigned yet do not change. */
-  variant?: 'night';
 }
 const {
-  image, alt = '', imageWidth, imageHeight, position = 'center', titleId = 'section-title', compactTitle = false,
-  variant, class: className, style, ...attributes
+  image, alt = '', imageWidth, imageHeight, position = 'center', titleId = 'section-title',
+  class: className, style, ...attributes
 } = Astro.props;
 ---
-<section class:list={['section-hero', className, { 'section-hero--compact': compactTitle, 'section-hero--night': variant === 'night' }]}
-  style={style} aria-labelledby={titleId} {...attributes}>
+<section class:list={['section-hero', className]} style={style} aria-labelledby={titleId} {...attributes}>
   <div class="section-hero__media" style={{ '--hero-focus': position }}>
     {image
       ? <img src={image} alt={alt} width={imageWidth} height={imageHeight} decoding="async" fetchpriority="high" loading="eager" />
@@ -38,108 +34,3 @@ const {
     <slot name="meta"><a class="section-hero__back" href="/"><Icon name="arrow-left" size={16} /> На главную</a></slot>
   </div>
 </section>
-
-<style is:global>
-  /* «Ночной Атрани» variant. Every rule is scoped to .section-hero--night and outranks section-hero.css
-     (two classes or more), so the default hero above stays exactly as it was. */
-  .section-hero.section-hero--night {
-    --hero-gutter: var(--gutter);
-    /* Rows: empty space over the photo, the title across the full width, then the description and the
-       actions on the left with the meta corner beside them. */
-    grid-template: minmax(0, 1fr) auto auto auto / minmax(0, 1fr) auto;
-    align-items: end;
-    column-gap: clamp(24px, 4vw, 64px);
-    row-gap: 0;
-    min-block-size: clamp(600px, 86svh, 800px);
-    padding-block: max(120px, calc(env(safe-area-inset-top) + 104px)) clamp(40px, 5.5vw, 64px);
-    background: var(--night);
-    color: var(--white);
-  }
-  .section-hero.section-hero--night::before {
-    background:
-      linear-gradient(180deg,
-        color-mix(in srgb, var(--night) 34%, transparent) 0%,
-        transparent 26%,
-        transparent 42%,
-        color-mix(in srgb, var(--night) 84%, transparent) 100%),
-      linear-gradient(90deg, color-mix(in srgb, var(--night) 46%, transparent), transparent 62%);
-  }
-  .section-hero--night .section-hero__copy { display: contents; }
-  .section-hero.section-hero--night .section-hero__title { grid-area: 2 / 1 / 3 / -1; max-width: 15em; }
-  .section-hero--night .section-hero__description { grid-area: 3 / 1; }
-  .section-hero--night .section-hero__actions { grid-area: 4 / 1; }
-  .section-hero.section-hero--night .section-hero__title {
-    color: var(--white);
-    font: 800 clamp(36px, 6.2vw, 96px)/.98 var(--font-heading);
-    letter-spacing: -.04em;
-    overflow-wrap: normal;
-    hyphens: manual;
-  }
-  /* The accent half of a title starts its own line instead of the old light weight. */
-  .section-hero--night .section-hero__title span { display: block; font-weight: inherit; }
-  .section-hero.section-hero--night .section-hero__description {
-    max-width: 34em;
-    margin-block-start: clamp(16px, 2vw, 24px);
-    color: var(--ink-muted-dark-3);
-    font: 500 clamp(17px, 1.4vw, 20px)/1.5 var(--font-text);
-  }
-  .section-hero--night .section-hero__actions { gap: 12px; margin-block-start: clamp(24px, 2.6vw, 36px); }
-  .section-hero--night .section-hero__actions :is(svg) { flex: none; }
-  .section-hero--night .n-btn--lantern svg { filter: drop-shadow(var(--on-lantern-shadow)); }
-
-  .section-hero.section-hero--night .section-hero__meta {
-    grid-area: 3 / 2 / 5 / 3;
-    align-self: end;
-    justify-self: end;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 14px;
-    padding-block-end: 6px;
-    font: 600 15px/1.3 var(--font-text);
-    text-align: start;
-  }
-  /* Links in the meta corner read as glass capsules, like the photo caption in the apartments hero. */
-  .section-hero.section-hero--night .section-hero__meta a {
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: 999px;
-    background: var(--glass-night);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    color: var(--white);
-    text-decoration: none;
-    transition: background-color .15s ease;
-  }
-  .section-hero.section-hero--night .section-hero__meta a:hover { background: var(--night); }
-  .section-hero--night .section-hero__meta p { margin: 0; }
-  /* A price tag in the meta corner is the big one of the page. */
-  .section-hero--night .section-hero__meta .n-tag {
-    --n-tag-height: 52px;
-    --n-tag-point: 20px;
-    --n-tag-hole: 30px;
-    padding: 0 24px 0 50px;
-    font-size: clamp(16px, 1.3vw, 18px);
-  }
-  #main .section-hero--night :focus-visible { outline: 3px solid var(--lantern); outline-offset: 3px; }
-
-  @media (max-width: 899px) {
-    .section-hero.section-hero--night {
-      grid-template: minmax(0, 1fr) auto auto auto auto / minmax(0, 1fr);
-      min-block-size: max(620px, 100svh);
-      padding-block: max(104px, calc(env(safe-area-inset-top) + 88px)) calc(max(12px, env(safe-area-inset-bottom)) + 96px);
-    }
-    .section-hero.section-hero--night .section-hero__meta { grid-area: 5 / 1; justify-self: start; align-items: flex-start; margin-top: 24px; padding: 0; }
-    .section-hero.section-hero--night .section-hero__title { letter-spacing: -.035em; }
-  }
-  @media (max-width: 479px) {
-    .section-hero--night .section-hero__actions > * { flex: 1 1 100%; }
-  }
-  @media (orientation: landscape) and (max-height: 500px) {
-    .section-hero.section-hero--night { min-block-size: 100svh; padding-block: 88px 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .section-hero.section-hero--night .section-hero__meta a { transition: none; }
-  }
-</style>

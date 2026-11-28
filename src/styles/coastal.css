@@ -1,61 +1,22 @@
-/* Costa viva — a photographic, editorial system for the whole coast. */
+/* Base of the pages on Layout.astro (guides, blog, 404) and the local Blender concept page.
+   The colours are night tokens through the legacy names that global.css, interactions.css and the
+   concept sheets still read. */
 :root {
   --brand-orange: var(--coast-orange);
   --accent-text: var(--link-tone);
-  --color-navy-deep: var(--text-main);
   --color-navy: #303030;
-  --color-navy-light: #444;
   --color-orange: var(--brand-orange);
   --color-gray: #666;
   --color-gray-dark: var(--text-muted);
-  --color-gray-light: var(--page-tint);
-  --color-bg-light: var(--page-tint);
   --ink: var(--text-main);
   --accent: var(--link-tone);
   --line: var(--rule);
-  /* One gutter for both layouts; --gutter comes from the shared shell in PaperLayout. */
+  /* One gutter for both layouts; --gutter comes from night-tokens.css. */
   --page-gutter: var(--gutter);
 }
-body.coastal-site { color: var(--ink); background: var(--paper-grain) repeat var(--surface); font-family: var(--font-body); font-synthesis: weight style; overflow-x: clip; }
+body.coastal-site { color: var(--ink); background: var(--surface); font-family: var(--font-body); font-synthesis: weight style; overflow-x: clip; }
 body.coastal-site button, body.coastal-site input, body.coastal-site textarea, body.coastal-site select { font: inherit; }
 body.coastal-site button { cursor: pointer; }
 body.coastal-site main { min-height: 50vh; }
-body.coastal-site [id] { scroll-margin-top: 108px; }
-body.coastal-modal-open { overflow: hidden; }
-/* The focus ring of «Ночной Атрани» (skill: 3px lantern, 3px offset), as in PaperLayout. */
-body.coastal-site :focus-visible { outline: 3px solid var(--lantern); outline-offset: 3px; }
-
-/* Every internal page shares the geometry and typography of its cards and headings. */
-body.coastal-site #main :is(.contact-card, .experience-card, .detail-card, .info-box, .package-card, .pricing-card, .story-card, .blog-card, .form-panel, .contact-form) { border-radius: 0; }
-body.coastal-site #main .section-title { letter-spacing: -.05em; text-transform: none; line-height: 1.2; overflow-wrap: normal; hyphens: none; }
-body.coastal-site #main :is(h2, h3) { overflow-wrap: normal; hyphens: none; }
-body.coastal-site #main :is(.ps-packages-grid, .ps-included-grid, .stats-grid) > * { min-width: 0; }
-body.coastal-site #main .stats { background: var(--surface-inverse); border: 0; }
-body.coastal-site #main .stats .stat-number { font-weight: 800; letter-spacing: -.06em; }
-body.coastal-site #main .experience-card { border: 1px solid var(--line); box-shadow: none; }
-body.coastal-site #main .experience-card:hover { transform: translateY(-4px); box-shadow: none; }
-body.coastal-site #main .detail-card { border: 1px solid var(--line); }
-body.coastal-site #main .booking { border-radius: 0; }
-body.coastal-site #main .article-title { font-size: clamp(34px, 4.8vw, 72px); line-height: 1.25; letter-spacing: -.05em; }
-body.coastal-site #main .article-content { max-width: 800px; }
-body.coastal-site #main .article-content > p { font-size: 18px; line-height: 1.85; }
-body.coastal-site #main .cs { padding-top: 0; background: var(--paper-grain) repeat var(--surface); }
-body.coastal-site #main .manifesto-content { grid-template-columns: auto minmax(0, 1fr); }
-body.coastal-site #main .manifesto-content > * { min-width: 0; }
-
-@media (max-width: 760px) {
-  body.coastal-site #main .article-title { font-size: 30px; }
-  body.coastal-site #main .article-content > p { font-size: 16px; line-height: 1.8; }
-  body.coastal-site #main .section-title { font-size: clamp(26px, 6.5vw, 36px); }
-  body.coastal-site #main .story-content blockquote { padding: 28px 22px; }
-  body.coastal-site #main .story-content blockquote p { font-family: var(--font-body); font-size: 22px; overflow-wrap: normal; }
-  body.coastal-site #main .story-content blockquote::after { right: 10px; }
-  body.coastal-site #main .manifesto-content { grid-template-columns: minmax(0, 1fr); }
-  body.coastal-site #main .manifesto-lead { font-family: var(--font-body); font-size: clamp(20px, 6vw, 26px); line-height: 1.4; }
-  body.coastal-site #main :is(.ps-packages-grid, .ps-included-grid) { grid-template-columns: minmax(0, 1fr); }
-  body.coastal-site #main .ps-package-price { flex-wrap: wrap; }
-  body.coastal-site #main .stats { padding-inline: 22px; }
-  body.coastal-site #main .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.coastal-site #main .stats .stat-number { font-size: clamp(34px, 10.5vw, 48px); }
-}
-/* Scroll reveal, smooth scrolling and the reduced-motion fallback live in motion.css. */
+/* The focus ring, scroll margins, cards and headings come from PaperLayout and the page sheets.
+   Scroll reveal, smooth scrolling and the reduced-motion fallback live in motion.css. */

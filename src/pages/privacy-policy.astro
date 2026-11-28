@@ -192,6 +192,10 @@ import '../styles/guides.css';
     text-wrap: balance;
     scroll-margin-top: 108px;
   }
+  /* «конфиденциальности» is wider than a 360px line at 20px: hyphenate it there. */
+  @media (max-width: 479px) {
+    h2 { overflow-wrap: break-word; hyphens: auto; }
+  }
 
   p, ul { margin-top: .85em; }
   ul { list-style: none; padding-inline-start: 0; }

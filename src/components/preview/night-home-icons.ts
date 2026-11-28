@@ -1,5 +1,5 @@
-// Phosphor Regular line icons for the home page and its panorama, the same weight as the
-// header panels and the footer (Icon.astro still renders the Fill weight).
+// Phosphor Regular line icons for the home page and its panorama, the same weight as Icon.astro,
+// the header panels and the footer. They are returned as markup strings for set:html.
 import arrowDown from '@phosphor-icons/core/assets/regular/arrow-down.svg?raw';
 import arrowLeft from '@phosphor-icons/core/assets/regular/arrow-left.svg?raw';
 import arrowRight from '@phosphor-icons/core/assets/regular/arrow-right.svg?raw';

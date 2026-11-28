@@ -859,6 +859,7 @@ import Icon from '../components/Icon.astro';
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 0;
     opacity: 0;
     transition: opacity 1.2s var(--ease-out);
   }
@@ -1255,10 +1256,6 @@ import Icon from '../components/Icon.astro';
     .showcase-dot { --liquid-pad: 0 10px; }
   }
 
-  /* The shared 32px h2 floor is too wide for «Индивидуальные» on the narrowest phones. */
-  @media (max-width: 379px) {
-    .ph-wrap .n-h2 { font-size: 28px; }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .showcase-slide, .ps-img-main, .ps-img-hover, .location-image :global(img), .ps-partner, .ps-partner :global(.ps-partner-arrow) { transition: none; }

@@ -62,6 +62,7 @@
   max-width: none;
   object-fit: cover;
   object-position: var(--hero-focus, center);
+  border-radius: 0;
 }
 .guide-hero::before {
   content: '';
@@ -95,23 +96,25 @@
 .guide-hero .guide-hero__title {
   margin: 0;
   color: var(--white);
-  font: 800 clamp(40px, 7.2vw, 104px)/.95 var(--font-heading);
+  font: 800 var(--n-hero-title)/.95 var(--font-heading);
   letter-spacing: -.04em;
   text-wrap: balance;
   overflow-wrap: normal;
   hyphens: none;
 }
-/* The tail of a title ("на Амальфи") starts its own line, as in the night variant of SectionHero. */
+/* The tail of a title ("на Амальфи") starts its own line, as in SectionHero. */
 .guide-hero__title > span { display: block; }
 .guide-hero--compact { min-height: clamp(500px, 68svh, 700px); }
 /* A long single word ("конфиденциальности") has to fit a 320px screen; hyphenation is the last resort. */
 .guide-hero--compact .guide-hero__copy > .guide-hero__title { max-width: none; font-size: clamp(20px, 6vw, 76px); line-height: 1; hyphens: auto; }
 .guide-hero .guide-hero__lead {
   max-width: 34em;
-  margin: 24px 0 0;
+  margin: clamp(16px, 2vw, 24px) 0 0;
   color: var(--ink-muted-dark-3);
-  font-size: clamp(17px, 1.5vw, 22px);
-  line-height: 1.4;
+  /* Same lead as the tour hero (section-hero.css). */
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: 500;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 .guide-hero__actions {

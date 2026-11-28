@@ -3,12 +3,9 @@
 /* Legacy semantic surfaces for pages that are not redesigned yet; values come from night-tokens.css. */
 :root {
   --surface: var(--page-bg);
-  --surface-raised: var(--page-panel);
   --surface-gallery: var(--page-tint);
   --surface-inverse: var(--night);
   --surface-inverse-soft: var(--night-sea);
-  --muted: var(--text-muted);
-  --error-surface: var(--warm-surface);
 }
 
 :root[data-theme='dark'] {
@@ -16,16 +13,11 @@
   --accent: var(--link-tone);
   --accent-text: var(--link-tone);
   --line: var(--rule);
-  --color-navy-deep: var(--text-main);
   --color-navy: var(--text-main);
-  --color-navy-light: var(--text-muted);
   --color-gray: var(--text-muted);
   --color-gray-dark: var(--text-muted);
-  --color-gray-light: var(--rule);
-  --color-bg-light: var(--page-panel);
 }
 
-[data-theme='dark'] body.coastal-site #main .article-content .kg-callout-card-accent { background: var(--night-sea); color: var(--text); }
 [data-theme='dark'] body.coastal-site #main input::placeholder,
 [data-theme='dark'] body.coastal-site #main textarea::placeholder { color: var(--text-muted); opacity: 1; }
 [data-theme='dark'] body.coastal-site #main select:not(.custom-select select) { background-image: url('/icons/caret-down-light-fill.svg'); }

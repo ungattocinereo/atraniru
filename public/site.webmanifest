@@ -19,8 +19,8 @@
       "purpose": "any"
     }
   ],
-  "theme_color": "#fbf9f0",
-  "background_color": "#fbf9f0",
+  "theme_color": "#F3F5F9",
+  "background_color": "#F3F5F9",
   "display": "standalone",
   "start_url": "/",
   "lang": "ru",

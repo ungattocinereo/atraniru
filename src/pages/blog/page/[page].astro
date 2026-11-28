@@ -1,7 +1,6 @@
 ---
 import Icon from '../../../components/Icon.astro';
 import Layout from '../../../layouts/Layout.astro';
-import SectionHero from '../../../components/SectionHero.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BlogCard from '../../../components/BlogCard.astro';
 import { blogSnapshot } from '../../../lib/blogSnapshot';
@@ -74,24 +73,31 @@ const archiveModified = posts
     { name: `Страница ${currentPage}`, url: `/blog/page/${currentPage}` },
   ]} hideVisually={true} />
 
-  <SectionHero image="/images/index/atrani-4-index.webp" alt="Вид на Атрани с моря" compactTitle>
-    <Fragment slot="title">Бложенька <span class="journal-hero-page">Страница {currentPage}</span></Fragment>
-    <a slot="meta" class="journal-hero-back" href="/blog"><Icon name="arrow-left" /> К свежим публикациям</a>
-  </SectionHero>
-
-  <div class="journal-shell journal-archive">
-    <section class="journal-grid" aria-label="Статьи">
-      {posts.map(post => <BlogCard post={post} />)}
+  <div class="blog-page">
+    <section class="blog-hero blog-hero--compact" aria-labelledby="blog-title">
+      <div class="craq" aria-hidden="true"></div>
+      <div class="blog-shell blog-hero__inner">
+        <div class="blog-hero__copy">
+          <h1 id="blog-title" class="blog-hero__title">Бложенька <span class="blog-hero__page">Страница {currentPage}</span></h1>
+          <a class="blog-hero__back" href="/blog"><Icon name="arrow-left" /> К свежим публикациям</a>
+        </div>
+      </div>
     </section>
 
-    <nav class="archive-pagination" aria-label="Страницы блога">
-      <a href={previousUrl} rel="prev" data-liquid><Icon name="arrow-left" /> Предыдущая</a>
-      {Array.from({ length: totalPages }, (_, index) => index + 1).map(page => (
-        page === currentPage
-          ? <span aria-current="page">{page}</span>
-          : <a href={page === 1 ? '/blog' : `/blog/page/${page}`} data-liquid>{page}</a>
-      ))}
-      {nextUrl && <a href={nextUrl} rel="next" data-liquid>Следующая <Icon name="arrow-right" /></a>}
-    </nav>
+    <div class="blog-shell blog-section blog-archive">
+      <section class="blog-grid" aria-label="Статьи">
+        {posts.map(post => <BlogCard post={post} heading="h2" />)}
+      </section>
+
+      <nav class="blog-pagination" aria-label="Страницы блога">
+        <a class="blog-pagination__step" href={previousUrl} rel="prev" data-liquid><Icon name="arrow-left" /> Предыдущая</a>
+        {Array.from({ length: totalPages }, (_, index) => index + 1).map(page => (
+          page === currentPage
+            ? <span class="blog-pagination__page" aria-current="page">{page}</span>
+            : <a class="blog-pagination__page" href={page === 1 ? '/blog' : `/blog/page/${page}`} data-liquid>{page}</a>
+        ))}
+        {nextUrl && <a class="blog-pagination__step" href={nextUrl} rel="next" data-liquid>Следующая <Icon name="arrow-right" /></a>}
+      </nav>
+    </div>
   </div>
 </Layout>

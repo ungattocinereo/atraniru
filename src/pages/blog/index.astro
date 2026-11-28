@@ -2,7 +2,6 @@
 import { SITE_URL, TELEGRAM_CHANNEL_URL } from '../../data/site.mjs';
 import Icon from '../../components/Icon.astro';
 import Layout from '../../layouts/Layout.astro';
-import SectionHero from '../../components/SectionHero.astro';
 import PaperNewsletter from '../../components/preview/PaperNewsletter.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogCard from '../../components/BlogCard.astro';
@@ -40,63 +39,82 @@ const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
   noindex={Boolean(blogSnapshot)}
 >
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Блог', url: '/blog' }]} hideVisually={true} />
-  <SectionHero image="/images/index/atrani-4-index.webp" alt="Вид на Атрани с моря">
-    <Fragment slot="title">Бложенька</Fragment>
-    <p slot="description">Истории из Атрани, новости побережья и советы для поездки в Амальфи.</p>
-    <a slot="actions" href="#journal-latest" class="btn btn-primary" data-liquid="on-dark">К публикациям <Icon name="arrow-down" /></a>
-  </SectionHero>
 
-  <div class="journal-shell">
+  <div class="blog-page">
+    <section class="blog-hero blog-hero--photo" aria-labelledby="blog-title">
+      <div class="craq" aria-hidden="true"></div>
+      <div class="blog-shell blog-hero__inner">
+        <div class="blog-hero__copy">
+          <h1 id="blog-title" class="blog-hero__title">Бложенька</h1>
+          <p class="blog-hero__lead">Истории из Атрани, новости побережья и советы для поездки в Амальфи.</p>
+          <a href="#journal-latest" class="n-btn n-btn--lantern" data-liquid="lantern">К публикациям <Icon name="arrow-down" /></a>
+        </div>
+        <div class="blog-hero__photo">
+          <img src="/images/index/atrani-4-index.webp" alt="Вид на Атрани с моря" width="2500" height="1667" decoding="async" fetchpriority="high" loading="eager" />
+        </div>
+      </div>
+    </section>
+
     {featuredPosts.length > 0 && (
-      <section class="journal-featured" aria-labelledby="journal-featured-title">
-        <h2 id="journal-featured-title" class="journal-section-title">Избранное</h2>
-        <div class="journal-featured-grid">
-          <BlogCard post={featuredPosts[0]} heading="h3" lead />
-          <div class="journal-side">
-            {featuredPosts.slice(1).map(post => <BlogCard post={post} heading="h3" showExcerpt={false} />)}
-          </div>
+      <section class="blog-shell blog-section blog-featured" aria-labelledby="journal-featured-title">
+        <div class="n-section-head">
+          <h2 id="journal-featured-title" class="n-h2">Избранное</h2>
+        </div>
+        <div class="blog-featured__grid">
+          <BlogCard post={featuredPosts[0]} variant="lead" />
+          {featuredPosts.length > 1 && (
+            <ul class="blog-featured__side">
+              {featuredPosts.slice(1).map(post => <li><BlogCard post={post} variant="row" /></li>)}
+            </ul>
+          )}
         </div>
       </section>
     )}
 
-    <section id="journal-latest" class="journal-latest" aria-labelledby="journal-latest-title">
-      <header class="journal-section-header">
-        <h2 id="journal-latest-title" class="journal-section-title">Последние публикации</h2>
+    <section id="journal-latest" class="blog-shell blog-section blog-latest" aria-labelledby="journal-latest-title">
+      <div class="n-section-head">
+        <h2 id="journal-latest-title" class="n-h2">Последние публикации</h2>
         {regularPosts.length > 0 && (
-          <div class="journal-filters" role="group" aria-label="Фильтр публикаций на этой странице">
+          <div class="blog-filters" role="group" aria-label="Фильтр публикаций на этой странице">
             {filterOptions.map(({ value, label, count }) => (
-              <button type="button" data-liquid data-filter={value} aria-pressed={value === 'all'} aria-controls="journal-posts" disabled={count === 0}>
+              <button type="button" class="blog-filter" data-liquid data-filter={value} aria-pressed={value === 'all'} aria-controls="journal-posts" disabled={count === 0}>
                 {label}
               </button>
             ))}
           </div>
         )}
-      </header>
-      <div class="journal-grid" id="journal-posts">
-        {regularPosts.map(post => <BlogCard post={post} heading="h3" />)}
       </div>
-      {regularPosts.length === 0 && <div class="journal-empty">
+      <div class="blog-grid blog-grid--lead" id="journal-posts">
+        {regularPosts.map((post, index) => (
+          <BlogCard
+            post={post}
+            fresh={index === 0}
+            sizes={index === 0 ? '(max-width: 720px) calc(100vw - 40px), (max-width: 1100px) 100vw, 840px' : undefined}
+          />
+        ))}
+      </div>
+      {regularPosts.length === 0 && <div class="blog-empty">
         <p>Записи сейчас не загрузились. Пока можно прочитать путеводители или заглянуть в Telegram.</p>
-        <ul class="journal-empty-links">
-          <li><a href="/transport">Как добраться до Атрани</a></li>
-          <li><a href="/parking">Где оставить машину</a></li>
-          <li><a href={TELEGRAM_CHANNEL_URL} rel="noopener">Канал «Новости побережья»</a></li>
+        <ul class="blog-empty__links">
+          <li><a href="/transport">Как добраться до Атрани <Icon name="arrow-right" size={18} /></a></li>
+          <li><a href="/parking">Где оставить машину <Icon name="arrow-right" size={18} /></a></li>
+          <li><a href={TELEGRAM_CHANNEL_URL} rel="noopener">Канал «Новости побережья» <Icon name="arrow-up-right" size={18} /></a></li>
         </ul>
       </div>}
 
       {totalPages > 1 && (
-        <nav class="archive-pagination" aria-label="Страницы блога">
-          <span aria-current="page">1</span>
+        <nav class="blog-pagination" aria-label="Страницы блога">
+          <span class="blog-pagination__page" aria-current="page">1</span>
           {Array.from({ length: totalPages - 1 }, (_, index) => index + 2).map(page => (
-            <a href={`/blog/page/${page}`} data-liquid>{page}</a>
+            <a class="blog-pagination__page" href={`/blog/page/${page}`} data-liquid>{page}</a>
           ))}
-          <a class="archive-pagination-next" data-liquid href="/blog/page/2" rel="next">Следующая <Icon name="arrow-right" /></a>
+          <a class="blog-pagination__step" data-liquid href="/blog/page/2" rel="next">Следующая <Icon name="arrow-right" /></a>
         </nav>
       )}
     </section>
-  </div>
 
-  <div class="journal-shell journal-letters"><PaperNewsletter /></div>
+    <div class="blog-shell blog-letters"><PaperNewsletter /></div>
+  </div>
 
   <!-- JSON-LD Blog schema -->
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
@@ -129,7 +147,7 @@ const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
 </Layout>
 
 <script>
-  const filters = document.querySelectorAll<HTMLButtonElement>('.journal-filters button');
+  const filters = document.querySelectorAll<HTMLButtonElement>('.blog-filters button');
   const cards = document.querySelectorAll<HTMLElement>('#journal-posts [data-tag]');
   filters.forEach(button => {
     button.addEventListener('click', () => {

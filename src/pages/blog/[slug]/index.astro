@@ -2,7 +2,6 @@
 import BlogLayout from '../../../layouts/BlogLayout.astro';
 import PaperNewsletter from '../../../components/preview/PaperNewsletter.astro';
 import GhostImage from '../../../components/GhostImage.astro';
-import SectionHero from '../../../components/SectionHero.astro';
 import BlogCard from '../../../components/BlogCard.astro';
 import Icon from '../../../components/Icon.astro';
 import { getAllPosts, getSinglePost, getRelatedPosts, formatDate, calculateReadingTime } from '../../../lib/ghostApi';
@@ -35,96 +34,109 @@ const otherTags = post.tags?.filter(tag => tag.slug !== post.primary_tag?.slug) 
 ---
 
 <BlogLayout post={post}>
-  <article class="journal-entry">
-    <SectionHero image={cover ? undefined : fallbackCover} compactTitle>
-      <Fragment slot="title">{post.title}</Fragment>
-      {excerpt && <p class="journal-hero-lead" slot="description">{excerpt}</p>}
-      {cover && (
-        <GhostImage
-          slot="media"
-          src={cover}
-          alt={post.feature_image_alt || post.title}
-          loading="eager"
-          fetchpriority="high"
-          sizes="100vw"
-          widths={[600, 960, 1200, 1600, 2000, 2400]}
-          data-fallback-cover={fallbackCover}
-          onerror="if(this.hasAttribute('srcset')){this.removeAttribute('srcset');return;}this.onerror=null;this.alt='';this.src=this.dataset.fallbackCover;"
-        />
-      )}
-      <a slot="actions" href="#article-content" data-liquid="on-dark">Читать статью <Icon name="arrow-down" /></a>
-      <div slot="meta" class="journal-hero-meta">
-        {post.primary_author && <span>{post.primary_author.name}</span>}
-        <time datetime={post.published_at}>{formatDate(post.published_at)}</time>
-        <span>{readingTime} мин чтения</span>
-        {post.primary_tag && <span>{post.primary_tag.name}</span>}
-        <a class="journal-hero-back" href="/blog"><Icon name="arrow-left" /> К журналу</a>
+  <div class="blog-page">
+  <article class="blog-entry">
+    <header class="entry-hero">
+      <div class="craq" aria-hidden="true"></div>
+      <div class="entry-hero__inner">
+        <a class="entry-hero__back" href="/blog"><Icon name="arrow-left" /> К журналу</a>
+        <p class="entry-hero__meta">
+          <time datetime={post.published_at}>{formatDate(post.published_at)}</time>
+          <span class="entry-hero__time"><Icon name="clock" size={18} />{readingTime} мин чтения</span>
+          {post.primary_tag && <span class="entry-hero__tag">{post.primary_tag.name}</span>}
+          {post.primary_author && <span>{post.primary_author.name}</span>}
+        </p>
+        <h1 class="entry-hero__title">{post.title}</h1>
+        {excerpt && <p class="entry-hero__lead">{excerpt}</p>}
+        <a class="entry-hero__read n-btn n-btn--sm" href="#article-content" data-liquid="on-dark">Читать статью <Icon name="arrow-down" /></a>
       </div>
-    </SectionHero>
-    {cover && post.feature_image_caption && <div class="entry-cover-caption" set:html={post.feature_image_caption} />}
+    </header>
+
+    <figure class="entry-cover">
+      <div class="entry-cover__frame">
+        {cover ? (
+          <GhostImage
+            src={cover}
+            alt={post.feature_image_alt || post.title}
+            width={1600}
+            height={900}
+            loading="eager"
+            fetchpriority="high"
+            sizes="(max-width: 1200px) calc(100vw - 40px), 1120px"
+            widths={[600, 960, 1200, 1600, 2000, 2400]}
+            data-fallback-cover={fallbackCover}
+            onerror="if(this.hasAttribute('srcset')){this.removeAttribute('srcset');return;}this.onerror=null;this.alt='';this.src=this.dataset.fallbackCover;"
+          />
+        ) : (
+          <img src={fallbackCover} alt="" width="2500" height="1667" decoding="async" fetchpriority="high" loading="eager" />
+        )}
+      </div>
+      {cover && post.feature_image_caption && <figcaption class="entry-cover__caption" set:html={post.feature_image_caption} />}
+    </figure>
 
     <div class="article-content" id="article-content" tabindex="-1">
-      {excerpt && <p class="journal-article-lead">{excerpt}</p>}
       <div set:html={articleHtml} />
     </div>
 
-    {otherTags.length > 0 && (
-      <div class="article-tags">
-        {otherTags.map(tag => <span class="tag">{tag.name}</span>)}
-      </div>
-    )}
+    <footer class="entry-footer">
+      {otherTags.length > 0 && (
+        <div class="entry-tags">
+          {otherTags.map(tag => <span class="entry-tag">{tag.name}</span>)}
+        </div>
+      )}
 
-    <!-- Share Block -->
-    <div class="share-block">
-      <span class="share-label">Поделиться</span>
-      <div class="share-buttons">
-        <a
-          href={`https://t.me/share/url?url=${encodeURIComponent(postUrl)}&text=${encodeURIComponent(post.title)}`}
-          class="share-btn" data-liquid="icon"
-          target="_blank"
-          rel="noopener"
-          aria-label="Поделиться в Telegram"
-        ><Icon name="telegram-logo" /></a>
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(post.title + ' ' + postUrl)}`}
-          class="share-btn" data-liquid="icon"
-          target="_blank"
-          rel="noopener"
-          aria-label="Поделиться в WhatsApp"
-        ><Icon name="whatsapp-logo" /></a>
-        <a
-          href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(postUrl)}`}
-          class="share-btn" data-liquid="icon"
-          target="_blank"
-          rel="noopener"
-          aria-label="Поделиться в Facebook"
-        ><Icon name="facebook-logo" /></a>
-        <button
-          class="share-btn" data-liquid
-          type="button" aria-label="Скопировать ссылку"
-          data-copy-url={postUrl}
-        >Ссылка</button>
+      <!-- Share Block -->
+      <div class="share-block">
+        <span class="share-label">Поделиться</span>
+        <div class="share-buttons">
+          <a
+            href={`https://t.me/share/url?url=${encodeURIComponent(postUrl)}&text=${encodeURIComponent(post.title)}`}
+            class="share-btn" data-liquid="icon"
+            target="_blank"
+            rel="noopener"
+            aria-label="Поделиться в Telegram"
+          ><Icon name="telegram-logo" size={22} /></a>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(post.title + ' ' + postUrl)}`}
+            class="share-btn" data-liquid="icon"
+            target="_blank"
+            rel="noopener"
+            aria-label="Поделиться в WhatsApp"
+          ><Icon name="whatsapp-logo" size={22} /></a>
+          <a
+            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(postUrl)}`}
+            class="share-btn" data-liquid="icon"
+            target="_blank"
+            rel="noopener"
+            aria-label="Поделиться в Facebook"
+          ><Icon name="facebook-logo" size={22} /></a>
+          <button
+            class="share-btn share-btn--text" data-liquid
+            type="button" aria-label="Скопировать ссылку"
+            data-copy-url={postUrl}
+          >Ссылка</button>
+        </div>
+        <span class="share-status" role="status"></span>
       </div>
-      <span class="share-status" role="status"></span>
-    </div>
 
-    <!-- Author Bio -->
-    {post.primary_author && (
-      <div class="author-bio-wrapper">
+      <!-- Author Bio -->
+      {post.primary_author && (
         <div class="author-bio">
           {post.primary_author.profile_image && (
             <GhostImage
               src={rewriteGhostUrl(post.primary_author.profile_image)}
               alt={post.primary_author.name}
-              class="author-bio-avatar"
-              sizes="96px"
+              class="author-bio__avatar"
+              width={72}
+              height={72}
+              sizes="72px"
               widths={[160, 320]}
             />
           )}
-          <div class="author-bio-content">
-            <h2>{post.primary_author.name}</h2>
-            {post.primary_author.bio && <p>{post.primary_author.bio}</p>}
-            <div class="author-bio-links">
+          <div class="author-bio__content">
+            <h2 class="author-bio__name">{post.primary_author.name}</h2>
+            {post.primary_author.bio && <p class="author-bio__text">{post.primary_author.bio}</p>}
+            <div class="author-bio__links">
               {post.primary_author.website && (
                 <a href={post.primary_author.website.replace(/^http:\/\/www\.cinereo\.it\/?$/i, 'https://cinereo.it')} target="_blank" rel="noopener">Сайт</a>
               )}
@@ -138,24 +150,25 @@ const otherTags = post.tags?.filter(tag => tag.slug !== post.primary_tag?.slug) 
             </div>
           </div>
         </div>
-      </div>
-    )}
+      )}
+    </footer>
   </article>
 
   <!-- Related Articles -->
   {relatedPosts.length > 0 && (
-    <section class="journal-shell entry-related" aria-labelledby="entry-related-title">
-      <header class="journal-section-header">
-        <h2 class="journal-section-title" id="entry-related-title">Читайте также</h2>
-        <a class="journal-back" href="/blog">Все статьи <Icon name="arrow-right" /></a>
-      </header>
-      <div class="journal-grid">
+    <section class="blog-shell blog-section blog-related" aria-labelledby="entry-related-title">
+      <div class="n-section-head">
+        <h2 class="n-h2" id="entry-related-title">Читайте также</h2>
+        <a class="n-link" href="/blog">Все статьи <Icon name="arrow-right" size={18} /></a>
+      </div>
+      <div class="blog-grid">
         {relatedPosts.map(related => <BlogCard post={related} heading="h3" showExcerpt={false} />)}
       </div>
     </section>
   )}
 
-  <div class="journal-shell journal-letters"><PaperNewsletter /></div>
+  <div class="blog-shell blog-letters"><PaperNewsletter /></div>
+  </div>
 </BlogLayout>
 
 <script>

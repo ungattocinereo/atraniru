@@ -1,39 +1,70 @@
 ---
 import GhostImage from './GhostImage.astro';
+import Icon from './Icon.astro';
 import { rewriteGhostUrl } from '../lib/ghost';
 import { formatDate } from '../lib/ghostApi';
 import type { GhostPost } from '../lib/types/ghost';
 
+/*
+ * One post in the blog lists, styled in blog.css.
+ *   lead  the big card: tall photo, Unbounded title, excerpt
+ *   row   thumbnail beside the text (the side list of «Избранное»)
+ *   card  a grid cell; on phones it turns into a row
+ * The heading comes first in the markup so the link is named by the title;
+ * the date line is moved above it with CSS.
+ */
 interface Props {
   post: GhostPost;
-  lead?: boolean;
+  variant?: 'lead' | 'row' | 'card';
   heading?: 'h2' | 'h3';
   showExcerpt?: boolean;
+  /** Puts the «Свежее» label on the photo of the newest post. */
+  fresh?: boolean;
+  eager?: boolean;
+  sizes?: string;
 }
-const { post, lead = false, heading: Heading = 'h2', showExcerpt = true } = Astro.props;
+
+const {
+  post,
+  variant = 'card',
+  heading: Heading = 'h3',
+  showExcerpt = variant !== 'row',
+  fresh = false,
+  eager = false,
+  sizes,
+} = Astro.props;
+
+const excerpt = post.custom_excerpt || post.excerpt;
+const defaultSizes = {
+  lead: '(max-width: 900px) calc(100vw - 40px), 750px',
+  row: '(max-width: 720px) 96px, 190px',
+  card: '(max-width: 720px) 96px, (max-width: 1100px) 50vw, 410px',
+};
 ---
 
-<article class:list={['journal-card', lead && 'journal-card--lead']} data-tag={post.primary_tag?.slug || ''}>
-  <a href={`/blog/${post.slug}`}>
-    <span class="journal-card-frame">
-    <GhostImage
-      src={rewriteGhostUrl(post.feature_image) || '/images/index/atrani-4-index.webp'}
-      alt={post.feature_image_alt || ''}
-      class="journal-card-image"
-      sizes={lead ? '(max-width: 720px) 100vw, 45vw' : '(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw'}
-      widths={[600, 960, 1200, 1600]}
-      loading={lead ? 'eager' : 'lazy'}
-      fetchpriority={lead ? 'high' : undefined}
-    />
-    </span>
-    <div class="journal-card-copy">
-      <Heading>{post.title}</Heading>
-      {showExcerpt && (post.custom_excerpt || post.excerpt) && <p>{post.custom_excerpt || post.excerpt}</p>}
-      <div class="journal-card-meta">
-        {post.primary_tag && <span>{post.primary_tag.name}</span>}
+<article class:list={['blog-card', `blog-card--${variant}`, fresh && 'blog-card--fresh']} data-tag={post.primary_tag?.slug || ''}>
+  <a class="blog-card__link" href={`/blog/${post.slug}`}>
+    <div class="blog-card__photo">
+      <GhostImage
+        src={rewriteGhostUrl(post.feature_image) || '/images/index/atrani-4-index.webp'}
+        alt={post.feature_image_alt || ''}
+        width={1200}
+        height={800}
+        sizes={sizes || defaultSizes[variant]}
+        widths={[600, 960, 1200, 1600]}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+      />
+      {fresh && <span class="blog-card__badge">Свежее</span>}
+    </div>
+    <div class="blog-card__copy">
+      <Heading class="blog-card__title">{post.title}</Heading>
+      {showExcerpt && excerpt && <p class="blog-card__excerpt">{excerpt}</p>}
+      <p class="blog-card__meta">
         <time datetime={post.published_at}>{formatDate(post.published_at)}</time>
-        {post.reading_time > 0 && <span>{post.reading_time} мин</span>}
-      </div>
+        {post.primary_tag && <span>{post.primary_tag.name}</span>}
+        {post.reading_time > 0 && <span class="blog-card__time"><Icon name="clock" size={16} />{post.reading_time} мин</span>}
+      </p>
     </div>
   </a>
 </article>

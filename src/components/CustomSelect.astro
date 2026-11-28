@@ -2,6 +2,11 @@
 import Icon from './Icon.astro';
 import type { PhosphorIconName } from '../lib/phosphor';
 
+// A single choice shown as capsule chips («Ночной Атрани»). The native <select> stays the
+// source of truth: it keeps the field name, takes part in FormData and form.reset(), and
+// page scripts may set its value and dispatch "change". The chips only mirror and drive it.
+// An option with an empty value is the "nothing chosen" state: it gets no chip, and a second
+// press on the chosen chip returns to it. Without JavaScript the native select is shown.
 interface Props {
   id: string;
   name: string;
@@ -10,144 +15,129 @@ interface Props {
 }
 const { id, name, label, options } = Astro.props;
 ---
-<div class="custom-select" data-custom-select>
-  <label id={`${id}-label`} for={id}>{label}</label>
-  <select id={id} name={name} aria-labelledby={`${id}-label`}>
+<fieldset class="choice" data-choice>
+  <legend id={`${id}-label`} class="choice-legend">{label}</legend>
+  <select id={id} name={name} class="choice-native" aria-labelledby={`${id}-label`} data-choice-native hidden>
     {options.map(option => <option value={option.value}>{option.label}</option>)}
   </select>
-  <button id={`${id}-trigger`} class="select-trigger" data-liquid="field" type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls={`${id}-listbox`} aria-labelledby={`${id}-label ${id}-value`} hidden>
-    <span id={`${id}-value`} data-select-value>{options[0].label}</span>
-    <Icon name="caret-down" size={16} class="select-chevron" />
-  </button>
-  <div id={`${id}-listbox`} class="select-listbox" role="listbox" aria-labelledby={`${id}-label`} hidden>
-    {options.map((option, index) => (
-      <div id={`${id}-option-${index}`} class="select-option" role="option" aria-selected={index === 0 ? 'true' : 'false'} data-select-option data-index={index}>
-        {option.icon && <Icon name={option.icon} size={20} class="select-option-icon" />}
+  <div class="choice-chips" data-choice-chips>
+    {options.filter(option => option.value).map(option => (
+      <button type="button" class="n-chip choice-chip" data-liquid data-choice-value={option.value} aria-pressed="false">
+        {option.icon && <Icon name={option.icon} size={18} />}
         <span>{option.label}</span>
-        <Icon name="check" size={16} class="select-check" />
-      </div>
+      </button>
     ))}
   </div>
-</div>
+  <noscript><style is:inline>[data-choice-native]{display:block!important}[data-choice-chips]{display:none!important}</style></noscript>
+</fieldset>
 
 <style>
-  .custom-select { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .custom-select label { font-size: .9375rem; font-weight: 550; color: var(--text-main); }
-  .custom-select [hidden] { display: none; }
-  .custom-select select, .select-trigger { width: 100%; min-height: 56px; padding: 14px 16px; border: 1px solid var(--field-edge); border-radius: var(--field-radius); background: var(--field-surface); color: var(--field-ink); font: 400 16px/1.5 var(--font-body); }
-  .custom-select select { background-size: 16px; }
-  .select-trigger { --liquid-ink: var(--field-edge); --liquid-edge: var(--field-edge); --liquid-type: var(--field-ink); --liquid-active-text: var(--field-ink); display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; cursor: pointer; transition: border-color .2s; }
-  .select-trigger:hover { --liquid-ink: var(--field-edge-hover, var(--field-edge)); --liquid-edge: var(--field-edge-hover, var(--field-edge)); border-color: var(--field-edge-hover, var(--field-edge)); }
-  .select-trigger > :global([data-liquid-wave]) { background: var(--note-surface) !important; }
-  .select-trigger:focus-visible { outline: 2px solid var(--field-focus); outline-offset: 3px; }
-  .select-trigger:is([aria-expanded='true'], :focus-visible) { --liquid-ink: var(--field-focus); --liquid-edge: var(--field-focus); border-color: var(--field-focus); }
-  .select-chevron { flex-shrink: 0; transition: transform .25s var(--ease-out); }
-  .select-trigger[aria-expanded='true'] .select-chevron { transform: rotate(180deg); }
-  .select-listbox { position: absolute; top: calc(100% + 8px); inset-inline: 0; z-index: 20; padding: 6px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--rule); border-radius: 8px; background: var(--page-panel); box-shadow: 0 12px 35px rgb(0 0 0 / .12); animation: select-enter .2s var(--ease-out) both; scrollbar-width: thin; }
-  .custom-select[data-placement='above'] .select-listbox { top: auto; bottom: 68px; }
-  .select-option { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 47px; font-size: 15px; line-height: 1.5; color: var(--text-main); border-radius: 4px; cursor: pointer; }
-  .select-option[data-active='true'] { background: var(--note-surface); }
-  .select-option[aria-selected='true'] { font-weight: 600; }
-  .select-option-icon { color: var(--link-tone); }
-  .select-check { margin-left: auto; flex-shrink: 0; color: var(--link-tone); visibility: hidden; }
-  .select-option[aria-selected='true'] .select-check { visibility: visible; }
-  @keyframes select-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-  @media (prefers-reduced-motion: reduce) { .select-listbox { animation: none; } .select-chevron { transition: none; } }
+  .choice {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* A floated legend leaves the fieldset outline and takes ordinary margins. */
+  .choice-legend {
+    float: left;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .choice-chips,
+  .choice-native { clear: both; }
+
+  .choice-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Liquid chip: the wave fills from the pointer. Resting face is the soft tint; the chosen
+     chip is navy on light and the lantern gradient on dark, with white type. */
+  .choice-chip {
+    --liquid-pad: 0 16px;
+    --liquid-min-height: 44px;
+    --liquid-face: var(--panel-tint);
+    --liquid-edge: var(--panel-tint);
+    --liquid-type: var(--text);
+    --liquid-ink: var(--night);
+    --liquid-active-text: var(--white);
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .choice-chip[aria-pressed='true'] {
+    --liquid-face: var(--night);
+    --liquid-edge: var(--night);
+    --liquid-type: var(--white);
+    --liquid-ink: var(--lantern);
+    --liquid-active-text: var(--on-lantern);
+  }
+
+  :global(:root[data-theme='dark']) .choice-chip {
+    --liquid-edge: var(--rule);
+    --liquid-ink: var(--white);
+    --liquid-active-text: var(--night);
+  }
+
+  :global(:root[data-theme='dark']) .choice-chip[aria-pressed='true'] {
+    --liquid-face: var(--lantern-gradient);
+    --liquid-edge: var(--lantern);
+    --liquid-type: var(--on-lantern);
+    --liquid-ink: var(--lantern-deep);
+    --liquid-active-text: var(--on-lantern);
+    text-shadow: var(--on-lantern-shadow);
+  }
+
+  .choice-chip :global(svg) { flex: none; }
+
+  /* Fallback without JavaScript: the plain select in the field style. */
+  .choice-native {
+    width: 100%;
+    min-height: 56px;
+    padding: 14px 18px;
+    border: 1.5px solid var(--field-edge);
+    border-radius: var(--field-radius);
+    background: var(--field-surface);
+    color: var(--field-ink);
+    font: 400 16px/1.5 var(--font-text);
+  }
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-custom-select]').forEach(root => {
-    const native = root.querySelector('select')!;
-    const trigger = root.querySelector<HTMLButtonElement>('.select-trigger')!;
-    const valueLabel = root.querySelector<HTMLElement>('[data-select-value]')!;
-    const panel = root.querySelector<HTMLElement>('.select-listbox')!;
-    const options = Array.from(root.querySelectorAll<HTMLElement>('[data-select-option]'));
-    let active = native.selectedIndex;
-    let search = '';
-    let searchTimer: ReturnType<typeof setTimeout>;
+  document.querySelectorAll<HTMLElement>('[data-choice]').forEach(root => {
+    const native = root.querySelector<HTMLSelectElement>('[data-choice-native]')!;
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-choice-value]'));
+    const canClear = Array.from(native.options).some(option => option.value === '');
 
-    const setActive = (index: number) => {
-      active = Math.max(0, Math.min(options.length - 1, index));
-      options.forEach((option, i) => option.dataset.active = String(i === active));
-      trigger.setAttribute('aria-activedescendant', options[active].id);
-      const option = options[active];
-      if (option.offsetTop < panel.scrollTop) panel.scrollTop = option.offsetTop;
-      else if (option.offsetTop + option.offsetHeight > panel.scrollTop + panel.clientHeight) panel.scrollTop = option.offsetTop + option.offsetHeight - panel.clientHeight;
-    };
     const sync = () => {
-      valueLabel.textContent = native.selectedOptions[0]?.textContent || '';
-      trigger.disabled = native.disabled;
-      options.forEach((option, i) => option.setAttribute('aria-selected', String(i === native.selectedIndex)));
-    };
-    const close = () => {
-      panel.hidden = true;
-      trigger.setAttribute('aria-expanded', 'false');
-      trigger.removeAttribute('aria-activedescendant');
-      search = '';
-      clearTimeout(searchTimer);
-    };
-    const position = () => {
-      const rect = trigger.getBoundingClientRect();
-      const below = window.innerHeight - rect.bottom;
-      const above = rect.top;
-      const flip = below < 260 && above > below;
-      root.dataset.placement = flip ? 'above' : 'below';
-      panel.style.maxHeight = `${Math.max(100, Math.min(360, (flip ? above : below) - 16))}px`;
-    };
-    const open = () => {
-      position();
-      panel.hidden = false;
-      trigger.setAttribute('aria-expanded', 'true');
-      setActive(native.selectedIndex);
-    };
-    const choose = (index: number) => {
-      native.selectedIndex = index;
-      native.dispatchEvent(new Event('input', { bubbles: true }));
-      native.dispatchEvent(new Event('change', { bubbles: true }));
-      close();
-      trigger.focus({ preventScroll: true });
-    };
-    trigger.addEventListener('click', () => panel.hidden ? open() : close());
-    trigger.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !panel.hidden) { event.preventDefault(); event.stopPropagation(); close(); return; }
-      if (event.key === 'Tab') { close(); return; }
-      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-        event.preventDefault();
-        const wasOpen = !panel.hidden;
-        if (!wasOpen) open();
-        if (event.key === 'Home') setActive(0);
-        else if (event.key === 'End') setActive(options.length - 1);
-        else if (wasOpen) setActive(active + (event.key === 'ArrowDown' ? 1 : -1));
-        return;
+      for (const chip of chips) {
+        chip.setAttribute('aria-pressed', String(native.value !== '' && chip.dataset.choiceValue === native.value));
       }
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        if (panel.hidden) open(); else choose(active);
-        return;
-      }
-      if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        event.preventDefault();
-        if (panel.hidden) open();
-        search += event.key.toLocaleLowerCase('ru');
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => search = '', 650);
-        const match = options.findIndex(option => option.textContent?.trim().toLocaleLowerCase('ru').startsWith(search));
-        if (match >= 0) setActive(match);
-      }
-    });
-    options.forEach((option, index) => {
-      option.addEventListener('pointermove', () => setActive(index));
-      option.addEventListener('pointerdown', event => event.preventDefault());
-      option.addEventListener('click', () => choose(index));
-    });
-    document.addEventListener('pointerdown', event => { if (!root.contains(event.target as Node)) close(); });
-    root.addEventListener('focusout', event => { if (!root.contains(event.relatedTarget as Node)) close(); });
+    };
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        const value = chip.dataset.choiceValue || '';
+        const next = native.value === value && canClear ? '' : value;
+        if (next === native.value) return;
+        native.value = next;
+        native.dispatchEvent(new Event('input', { bubbles: true }));
+        native.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
+
     native.addEventListener('change', sync);
-    native.form?.addEventListener('reset', () => queueMicrotask(() => { close(); sync(); }));
-    window.addEventListener('resize', () => { if (!panel.hidden) position(); });
+    native.form?.addEventListener('reset', () => queueMicrotask(sync));
     sync();
-    native.hidden = true;
-    trigger.hidden = false;
-    root.querySelector('label')!.htmlFor = trigger.id;
   });
 </script>

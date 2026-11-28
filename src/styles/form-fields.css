@@ -1,15 +1,19 @@
+/* Field tokens for every form on the site («Ночной Атрани»), read from night-tokens.css.
+   The edge is mixed from the text colour so an empty field stays visible at 3:1 on its panel. */
 :root {
   --field-surface: var(--white);
-  --field-ink: var(--charcoal);
-  --field-placeholder: #585858;
-  --field-edge: rgb(36 36 36 / 23%);
-  --field-focus: var(--coast-blue);
-  --field-radius: 8px;
+  --field-ink: var(--night);
+  --field-placeholder: color-mix(in srgb, var(--ink-muted) 85%, var(--white));
+  --field-edge: color-mix(in srgb, var(--night) 45%, var(--white));
+  --field-edge-hover: var(--ink-muted);
+  --field-focus: var(--lantern);
+  --field-radius: var(--radius-input);
 }
 
 :root[data-theme='dark'] {
-  --field-surface: var(--page-bg);
-  --field-ink: var(--text-main);
-  --field-placeholder: var(--text-muted);
-  --field-edge: var(--rule);
+  --field-surface: var(--night);
+  --field-ink: var(--ink-muted-dark-3);
+  --field-placeholder: var(--ink-muted-dark);
+  --field-edge: color-mix(in srgb, var(--ink-muted-dark-3) 40%, var(--night-sea));
+  --field-edge-hover: var(--ink-muted-dark);
 }

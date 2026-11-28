@@ -1,9 +1,8 @@
 ---
 import Icon from '../components/Icon.astro';
 import CustomSelect from '../components/CustomSelect.astro';
-import Layout from '../layouts/Layout.astro';
-import GuideHeader from '../components/GuideHeader.astro';
-import '../styles/guides.css';
+import CldImage from '../components/CldImage.astro';
+import PaperLayout from '../layouts/PaperLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY, EMAIL, EMAIL_URL, FACEBOOK_URL, INSTAGRAM_URL, INSTAGRAM_HANDLE, TELEGRAM_CHAT_URL, TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE } from '../data/site.mjs';
 
@@ -42,42 +41,52 @@ const channels = [
   { name: 'Почта', value: EMAIL, href: EMAIL_URL, icon: 'envelope' },
   { name: 'Instagram', value: INSTAGRAM_HANDLE, href: INSTAGRAM_URL, icon: 'instagram-logo' },
 ] as const;
+// Latin brand names are not translated by the browser.
+const isLatin = (text: string) => /^[A-Za-z]/.test(text);
+// «Ночной Атрани»: a redesigned page uses the shared shell directly, without the legacy sheets of Layout.
 ---
 
-<Layout
+<PaperLayout
   title="Контакты Atrani.ru: WhatsApp, Telegram, почта"
   description="Связаться с Atrani.ru: WhatsApp, Telegram @atraniru, почта. Поможем с апартаментами, экскурсиями и фотосессиями на Амальфитанском побережье."
+  section="contacts"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(localBusinessSchema)} />
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Контакты', url: '/contacts' }]} hideVisually={true} />
-  <div class="paper-guide contacts-page">
-    <GuideHeader
-      title="Мы"
-      position="65% center"
-      lead="Ответим в WhatsApp, Telegram или по почте. Расскажите, когда приезжаете и что хотите увидеть."
-      photo={{ src: "/images/paper-preview/atrani-from-sea.webp", alt: "Вид на Атрани с моря", width: 1500, height: 1125,
-        srcset: "/images/paper-preview/atrani-from-sea-780.webp 780w, /images/paper-preview/atrani-from-sea.webp 1500w" }}
-    >
-      <span slot="title-tail"> на связи</span>
-      <a class="contacts-primary" href={WHATSAPP_URL} data-liquid><Icon name="whatsapp-logo" size={18} /> Написать в WhatsApp</a>
-      <a href="#contact-form" data-liquid>Написать нам</a>
-      <a slot="meta" href="#contact-info">Способы связи</a>
-    </GuideHeader>
-
-    <section class="contacts-section contact-channels" id="contact-info" aria-labelledby="channels-title">
-      <div class="contacts-inner">
-        <div class="channels-head reveal">
-          <h2 class="contacts-title" id="channels-title">Способы <span>связи</span></h2>
-          <p>Пишите туда, где вам удобнее. Ответим в том же канале.</p>
+  <div class="contacts-page">
+    <section class="c-hero" aria-labelledby="section-title">
+      <div class="craq" aria-hidden="true"></div>
+      <div class="c-wrap c-hero-grid">
+        <div class="c-hero-copy">
+          <h1 class="c-hero-title" id="section-title">Мы на&nbsp;связи</h1>
+          <p class="c-hero-lead">Ответим в&nbsp;<span translate="no">WhatsApp</span>, <span translate="no">Telegram</span> или по&nbsp;почте. Расскажите, когда приезжаете и&nbsp;что хотите увидеть.</p>
+          <div class="c-hero-actions">
+            <a class="n-btn n-btn--lantern" data-liquid="lantern" href={WHATSAPP_URL}><Icon name="whatsapp-logo" size={22} /><span>Написать в&nbsp;<span translate="no">WhatsApp</span></span></a>
+            <a class="n-btn n-btn--outline" data-liquid="on-dark" href="#contact-form"><Icon name="envelope" size={22} />Написать нам</a>
+          </div>
+          <a class="n-link c-hero-more" href="#contact-info">Способы связи<Icon name="arrow-down" size={18} /></a>
         </div>
-        <ul class="channel-list reveal">
+        <div class="c-hero-photo n-arch">
+          <CldImage src="/images/founder.webp" alt="Гриша за штурвалом лодки у побережья" width={1500} height={1800}
+            sizes="(max-width: 899px) min(calc(100vw - 40px), 480px), 520px" priority />
+        </div>
+      </div>
+    </section>
+
+    <section class="c-channels" id="contact-info" aria-labelledby="channels-title">
+      <div class="c-wrap">
+        <div class="c-channels-head reveal">
+          <h2 class="n-h2" id="channels-title">Способы связи</h2>
+          <p class="n-lead">Пишите туда, где вам удобнее. Ответим в&nbsp;том&nbsp;же канале.</p>
+        </div>
+        <ul class="c-channel-list reveal">
           {channels.map(channel => (
             <li>
-              <a class="channel" href={channel.href} {...(channel.href.startsWith('https://instagram') ? { target: '_blank', rel: 'noopener' } : {})}>
-                <Icon name={channel.icon} size={24} class="channel-icon" />
-                <span class="channel-name">{channel.name}</span>
-                <span class="channel-value">{channel.value}</span>
-                <Icon name="arrow-up-right" size={18} class="channel-go" />
+              <a class="c-channel" href={channel.href} {...(channel.href.startsWith('https://instagram') ? { target: '_blank', rel: 'noopener' } : {})}>
+                <span class="c-channel-badge"><Icon name={channel.icon} size={24} /></span>
+                <span class="c-channel-name" translate={isLatin(channel.name) ? 'no' : undefined}>{channel.name}</span>
+                <span class="c-channel-value" translate="no">{channel.value}</span>
+                <Icon name="arrow-up-right" size={20} class="c-channel-go" />
               </a>
             </li>
           ))}
@@ -85,27 +94,28 @@ const channels = [
       </div>
     </section>
 
-    <section class="contacts-section contact-form-section" id="contact-form" aria-labelledby="form-title">
-      <div class="contacts-inner form-layout">
+    <section class="c-form-section" id="contact-form" aria-labelledby="form-title">
+      <div class="c-wrap c-form-layout">
         <div class="form-intro reveal">
-          <h2 class="contacts-title" id="form-title">Расскажите <span>о поездке</span></h2>
-          <p>Даты, место и пара слов о планах помогут сразу предложить жильё, маршрут или фотосессию. Ответим на почту или телефон, которые вы укажете.</p>
-        </div>
-        <div class="form-facts reveal">
-          <dl class="team-facts">
-            <div><dt>Опыт</dt><dd>На побережье с 2006 года, знаем здесь многих</dd></div>
-            <div><dt>Статус</dt><dd>Работаем официально: S.R.L., это как российское ООО</dd></div>
-            <div><dt>Образование</dt><dd>Итальянский, дизайн, туризм, маркетинг, литература, эногастрономия</dd></div>
-            <div><dt>Профессии</dt><dd>Гостеприимство, фотография и программирование</dd></div>
-          </dl>
-          <p><a class="contacts-link" href="/experience">Готовые маршруты в разделе «Впечатления»</a></p>
+          <h2 class="n-h2" id="form-title">Расскажите о&nbsp;поездке</h2>
+          <p>Даты, место и&nbsp;пара слов о&nbsp;планах помогут сразу предложить жильё, маршрут или фотосессию. Ответим на&nbsp;почту или телефон, которые вы укажете.</p>
         </div>
 
         <form class="contact-form" id="contactForm" action="/hooks/send-telegram-atrani" method="post" novalidate>
           <div class="form-message" id="formMessage" role="alert" tabindex="-1"></div>
 
           <div class="form-fields" id="formFields">
-            <p class="form-note">Поля со звёздочкой обязательны</p>
+            <CustomSelect id="service" name="service" label="Что интересует" options={[
+              { value: '', label: 'Выберите направление', icon: 'compass' },
+              { value: 'apartments', label: 'Апартаменты', icon: 'house' },
+              { value: 'car-tour', label: 'Экскурсия на машине', icon: 'car' },
+              { value: 'boat-tour', label: 'Морская экскурсия', icon: 'boat' },
+              { value: 'gastronomy-tour', label: 'Гастрономическая экскурсия', icon: 'wine' },
+              { value: 'moto-tour', label: 'Мото', icon: 'motorcycle' },
+              { value: 'photosession', label: 'Фотосессия', icon: 'camera' },
+              { value: 'transfer', label: 'Трансфер / портер', icon: 'taxi' },
+              { value: 'other', label: 'Другое', icon: 'chat-circle' },
+            ]} />
 
             <div class="form-row">
               <div class="form-group">
@@ -132,38 +142,23 @@ const channels = [
                   placeholder="hello@example.com или +39…"
                   required
                   autocomplete="email"
+                  spellcheck="false"
                   maxlength="120"
                 >
                 <p class="field-error" id="contact-error"></p>
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <CustomSelect id="service" name="service" label="Что интересует" options={[
-                  { value: '', label: 'Выберите направление', icon: 'compass' },
-                  { value: 'apartments', label: 'Апартаменты', icon: 'house' },
-                  { value: 'car-tour', label: 'Экскурсия на машине', icon: 'car' },
-                  { value: 'boat-tour', label: 'Морская экскурсия', icon: 'boat' },
-                  { value: 'gastronomy-tour', label: 'Гастрономическая экскурсия', icon: 'wine' },
-                  { value: 'moto-tour', label: 'Мото', icon: 'motorcycle' },
-                  { value: 'photosession', label: 'Фотосессия', icon: 'camera' },
-                  { value: 'transfer', label: 'Трансфер / портер', icon: 'taxi' },
-                  { value: 'other', label: 'Другое', icon: 'chat-circle' },
-                ]} />
-              </div>
-
-              <div class="form-group">
-                <label for="dates" class="form-label">Даты и место</label>
-                <input
-                  type="text"
-                  id="dates"
-                  name="dates"
-                  class="form-input"
-                  placeholder="15–22 июня, Атрани"
-                  maxlength="160"
-                >
-              </div>
+            <div class="form-group">
+              <label for="dates" class="form-label">Даты и место</label>
+              <input
+                type="text"
+                id="dates"
+                name="dates"
+                class="form-input"
+                placeholder="15–22 июня, Атрани"
+                maxlength="160"
+              >
             </div>
 
             <div class="form-group">
@@ -204,232 +199,272 @@ const channels = [
             </div>
             <input type="hidden" id="formStartedAt" name="_form_started_at" value="0">
 
-            <button type="submit" class="btn-submit" data-liquid>
-              <span class="btn-text">Отправить сообщение</span>
-              <Icon name="paper-plane-tilt" class="btn-icon" />
-            </button>
+            <div class="form-submit-row">
+              <button type="submit" class="n-btn n-btn--lantern btn-submit" data-liquid="lantern">
+                <Icon name="paper-plane-tilt" size={22} class="btn-icon" />
+                <span class="btn-text">Отправить сообщение</span>
+              </button>
+              <p class="form-note">Поля со&nbsp;звёздочкой обязательны</p>
+            </div>
           </div>
 
           <div class="form-success" id="formSuccess" tabindex="-1" aria-labelledby="formSuccessTitle" hidden>
-            <div class="success-envelope">
-              <Icon name="envelope" class="envelope-icon" />
-              <div class="success-checkmark">
-                <Icon name="check-circle" />
-              </div>
-            </div>
+            <span class="n-badge success-badge"><Icon name="check" size={34} /></span>
             <h3 class="success-title" id="formSuccessTitle">Сообщение отправлено</h3>
             <p class="success-text">
-              Мы получили ваше сообщение и свяжемся с вами по почте или телефону, которые вы указали.
+              Мы получили ваше сообщение и&nbsp;свяжемся с&nbsp;вами по&nbsp;почте или телефону, которые вы указали.
             </p>
-            <button type="button" class="success-again" data-liquid id="sendAnother">
+            <button type="button" class="n-btn n-btn--outline n-btn--sm success-again" data-liquid id="sendAnother">
               Отправить ещё одно
             </button>
           </div>
         </form>
+
+        <div class="form-facts reveal">
+          <dl class="team-facts">
+            <div><dt>Опыт</dt><dd>На побережье с&nbsp;2006 года, знаем здесь многих</dd></div>
+            <div><dt>Статус</dt><dd>Работаем официально: <span translate="no">S.R.L.</span>, это как российское ООО</dd></div>
+            <div><dt>Образование</dt><dd>Итальянский, дизайн, туризм, маркетинг, литература, эногастрономия</dd></div>
+            <div><dt>Профессии</dt><dd>Гостеприимство, фотография и программирование</dd></div>
+          </dl>
+          <p class="contacts-more"><a class="contacts-link" href="/experience">Готовые маршруты в&nbsp;разделе «Впечатления»<Icon name="arrow-right" size={18} /></a></p>
+        </div>
       </div>
     </section>
   </div>
-</Layout>
+</PaperLayout>
 
 <style>
-  /* Page tokens fall back to their own values, so guides.css can change freely. */
+  /* Contacts in «Ночной Атрани»: a dark hero with the host portrait in an arch that dips into
+     the next section, channel cards, then the form card next to the team facts. */
   .contacts-page {
-    --contacts-gutter: var(--guide-gutter, clamp(20px, 4vw, 56px));
-    --contacts-space: var(--guide-spacing, clamp(40px, 7vw, 96px));
-    --contacts-ease: var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+    --c-space: clamp(72px, 8.4vw, 120px);
+    /* The arch hangs this far below the hero; the next section starts clear of it. */
+    --c-arch-drop: 72px;
   }
 
-  .contacts-page > .contacts-section {
-    padding: var(--contacts-space) var(--contacts-gutter);
-    border-block-start: 1px solid var(--rule);
-  }
-
-  .contacts-inner {
-    max-width: 1200px;
+  .c-wrap {
+    max-width: 1440px;
     margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
-  .contacts-title {
-    margin: 0;
-    font-family: var(--font-body);
-    font-size: clamp(2rem, 4vw, 3.75rem);
-    font-weight: 720;
-    line-height: 1.08;
-    letter-spacing: -.05em;
-    color: var(--text-main);
-    text-transform: none;
-    text-wrap: balance;
+  /* Hero. The craquelure stays static here: the footer already carries the page's one glint. */
+  .c-hero {
+    position: relative;
+    background: var(--night);
+    color: var(--white);
   }
 
-  .contacts-title span { font-weight: 270; }
+  /* On the dark ground a hairline keeps the edge the arch dips over. */
+  :global(:root[data-theme='dark']) .c-hero { box-shadow: inset 0 -1px 0 var(--rule); }
 
-  .contacts-link {
-    color: var(--link-tone);
-    font-weight: 550;
-    text-decoration: underline;
-    text-underline-offset: .2em;
+  .c-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: end;
+    padding-top: 190px;
   }
+
+  .c-hero-copy {
+    container-type: inline-size;
+    padding-bottom: 96px;
+  }
+
+  .c-hero-title {
+    margin: 0 0 24px;
+    font: 800 clamp(40px, 15.5cqi, 112px)/.9 var(--font-heading);
+    letter-spacing: -.04em;
+    text-transform: uppercase;
+  }
+
+  .c-hero-lead {
+    max-width: 520px;
+    margin: 0 0 36px;
+    color: var(--ink-muted-dark-3);
+    font-size: clamp(18px, 1.55vw, 22px);
+    line-height: 1.4;
+  }
+
+  .c-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .c-hero-more {
+    margin-top: 16px;
+    color: var(--ink-muted-dark-2);
+  }
+
+  .c-hero-photo {
+    z-index: 2;
+    height: 520px;
+    margin-bottom: calc(var(--c-arch-drop) * -1);
+    --arch-foot: 24px;
+  }
+
+  .c-hero-photo :global(img) { object-position: 50% 20%; }
 
   /* Channels */
-  .channels-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 16px clamp(24px, 5vw, 64px);
-    margin-bottom: clamp(24px, 4vw, 48px);
+  .c-channels { padding-top: calc(var(--c-arch-drop) + 40px); }
+
+  .c-channels-head {
+    max-width: 720px;
+    margin-bottom: clamp(28px, 3.4vw, 48px);
   }
 
-  .channels-head p {
-    margin: 0;
-    max-width: 44ch;
-    color: var(--text-muted);
-    font-size: 1.125rem;
-    line-height: 1.6;
-  }
+  .c-channels-head > p { margin-top: 16px; }
 
-  .channel-list {
+  .c-channel-list {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
     margin: 0;
     padding: 0;
     list-style: none;
-    border-block: 1px solid var(--rule);
   }
 
-  .channel-list li { min-width: 0; }
-  .channel-list li + li { border-inline-start: 1px solid var(--rule); }
+  .c-channel-list li { min-width: 0; }
 
-  .channel {
+  .c-channel {
     position: relative;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 8px;
-    min-height: 100%;
-    padding: 24px 20px 28px;
-    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    min-height: 180px;
+    padding: 24px;
+    border-radius: var(--radius-card);
+    background: var(--panel);
+    color: var(--text);
     text-decoration: none;
-    transition: background-color .2s ease;
+    transition: transform .2s var(--ease-out);
   }
 
-  .channel:hover { background: var(--note-surface); }
+  .c-channel:hover { transform: translateY(-3px); }
 
-  .channel :global(.channel-icon) {
-    margin-bottom: 20px;
-    color: var(--link-tone);
+  .c-channel-badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: auto;
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--white);
   }
 
-  .channel-name {
-    color: var(--text-muted);
-    font-size: .9375rem;
-    font-weight: 500;
+  :global(:root[data-theme='dark']) .c-channel-badge { background: var(--panel-tint); }
+
+  .c-channel-name {
+    margin-top: 28px;
+    color: var(--text-soft);
+    font-size: 15px;
+    font-weight: 600;
   }
 
-  .channel-value {
-    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
-    font-weight: 620;
+  .c-channel-value {
+    font: 700 clamp(17px, 1.42vw, 21px)/1.25 var(--font-heading);
     letter-spacing: -.02em;
-    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: .2em;
-    transition: text-decoration-color .2s ease;
   }
 
-  .channel:is(:hover, :focus-visible) .channel-value { text-decoration-color: currentColor; }
-
-  .channel :global(.channel-go) {
+  .c-channel :global(.c-channel-go) {
     position: absolute;
     top: 24px;
-    right: 20px;
-    color: var(--text-muted);
-    transition: transform .2s ease, color .2s ease;
+    right: 24px;
+    color: var(--lantern);
+    transition: transform .2s var(--ease-out);
   }
 
-  .channel:is(:hover, :focus-visible) :global(.channel-go) {
-    color: var(--link-tone);
-    transform: translate(2px, -2px);
-  }
-
-  .contacts-page .channel:focus-visible { outline-offset: -3px; }
+  .c-channel:is(:hover, :focus-visible) :global(.c-channel-go) { transform: translate(2px, -2px); }
 
   /* Form section */
-  .form-layout {
+  .c-form-section { padding-block: var(--c-space); }
+
+  .c-form-layout {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: 'intro form' 'facts form';
-    gap: 0 clamp(32px, 6vw, 96px);
+    gap: 0 64px;
     align-items: start;
   }
 
   .form-intro { grid-area: intro; }
-  .form-facts { grid-area: facts; }
+  .form-facts { grid-area: facts; margin-top: 40px; }
   .contact-form { grid-area: form; }
 
-  .form-facts > p {
-    margin: 20px 0 0;
-    font-size: 1rem;
-  }
-
   .form-intro > p {
-    margin: 20px 0 0;
-    max-width: 46ch;
-    color: var(--text-muted);
-    font-size: 1.125rem;
-    line-height: 1.6;
+    max-width: 440px;
+    margin-top: 20px;
+    color: var(--text-soft);
   }
 
   .team-facts {
-    margin: 32px 0 0;
-    padding: 0;
-    border-block-start: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 16px;
+    margin: 0 0 16px;
   }
 
   .team-facts > div {
-    display: grid;
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-    gap: 4px 16px;
-    padding-block: 12px;
-    border-block-end: 1px solid var(--rule);
-    font-size: .9375rem;
-    line-height: 1.5;
+    padding: 20px 22px;
+    border-radius: var(--radius-photo);
+    background: var(--panel);
   }
 
-  .team-facts dt { color: var(--text-main); font-weight: 600; }
-  .team-facts dd { margin: 0; color: var(--text-muted); }
+  .team-facts dt {
+    font: 700 clamp(16px, 1.5vw, 22px)/1.15 var(--font-heading);
+    letter-spacing: -.02em;
+  }
+
+  .team-facts dd {
+    margin: 8px 0 0;
+    color: var(--text-soft);
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+  }
+
+  /* An inline link, so its arrow follows the last word when the line wraps. */
+  .contacts-more { padding-block: 10px; line-height: 1.5; }
+
+  .contacts-link {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .contacts-link:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .contacts-link :global(svg) { margin-inline-start: 8px; vertical-align: -3px; }
 
   .contact-form {
-    --field-surface: var(--page-panel);
-    --field-ink: var(--text-main);
-    --field-placeholder: var(--text-muted);
-    --field-focus: var(--link-tone);
-    /* One edge for inputs, textarea and select, readable at 3:1 on the panel. */
-    --field-edge: color-mix(in srgb, var(--text-main) 50%, var(--page-panel));
-    --field-edge-hover: var(--text-muted);
     position: relative;
-    padding: clamp(20px, 4vw, 40px);
-    background: var(--page-panel);
-    border: 1px solid var(--rule);
-    border-radius: 8px;
+    padding: clamp(24px, 2.8vw, 40px);
+    border-radius: var(--radius-panel);
+    background: var(--panel);
+    color: var(--text);
   }
 
   .form-fields {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-  }
-
-  .form-note {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: .875rem;
+    gap: 22px;
   }
 
   .form-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 20px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 22px 20px;
   }
 
   .form-group {
@@ -439,87 +474,44 @@ const channels = [
     min-width: 0;
   }
 
-  .form-label,
-  .contact-form :global(.custom-select label) {
-    color: var(--text-main);
-    font-size: .9375rem;
-    font-weight: 550;
-    text-transform: none;
-    letter-spacing: normal;
+  .form-label {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
   }
 
-  .contact-form :global(.custom-select) { gap: 8px; }
-
-  .required { color: var(--price-ink); }
+  .required { color: var(--text-accent); }
 
   .form-input,
   .form-textarea {
     width: 100%;
     min-height: 56px;
-    padding: 14px 16px;
-    font-family: var(--font-body);
-    font-size: 16px;
-    line-height: 1.5;
-    color: var(--field-ink);
+    padding: 14px 18px;
+    border: 1.5px solid var(--field-edge);
+    border-radius: var(--field-radius);
     background: var(--field-surface);
-    border: 1px solid var(--field-edge);
-    border-radius: var(--field-radius, 8px);
-    transition: border-color .2s ease, box-shadow .2s ease;
+    color: var(--field-ink);
+    font: 400 16px/1.5 var(--font-text);
+    transition: border-color .15s ease;
+  }
+
+  .form-textarea {
+    min-height: 150px;
+    padding-block: 16px;
+    resize: vertical;
   }
 
   .form-input:hover,
   .form-textarea:hover { border-color: var(--field-edge-hover); }
 
-  .contacts-page .form-input:focus-visible,
-  .contacts-page .form-textarea:focus-visible,
-  .form-input:focus,
-  .form-textarea:focus {
-    outline: 2px solid var(--field-focus);
+  .contact-form :is(.form-input, .form-textarea):focus-visible {
+    outline: 3px solid var(--field-focus);
     outline-offset: 2px;
-    border-color: var(--field-focus);
+    border-color: var(--field-ink);
   }
 
   .form-input::placeholder,
-  .form-textarea::placeholder { color: var(--field-placeholder); }
-
-  .form-textarea {
-    resize: vertical;
-    min-height: 150px;
-  }
-
-  /* The custom select is a liquid control whose edge follows --liquid-ink. */
-  .contact-form :global(.select-trigger) {
-    min-height: 56px;
-    padding: 14px 16px;
-    --liquid-ink: var(--field-edge);
-    --liquid-edge: var(--field-edge);
-    --liquid-type: var(--field-ink);
-    --liquid-active-text: var(--field-ink);
-  }
-
-  .contact-form :global(.select-trigger:hover) {
-    --liquid-ink: var(--field-edge-hover);
-    --liquid-edge: var(--field-edge-hover);
-  }
-
-  .contact-form :global(.select-trigger:is([aria-expanded='true'], :focus-visible)) {
-    --liquid-ink: var(--field-focus);
-    --liquid-edge: var(--field-focus);
-  }
-
-  .contact-form :global(.select-trigger > [data-liquid-wave]) {
-    background: var(--note-surface) !important;
-  }
-
-  .contact-form :global(.select-listbox) {
-    background: var(--page-panel);
-    border-color: var(--rule);
-    border-radius: 8px;
-  }
-
-  .contact-form :global(.select-option) { color: var(--text-main); border-radius: 4px; }
-  .contact-form :global(.select-option[data-active='true']) { background: var(--note-surface); }
-  .contact-form :global(:is(.select-option-icon, .select-check)) { color: var(--link-tone); }
+  .form-textarea::placeholder { color: var(--field-placeholder); opacity: 1; }
 
   /* Honeypot field: visually hidden, still interactable for bots */
   .form-honeypot {
@@ -534,58 +526,54 @@ const channels = [
   /* Consent */
   .form-checkbox-label {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
     min-height: 44px;
-    padding-block: 4px;
+    padding-block: 8px;
     cursor: pointer;
   }
 
   .form-checkbox {
     appearance: none;
-    flex: 0 0 auto;
     position: relative;
+    flex: none;
     width: 24px;
     height: 24px;
     margin: 0;
-    border: 2px solid var(--text-muted);
-    border-radius: 4px;
-    background: var(--page-panel);
+    border: 1.5px solid var(--field-edge);
+    border-radius: 7px;
+    background: var(--field-surface);
     cursor: pointer;
-    transition: background-color .2s ease, border-color .2s ease;
+    transition: background-color .15s ease, border-color .15s ease;
   }
 
-  .form-checkbox:hover { border-color: var(--text-main); }
+  .form-checkbox:hover { border-color: var(--field-edge-hover); }
 
   .form-checkbox:checked {
-    background: var(--link-tone);
-    border-color: var(--link-tone);
+    border-color: var(--lantern);
+    background: var(--lantern);
   }
 
   .form-checkbox:checked::after {
     content: '';
     position: absolute;
     inset: 0;
-    margin: auto;
     width: 14px;
     height: 14px;
-    background: var(--page-panel);
+    margin: auto;
+    background: var(--on-lantern);
     clip-path: polygon(14% 44%, 0 65%, 40% 100%, 100% 22%, 84% 6%, 40% 66%);
   }
 
-  .contacts-page .form-checkbox:focus-visible {
-    outline: 2px solid var(--field-focus);
-    outline-offset: 3px;
-  }
-
   .checkbox-text {
-    color: var(--text-muted);
-    font-size: .9375rem;
+    color: var(--text-soft);
+    font-size: 15px;
     line-height: 1.5;
   }
 
   .privacy-link {
-    color: var(--link-tone);
+    color: var(--text);
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: .2em;
   }
@@ -593,77 +581,61 @@ const channels = [
   /* Errors: one summary above the fields, one line under each failing field. */
   .field-error {
     margin: 0;
-    color: var(--error-text);
-    font-size: .875rem;
-    font-weight: 550;
+    color: var(--text-accent);
+    font-size: 14px;
+    font-weight: 600;
     line-height: 1.4;
   }
 
   .field-error:empty { display: none; }
 
   .contact-form [aria-invalid='true'] {
-    border-color: var(--error-text);
-    box-shadow: 0 0 0 1px var(--error-text);
+    border-color: var(--text-accent);
+    box-shadow: 0 0 0 1px var(--text-accent);
   }
 
-  .form-checkbox[aria-invalid='true']:not(:checked) { border-color: var(--error-text); }
+  .form-checkbox[aria-invalid='true']:not(:checked) { border-color: var(--text-accent); }
 
   .form-message:empty { display: none; }
 
   .form-message {
     margin-bottom: 24px;
     padding: 16px 20px;
-    border-inline-start: 3px solid var(--error-text);
-    border-radius: 4px;
-    background: var(--error-surface, var(--warm-surface));
-    color: var(--text-main);
-    font-size: .9375rem;
+    border-inline-start: 3px solid var(--text-accent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--text-accent) 9%, var(--panel));
+    color: var(--text);
+    font-size: 15px;
     line-height: 1.5;
   }
 
-  /* Keep focused fields and the summary clear of the floating header. */
-  .contact-form :is(input, textarea, button, .form-message) { scroll-margin-block: 112px 24px; }
-
   .form-message:focus { outline: none; }
-  .form-message:focus-visible { outline: 2px solid var(--field-focus); outline-offset: 2px; }
+  .form-message:focus-visible { outline: 3px solid var(--field-focus); outline-offset: 2px; }
 
-  .form-message :global(strong) { display: block; color: var(--error-text); font-weight: 650; }
+  .form-message :global(strong) { display: block; color: var(--text-accent); font-weight: 700; }
   .form-message :global(ul) { margin: 8px 0 0; padding-inline-start: 1.2em; list-style: disc; }
   .form-message :global(li + li) { margin-top: 4px; }
-  .form-message :global(a) { color: var(--link-tone); text-decoration: underline; text-underline-offset: .2em; }
+  .form-message :global(a) { color: var(--text); text-decoration: underline; text-underline-offset: .2em; }
 
-  /* Primary actions: the hero WhatsApp link and the submit button. */
-  .contacts-page .contacts-primary,
-  .contacts-page .btn-submit {
-    --liquid-face: var(--coast-blue);
-    --liquid-edge: var(--coast-blue);
-    --liquid-type: var(--on-blue);
-    --liquid-ink: var(--coast-deep-blue);
-    --liquid-active-text: var(--on-blue);
-    font-weight: 600;
-  }
+  /* Keep focused fields and the summary clear of the floating header. */
+  .contact-form :is(input, textarea, button, .form-message, .form-success) { scroll-margin-block: 112px 24px; }
 
-  .contacts-page .contacts-primary :global(svg) { flex: 0 0 auto; }
-
-  .btn-submit {
-    align-self: flex-start;
-    gap: 10px;
-    min-height: 52px;
+  .form-submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
     margin-top: 4px;
-    font-family: var(--font-body);
-    font-size: 1rem;
-    cursor: pointer;
   }
 
-  .btn-submit :global(.btn-icon) {
-    width: 20px;
-    height: 20px;
-    transition: transform .2s ease;
+  .form-note {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 14px;
   }
 
-  .btn-submit:hover :global(.btn-icon) { transform: translate(2px, -1px); }
+  .btn-submit { font-family: var(--font-text); }
   .btn-submit:disabled { opacity: .65; cursor: wait; }
-  .btn-submit .btn-text { white-space: normal; }
 
   /* Success */
   .form-fields[hidden],
@@ -672,94 +644,46 @@ const channels = [
   .form-success {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding: clamp(24px, 5vw, 56px) 0;
-    text-align: center;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px 0;
   }
 
   .form-success:focus { outline: none; }
 
-  .success-envelope {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 136px;
-    height: 136px;
-    margin-bottom: 28px;
-    border-radius: 8px;
-    background: var(--note-surface);
-  }
-
-  .success-envelope :global(.envelope-icon) {
-    width: 68px;
-    height: 68px;
-    color: var(--link-tone);
-  }
-
-  .success-checkmark {
-    position: absolute;
-    top: -10px;
-    right: -10px;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 4px solid var(--page-panel);
-    border-radius: 50%;
-    background: var(--coast-orange);
-  }
-
-  .success-checkmark :global(svg) {
-    width: 26px;
-    height: 26px;
-    color: var(--on-orange);
+  .success-badge {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 4px;
   }
 
   .success-title {
-    margin: 0 0 12px;
-    font-family: var(--font-body);
-    font-size: clamp(1.5rem, 2.4vw, 2rem);
-    font-weight: 720;
-    letter-spacing: -.035em;
-    color: var(--text-main);
+    margin: 0;
+    font: 700 clamp(24px, 2vw, 28px)/1.15 var(--font-heading);
+    letter-spacing: -.025em;
   }
 
   .success-text {
-    max-width: 40ch;
-    margin: 0 0 28px;
-    color: var(--text-muted);
-    font-size: 1rem;
-    line-height: 1.6;
+    max-width: 460px;
+    margin: 0;
+    color: var(--text-soft);
   }
 
-  .success-again {
-    font-family: var(--font-body);
-    font-size: .9375rem;
-    cursor: pointer;
-  }
+  .success-again { margin-top: 8px; }
 
   /* The panel swaps at once so focus can move; the content then rises in a short stagger. */
   @media (prefers-reduced-motion: no-preference) {
-    .form-success:not([hidden]) > * {
-      animation: contactSuccessRise .45s var(--contacts-ease) both;
-    }
-    .form-success:not([hidden]) > .success-envelope { animation: envelopeBounce .45s var(--contacts-ease) both; }
-    .form-success:not([hidden]) .success-checkmark { animation: checkmarkPop .35s var(--contacts-ease) .3s both; }
+    .form-success:not([hidden]) > * { animation: contactSuccessRise .45s var(--ease-out) both; }
+    .form-success:not([hidden]) > .success-badge { animation: checkmarkPop .45s var(--ease-out) both; }
     .form-success:not([hidden]) > .success-title { animation-delay: .08s; }
     .form-success:not([hidden]) > .success-text { animation-delay: .14s; }
     .form-success:not([hidden]) > .success-again { animation-delay: .2s; }
   }
 
-  @keyframes envelopeBounce {
-    0% { opacity: 0; transform: scale(.85); }
-    60% { opacity: 1; transform: scale(1.04); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-
   @keyframes checkmarkPop {
-    0% { transform: scale(0); }
-    65% { transform: scale(1.15); }
-    100% { transform: scale(1); }
+    0% { opacity: 0; transform: scale(.4); }
+    65% { opacity: 1; transform: scale(1.12); }
+    100% { opacity: 1; transform: scale(1); }
   }
 
   @keyframes contactSuccessRise {
@@ -768,53 +692,82 @@ const channels = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .success-envelope,
-    .success-checkmark,
     .form-success > * { animation: none; }
-    .channel,
-    .channel :global(.channel-go),
-    .btn-submit :global(.btn-icon) { transition: none; }
-    .channel:is(:hover, :focus-visible) :global(.channel-go),
-    .btn-submit:hover :global(.btn-icon) { transform: none; }
+    .c-channel,
+    .c-channel :global(.c-channel-go),
+    .form-input,
+    .form-textarea,
+    .form-checkbox { transition: none; }
+    .c-channel:hover,
+    .c-channel:is(:hover, :focus-visible) :global(.c-channel-go) { transform: none; }
   }
 
   /* Responsive */
-  @media (max-width: 1023px) {
-    .channel-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .channel-list li + li { border-inline-start: 0; }
-    .channel-list li:nth-child(even) { border-inline-start: 1px solid var(--rule); }
-    .channel-list li:nth-child(n + 3) { border-block-start: 1px solid var(--rule); }
-    .form-layout {
+  @media (max-width: 1100px) {
+    .c-channel-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 899px) {
+    .contacts-page { --c-arch-drop: 56px; }
+
+    .c-hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+      padding-top: 112px;
+    }
+
+    .c-hero-copy { padding-bottom: 0; }
+    .c-hero-title { margin-bottom: 16px; }
+    .c-hero-lead { margin-bottom: 24px; }
+    .c-hero-actions { flex-direction: column; gap: 10px; }
+    .c-hero-actions > .n-btn { width: 100%; }
+    .c-hero-more { margin-top: 8px; }
+
+    .c-hero-photo {
+      justify-self: center;
+      width: min(100%, 480px);
+      height: auto;
+      aspect-ratio: 35 / 34;
+      --arch-foot: 20px;
+    }
+
+    .c-channels { padding-top: calc(var(--c-arch-drop) + 48px); }
+
+    .c-form-layout {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
       grid-template-areas: 'intro' 'form' 'facts';
     }
-    .contact-form { margin-top: 32px; }
-    .form-facts { margin-top: 16px; }
-    .form-intro > p, .team-facts { max-width: 640px; }
+
+    .form-intro > p { margin-top: 12px; }
+    .contact-form { margin: 24px -8px 0; padding: 24px 20px; }
+    .form-facts { margin-top: 32px; }
+    .team-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr)); gap: 10px; }
+    .team-facts > div { padding: 16px; border-radius: 16px; }
+    .team-facts dd { margin-top: 4px; font-size: 14px; }
+
+    /* Phones: the header scrolls away, the bottom dock (about 72px) stays over the screen. */
+    .contact-form :is(input, textarea, button, .form-message, .form-success) { scroll-margin-block: 24px 96px; }
   }
 
-  @media (max-width: 760px) {
-    .channels-head { grid-template-columns: minmax(0, 1fr); }
-    .form-row { grid-template-columns: minmax(0, 1fr); }
-    .btn-submit { align-self: stretch; }
-  }
+  @media (max-width: 599px) {
+    .c-channel-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 
-  @media (max-width: 520px) {
-    .channel-list { grid-template-columns: minmax(0, 1fr); }
-    .channel-list li:nth-child(even) { border-inline-start: 0; }
-    .channel-list li + li { border-block-start: 1px solid var(--rule); }
-    .channel {
-      grid-template-columns: 24px minmax(0, 1fr);
+    .c-channel {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
       grid-template-rows: auto auto;
-      column-gap: 16px;
-      row-gap: 2px;
-      padding: 18px 44px 18px 4px;
+      align-items: center;
+      gap: 2px 16px;
+      min-height: 0;
+      padding: 16px 52px 16px 16px;
+      border-radius: var(--radius-photo);
     }
-    .channel :global(.channel-icon) { grid-row: 1 / 3; align-self: center; margin: 0; }
-    .channel :global(.channel-go) { top: 50%; right: 8px; margin-top: -9px; }
-    .team-facts > div { grid-template-columns: minmax(0, 1fr); }
-    .contact-form { margin-inline: calc(var(--contacts-gutter) * -.5); }
+
+    .c-channel-badge { grid-row: 1 / 3; margin: 0; }
+    .c-channel-name { margin: 0; align-self: end; font-size: 14px; }
+    .c-channel-value { align-self: start; font-size: 17px; }
+    .c-channel :global(.c-channel-go) { top: 50%; right: 18px; margin-top: -10px; }
   }
 </style>
 

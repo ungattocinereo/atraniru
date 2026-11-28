@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Atrani.ru, меню навигации, десктоп</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #FF5722;outline-offset:3px}
+.tile{transition:transform .15s ease-out,box-shadow .15s ease-out}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,10,39,.12)}
+.line{transition:background-color .15s}
+.line:hover{background-color:#fff}
+.navb{transition:background-color .15s}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tile,.line,.navb{transition:none}[style*="animation: drop"]{animation:none!important}.tile:hover{transform:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 1440px; height: 900px; overflow: hidden; font-family: Manrope, Arial, sans-serif; font-size: 16px; line-height: 1.5; color: #000A27; background: #000A27">
+<img src="/_blob/097e91ee15666b68a1a66e569153e84d" alt="" width="1680" height="1000" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,10,39,.62); backdrop-filter: blur(6px)"></div>
+
+<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 80px; color: #fff">
+<a href="Main.dc.html" aria-label="Главная страница Atrani.ru" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 22px; border-radius: 999px; background: rgba(0,10,39,.72); font-family: Unbounded, sans-serif; font-weight: 700; font-size: 18px">
+<svg aria-hidden="true" width="42" height="20" viewBox="0 0 42 20" fill="none" stroke="#FF5722" stroke-width="2.5"><path d="M1.5 20V9a6 6 0 0 1 12 0v11M14.5 20V9a6 6 0 0 1 12 0v11M27.5 20V9a6 6 0 0 1 12 0v11"></path></svg>
+<span translate="no">ATRANI<span style="font-weight: 500; opacity: .7">.RU</span></span>
+</a>
+<nav aria-label="Основное меню" style="display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(0,10,39,.72); font-weight: 600; font-size: 15px">
+<button type="button" class="navb" onClick="{{ openExp }}" aria-expanded="{{ isExp }}" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: {{ expBg }}; color: {{ expInk }}; font: inherit; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.map }}"></path></svg>Впечатления<svg aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.caret }}"></path></svg></button>
+<button type="button" class="navb" onClick="{{ openApt }}" aria-expanded="{{ isApt }}" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: {{ aptBg }}; color: {{ aptInk }}; font: inherit; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.bed }}"></path></svg>Апартаменты<svg aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.caret }}"></path></svg></button>
+<button type="button" class="navb" onClick="{{ openMore }}" aria-expanded="{{ isMore }}" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: {{ moreBg }}; color: {{ moreInk }}; text-shadow: 0 1px 2px rgba(110,28,0,.35); font: inherit; font-weight: 700; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.list }}"></path></svg>Меню</button>
+</nav>
+</header>
+
+<div style="position: absolute; z-index: 2; right: 80px; top: 100px; box-sizing: border-box; width: 980px; height: 520px; padding: 28px; border-radius: 30px; transform-origin: 100% 0; animation: drop .24s ease-out; background: #F3F5F9; box-shadow: 0 30px 80px rgba(0,6,26,.45)">
+<a href="Main.dc.html" aria-label="Закрыть меню" style="position: absolute; right: 16px; top: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: #000A27; color: #fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.x }}"></path></svg></a>
+
+<sc-if value="{{ isExp }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px; height: 100%">
+<div style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 6px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05; letter-spacing: -0.03em">Впечатления</h2>
+<p style="margin: 0 0 16px; color: #4A5670; font-size: 15px">Чем занять день на&nbsp;побережье.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; flex: 1">
+<sc-for list="{{ exp }}" as="l" hint-placeholder-count="6">
+<li><a class="tile" href="{{ l.href }}" style="display: flex; align-items: center; gap: 14px; height: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 20px; background: {{ l.bg }}; color: {{ l.ink }}"><span style="display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 999px; color: {{ l.dotInk }}; background-color: #000a27"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 256 256" fill="currentColor"><path d="{{ l.d }}"></path></svg></span><span style="flex: 1; min-width: 0"><strong style="display: block; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 16px; letter-spacing: -0.02em">{{ l.label }}</strong><span style="display: block; margin-top: 2px; font-size: 14px; opacity: .78">{{ l.note }}</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" style="flex: none"><path d="{{ I.go }}"></path></svg></a></li>
+</sc-for>
+</ul>
+</div>
+<div style="position: relative; margin-top: 52px; border-radius: 170px 170px 20px 20px; overflow: hidden; background: #D9DFEA">
+<img src="/_blob/f75e75829c8947ab9cd5c61eb52100ff" alt="Лодка идёт вдоль скал побережья" width="800" height="900" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isApt }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; height: 100%">
+<div style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 6px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05; letter-spacing: -0.03em">Апартаменты</h2>
+<p style="margin: 0 0 12px; color: #4A5670; font-size: 15px">От&nbsp;собственника, в&nbsp;Атрани и&nbsp;Равелло.</p>
+<ul style="margin: 0; padding: 0; list-style: none; flex: 1; display: flex; flex-direction: column">
+<sc-for list="{{ apts }}" as="a" hint-placeholder-count="7">
+<li style="flex: 1; border-top: 1px solid #D5DBE8"><a class="line" href="{{ a.href }}" style="display: flex; align-items: center; gap: 16px; height: 100%; padding: 0 14px; border-radius: 14px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="#B8380F" style="flex: none"><path d="{{ I.bed }}"></path></svg><strong translate="no" style="flex: 1; min-width: 0; font-size: 16px">{{ a.name }}</strong><span style="color: #4A5670; font-size: 15px">{{ a.meta }}</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" style="flex: none"><path d="{{ I.go }}"></path></svg></a></li>
+</sc-for>
+</ul>
+</div>
+<a class="tile" href="Apartments.dc.html" style="position: relative; display: block; margin-top: 52px; border-radius: 22px; overflow: hidden; background: #0A1628; color: #fff">
+<img src="/_blob/ba85e4f390ac299981da3925294078fb" alt="Спальня Casa Carina со сводчатым потолком" width="800" height="533" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,10,39,0) 50%, rgba(0,10,39,.88) 100%)"></span>
+<span style="position: absolute; left: 28px; right: 28px; bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 18px">Все апартаменты<span style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: #FF5722; color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.go }}"></path></svg></span></span>
+</a>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMore }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; height: 100%">
+<nav aria-label="Связь и блог" style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 12px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: -0.03em">Связь и&nbsp;блог</h2>
+<ul style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{ talk }}" as="l" hint-placeholder-count="5">
+<li style="border-top: 1px solid #D5DBE8"><a class="line" href="{{ l.href }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="#B8380F" style="flex: none"><path d="{{ l.d }}"></path></svg><span style="flex: 1; min-width: 0">{{ l.label }}</span><span translate="no" style="color: #4A5670; font-size: 15px; font-weight: 500">{{ l.note }}</span></a></li>
+</sc-for>
+</ul>
+</nav>
+<nav aria-label="Побережье" style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 12px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: -0.03em">Побережье</h2>
+<ul style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{ coast }}" as="l" hint-placeholder-count="6">
+<li style="border-top: 1px solid #D5DBE8"><a class="line" href="{{ l.href }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="#B8380F" style="flex: none"><path d="{{ l.d }}"></path></svg>{{ l.label }}</a></li>
+</sc-for>
+</ul>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 12px; padding-top: 44px">
+<a class="tile" href="https://t.me/amalfinovosti" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; border-radius: 22px; background: #FFD84D; overflow: hidden">
+<span><strong style="display: block; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 20px; line-height: 1.1; letter-spacing: -0.03em">Меж двух лимонов</strong><span style="display: block; margin-top: 8px; max-width: 240px">Море, дороги и&nbsp;события глазами местных.</span></span>
+<img src="/_blob/1ac1bd214d9f3c7ed9167d83b13fcb2e" alt="" width="1180" height="1180" style="align-self: flex-end; width: 150px; height: 150px; margin: -16px -12px -20px 0">
+</a>
+<button type="button" class="tile" onClick="{{ toggleNight }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 20px; border: 0; border-radius: 20px; background: #000A27; color: #fff; font: inherit; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer"><span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: #FF5722; color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="{{ themeIcon }}"></path></svg></span>{{ themeLabel }}</button>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"panel":{"editor":"enum","options":["Впечатления","Апартаменты","Меню"],"default":"Впечатления"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+lib() {
+if (this._lib) return this._lib;
+return (this._lib = {
+map: 'M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.52,99.58,32.84a8,8,0,0,0-5.52-.6l-64,16A8,8,0,0,0,24,56V200a8,8,0,0,0,9.94,7.76l61.13-15.28,61.35,30.68A8.15,8.15,0,0,0,160,224a8,8,0,0,0,1.94-.24l64-16A8,8,0,0,0,232,200V56A8,8,0,0,0,228.92,49.69ZM104,52.94l48,24V203.06l-48-24ZM40,62.25l48-12v127.5l-48,12Zm176,131.5-48,12V78.25l48-12Z',
+bed: 'M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Zm88,72V88h96a24,24,0,0,1,24,24v48Z',
+list: 'M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z',
+caret: 'M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z',
+x: 'M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z',
+go: 'M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z',
+right: 'M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z',
+boat: 'M247.21,172.53A8,8,0,0,0,240,168H144V144h72a8,8,0,0,0,5.92-13.38L144,44.91V8a8,8,0,0,0-14.21-5l-104,128A8,8,0,0,0,32,144h96v24H16a8,8,0,0,0-6.25,13l29.6,37a15.93,15.93,0,0,0,12.49,6H204.16a15.93,15.93,0,0,0,12.49-6l29.6-37A8,8,0,0,0,247.21,172.53ZM197.92,128H144V68.69ZM48.81,128,128,30.53V128Zm155.35,80H51.84l-19.2-24H223.36Z',
+car: 'M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16V184h96v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM69.2,48H186.8l24.89,56H44.31ZM64,200H40V184H64Zm128,0V184h24v16Zm24-32H40V120H216ZM56,144a8,8,0,0,1,8-8H80a8,8,0,0,1,0,16H64A8,8,0,0,1,56,144Zm112,0a8,8,0,0,1,8-8h16a8,8,0,0,1,0,16H176A8,8,0,0,1,168,144Z',
+moto: 'M216,120a41,41,0,0,0-6.6.55l-5.82-15.14A55.64,55.64,0,0,1,216,104a8,8,0,0,0,0-16H196.88L183.47,53.13A8,8,0,0,0,176,48H144a8,8,0,0,0,0,16h26.51l9.23,24H152c-18.5,0-33.5,4.31-43.37,12.46a16,16,0,0,1-16.76,2.07C81.29,97.72,31.13,77.33,26.71,75.6L21,73.36A17.74,17.74,0,0,0,16,72a8,8,0,0,0-2.87,15.46h0c.46.18,47.19,18.3,72.13,29.63a32.15,32.15,0,0,0,33.56-4.29c4.86-4,14.57-8.8,33.19-8.8h18.82a71.74,71.74,0,0,0-24.17,36.59A15.86,15.86,0,0,1,131.32,152H79.2a40,40,0,1,0,0,16h52.12a31.91,31.91,0,0,0,30.74-23.1,56,56,0,0,1,26.59-33.72l5.82,15.13A40,40,0,1,0,216,120ZM40,168H62.62a24,24,0,1,1,0-16H40a8,8,0,0,0,0,16Zm176,16a24,24,0,0,1-15.58-42.23l8.11,21.1a8,8,0,1,0,14.94-5.74L215.35,136l.65,0a24,24,0,0,1,0,48Z',
+fork: 'M72,88V40a8,8,0,0,1,16,0V88a8,8,0,0,1-16,0ZM216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40ZM200,53.9c-32.17,24.57-38.47,84.42-39.7,106.1H200ZM119.89,38.69a8,8,0,1,0-15.78,2.63L112,88.63a32,32,0,0,1-64,0l7.88-47.31a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z',
+camera: 'M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z',
+tg: 'M228.88,26.19a9,9,0,0,0-9.16-1.57L17.06,103.93a14.22,14.22,0,0,0,2.43,27.21L72,141.45V200a15.92,15.92,0,0,0,10,14.83,15.91,15.91,0,0,0,17.51-3.73l25.32-26.26L165,220a15.88,15.88,0,0,0,10.51,4,16.3,16.3,0,0,0,5-.79,15.85,15.85,0,0,0,10.67-11.63L231.77,35A9,9,0,0,0,228.88,26.19Zm-61.14,36L78.15,126.35l-49.6-9.73ZM88,200V152.52l24.79,21.74Zm87.53,8L92.85,135.5l119-85.29Z',
+chat: 'M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z',
+book: 'M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z',
+horn: 'M228.54,86.66l-176.06-54A16,16,0,0,0,32,48V192a16,16,0,0,0,16,16,16,16,0,0,0,4.52-.65L136,181.73V192a16,16,0,0,0,16,16h32a16,16,0,0,0,16-16v-29.9l28.54-8.75A16.09,16.09,0,0,0,240,138V102A16.09,16.09,0,0,0,228.54,86.66ZM136,165,48,192V48l88,27Zm48,27H152V176.82L184,167Zm40-54-.11,0L152,160.08V79.92l71.89,22,.11,0v36Z',
+mail: 'M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z',
+user: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z',
+waves: 'M222.16,177.25a8,8,0,0,1-1,11.25c-17.36,14.39-32.86,19.5-47,19.5-18.58,0-34.82-8.82-49.93-17-25.35-13.76-47.24-25.64-79.07.74a8,8,0,1,1-10.22-12.31c40.17-33.28,70.32-16.92,96.93-2.48,25.35,13.75,47.24,25.63,79.07-.74A8,8,0,0,1,222.16,177.25Zm-11.27-57c-31.83,26.38-53.72,14.5-79.07.74-26.61-14.43-56.76-30.79-96.93,2.49a8,8,0,0,0,10.22,12.31c31.83-26.38,53.72-14.5,79.07-.74,15.11,8.19,31.35,17,49.93,17,14.14,0,29.64-5.11,47-19.5a8,8,0,1,0-10.22-12.31ZM45.11,79.8c31.83-26.37,53.72-14.49,79.07-.74,15.11,8.2,31.35,17,49.93,17,14.14,0,29.64-5.12,47-19.5a8,8,0,1,0-10.22-12.31c-31.83,26.38-53.72,14.5-79.07.74C105.21,50.58,75.06,34.22,34.89,67.5A8,8,0,1,0,45.11,79.8Z',
+guide: 'M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64ZM160,88h40a8,8,0,0,1,0,16H160a8,8,0,0,1,0-16Zm48,40a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,128Zm0,32a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,160Z',
+bus: 'M184,32H72A32,32,0,0,0,40,64V208a16,16,0,0,0,16,16H80a16,16,0,0,0,16-16V192h64v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V64A32,32,0,0,0,184,32ZM56,176V120H200v56Zm0-96H200v24H56ZM72,48H184a16,16,0,0,1,16,16H56A16,16,0,0,1,72,48Zm8,160H56V192H80Zm96,0V192h24v16Zm-72-60a12,12,0,1,1-12-12A12,12,0,0,1,104,148Zm72,0a12,12,0,1,1-12-12A12,12,0,0,1,176,148Zm72-68v24a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0ZM24,80v24a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0Z',
+parking: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm8-136H104a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V152h24a36,36,0,0,0,0-72Zm0,56H112V96h24a20,20,0,0,1,0,40Z',
+video: 'M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z',
+sun: 'M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z',
+moon: 'M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z'
+});
+}
+renderVals() {
+const I = this.lib();
+const s = this.state || {};
+const fromProp = { 'Впечатления': 'exp', 'Апартаменты': 'apt', 'Меню': 'more' }[this.props.panel] || 'exp';
+const tab = s.tab || fromProp;
+const night = s.night ?? false;
+const tile = (label, note, href, d) => ({ label, note, href, d, bg: '#FFFFFF', ink: '#000A27', dot: '#000A27', dotInk: '#FFFFFF' });
+return {
+I,
+isExp: tab === 'exp', isApt: tab === 'apt', isMore: tab === 'more',
+openExp: () => this.setState({ tab: 'exp' }),
+openApt: () => this.setState({ tab: 'apt' }),
+openMore: () => this.setState({ tab: 'more' }),
+expBg: tab === 'exp' ? '#FFFFFF' : 'transparent', expInk: tab === 'exp' ? '#000A27' : '#FFFFFF',
+aptBg: tab === 'apt' ? '#FFFFFF' : 'transparent', aptInk: tab === 'apt' ? '#000A27' : '#FFFFFF',
+moreBg: tab === 'more' ? '#FFFFFF' : '#FF5722',
+moreInk: tab === 'more' ? '#000A27' : '#FFFFFF',
+toggleNight: () => this.setState({ night: !night }),
+themeIcon: night ? I.sun : I.moon,
+themeLabel: night ? 'Светлая тема' : 'Тёмная тема',
+exp: [
+tile('По морю', 'Гроты, бухты и купание с лодки', '/tours-boat', I.boat),
+tile('На машине', 'Горные деревни и панорамы', '/tours-car', I.car),
+tile('Мото', 'Серпантин на двух колёсах', '/tours-moto', I.moto),
+tile('Гастрономия', 'Вино, моцарелла, местная кухня', '/tours-gastronomy', I.fork),
+tile('Фотопрогулки', 'Атрани, Равелло, Позитано', '/photos', I.camera),
+{ label: 'Все впечатления', note: 'Полный список', href: '/experience', d: I.right, bg: '#FF5722', ink: '#FFFFFF', dot: '#000A27', dotInk: '#FFFFFF' }
+],
+apts: [
+{ name: 'Casa Carina', meta: 'Атрани, до 4 гостей', href: 'Apartments.dc.html#apt-casa-carina' },
+{ name: 'Apartments with an awesome view', meta: 'Атрани, до 4 гостей', href: 'Apartments.dc.html#apt-awesome-view' },
+{ name: 'Harmony Suite', meta: 'Атрани, 2 гостя', href: 'Apartments.dc.html#apt-harmony-suite' },
+{ name: 'Royal Suite', meta: 'Атрани, до 4 гостей', href: 'Apartments.dc.html#apt-royal-suite' },
+{ name: 'Vintage Room', meta: 'Атрани, 2 гостя', href: 'Apartments.dc.html#apt-vintage-room' },
+{ name: 'Orange Room', meta: 'Атрани, 2 гостя', href: 'Apartments.dc.html#apt-orange-room' },
+{ name: 'Villa in Ravello', meta: 'Равелло, до 6 гостей', href: 'Apartments.dc.html#apt-villa-ravello' }
+],
+talk: [
+{ label: 'Telegram', note: '@cinereo', href: 'https://t.me/cinereo', d: I.tg },
+{ label: 'Контакты', note: '', href: '/contacts', d: I.chat },
+{ label: 'Бложенька', note: '', href: '/blog', d: I.book },
+{ label: 'Меж двух лимонов', note: '', href: 'https://t.me/amalfinovosti', d: I.horn },
+{ label: 'Письма из Атрани', note: '', href: '/#newsletter', d: I.mail }
+],
+coast: [
+{ label: 'О нас', href: '/about', d: I.user },
+{ label: 'Побережье Атрани', href: '/#about-coast', d: I.waves },
+{ label: 'Гришин гид', href: 'https://guide.amalfi.day/ru', d: I.guide },
+{ label: 'Как добраться', href: '/transport', d: I.bus },
+{ label: 'Парковки', href: '/parking', d: I.parking },
+{ label: '«Орёл и решка»', href: '/orel-i-reshka-amalfi', d: I.video }
+]
+};
+}
+}
+</script>
+</body>
+</html>

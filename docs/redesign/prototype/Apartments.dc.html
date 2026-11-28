@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Atrani.ru, апартаменты, десктоп</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#00061A}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #FF5722;outline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+.btn{transition:transform .15s ease-out}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.card img{transition:transform .5s ease-out}
+.card:hover img{transform:scale(1.03)}
+.row{transition:background-color .15s}
+.row:hover{background-color:rgba(255,255,255,.12)}
+.lnk:hover{text-decoration:underline;text-underline-offset:.3em}
+.chip{transition:background-color .15s,color .15s}
+.chip:hover{background-color:#000A27;color:#fff}
+.fade{transition:opacity .45s ease-out}
+.flink{transition:color .15s}
+.flink:hover{color:#FF5722}
+.tag{display:inline-flex;align-items:center;height:42px;padding:0 18px 0 40px;font:700 15px/1 Unbounded,sans-serif;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 2px rgba(110,28,0,.35);clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%);-webkit-mask:radial-gradient(circle 6px at 24px 50%,transparent 5px,#000 5.5px);mask:radial-gradient(circle 6px at 24px 50%,transparent 5px,#000 5.5px);transform:rotate(-3deg);transform-origin:left center}
+.craq{position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-opacity='.10' stroke-width='.8' d='M5 29Q7 17 11 5M-36 31Q-16 30 5 29M-23 -12Q-7 -2 11 5M5 29Q5 32 8 34M8 34Q8 37 10 40M-11 208Q-4 233 2 257M-8 276Q-3 270 1 264M5 389Q7 377 11 365M-23 348Q-7 358 11 365M212 -3Q237 -16 264 -26M205 -22Q209 -14 211 -5M270 -5Q302 -12 335 -17M217 13Q224 12 231 12M319 30Q327 8 337 -12M280 25Q300 28 319 30M270 -5Q277 9 280 25M11 5Q36 -5 63 -13M159 12Q184 1 211 -5M151 -8Q155 2 159 12M114 36Q127 54 139 72M98 78Q119 75 139 72M93 32Q95 55 98 78M93 32Q104 36 114 36M231 12Q246 32 261 53M215 34Q237 44 260 55M215 34Q217 24 217 14M212 118Q213 120 212 121M187 155Q198 137 212 121M169 146Q178 149 185 156M166 134Q167 141 169 146M166 134Q177 120 189 106M189 106Q201 112 212 118M-21 202Q-0 187 20 170M37 177Q38 188 42 198M13 211Q26 207 40 202M-11 208Q1 210 13 211M5 158Q12 147 16 135M16 135Q21 140 26 145M18 49Q26 37 35 25M10 40Q14 44 18 49M8 34Q21 28 35 25M132 295Q131 291 133 287M133 287Q151 287 170 283M170 283Q171 291 176 297M165 319Q170 308 176 297M30 88Q36 74 38 59M212 357Q237 344 264 334M205 338Q209 346 211 355M205 338Q224 314 243 291M187 155Q206 152 225 153M212 121Q216 138 225 153M365 29Q367 17 371 5M324 31Q344 30 365 29M319 30Q321 31 324 31M337 -12Q353 -2 371 5M301 117Q320 102 340 89M301 117Q305 99 306 81M323 77Q331 84 340 89M55 4Q56 32 57 60M36 58Q42 37 48 16M48 16Q52 11 55 4M121 265Q126 277 133 287M129 300Q129 297 132 295M71 343Q100 322 129 300M68 343Q69 343 71 343M96 252Q109 258 121 265M75 192Q75 219 81 245M68 244Q74 246 81 245M40 202Q54 223 68 244M42 198Q56 193 70 190M70 190Q71 193 75 192M225 153Q240 141 256 130M236 108Q246 119 256 130M163 31Q185 34 206 41M160 21Q163 25 163 31M160 21Q189 18 217 14M206 41Q209 35 215 34M20 105Q26 97 30 88M-3 109Q-0 107 1 110M-8 84Q7 70 20 54M20 54Q29 55 36 58M225 153Q231 169 234 185M281 138Q284 141 286 144M255 183Q275 171 295 160M96 252Q112 237 129 223M104 189Q109 185 114 181M157 71Q170 76 183 83M297 225Q296 248 299 270M238 262Q240 275 246 288M81 245Q88 247 94 250M75 192Q89 192 104 189M188 334Q192 316 200 298M164 334Q176 334 188 334M164 334Q166 327 165 319M176 297Q187 299 200 298M278 79Q278 109 281 138M259 64Q269 72 278 79M365 29Q365 32 368 34M121 265Q138 258 155 253M155 253Q164 259 174 264M170 283Q170 273 174 264M68 148Q70 169 70 190M37 177Q44 163 52 151M52 151Q59 149 65 146M65 146Q65 148 68 148M13 211Q20 226 28 240M297 225Q309 213 324 204M255 183Q263 207 269 232M295 160Q303 163 310 166M310 166Q316 171 318 179M318 179Q322 189 327 199M286 144Q293 130 301 117M340 89Q343 92 348 93M216 201Q221 224 222 248M216 201Q226 194 234 185M185 156Q192 173 194 192M194 192Q205 195 216 201M270 355Q302 348 335 343M264 334Q296 326 328 318M335 343Q335 335 336 328M154 219Q157 217 159 214M159 214Q180 231 200 250M174 264Q187 257 200 250M1 264Q21 264 41 265M28 240Q39 246 49 253M41 265Q44 258 49 253M278 79Q292 80 306 81M129 223Q141 222 154 219M-65 189Q-31 171 5 158M19 165Q19 168 20 170M57 60Q74 45 91 29M55 4Q61 -3 63 -13M72 -21Q83 4 91 29M40 303Q39 284 41 265M-7 289Q17 294 40 303M20 105Q42 108 62 115M151 352Q156 342 164 334M26 145Q39 147 52 151M200 298Q221 294 243 291M245 290Q254 312 264 334M244 288Q264 285 285 282M285 282Q307 299 328 318M73 149Q95 162 116 177M119 133Q121 153 124 172M116 177Q120 174 124 172M71 343Q110 347 149 351M348 93Q350 88 352 84M319 30Q321 54 323 77M57 65Q76 73 95 83M92 94Q92 88 95 83M64 113Q78 103 92 94M68 148Q70 151 73 149M114 181Q115 179 116 177M183 83Q194 78 205 72M1 110Q9 122 16 135M124 172Q131 173 137 174M137 174Q151 188 163 203M349 208Q356 233 362 257M352 276Q357 270 361 264M328 261Q341 267 352 276M324 204Q326 232 328 261M327 199Q334 198 339 202M339 202Q344 205 349 208M200 250Q211 249 222 248M261 53Q269 38 280 25M309 269Q324 289 338 310M309 269Q318 266 328 261M352 276Q353 282 353 289M333 319Q334 314 338 310M299 270Q304 269 309 269M137 174Q153 160 169 146M119 133Q121 128 121 124M121 124Q130 121 138 117M49 253Q59 249 68 244M35 25Q40 19 48 16M91 29Q93 30 93 32M95 83Q96 80 98 78M74 -17Q83 6 91 29M159 12Q157 16 160 20M18 49Q20 51 20 54M65 141Q66 143 65 146M-24 328Q17 328 59 330M40 303Q50 316 59 330M205 72Q207 56 206 41M92 94Q103 106 115 118M65 141Q89 128 115 118M139 72Q146 71 152 74M157 71Q162 51 163 31M335 343Q337 345 337 348M319 390Q327 368 337 348M270 355Q277 369 280 385M115 118Q118 120 121 124M59 330Q66 335 71 340M63 347Q69 345 71 340M11 365Q36 355 63 347M159 372Q184 361 211 355M151 352Q155 362 159 372M69 338Q84 295 96 252M59 330Q63 336 69 338M238 262Q241 276 246 290M243 291Q246 293 246 290M365 389Q367 377 371 365M337 348Q353 358 371 365M55 364Q56 392 57 420M48 376Q52 371 55 364M55 364Q61 357 63 347M63 347Q67 342 72 339M72 339Q83 364 91 389M74 343Q83 366 91 389M339 202Q360 187 380 170M349 208Q361 210 373 211M357 109Q360 107 361 110M352 84Q367 70 380 54M361 264Q381 264 401 265M295 189Q329 171 365 158M295 189Q316 196 339 202M353 289Q377 294 400 303M361 110Q369 122 376 135M336 328Q377 328 419 330'/%3E%3Cpath stroke-opacity='.17' stroke-width='1.3' d='M-8 51Q2 47 10 40M-12 93Q-6 100 -3 109M-56 174Q-31 140 -3 109M1 264Q3 261 2 257M231 12Q251 4 269 -6M212 -3Q213 5 217 13M20 170Q29 172 37 177M40 202Q43 201 42 198M19 165Q25 156 26 145M5 158Q11 163 19 165M132 295Q147 308 165 319M54 83Q57 74 57 65M30 88Q42 87 54 83M38 59Q47 59 55 63M245 291Q253 313 264 334M306 81Q314 77 323 77M68 343Q84 298 96 252M212 118Q224 112 236 108M1 110Q11 109 20 105M256 130Q269 132 281 138M286 144Q289 153 295 160M234 185Q245 186 255 183M114 181Q123 201 129 223M94 250Q97 219 104 189M138 117Q151 128 166 134M138 117Q143 95 152 74M152 74Q154 70 157 71M183 83Q188 94 189 106M285 282Q293 278 299 270M246 288Q265 283 285 282M238 262Q252 245 269 232M269 232Q283 227 297 225M236 108Q236 93 241 79M241 79Q249 70 259 64M352 51Q362 47 370 40M324 31Q337 43 352 51M2 257Q16 250 28 240M324 204Q327 202 327 199M348 93Q354 100 357 109M304 174Q329 140 357 109M286 144Q297 158 304 174M222 248Q229 256 238 262M264 334Q264 345 269 354M328 318Q331 317 333 319M333 319Q336 323 336 328M154 219Q152 236 155 253M231 372Q251 364 269 354M212 357Q213 365 217 373M54 83Q61 97 64 113M129 300Q137 326 149 351M188 334Q196 338 205 338M73 149Q95 140 119 133M352 51Q355 68 352 84M205 72Q224 73 241 79M-70 191Q-33 172 5 158M-70 191Q-35 151 -3 109M159 214Q162 209 163 203M361 264Q363 261 362 257M163 203Q177 196 194 192M338 310Q347 300 353 289M114 36Q138 30 160 20M62 115Q65 128 65 141M259 64Q261 60 260 55M74 343Q111 349 149 351M361 110Q371 109 380 105M362 257Q376 250 388 240M290 191Q327 172 365 158M290 191Q325 151 357 109'/%3E%3C/svg%3E") 0 0/360px 360px}
+.glint{position:absolute;inset:0;pointer-events:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-opacity='.8' stroke-width='.8' d='M5 29Q7 17 11 5M-36 31Q-16 30 5 29M-23 -12Q-7 -2 11 5M5 29Q5 32 8 34M8 34Q8 37 10 40M-11 208Q-4 233 2 257M-8 276Q-3 270 1 264M5 389Q7 377 11 365M-23 348Q-7 358 11 365M212 -3Q237 -16 264 -26M205 -22Q209 -14 211 -5M270 -5Q302 -12 335 -17M217 13Q224 12 231 12M319 30Q327 8 337 -12M280 25Q300 28 319 30M270 -5Q277 9 280 25M11 5Q36 -5 63 -13M159 12Q184 1 211 -5M151 -8Q155 2 159 12M114 36Q127 54 139 72M98 78Q119 75 139 72M93 32Q95 55 98 78M93 32Q104 36 114 36M231 12Q246 32 261 53M215 34Q237 44 260 55M215 34Q217 24 217 14M212 118Q213 120 212 121M187 155Q198 137 212 121M169 146Q178 149 185 156M166 134Q167 141 169 146M166 134Q177 120 189 106M189 106Q201 112 212 118M-21 202Q-0 187 20 170M37 177Q38 188 42 198M13 211Q26 207 40 202M-11 208Q1 210 13 211M5 158Q12 147 16 135M16 135Q21 140 26 145M18 49Q26 37 35 25M10 40Q14 44 18 49M8 34Q21 28 35 25M132 295Q131 291 133 287M133 287Q151 287 170 283M170 283Q171 291 176 297M165 319Q170 308 176 297M30 88Q36 74 38 59M212 357Q237 344 264 334M205 338Q209 346 211 355M205 338Q224 314 243 291M187 155Q206 152 225 153M212 121Q216 138 225 153M365 29Q367 17 371 5M324 31Q344 30 365 29M319 30Q321 31 324 31M337 -12Q353 -2 371 5M301 117Q320 102 340 89M301 117Q305 99 306 81M323 77Q331 84 340 89M55 4Q56 32 57 60M36 58Q42 37 48 16M48 16Q52 11 55 4M121 265Q126 277 133 287M129 300Q129 297 132 295M71 343Q100 322 129 300M68 343Q69 343 71 343M96 252Q109 258 121 265M75 192Q75 219 81 245M68 244Q74 246 81 245M40 202Q54 223 68 244M42 198Q56 193 70 190M70 190Q71 193 75 192M225 153Q240 141 256 130M236 108Q246 119 256 130M163 31Q185 34 206 41M160 21Q163 25 163 31M160 21Q189 18 217 14M206 41Q209 35 215 34M20 105Q26 97 30 88M-3 109Q-0 107 1 110M-8 84Q7 70 20 54M20 54Q29 55 36 58M225 153Q231 169 234 185M281 138Q284 141 286 144M255 183Q275 171 295 160M96 252Q112 237 129 223M104 189Q109 185 114 181M157 71Q170 76 183 83M297 225Q296 248 299 270M238 262Q240 275 246 288M81 245Q88 247 94 250M75 192Q89 192 104 189M188 334Q192 316 200 298M164 334Q176 334 188 334M164 334Q166 327 165 319M176 297Q187 299 200 298M278 79Q278 109 281 138M259 64Q269 72 278 79M365 29Q365 32 368 34M121 265Q138 258 155 253M155 253Q164 259 174 264M170 283Q170 273 174 264M68 148Q70 169 70 190M37 177Q44 163 52 151M52 151Q59 149 65 146M65 146Q65 148 68 148M13 211Q20 226 28 240M297 225Q309 213 324 204M255 183Q263 207 269 232M295 160Q303 163 310 166M310 166Q316 171 318 179M318 179Q322 189 327 199M286 144Q293 130 301 117M340 89Q343 92 348 93M216 201Q221 224 222 248M216 201Q226 194 234 185M185 156Q192 173 194 192M194 192Q205 195 216 201M270 355Q302 348 335 343M264 334Q296 326 328 318M335 343Q335 335 336 328M154 219Q157 217 159 214M159 214Q180 231 200 250M174 264Q187 257 200 250M1 264Q21 264 41 265M28 240Q39 246 49 253M41 265Q44 258 49 253M278 79Q292 80 306 81M129 223Q141 222 154 219M-65 189Q-31 171 5 158M19 165Q19 168 20 170M57 60Q74 45 91 29M55 4Q61 -3 63 -13M72 -21Q83 4 91 29M40 303Q39 284 41 265M-7 289Q17 294 40 303M20 105Q42 108 62 115M151 352Q156 342 164 334M26 145Q39 147 52 151M200 298Q221 294 243 291M245 290Q254 312 264 334M244 288Q264 285 285 282M285 282Q307 299 328 318M73 149Q95 162 116 177M119 133Q121 153 124 172M116 177Q120 174 124 172M71 343Q110 347 149 351M348 93Q350 88 352 84M319 30Q321 54 323 77M57 65Q76 73 95 83M92 94Q92 88 95 83M64 113Q78 103 92 94M68 148Q70 151 73 149M114 181Q115 179 116 177M183 83Q194 78 205 72M1 110Q9 122 16 135M124 172Q131 173 137 174M137 174Q151 188 163 203M349 208Q356 233 362 257M352 276Q357 270 361 264M328 261Q341 267 352 276M324 204Q326 232 328 261M327 199Q334 198 339 202M339 202Q344 205 349 208M200 250Q211 249 222 248M261 53Q269 38 280 25M309 269Q324 289 338 310M309 269Q318 266 328 261M352 276Q353 282 353 289M333 319Q334 314 338 310M299 270Q304 269 309 269M137 174Q153 160 169 146M119 133Q121 128 121 124M121 124Q130 121 138 117M49 253Q59 249 68 244M35 25Q40 19 48 16M91 29Q93 30 93 32M95 83Q96 80 98 78M74 -17Q83 6 91 29M159 12Q157 16 160 20M18 49Q20 51 20 54M65 141Q66 143 65 146M-24 328Q17 328 59 330M40 303Q50 316 59 330M205 72Q207 56 206 41M92 94Q103 106 115 118M65 141Q89 128 115 118M139 72Q146 71 152 74M157 71Q162 51 163 31M335 343Q337 345 337 348M319 390Q327 368 337 348M270 355Q277 369 280 385M115 118Q118 120 121 124M59 330Q66 335 71 340M63 347Q69 345 71 340M11 365Q36 355 63 347M159 372Q184 361 211 355M151 352Q155 362 159 372M69 338Q84 295 96 252M59 330Q63 336 69 338M238 262Q241 276 246 290M243 291Q246 293 246 290M365 389Q367 377 371 365M337 348Q353 358 371 365M55 364Q56 392 57 420M48 376Q52 371 55 364M55 364Q61 357 63 347M63 347Q67 342 72 339M72 339Q83 364 91 389M74 343Q83 366 91 389M339 202Q360 187 380 170M349 208Q361 210 373 211M357 109Q360 107 361 110M352 84Q367 70 380 54M361 264Q381 264 401 265M295 189Q329 171 365 158M295 189Q316 196 339 202M353 289Q377 294 400 303M361 110Q369 122 376 135M336 328Q377 328 419 330'/%3E%3Cpath stroke-opacity='1' stroke-width='1.3' d='M-8 51Q2 47 10 40M-12 93Q-6 100 -3 109M-56 174Q-31 140 -3 109M1 264Q3 261 2 257M231 12Q251 4 269 -6M212 -3Q213 5 217 13M20 170Q29 172 37 177M40 202Q43 201 42 198M19 165Q25 156 26 145M5 158Q11 163 19 165M132 295Q147 308 165 319M54 83Q57 74 57 65M30 88Q42 87 54 83M38 59Q47 59 55 63M245 291Q253 313 264 334M306 81Q314 77 323 77M68 343Q84 298 96 252M212 118Q224 112 236 108M1 110Q11 109 20 105M256 130Q269 132 281 138M286 144Q289 153 295 160M234 185Q245 186 255 183M114 181Q123 201 129 223M94 250Q97 219 104 189M138 117Q151 128 166 134M138 117Q143 95 152 74M152 74Q154 70 157 71M183 83Q188 94 189 106M285 282Q293 278 299 270M246 288Q265 283 285 282M238 262Q252 245 269 232M269 232Q283 227 297 225M236 108Q236 93 241 79M241 79Q249 70 259 64M352 51Q362 47 370 40M324 31Q337 43 352 51M2 257Q16 250 28 240M324 204Q327 202 327 199M348 93Q354 100 357 109M304 174Q329 140 357 109M286 144Q297 158 304 174M222 248Q229 256 238 262M264 334Q264 345 269 354M328 318Q331 317 333 319M333 319Q336 323 336 328M154 219Q152 236 155 253M231 372Q251 364 269 354M212 357Q213 365 217 373M54 83Q61 97 64 113M129 300Q137 326 149 351M188 334Q196 338 205 338M73 149Q95 140 119 133M352 51Q355 68 352 84M205 72Q224 73 241 79M-70 191Q-33 172 5 158M-70 191Q-35 151 -3 109M159 214Q162 209 163 203M361 264Q363 261 362 257M163 203Q177 196 194 192M338 310Q347 300 353 289M114 36Q138 30 160 20M62 115Q65 128 65 141M259 64Q261 60 260 55M74 343Q111 349 149 351M361 110Q371 109 380 105M362 257Q376 250 388 240M290 191Q327 172 365 158M290 191Q325 151 357 109'/%3E%3C/svg%3E") 0 0/360px 360px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-opacity='.8' stroke-width='.8' d='M5 29Q7 17 11 5M-36 31Q-16 30 5 29M-23 -12Q-7 -2 11 5M5 29Q5 32 8 34M8 34Q8 37 10 40M-11 208Q-4 233 2 257M-8 276Q-3 270 1 264M5 389Q7 377 11 365M-23 348Q-7 358 11 365M212 -3Q237 -16 264 -26M205 -22Q209 -14 211 -5M270 -5Q302 -12 335 -17M217 13Q224 12 231 12M319 30Q327 8 337 -12M280 25Q300 28 319 30M270 -5Q277 9 280 25M11 5Q36 -5 63 -13M159 12Q184 1 211 -5M151 -8Q155 2 159 12M114 36Q127 54 139 72M98 78Q119 75 139 72M93 32Q95 55 98 78M93 32Q104 36 114 36M231 12Q246 32 261 53M215 34Q237 44 260 55M215 34Q217 24 217 14M212 118Q213 120 212 121M187 155Q198 137 212 121M169 146Q178 149 185 156M166 134Q167 141 169 146M166 134Q177 120 189 106M189 106Q201 112 212 118M-21 202Q-0 187 20 170M37 177Q38 188 42 198M13 211Q26 207 40 202M-11 208Q1 210 13 211M5 158Q12 147 16 135M16 135Q21 140 26 145M18 49Q26 37 35 25M10 40Q14 44 18 49M8 34Q21 28 35 25M132 295Q131 291 133 287M133 287Q151 287 170 283M170 283Q171 291 176 297M165 319Q170 308 176 297M30 88Q36 74 38 59M212 357Q237 344 264 334M205 338Q209 346 211 355M205 338Q224 314 243 291M187 155Q206 152 225 153M212 121Q216 138 225 153M365 29Q367 17 371 5M324 31Q344 30 365 29M319 30Q321 31 324 31M337 -12Q353 -2 371 5M301 117Q320 102 340 89M301 117Q305 99 306 81M323 77Q331 84 340 89M55 4Q56 32 57 60M36 58Q42 37 48 16M48 16Q52 11 55 4M121 265Q126 277 133 287M129 300Q129 297 132 295M71 343Q100 322 129 300M68 343Q69 343 71 343M96 252Q109 258 121 265M75 192Q75 219 81 245M68 244Q74 246 81 245M40 202Q54 223 68 244M42 198Q56 193 70 190M70 190Q71 193 75 192M225 153Q240 141 256 130M236 108Q246 119 256 130M163 31Q185 34 206 41M160 21Q163 25 163 31M160 21Q189 18 217 14M206 41Q209 35 215 34M20 105Q26 97 30 88M-3 109Q-0 107 1 110M-8 84Q7 70 20 54M20 54Q29 55 36 58M225 153Q231 169 234 185M281 138Q284 141 286 144M255 183Q275 171 295 160M96 252Q112 237 129 223M104 189Q109 185 114 181M157 71Q170 76 183 83M297 225Q296 248 299 270M238 262Q240 275 246 288M81 245Q88 247 94 250M75 192Q89 192 104 189M188 334Q192 316 200 298M164 334Q176 334 188 334M164 334Q166 327 165 319M176 297Q187 299 200 298M278 79Q278 109 281 138M259 64Q269 72 278 79M365 29Q365 32 368 34M121 265Q138 258 155 253M155 253Q164 259 174 264M170 283Q170 273 174 264M68 148Q70 169 70 190M37 177Q44 163 52 151M52 151Q59 149 65 146M65 146Q65 148 68 148M13 211Q20 226 28 240M297 225Q309 213 324 204M255 183Q263 207 269 232M295 160Q303 163 310 166M310 166Q316 171 318 179M318 179Q322 189 327 199M286 144Q293 130 301 117M340 89Q343 92 348 93M216 201Q221 224 222 248M216 201Q226 194 234 185M185 156Q192 173 194 192M194 192Q205 195 216 201M270 355Q302 348 335 343M264 334Q296 326 328 318M335 343Q335 335 336 328M154 219Q157 217 159 214M159 214Q180 231 200 250M174 264Q187 257 200 250M1 264Q21 264 41 265M28 240Q39 246 49 253M41 265Q44 258 49 253M278 79Q292 80 306 81M129 223Q141 222 154 219M-65 189Q-31 171 5 158M19 165Q19 168 20 170M57 60Q74 45 91 29M55 4Q61 -3 63 -13M72 -21Q83 4 91 29M40 303Q39 284 41 265M-7 289Q17 294 40 303M20 105Q42 108 62 115M151 352Q156 342 164 334M26 145Q39 147 52 151M200 298Q221 294 243 291M245 290Q254 312 264 334M244 288Q264 285 285 282M285 282Q307 299 328 318M73 149Q95 162 116 177M119 133Q121 153 124 172M116 177Q120 174 124 172M71 343Q110 347 149 351M348 93Q350 88 352 84M319 30Q321 54 323 77M57 65Q76 73 95 83M92 94Q92 88 95 83M64 113Q78 103 92 94M68 148Q70 151 73 149M114 181Q115 179 116 177M183 83Q194 78 205 72M1 110Q9 122 16 135M124 172Q131 173 137 174M137 174Q151 188 163 203M349 208Q356 233 362 257M352 276Q357 270 361 264M328 261Q341 267 352 276M324 204Q326 232 328 261M327 199Q334 198 339 202M339 202Q344 205 349 208M200 250Q211 249 222 248M261 53Q269 38 280 25M309 269Q324 289 338 310M309 269Q318 266 328 261M352 276Q353 282 353 289M333 319Q334 314 338 310M299 270Q304 269 309 269M137 174Q153 160 169 146M119 133Q121 128 121 124M121 124Q130 121 138 117M49 253Q59 249 68 244M35 25Q40 19 48 16M91 29Q93 30 93 32M95 83Q96 80 98 78M74 -17Q83 6 91 29M159 12Q157 16 160 20M18 49Q20 51 20 54M65 141Q66 143 65 146M-24 328Q17 328 59 330M40 303Q50 316 59 330M205 72Q207 56 206 41M92 94Q103 106 115 118M65 141Q89 128 115 118M139 72Q146 71 152 74M157 71Q162 51 163 31M335 343Q337 345 337 348M319 390Q327 368 337 348M270 355Q277 369 280 385M115 118Q118 120 121 124M59 330Q66 335 71 340M63 347Q69 345 71 340M11 365Q36 355 63 347M159 372Q184 361 211 355M151 352Q155 362 159 372M69 338Q84 295 96 252M59 330Q63 336 69 338M238 262Q241 276 246 290M243 291Q246 293 246 290M365 389Q367 377 371 365M337 348Q353 358 371 365M55 364Q56 392 57 420M48 376Q52 371 55 364M55 364Q61 357 63 347M63 347Q67 342 72 339M72 339Q83 364 91 389M74 343Q83 366 91 389M339 202Q360 187 380 170M349 208Q361 210 373 211M357 109Q360 107 361 110M352 84Q367 70 380 54M361 264Q381 264 401 265M295 189Q329 171 365 158M295 189Q316 196 339 202M353 289Q377 294 400 303M361 110Q369 122 376 135M336 328Q377 328 419 330'/%3E%3Cpath stroke-opacity='1' stroke-width='1.3' d='M-8 51Q2 47 10 40M-12 93Q-6 100 -3 109M-56 174Q-31 140 -3 109M1 264Q3 261 2 257M231 12Q251 4 269 -6M212 -3Q213 5 217 13M20 170Q29 172 37 177M40 202Q43 201 42 198M19 165Q25 156 26 145M5 158Q11 163 19 165M132 295Q147 308 165 319M54 83Q57 74 57 65M30 88Q42 87 54 83M38 59Q47 59 55 63M245 291Q253 313 264 334M306 81Q314 77 323 77M68 343Q84 298 96 252M212 118Q224 112 236 108M1 110Q11 109 20 105M256 130Q269 132 281 138M286 144Q289 153 295 160M234 185Q245 186 255 183M114 181Q123 201 129 223M94 250Q97 219 104 189M138 117Q151 128 166 134M138 117Q143 95 152 74M152 74Q154 70 157 71M183 83Q188 94 189 106M285 282Q293 278 299 270M246 288Q265 283 285 282M238 262Q252 245 269 232M269 232Q283 227 297 225M236 108Q236 93 241 79M241 79Q249 70 259 64M352 51Q362 47 370 40M324 31Q337 43 352 51M2 257Q16 250 28 240M324 204Q327 202 327 199M348 93Q354 100 357 109M304 174Q329 140 357 109M286 144Q297 158 304 174M222 248Q229 256 238 262M264 334Q264 345 269 354M328 318Q331 317 333 319M333 319Q336 323 336 328M154 219Q152 236 155 253M231 372Q251 364 269 354M212 357Q213 365 217 373M54 83Q61 97 64 113M129 300Q137 326 149 351M188 334Q196 338 205 338M73 149Q95 140 119 133M352 51Q355 68 352 84M205 72Q224 73 241 79M-70 191Q-33 172 5 158M-70 191Q-35 151 -3 109M159 214Q162 209 163 203M361 264Q363 261 362 257M163 203Q177 196 194 192M338 310Q347 300 353 289M114 36Q138 30 160 20M62 115Q65 128 65 141M259 64Q261 60 260 55M74 343Q111 349 149 351M361 110Q371 109 380 105M362 257Q376 250 388 240M290 191Q327 172 365 158M290 191Q325 151 357 109'/%3E%3C/svg%3E") 0 0/360px 360px;background:linear-gradient(115deg,transparent 44%,rgba(255,216,77,.6) 50%,transparent 56%) 0 0/300% 100% no-repeat;animation:glint 14s linear infinite}
+@keyframes glint{from{background-position:150% 0}to{background-position:-50% 0}}
+footer>*:not(.craq):not(.glint){position:relative;z-index:1}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.day{display:grid;place-items:center;height:36px;border-radius:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.nb{transition:background-color .15s}
+.nb:hover{background-color:#E6EAF2}
+.key{transition:transform .18s ease-out}
+.key:hover,.key:focus-visible{transform:translateY(-5px) rotate(-6deg)}
+.shot{position:absolute;overflow:hidden;background:#D9DFEA;border:6px solid #fff;box-shadow:0 10px 28px rgba(0,10,39,.18);transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes toBack{0%{transform:rotate(-2deg);z-index:4}45%{transform:translate(-34%,-3%) rotate(-11deg);z-index:4}55%{transform:translate(-34%,-3%) rotate(-11deg) scale(.95);z-index:0}100%{transform:translate(-22px,14px) rotate(-8deg) scale(.93);z-index:1}}
+@media(prefers-reduced-motion:reduce){.key{transition:none}.key:hover{transform:none}.nb,.shot{transition:none}.shot{animation:none!important}.glint{animation:none;display:none}}
+@media(prefers-reduced-motion:reduce){.btn,.card img,.row,.chip,.fade,.flink{transition:none}.btn:hover{transform:none}.card:hover img{transform:none}}
+@media(max-width:900px){
+.g3,.g2,.g4{grid-template-columns:minmax(0,1fr)!important}
+.h1{font-size:64px!important}
+.h2{font-size:34px!important}
+.pad{padding-inline:20px!important}
+.stick{position:static!important;height:320px!important}
+.navlabel{display:none}
+}
+</style>
+</helmet>
+<div style="width: 100%; font-family: Manrope, Arial, sans-serif; color: #000A27; background: #F3F5F9; font-size: 17px; line-height: 1.55">
+
+<header class="pad" style="position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 80px; color: #fff">
+<a href="Main.dc.html" aria-label="Главная страница Atrani.ru" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 22px; border-radius: 999px; background: rgba(0,10,39,.72); backdrop-filter: blur(14px); font-family: Unbounded, sans-serif; font-weight: 700; font-size: 18px">
+<svg aria-hidden="true" width="42" height="20" viewBox="0 0 42 20" fill="none" stroke="#FF5722" stroke-width="2.5"><path d="M1.5 20V9a6 6 0 0 1 12 0v11M14.5 20V9a6 6 0 0 1 12 0v11M27.5 20V9a6 6 0 0 1 12 0v11"></path></svg>
+<span translate="no">ATRANI<span style="font-weight: 500; opacity: .7">.RU</span></span>
+</a>
+<nav aria-label="Основное меню" style="display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(0,10,39,.72); backdrop-filter: blur(14px); font-weight: 600; font-size: 15px">
+<a class="row" href="Menu.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.map }}"></path></svg><span class="navlabel">Впечатления</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.caret }}"></path></svg></a>
+<a class="row" href="Menu.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.bed }}"></path></svg><span class="navlabel">Апартаменты</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.caret }}"></path></svg></a>
+<a class="row" href="Menu.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: {{accent}}; color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35); font-weight: 700"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.list }}"></path></svg>Меню</a>
+</nav>
+</header>
+
+<main id="top">
+<section aria-labelledby="hero-title" style="position: relative; min-height: 760px; box-sizing: border-box; background: #000A27; color: #fff; overflow: hidden">
+<sc-for list="{{ slides }}" as="sl" hint-placeholder-count="3">
+<img class="fade" src="{{ sl.img }}" alt="{{ sl.alt }}" width="1500" height="770" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{ sl.pos }}; opacity: {{ sl.op }}">
+</sc-for>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,10,39,.28) 0%, rgba(0,10,39,0) 30%, rgba(0,10,39,0) 50%, rgba(0,10,39,.82) 100%)"></div>
+<div class="pad" style="position: absolute; z-index: 1; left: 0; right: 0; bottom: 44px; padding: 0 80px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px">
+<div style="min-width: 0">
+<p aria-live="polite" style="display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin: 0 0 20px; padding: 0 18px; border-radius: 999px; background: rgba(0,10,39,.72); backdrop-filter: blur(14px); font-weight: 600; font-size: 15px"><span style="font-weight: 700; font-variant-numeric: tabular-nums; color: #FF8A50">{{ slideCount }}</span><span>{{ slideTitle }}</span><span style="display: inline-flex; align-items: center; gap: 6px; color: #E4E9F5"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.pin }}"></path></svg>{{ slidePlace }}</span></p>
+<h1 id="hero-title" class="h1" style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 104px; line-height: .9; letter-spacing: -0.04em">АПАРТАМЕНТЫ</h1>
+</div>
+<div role="group" aria-label="Фотографии апартаментов" style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px">
+<div style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(0,10,39,.72); backdrop-filter: blur(14px)">
+<button type="button" class="row" onClick="{{ prevSlide }}" aria-label="Предыдущее фото" style="display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 999px; background: transparent; color: #fff; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.left }}"></path></svg></button>
+<button type="button" class="row" onClick="{{ nextSlide }}" aria-label="Следующее фото" style="display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 999px; background: transparent; color: #fff; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.right }}"></path></svg></button>
+</div>
+<button type="button" class="btn" onClick="{{ togglePause }}" aria-label="{{ pauseLabel }}" style="display: grid; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 999px; background: {{accent}}; color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35); cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ pauseIcon }}"></path></svg></button>
+</div>
+</div>
+</section>
+
+<section class="pad" aria-labelledby="intro-title" style="max-width: 1440px; box-sizing: border-box; margin: 0 auto; padding: 112px 80px 72px">
+<div class="g2" style="display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 64px; align-items: end">
+<div>
+<h2 id="intro-title" class="h2" style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 56px; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 20px">Где остановиться</h2>
+<p style="margin: 0; max-width: 520px; font-size: 22px; line-height: 1.4; font-weight: 600">Комнаты и&nbsp;апартаменты в&nbsp;Атрани, вилла с&nbsp;террасой над&nbsp;морем в&nbsp;Равелло. Бронируете напрямую у&nbsp;нас, без&nbsp;посредников.</p>
+</div>
+<div style="display: grid; gap: 16px">
+<nav aria-label="Быстрый выбор жилья" style="box-sizing: border-box; padding: 20px 22px 22px; border-radius: 24px; background: #000A27; color: #fff">
+<p style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 14px"><strong style="font-family: Unbounded, sans-serif; font-size: 18px; letter-spacing: -0.02em">Десять ключей</strong><span aria-live="polite" translate="no" style="font-size: 14px; font-weight: 600; color: #FF8A50; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ keyName }}</span></p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; gap: 6px">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="10">
+<li><a class="key" href="{{ k.href }}" aria-label="{{ k.name }}" onClick="{{ k.go }}" onMouseEnter="{{ k.over }}" onMouseLeave="{{ k.out }}" onFocus="{{ k.over }}" style="display: grid; place-items: center; width: 49px; height: 52px; border-radius: 16px; background: {{ k.tint }}; color: {{ k.color }}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 256 256" fill="currentColor"><path d="{{ k.d }}"></path></svg></a></li>
+</sc-for>
+</ul>
+</nav>
+<dl style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0">
+<div style="padding: 22px 24px; border-radius: 20px; background: #fff"><dt style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.02em">2&nbsp;000+</dt><dd style="margin: 4px 0 0; color: #4A5670; font-size: 15px">гостей у&nbsp;нас побывали</dd></div>
+<div style="padding: 22px 24px; border-radius: 20px; background: #fff"><dt style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.02em">С&nbsp;2006</dt><dd style="margin: 4px 0 0; color: #4A5670; font-size: 15px">года на&nbsp;побережье</dd></div>
+</dl>
+</div>
+</div>
+<div role="group" aria-label="Тип жилья" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 56px; font-weight: 600; font-size: 15px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+<button type="button" class="btn" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px 0 20px; border-radius: 999px; border: 1px solid {{ f.line }}; background: {{ f.bg }}; color: {{ f.ink }}; font: inherit; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ f.d }}"></path></svg>{{ f.label }}<span style="display: grid; place-items: center; min-width: 32px; height: 32px; border-radius: 999px; background: rgba(120,135,165,.22); font-size: 14px; font-variant-numeric: tabular-nums">{{ f.n }}</span></button>
+</sc-for>
+</div>
+</section>
+
+<section id="list" class="pad" aria-label="Список жилья" style="max-width: 1440px; box-sizing: border-box; margin: 0 auto; padding: 0 80px 96px">
+<sc-for list="{{ apts }}" as="a" hint-placeholder-count="10">
+<article id="{{ a.anchor }}" class="entry g3" aria-labelledby="{{ a.nameId }}" style="display: grid; grid-template-columns: 380px minmax(0, 1fr) 452px; gap: 48px; align-items: center; padding: 56px 0; border-top: 1px solid #D5DBE8; scroll-margin-top: 24px">
+<button type="button" onMouseEnter="{{ a.deal }}" onMouseLeave="{{ a.rest }}" onClick="{{ a.flip }}" aria-label="{{ a.stackLabel }}" style="position: relative; display: block; width: 100%; height: 400px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer">
+<sc-for list="{{ a.shots }}" as="p" hint-placeholder-count="3">
+<span class="shot" style="left: 18px; right: 30px; top: 8px; bottom: 30px; border-radius: 22px; transform: {{ p.tf }}; z-index: {{ p.z }}; animation: {{ p.anim }}"><img src="{{ p.img }}" alt="" width="1400" height="933" loading="lazy" style="object-position: {{ p.pos }}; transform: {{ p.zoom }}"></span>
+</sc-for>
+<span style="position: absolute; z-index: 5; left: 6px; bottom: 2px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 999px; background: #000A27; color: #fff; border: 5px solid #F3F5F9"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 256 256" fill="currentColor"><path d="{{ a.kindIcon }}"></path></svg></span>
+<span style="position: absolute; z-index: 5; right: 14px; bottom: 6px; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #000A27; color: #fff; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.camera }}"></path></svg>{{ a.shotCount }}</span>
+</button>
+<div style="min-width: 0">
+<p style="margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #B8380F">{{ a.kindLabel }}</p>
+<h3 id="{{ a.nameId }}" translate="no" style="margin: 0 0 14px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.12; letter-spacing: -0.025em">{{ a.name }}</h3>
+<p style="margin: 0 0 22px; color: #4A5670">{{ a.desc }}</p>
+<p style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 14px; font-weight: 600">
+<span style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: #fff; border: 1px solid #D5DBE8"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.pin }}"></path></svg>{{ a.place }}</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: #fff; border: 1px solid #D5DBE8"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.users }}"></path></svg>{{ a.guests }}</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: #fff; border: 1px solid #D5DBE8"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.bed }}"></path></svg>{{ a.beds }}</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: #fff; border: 1px solid #D5DBE8"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.wifi }}"></path></svg>Wi-Fi</span>
+<sc-if value="{{ a.hasKitchen }}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: #fff; border: 1px solid #D5DBE8"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.pot }}"></path></svg>Кухня</span></sc-if>
+</p>
+</div>
+<div style="box-sizing: border-box; padding: 24px 28px; border-radius: 24px; background: #fff">
+<sc-if value="{{ a.hasCal }}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="Свободные даты">
+<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" style="color: #FF5722"><path d="{{ I.cal }}"></path></svg>
+<p aria-live="polite" style="margin: 0; flex: 1; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 17px; letter-spacing: -0.02em">{{ a.cal.title }}</p>
+<button type="button" class="nb" onClick="{{ a.prev }}" aria-label="Предыдущий месяц" aria-disabled="{{ a.prevOff }}" style="display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #D5DBE8; border-radius: 999px; background: transparent; color: #000A27; cursor: pointer; opacity: {{ a.prevOp }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.left }}"></path></svg></button>
+<button type="button" class="nb" onClick="{{ a.next }}" aria-label="Следующий месяц" aria-disabled="{{ a.nextOff }}" style="display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #D5DBE8; border-radius: 999px; background: transparent; color: #000A27; cursor: pointer; opacity: {{ a.nextOp }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.right }}"></path></svg></button>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-bottom: 4px; text-align: center; font-size: 13px; font-weight: 600; color: #4A5670"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{ a.cal.days }}" as="d" hint-placeholder-count="42"><span class="day" style="background: {{ d.bg }}; color: {{ d.ink }}; text-decoration: {{ d.deco }}; font-weight: {{ d.w }}; box-shadow: {{ d.ring }}">{{ d.t }}</span></sc-for>
+</div>
+<p style="display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; font-size: 13px; color: #4A5670"><span style="display: inline-flex; align-items: center; gap: 6px"><b style="display: grid; place-items: center; width: 28px; height: 24px; border-radius: 8px; border: 1px solid #D5DBE8; color: #000A27; font-size: 12px">12</b>Свободно</span><span style="display: inline-flex; align-items: center; gap: 6px"><b style="display: grid; place-items: center; width: 28px; height: 24px; border-radius: 8px; background: #E6EAF2; font-size: 12px; font-weight: 500; text-decoration: line-through">12</b>Занято</span><span style="display: inline-flex; align-items: center; gap: 6px"><b style="display: grid; place-items: center; width: 28px; height: 24px; border-radius: 8px; box-shadow: inset 0 0 0 2px #FF5722; color: #000A27; font-size: 12px">12</b>Сегодня</span></p>
+</div>
+</sc-if>
+<sc-if value="{{ a.noCal }}" hint-placeholder-val="{{ false }}">
+<div>
+<span style="display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 16px; border-radius: 999px; background: #FFD84D; color: #000A27"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.chat }}"></path></svg></span>
+<h4 style="margin: 0 0 8px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.02em">Даты по&nbsp;запросу</h4>
+<p style="margin: 0; color: #4A5670">Уточним свободные даты и&nbsp;условия в&nbsp;переписке.</p>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 20px">
+<a class="btn" href="{{ a.request }}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: {{accent}}; color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35); font-weight: 700"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.mail }}"></path></svg>Запросить даты</a>
+<a class="lnk" href="https://t.me/cinereo" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.tg }}"></path></svg>Спросить в&nbsp;Telegram</a>
+</div>
+</div>
+</article>
+</sc-for>
+</section>
+</main>
+
+<footer style="position: relative; overflow: hidden; background: #000A27; color: #fff">
+<div class="craq" aria-hidden="true"></div><div class="glint" aria-hidden="true"></div>
+<section class="pad g2" aria-labelledby="cta-title" style="max-width: 1440px; box-sizing: border-box; margin: 0 auto; padding: 112px 80px 96px; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 48px; align-items: end">
+<div>
+<h2 id="cta-title" class="h2" style="margin: 0 0 20px; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 80px; line-height: 1; letter-spacing: -0.035em">Увидимся в&nbsp;Атрани?</h2>
+<p style="margin: 0 0 36px; max-width: 560px; font-size: 20px; color: #E4E9F5">Расскажите, когда приезжаете и&nbsp;сколько вас. Поможем выбрать жильё и&nbsp;спланировать дни у&nbsp;моря.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a class="btn" href="Contacts.dc.html#form" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; background: {{accent}}; color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35); font-weight: 700"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.mail }}"></path></svg>Написать нам</a>
+<a class="btn" href="https://t.me/cinereo" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.7); font-weight: 700"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.tg }}"></path></svg><span translate="no">@cinereo</span></a>
+</div>
+</div>
+<svg aria-hidden="true" viewBox="0 0 320 150" fill="none" style="width: 100%; max-width: 380px; height: auto; justify-self: end"><path d="M4 143V58a50 50 0 0 1 100 0v85M108 143V58a50 50 0 0 1 100 0v85M212 143V58a50 50 0 0 1 100 0v85" stroke="#FF5722" stroke-width="8"></path><path d="M0 146h320" stroke="#FFD84D" stroke-width="8"></path></svg>
+</section>
+
+<div class="pad g4" style="max-width: 1440px; box-sizing: border-box; margin: 0 auto; padding: 0 80px 72px; display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 24px">
+<div style="box-sizing: border-box; padding: 32px; border-radius: 28px; background: {{accent}}; color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35); display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+<div>
+<a href="#top" aria-label="Главная Atrani.ru" translate="no" style="font-family: Unbounded, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -0.03em">ATRANI<span style="font-weight: 500">.RU</span></a>
+<p style="margin: 14px 0 0; font-weight: 600; max-width: 260px">На&nbsp;Амальфитанском побережье с&nbsp;2006&nbsp;года.</p>
+</div>
+<div style="display: flex; gap: 8px">
+<a class="btn" href="https://t.me/cinereo" aria-label="Telegram" style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: #000A27; color: #fff"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.tg }}"></path></svg></a>
+<a class="btn" href="/contacts" aria-label="Instagram" style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: #000A27; color: #fff"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.ig }}"></path></svg></a>
+<a class="btn" href="/contacts" aria-label="Facebook" style="display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: #000A27; color: #fff"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.fb }}"></path></svg></a>
+</div>
+</div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<nav aria-label="{{ g.title }}" style="box-sizing: border-box; padding: 28px 28px 20px; border-radius: 28px; background: #0A1628">
+<h2 style="display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: Unbounded, sans-serif; font-size: 15px; font-weight: 700; color: #FFD84D"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="{{ g.d }}"></path></svg>{{ g.title }}</h2>
+<ul style="margin: 0; padding: 0; list-style: none; font-size: 16px">
+<sc-for list="{{ g.links }}" as="l" hint-placeholder-count="6">
+<li><a class="flink" href="{{ l.href }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="#FF5722"><path d="{{ l.d }}"></path></svg>{{ l.label }}</a></li>
+</sc-for>
+</ul>
+</nav>
+</sc-for>
+</div>
+
+<div style="background: #00061A">
+<div class="pad" style="max-width: 1440px; box-sizing: border-box; margin: 0 auto; padding: 14px 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; font-size: 14px; color: #A9B4CC">
+<small style="font-size: inherit">© 2006–2026 <span translate="no">CristallPont S.R.L.</span></small>
+<a class="flink" href="/privacy-policy" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.shield }}"></path></svg>Конфиденциальность</a>
+<a class="flink" href="https://cinereo.it" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.go }}"></path></svg>Разработка <span translate="no">Cinereo</span></a>
+<button type="button" class="flink" onClick="{{ toggleNight }}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="{{ themeIcon }}"></path></svg>{{ themeLabel }}</button>
+<a class="btn" href="#top" aria-label="Наверх" style="display: grid; place-items: center; width: 48px; height: 48px; margin-left: auto; border-radius: 999px; background: {{accent}}; color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="{{ I.up }}"></path></svg></a>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"night":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#FF5722","options":["#FF5722","#FFD84D","#FF8040"]},"$preview":{"width":1440,"height":8658}}'>
+class Component extends DCLogic {
+lib() {
+if (this._lib) return this._lib;
+const I = {
+boat: 'M247.21,172.53A8,8,0,0,0,240,168H144V144h72a8,8,0,0,0,5.92-13.38L144,44.91V8a8,8,0,0,0-14.21-5l-104,128A8,8,0,0,0,32,144h96v24H16a8,8,0,0,0-6.25,13l29.6,37a15.93,15.93,0,0,0,12.49,6H204.16a15.93,15.93,0,0,0,12.49-6l29.6-37A8,8,0,0,0,247.21,172.53ZM197.92,128H144V68.69ZM48.81,128,128,30.53V128Zm155.35,80H51.84l-19.2-24H223.36Z',
+car: 'M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16V184h96v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM69.2,48H186.8l24.89,56H44.31ZM64,200H40V184H64Zm128,0V184h24v16Zm24-32H40V120H216ZM56,144a8,8,0,0,1,8-8H80a8,8,0,0,1,0,16H64A8,8,0,0,1,56,144Zm112,0a8,8,0,0,1,8-8h16a8,8,0,0,1,0,16H176A8,8,0,0,1,168,144Z',
+moto: 'M216,120a41,41,0,0,0-6.6.55l-5.82-15.14A55.64,55.64,0,0,1,216,104a8,8,0,0,0,0-16H196.88L183.47,53.13A8,8,0,0,0,176,48H144a8,8,0,0,0,0,16h26.51l9.23,24H152c-18.5,0-33.5,4.31-43.37,12.46a16,16,0,0,1-16.76,2.07C81.29,97.72,31.13,77.33,26.71,75.6L21,73.36A17.74,17.74,0,0,0,16,72a8,8,0,0,0-2.87,15.46h0c.46.18,47.19,18.3,72.13,29.63a32.15,32.15,0,0,0,33.56-4.29c4.86-4,14.57-8.8,33.19-8.8h18.82a71.74,71.74,0,0,0-24.17,36.59A15.86,15.86,0,0,1,131.32,152H79.2a40,40,0,1,0,0,16h52.12a31.91,31.91,0,0,0,30.74-23.1,56,56,0,0,1,26.59-33.72l5.82,15.13A40,40,0,1,0,216,120ZM40,168H62.62a24,24,0,1,1,0-16H40a8,8,0,0,0,0,16Zm176,16a24,24,0,0,1-15.58-42.23l8.11,21.1a8,8,0,1,0,14.94-5.74L215.35,136l.65,0a24,24,0,0,1,0,48Z',
+fork: 'M72,88V40a8,8,0,0,1,16,0V88a8,8,0,0,1-16,0ZM216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40ZM200,53.9c-32.17,24.57-38.47,84.42-39.7,106.1H200ZM119.89,38.69a8,8,0,1,0-15.78,2.63L112,88.63a32,32,0,0,1-64,0l7.88-47.31a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z',
+camera: 'M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z',
+bed: 'M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Zm88,72V88h96a24,24,0,0,1,24,24v48Z',
+clock: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z',
+go: 'M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z',
+right: 'M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z',
+left: 'M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z',
+up: 'M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z',
+down: 'M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z',
+caret: 'M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z',
+plus: 'M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z',
+minus: 'M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z',
+pause: 'M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z',
+sun: 'M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z',
+moon: 'M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z',
+list: 'M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z',
+pin: 'M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z',
+users: 'M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z',
+map: 'M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.52,99.58,32.84a8,8,0,0,0-5.52-.6l-64,16A8,8,0,0,0,24,56V200a8,8,0,0,0,9.94,7.76l61.13-15.28,61.35,30.68A8.15,8.15,0,0,0,160,224a8,8,0,0,0,1.94-.24l64-16A8,8,0,0,0,232,200V56A8,8,0,0,0,228.92,49.69ZM104,52.94l48,24V203.06l-48-24ZM40,62.25l48-12v127.5l-48,12Zm176,131.5-48,12V78.25l48-12Z',
+chat: 'M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z',
+mail: 'M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z',
+tg: 'M228.88,26.19a9,9,0,0,0-9.16-1.57L17.06,103.93a14.22,14.22,0,0,0,2.43,27.21L72,141.45V200a15.92,15.92,0,0,0,10,14.83,15.91,15.91,0,0,0,17.51-3.73l25.32-26.26L165,220a15.88,15.88,0,0,0,10.51,4,16.3,16.3,0,0,0,5-.79,15.85,15.85,0,0,0,10.67-11.63L231.77,35A9,9,0,0,0,228.88,26.19Zm-61.14,36L78.15,126.35l-49.6-9.73ZM88,200V152.52l24.79,21.74Zm87.53,8L92.85,135.5l119-85.29Z',
+ig: 'M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z',
+fb: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,191.63V152h24a8,8,0,0,0,0-16H136V112a16,16,0,0,1,16-16h16a8,8,0,0,0,0-16H152a32,32,0,0,0-32,32v24H96a8,8,0,0,0,0,16h24v63.63a88,88,0,1,1,16,0Z',
+shield: 'M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z',
+bus: 'M184,32H72A32,32,0,0,0,40,64V208a16,16,0,0,0,16,16H80a16,16,0,0,0,16-16V192h64v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V64A32,32,0,0,0,184,32ZM56,176V120H200v56Zm0-96H200v24H56ZM72,48H184a16,16,0,0,1,16,16H56A16,16,0,0,1,72,48Zm8,160H56V192H80Zm96,0V192h24v16Zm-72-60a12,12,0,1,1-12-12A12,12,0,0,1,104,148Zm72,0a12,12,0,1,1-12-12A12,12,0,0,1,176,148Zm72-68v24a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0ZM24,80v24a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0Z',
+parking: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm8-136H104a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V152h24a36,36,0,0,0,0-72Zm0,56H112V96h24a20,20,0,0,1,0,40Z',
+plane: 'M235.58,128.84,160,91.06V48a32,32,0,0,0-64,0V91.06L20.42,128.84A8,8,0,0,0,16,136v32a8,8,0,0,0,9.57,7.84L96,161.76v18.93L82.34,194.34A8,8,0,0,0,80,200v32a8,8,0,0,0,11,7.43l37-14.81,37,14.81A8,8,0,0,0,176,232V200a8,8,0,0,0-2.34-5.66L160,180.69V161.76l70.43,14.08A8,8,0,0,0,240,168V136A8,8,0,0,0,235.58,128.84ZM224,158.24l-70.43-14.08A8,8,0,0,0,144,152v32a8,8,0,0,0,2.34,5.66L160,203.31v16.87l-29-11.61a8,8,0,0,0-5.94,0L96,220.18V203.31l13.66-13.65A8,8,0,0,0,112,184V152a8,8,0,0,0-9.57-7.84L32,158.24v-17.3l75.58-37.78A8,8,0,0,0,112,96V48a16,16,0,0,1,32,0V96a8,8,0,0,0,4.42,7.16L224,140.94Z',
+guide: 'M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64ZM160,88h40a8,8,0,0,1,0,16H160a8,8,0,0,1,0-16Zm48,40a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,128Zm0,32a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,160Z',
+book: 'M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z',
+video: 'M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z',
+horn: 'M228.54,86.66l-176.06-54A16,16,0,0,0,32,48V192a16,16,0,0,0,16,16,16,16,0,0,0,4.52-.65L136,181.73V192a16,16,0,0,0,16,16h32a16,16,0,0,0,16-16v-29.9l28.54-8.75A16.09,16.09,0,0,0,240,138V102A16.09,16.09,0,0,0,228.54,86.66ZM136,165,48,192V48l88,27Zm48,27H152V176.82L184,167Zm40-54-.11,0L152,160.08V79.92l71.89,22,.11,0v36Z',
+user: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z',
+house: 'M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z',
+cal: 'M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z',
+play: 'M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z',
+wifi: 'M140,204a12,12,0,1,1-12-12A12,12,0,0,1,140,204ZM237.08,87A172,172,0,0,0,18.92,87,8,8,0,0,0,29.08,99.37a156,156,0,0,1,197.84,0A8,8,0,0,0,237.08,87ZM205,122.77a124,124,0,0,0-153.94,0A8,8,0,0,0,61,135.31a108,108,0,0,1,134.06,0,8,8,0,0,0,11.24-1.3A8,8,0,0,0,205,122.77Zm-32.26,35.76a76.05,76.05,0,0,0-89.42,0,8,8,0,0,0,9.42,12.94,60,60,0,0,1,70.58,0,8,8,0,1,0,9.42-12.94Z',
+pot: 'M88,48V16a8,8,0,0,1,16,0V48a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,128,56Zm32,0a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,160,56Zm92.8,46.4L224,124v60a32,32,0,0,1-32,32H64a32,32,0,0,1-32-32V124L3.2,102.4a8,8,0,0,1,9.6-12.8L32,104V80a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8v24l19.2-14.4a8,8,0,0,1,9.6,12.8ZM208,88H48v96a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16Z',
+sparkle: 'M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z',
+orange: 'M165.87,72.58A64.06,64.06,0,0,0,200,16a8,8,0,0,0-8-8h-8a64,64,0,0,0-56,33.06A64,64,0,0,0,72,8H64a8,8,0,0,0,0,16h8a48.08,48.08,0,0,1,47.4,40.42,88,88,0,1,0,46.47,8.16ZM183.33,24a48.09,48.09,0,0,1-46.66,40A48.09,48.09,0,0,1,183.33,24ZM128,224a72,72,0,1,1,72-72A72.08,72.08,0,0,1,128,224Zm55.89-62.68a57.5,57.5,0,0,1-46.57,46.57A8.52,8.52,0,0,1,136,208a8,8,0,0,1-1.31-15.89,41.29,41.29,0,0,0,33.43-33.43,8,8,0,0,1,15.78,2.64Z',
+wine: 'M205.33,103.67,183.56,29.74A8,8,0,0,0,175.89,24H80.11a8,8,0,0,0-7.67,5.74L50.67,103.67a63.46,63.46,0,0,0,17.42,64.67A87.39,87.39,0,0,0,120,191.63V232H88a8,8,0,1,0,0,16h80a8,8,0,1,0,0-16H136V191.63a87.41,87.41,0,0,0,51.91-23.29A63.46,63.46,0,0,0,205.33,103.67ZM86.09,40h83.82L190,108.19c.09.3.17.6.25.9-21.42,7.68-45.54-1.6-58.63-8.23C106.43,88.11,86.43,86.49,71.68,88.93ZM177,156.65a71.69,71.69,0,0,1-98,0,47.55,47.55,0,0,1-13-48.46l.45-1.52c12-4.06,31.07-5.14,57.93,8.47,11.15,5.65,29.16,12.85,48.43,12.85a68.64,68.64,0,0,0,19.05-2.6A47.2,47.2,0,0,1,177,156.65Z',
+bolt: 'M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z',
+door: 'M232,216H208V40a16,16,0,0,0-16-16H64A16,16,0,0,0,48,40V216H24a8,8,0,0,0,0,16H232a8,8,0,0,0,0-16Zm-40,0H176V40h16ZM64,40h96V216H64Zm80,92a12,12,0,1,1-12-12A12,12,0,0,1,144,132Z',
+heart: 'M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z',
+crown: 'M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM193.22,192H62.78L48.86,108.52,81.79,149A8,8,0,0,0,88,152a7.83,7.83,0,0,0,1.08-.07,8,8,0,0,0,6.26-4.74l29.3-67.4a27,27,0,0,0,6.72,0l29.3,67.4a8,8,0,0,0,6.26,4.74A7.83,7.83,0,0,0,168,152a8,8,0,0,0,6.21-3l32.93-40.52ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z',
+music: 'M212.92,17.69a8,8,0,0,0-6.86-1.45l-128,32A8,8,0,0,0,72,56V166.08A36,36,0,1,0,88,196V110.25l112-28v51.83A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.69ZM52,216a20,20,0,1,1,20-20A20,20,0,0,1,52,216ZM88,93.75V62.25l112-28v31.5ZM180,184a20,20,0,1,1,20-20A20,20,0,0,1,180,184Z',
+buildings: 'M240,208H224V96a16,16,0,0,0-16-16H144V32a16,16,0,0,0-24.88-13.32L39.12,72A16,16,0,0,0,32,85.34V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM208,96V208H144V96ZM48,85.34,128,32V208H48ZM112,112v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm-32,0v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm0,56v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Zm32,0v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Z'
+};
+const APTS = [
+{ id: 'casa-carina', key: 'heart', color: '#e11d48', tint: '#fff1f2', more: ['/_blob/bb562558bb8b295cf28d099d62fb8750', '/_blob/e3fba5da4ae6d34865a0647e3a6c0f56'], kind: 'apt', name: 'Casa Carina', place: 'Атрани', guests: 'до 4 гостей', beds: '2 кровати', img: '/_blob/ba85e4f390ac299981da3925294078fb', desc: 'Светлые апартаменты в самом центре с панорамным видом на море. Просторная гостиная, полностью оборудованная кухня и терраса.' },
+{ id: 'awesome-view', key: 'sparkle', color: '#8b5cf6', tint: '#f5f3ff', more: ['/_blob/818d82c46adf87923a0218c84777655d', '/_blob/a67ff65d6b59f8dca3436bbe3394e56d'], kind: 'apt', name: 'Apartments with an awesome view', place: 'Атрани', guests: 'до 4 гостей', beds: '2 кровати', img: '/_blob/26accf610b09475889ef32f7fd456f29', desc: 'Панорамный вид на побережье из каждого окна. Современный интерьер и уют средиземноморского дома.' },
+{ id: 'harmony-suite', key: 'music', color: '#059669', tint: '#ecfdf5', more: ['/_blob/e3fba5da4ae6d34865a0647e3a6c0f56', '/_blob/818d82c46adf87923a0218c84777655d'], kind: 'apt', name: 'Harmony Suite', place: 'Атрани', guests: '2 гостя', beds: '1 кровать', img: '/_blob/1244b77d506d376b7d1b6eeaef370371', desc: 'Элегантный люкс для пар. Продуманный дизайн, удобная кровать и романтичная атмосфера в сердце Атрани.' },
+{ id: 'royal-suite', key: 'crown', color: '#ca8a04', tint: '#fefce8', more: ['/_blob/818d82c46adf87923a0218c84777655d', '/_blob/e3fba5da4ae6d34865a0647e3a6c0f56'], kind: 'apt', name: 'Royal Suite', place: 'Атрани', guests: 'до 4 гостей', beds: '2 кровати', img: '/_blob/41a9d79eda3fc4916aa46ab80536548a', desc: 'Премиальные апартаменты с захватывающим видом. Просторная планировка, стильный интерьер и полное оснащение.' },
+{ id: 'vintage-room', key: 'wine', color: '#be185d', tint: '#fdf2f8', more: ['/_blob/711a9ce2052158535e5044510129fadf', '/_blob/55f470bd3381942c334c2cbcde49c65c'], kind: 'room', name: 'Vintage Room', place: 'Атрани', guests: '2 гостя', beds: '1 кровать', img: '/_blob/040b23651ee3988d933b15a5877bbdb4', desc: 'Комната в историческом стиле с подлинными деталями интерьера. Для тех, кто ценит аутентичность.' },
+{ id: 'central-room', key: 'door', color: '#2563eb', tint: '#eff6ff', more: ['/_blob/a67ff65d6b59f8dca3436bbe3394e56d', '/_blob/818d82c46adf87923a0218c84777655d'], kind: 'room', inquiry: true, name: 'Central Room', place: 'Атрани', guests: '2 гостя', beds: '1 кровать', img: '/_blob/65f56e83575c6ff6360da18dc9f87aa2', desc: 'Удобная комната в самом центре, рядом с мишленовским рестораном и пляжем.' },
+{ id: 'orange-room', key: 'orange', color: '#ea580c', tint: '#fff7ed', more: ['/_blob/5040185c13b87a702d696a7d7549c300', '/_blob/a67ff65d6b59f8dca3436bbe3394e56d'], kind: 'room', name: 'Orange Room', place: 'Атрани', guests: '2 гостя', beds: '1 кровать', img: '/_blob/b3cf32e09008a3270457024919e1c819', desc: 'Яркая комната с солнечным настроением. Продуманный минимализм и всё необходимое.' },
+{ id: 'solo-room', key: 'user', color: '#4f46e5', tint: '#eef2ff', more: ['/_blob/a67ff65d6b59f8dca3436bbe3394e56d', '/_blob/e3fba5da4ae6d34865a0647e3a6c0f56'], kind: 'room', name: 'Solo Room', place: 'Атрани', guests: '1 гость', beds: '1 кровать', img: '/_blob/8c9e51060b3db64c8ecbd2f54536ea15', desc: 'Для тех, кто путешествует в одиночку: продуманный минимализм и уютная атмосфера.' },
+{ id: 'bunkbed-room', key: 'bolt', color: '#0891b2', tint: '#ecfeff', more: ['/_blob/a67ff65d6b59f8dca3436bbe3394e56d', '/_blob/818d82c46adf87923a0218c84777655d'], kind: 'room', name: 'Bunkbed Room', place: 'Атрани', guests: '2 гостя', beds: 'двухъярусная кровать', img: '/_blob/f1b4c48a4a144bd28cec3e1185fafcc8', desc: 'Двухъярусная кровать и компактное пространство. Вариант для друзей или бюджетной поездки.' },
+{ id: 'villa-ravello', key: 'buildings', color: '#0f766e', tint: '#f0fdfa', more: ['/_blob/92f46a14344924723ff929d50733a7d2', 'ZOOM'], kind: 'villa', name: 'Villa in Ravello', place: 'Равелло', guests: 'до 6 гостей', beds: '3 кровати', img: '/_blob/cd1dd6d03b5ebcebe14f52101b3253e0', desc: 'Вилла в Равелло с видом на горы и море. Уединение для особого отдыха.' }
+];
+const SLIDES = [
+{ img: '/_blob/92f46a14344924723ff929d50733a7d2', title: 'Терраса над морем', place: 'Равелло', alt: 'Терраса с кованой решёткой над морем, вдали горы побережья', pos: '50% 60%' },
+{ img: '/_blob/26accf610b09475889ef32f7fd456f29', title: 'Вид на побережье', place: 'Атрани', alt: 'Вид на побережье из апартаментов в Атрани', pos: '50% 50%' },
+{ img: '/_blob/1244b77d506d376b7d1b6eeaef370371', title: 'Место для двоих', place: 'Harmony Suite, Атрани', alt: 'Светлая спальня Harmony Suite', pos: '50% 55%' }
+];
+const KINDS = { apt: 'Апартаменты', room: 'Комната', villa: 'Вилла' };
+const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+return (this._lib = { I, APTS, SLIDES, KINDS, MONTHS });
+}
+componentDidMount() {
+const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (still) { this.setState({ paused: true }); return; }
+this._timer = setInterval(() => {
+const s = this.state || {};
+if (s.paused) return;
+this.setState({ slide: ((s.slide ?? 0) + 1) % 3 });
+}, 6000);
+}
+componentWillUnmount() {
+clearInterval(this._timer);
+Object.values(this._deal || {}).forEach(clearInterval);
+}
+shuffle(id) {
+const deck = { ...((this.state || {}).deck || {}) };
+deck[id] = (deck[id] ?? 0) + 1;
+this.setState({ deck });
+}
+month(i, off) {
+const { MONTHS } = this.lib();
+const now = new Date();
+const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+const left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+const first = new Date(now.getFullYear(), now.getMonth() + off + (left < 7 ? 1 : 0), 1);
+const y = first.getFullYear(), m = first.getMonth();
+const lead = (first.getDay() + 6) % 7;
+const n = new Date(y, m + 1, 0).getDate();
+const days = [];
+for (let k = 0; k < 42; k++) {
+const d = k - lead + 1;
+if (d < 1 || d > n) { days.push({ t: '', bg: 'transparent', ink: 'transparent', deco: 'none', w: 400, ring: 'none' }); continue; }
+const t = new Date(y, m, d).getTime();
+const dn = Math.round(t / 864e5);
+const past = t < t0;
+const busy = !past && ((dn + i * 5) % 17) < 4 + (i % 4);
+days.push({
+t: String(d),
+bg: busy ? '#E6EAF2' : 'transparent',
+ink: past ? '#8A94AB' : busy ? '#4A5670' : '#000A27',
+deco: busy ? 'line-through' : 'none',
+w: past || busy ? 500 : 700,
+ring: t === t0 ? 'inset 0 0 0 2px #FF5722' : 'none'
+});
+}
+return { title: MONTHS[m] + ' ' + y, days };
+}
+renderVals() {
+const { I, APTS, SLIDES, KINDS } = this.lib();
+const s = this.state || {};
+const night = s.night ?? this.props.night ?? false;
+const accent = this.props.accent ?? '#FF5722';
+const kind = s.kind ?? 'all';
+const mo = s.mo || {};
+const open = s.open || { 'casa-carina': true };
+const slide = s.slide ?? 0;
+const deck = s.deck || {};
+this._deal = this._deal || {};
+const paused = s.paused ?? false;
+const apts = APTS.map((a, i) => ({ ...a, i })).filter((a) => kind === 'all' || a.kind === kind).map((a) => {
+const off = mo[a.id] ?? 0;
+const dk = deck[a.id] ?? 0;
+const isOpen = !!open[a.id];
+return {
+...a,
+anchor: 'apt-' + a.id,
+nameId: 'n-' + a.id,
+kindLabel: KINDS[a.kind],
+kindIcon: I[a.key],
+hasCal: !a.inquiry,
+noCal: !!a.inquiry,
+hasKitchen: a.kind !== 'room',
+cal: a.inquiry ? { title: '', days: [] } : this.month(a.i, off),
+prev: () => off > 0 && this.setState({ mo: { ...mo, [a.id]: off - 1 } }),
+next: () => off < 5 && this.setState({ mo: { ...mo, [a.id]: off + 1 } }),
+prevOff: off === 0,
+nextOff: off === 5,
+prevOp: off === 0 ? 0.35 : 1,
+nextOp: off === 5 ? 0.35 : 1,
+isOpen,
+showCal: !a.inquiry && isOpen,
+toggle: () => this.setState({ open: { ...open, [a.id]: !isOpen } }),
+shots: [a.img, ...a.more].map((src, j) => {
+const slot = (((j - dk) % 3) + 3) % 3;
+return {
+img: src === 'ZOOM' ? a.img : src,
+pos: src === 'ZOOM' ? '80% 70%' : '50% 50%',
+zoom: src === 'ZOOM' ? 'scale(1.9)' : 'none',
+tf: ['rotate(-2deg)', 'translate(30px,6px) rotate(5deg) scale(.96)', 'translate(-22px,14px) rotate(-8deg) scale(.93)'][slot],
+z: 3 - slot,
+anim: dk > 0 && slot === 2 ? 'toBack .75s cubic-bezier(.3,.7,.2,1) both' : 'none'
+};
+}),
+shotCount: ((dk % 3) + 1) + ' / 3',
+stackLabel: 'Следующее фото, ' + a.name,
+deal: () => { this.shuffle(a.id); clearInterval(this._deal[a.id]); this._deal[a.id] = setInterval(() => this.shuffle(a.id), 1700); },
+rest: () => clearInterval(this._deal[a.id]),
+flip: () => this.shuffle(a.id),
+toggleLabel: isOpen ? 'Скрыть календарь' : 'Показать свободные даты',
+toggleRot: isOpen ? 'rotate(180deg)' : 'none',
+request: '/contacts?service=apartments&apartment=' + encodeURIComponent(a.name) + '#contact-form'
+};
+});
+const keyHover = s.keyHover || '';
+const keys = APTS.map((a) => ({ name: a.name, href: '#apt-' + a.id, d: I[a.key], color: a.color, tint: a.tint,
+over: () => this.setState({ keyHover: a.name }), out: () => this.setState({ keyHover: '' }), go: () => this.setState({ kind: 'all' }) }));
+const count = (k) => (k === 'all' ? APTS.length : APTS.filter((a) => a.kind === k).length);
+const filters = [['all', 'Все', I.list], ['apt', 'Апартаменты', I.house], ['room', 'Комнаты', I.bed], ['villa', 'Вилла', I.sun]].map(([k, label, d]) => ({
+label, d, n: count(k), on: kind === k,
+bg: kind === k ? '#000A27' : '#fff',
+ink: kind === k ? '#fff' : '#000A27',
+line: kind === k ? '#000A27' : '#D5DBE8',
+pick: () => this.setState({ kind: k })
+}));
+const cs = SLIDES[slide];
+return {
+I, accent, apts, filters, keys, keyName: keyHover || 'Наведите на значок',
+total: APTS.length,
+slides: SLIDES.map((x, i) => ({ ...x, op: i === slide ? 1 : 0 })),
+slideCount: (slide + 1) + ' / ' + SLIDES.length,
+slideTitle: cs.title,
+slidePlace: cs.place,
+prevSlide: () => this.setState({ slide: (slide + SLIDES.length - 1) % SLIDES.length }),
+nextSlide: () => this.setState({ slide: (slide + 1) % SLIDES.length }),
+togglePause: () => this.setState({ paused: !paused }),
+pauseIcon: paused ? I.play : I.pause,
+pauseLabel: paused ? 'Запустить смену фото' : 'Остановить смену фото',
+toggleNight: () => this.setState({ night: !night }),
+themeIcon: night ? I.sun : I.moon,
+themeLabel: night ? 'Светлая тема' : 'Тёмная тема',
+groups: [
+{ title: 'Открыть побережье', d: I.map, links: [
+{ label: 'Впечатления', href: '/experience', d: I.map },
+{ label: 'По морю', href: '/tours-boat', d: I.boat },
+{ label: 'На машине', href: '/tours-car', d: I.car },
+{ label: 'Мото', href: '/tours-moto', d: I.moto },
+{ label: 'Гастрономия', href: '/tours-gastronomy', d: I.fork },
+{ label: 'Фотопрогулки', href: '/photos', d: I.camera } ] },
+{ title: 'Планировать поездку', d: I.bed, links: [
+{ label: 'Апартаменты', href: 'Apartments.dc.html', d: I.bed },
+{ label: 'Как добраться', href: '/transport', d: I.bus },
+{ label: 'Парковки', href: '/parking', d: I.parking },
+{ label: 'Шаттл в аэропорт', href: 'https://cnr.pw/shuttle', d: I.plane },
+{ label: 'Гришин гид', href: 'https://guide.amalfi.day/ru', d: I.guide } ] },
+{ title: 'Быть ближе', d: I.chat, links: [
+{ label: 'Бложенька', href: '/blog', d: I.book },
+{ label: '«Орёл и решка»', href: '/orel-i-reshka-amalfi', d: I.video },
+{ label: 'Меж двух лимонов', href: 'https://t.me/amalfinovosti', d: I.horn },
+{ label: 'О нас', href: '/about', d: I.user },
+{ label: 'Контакты', href: 'Contacts.dc.html', d: I.chat },
+{ label: 'Написать письмо', href: 'Contacts.dc.html#form', d: I.mail } ] }
+]
+};
+}
+}
+</script>
+</body>
+</html>

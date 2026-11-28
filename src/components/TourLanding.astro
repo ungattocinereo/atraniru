@@ -1,9 +1,11 @@
 ---
 import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../data/site.mjs';
-import Layout from '../layouts/Layout.astro';
+import PaperLayout from '../layouts/PaperLayout.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
-import AtlasIntro from './AtlasIntro.astro';
+import SectionHero from './SectionHero.astro';
 import CldImage from './CldImage.astro';
+import Icon from './Icon.astro';
+import type { PhosphorIconName } from '../lib/phosphor';
 
 interface Detail {
   title: string;
@@ -21,13 +23,6 @@ interface GalleryPhoto {
   width: number;
   height: number;
   position?: string;
-  /** Extra line under the price in the booking box, for example price tiers. */
-  priceNote?: string;
-  /** Duration, shown next to the price only when the tour page states it. */
-  duration?: string;
-  /** Only facts already written on the tour page. */
-  facts?: Fact[];
-  gallery?: GalleryPhoto[];
 }
 
 interface Props {
@@ -48,6 +43,13 @@ interface Props {
   imageWidth?: number;
   imageHeight?: number;
   position?: string;
+  /** Extra line under the price in the booking box, for example price tiers. */
+  priceNote?: string;
+  /** Duration, shown next to the price only when the tour page states it. */
+  duration?: string;
+  /** Only facts already written on the tour page. */
+  facts?: Fact[];
+  gallery?: GalleryPhoto[];
 }
 
 const {
@@ -79,6 +81,12 @@ const formatPrice = (value: string) => value.replace(/\bот\s+€/gi, 'от\u20
 const price = formatPrice(priceLabel);
 const priceFacts = facts.map((fact) => ({ ...fact, value: formatPrice(fact.value) }));
 const whatsappUrl = WHATSAPP_URL;
+// The hero title is big: a no-break space stays only after a short word («в\u00A0долине»), so a long
+// accent such as «в долине Трамонти» can still wrap on a phone instead of pushing the page sideways.
+const looseTitle = (value: string) => value.replace(/([^\s\u00A0]{3,})\u00A0/g, '$1 ');
+// Fact rows carry an icon when their label is one the tour pages use; the price row shows a tag instead.
+const factIcons: Record<string, PhosphorIconName> = { 'Старт': 'map-pin', 'Длительность': 'clock', 'Формат': 'users' };
+const isPriceFact = (fact: Fact) => fact.label === 'Цена';
 
 const canonicalUrl = `${SITE_URL}${Astro.url.pathname}`;
 const contactUrl = `/contacts?service=${encodeURIComponent(serviceKey)}#contact-form`;
@@ -116,7 +124,7 @@ const schema = {
 };
 ---
 
-<Layout title={title} description={description} ogImage={image} ogImageAlt={imageAlt}>
+<PaperLayout title={title} description={description} ogImage={image} ogImageAlt={imageAlt} section={Astro.url.pathname.split('/')[1]}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
   <Breadcrumbs items={[
     { name: 'Главная', url: '/' },
@@ -124,130 +132,194 @@ const schema = {
     { name: serviceName, url: Astro.url.pathname },
   ]} hideVisually={true} />
 
-  <AtlasIntro title={heading} accent={headingAccent} description={intro} image={image} imageAlt={imageAlt} imageWidth={imageWidth} imageHeight={imageHeight} position={position}>
-    <a class="btn btn-primary" data-liquid="on-dark" href={contactUrl}>Запросить даты</a>
-    <p class:list={['tour-hero-price', 'price', { 'tour-hero-price--numeric': offerPrice }]} slot="meta">{price}</p>
-  </AtlasIntro>
+  <SectionHero variant="night" titleId="atlas-title" position={position}>
+    <Fragment slot="title">{looseTitle(heading)}{headingAccent && <> <span>{looseTitle(headingAccent)}</span></>}</Fragment>
+    <p slot="description">{intro}</p>
+    <Fragment slot="actions">
+      <a class="n-btn n-btn--lantern" data-liquid="lantern" href={contactUrl}>Запросить даты</a>
+    </Fragment>
+    <p class:list={['tour-hero-price', 'price', { 'tour-hero-price--numeric': offerPrice }]} slot="meta"><span class="n-tag">{price}</span></p>
+    <Fragment slot="media">
+      <CldImage src={image} alt={imageAlt} width={imageWidth} height={imageHeight} sizes="100vw" priority />
+    </Fragment>
+  </SectionHero>
 
-  <section class="tour-content">
-    <div class="summary">
-      <h2>Что вас <span>ждёт</span></h2>
-      <p>{description}</p>
-    </div>
+  <section class="tour-content" aria-labelledby="tour-summary-title">
+    <div class="tour-wrap">
+      <div class="tour-intro">
+        <div class="summary">
+          <h2 class="n-h2" id="tour-summary-title">Что вас <span>ждёт</span></h2>
+          <p>{description}</p>
+        </div>
 
-    {priceFacts.length > 0 && (
-      <dl class="facts">
-        {priceFacts.map((fact) => (
-          <div>
-            <dt>{fact.label}</dt>
-            <dd class="price">{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-    )}
+        {priceFacts.length > 0 && (
+          <dl class="facts">
+            {priceFacts.map((fact) => (
+              <div class:list={['fact', { 'fact--price': isPriceFact(fact) }]}>
+                <dt>{factIcons[fact.label] && <Icon name={factIcons[fact.label]} size={20} />}{fact.label}</dt>
+                <dd class="price">{isPriceFact(fact) ? <span class="n-tag n-tag--sm">{fact.value}</span> : fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
 
-    {gallery.length > 0 && (
-      <div class="gallery" data-count={gallery.length}>
-        {gallery.map((photo) => (
-          <figure>
-            <CldImage src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 740px) 100vw, 33vw" style={photo.position ? `object-position:${photo.position}` : undefined} />
-          </figure>
+      {gallery.length > 0 && (
+        <div class="gallery" data-count={gallery.length}>
+          {gallery.map((photo) => (
+            <figure class="n-arch reveal">
+              <div><CldImage src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 899px) 50vw, 33vw" style={photo.position ? `object-position:${photo.position}` : undefined} /></div>
+            </figure>
+          ))}
+        </div>
+      )}
+
+      <div class="program-grid">
+        {details.map((detail, index) => (
+          <article class="detail-card reveal">
+            <span class="detail-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{detail.title}</h3>
+            <p>{detail.text}</p>
+          </article>
         ))}
       </div>
-    )}
-
-    <div class="details-grid">
-      {details.map((detail) => (
-        <article class="detail-card">
-          <h3>{detail.title}</h3>
-          <p>{detail.text}</p>
-        </article>
-      ))}
     </div>
+  </section>
 
-    <div class="highlights">
-      <h2>В <span>маршруте</span></h2>
+  <section class="highlights" aria-labelledby="tour-highlights-title">
+    <div class="tour-wrap highlights-grid">
+      <h2 class="n-h2" id="tour-highlights-title">В <span>маршруте</span></h2>
       <ul>
-        {highlights.map((highlight) => <li>{highlight}</li>)}
+        {highlights.map((highlight) => <li><Icon name="check-circle" size={24} />{highlight}</li>)}
       </ul>
     </div>
+  </section>
 
-    <div class="booking">
-      <div class="booking-text">
-        <h2>Обсудим маршрут и <span>даты</span></h2>
-        <p>Укажите желаемые даты и оставьте контакты. Оплата при отправке заявки не требуется.</p>
-      </div>
-      <div class="booking-aside">
-        <p class="booking-price price">{price}</p>
-        {priceNote && <p class="booking-note price">{formatPrice(priceNote)}</p>}
-        {duration && <p class="booking-note">{duration}</p>}
-        <div class="booking-actions">
-          <a class="btn btn-primary" data-liquid="accent" href={contactUrl}>Запросить даты</a>
-          <a class="btn btn-outline" data-liquid="accent" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
+  <section class="booking-section" aria-labelledby="tour-booking-title">
+    <div class="tour-wrap">
+      <div class="booking">
+        <div class="booking-text">
+          <h2 class="n-h2" id="tour-booking-title">Обсудим маршрут и <span>даты</span></h2>
+          <p>Укажите желаемые даты и оставьте контакты. Оплата при отправке заявки не требуется.</p>
+        </div>
+        <div class="booking-aside">
+          <p class="booking-price price"><span class="n-tag">{price}</span></p>
+          {priceNote && <p class="booking-note price">{formatPrice(priceNote)}</p>}
+          {duration && <p class="booking-note">{duration}</p>}
+          <div class="booking-actions">
+            <a class="n-btn n-btn--lantern" data-liquid="lantern" href={contactUrl}>Запросить даты</a>
+            <a class="n-btn n-btn--outline" data-liquid href={whatsappUrl} target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
+          </div>
         </div>
       </div>
     </div>
   </section>
-</Layout>
+</PaperLayout>
 
 <style>
-  .tour-content {
-    width: min(1440px, 100% - 2 * var(--page-gutter));
+  .tour-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1440px;
     margin-inline: auto;
-    padding-block: clamp(32px, 5vw, 72px) clamp(35px, 6vw, 96px);
+    padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
   }
-  .summary { max-width: 75ch; padding-bottom: 26px; }
-  h2 {
-    font-size: clamp(1.75rem, 3.4vw, 3.6rem);
-    line-height: 1.08;
-    font-weight: 720;
-    letter-spacing: -.05em;
-    margin-bottom: 16px;
-    hyphens: none;
-    overflow-wrap: normal;
-  }
-  h2 span { font-weight: 270; }
-  .summary p, .booking p { max-width: 65ch; color: var(--text-muted); }
   .price { font-variant-numeric: tabular-nums; }
-  .tour-hero-price { margin: 0; font-weight: 650; }
-  .tour-hero-price--numeric { color: var(--coast-orange); font-weight: 800; }
+  h2 span { font-weight: inherit; }
 
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 0 0 clamp(24px, 3.5vw, 48px); border-block: 1px solid var(--rule); }
-  .facts > div { padding: 18px 20px 18px 0; }
-  .facts > div + div { padding-inline-start: 20px; border-inline-start: 1px solid var(--rule); }
-  .facts dt { margin-bottom: 4px; color: var(--text-muted); font-size: .9rem; }
-  .facts dd { margin: 0; font-size: 1.1rem; font-weight: 650; }
+  /* What to expect: the summary next to a card of facts, then the photos in arches. */
+  .tour-content { padding-block: clamp(72px, 8.4vw, 120px); overflow-x: clip; }
+  .tour-intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(32px, 5vw, 80px); align-items: end; }
+  .summary h2 { margin-bottom: 20px; }
+  .summary p { max-width: 34em; margin: 0; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.45; font-weight: 600; }
 
-  .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); margin: 0 0 clamp(24px, 3.5vw, 48px); }
-  .gallery[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gallery[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .gallery figure { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--photo-radius); }
-  .gallery figure :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--ease-out); }
-  .gallery figure:hover :global(img) { transform: scale(1.025); }
+  .facts { margin: 0; padding: 6px 24px; border-radius: var(--radius-card); background: var(--panel); }
+  .fact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; min-height: 64px; padding-block: 12px; }
+  .fact + .fact { border-top: 1px solid var(--rule); }
+  .fact dt { display: inline-flex; align-items: center; gap: 10px; color: var(--text-soft); font-size: 15px; font-weight: 600; }
+  .fact dt :global(svg) { color: var(--text-accent); }
+  .fact dt:not(:has(svg)) { padding-inline-start: 30px; }
+  .fact dd { margin: 0; font-weight: 700; text-align: end; }
+  .fact--price dd { padding-inline-end: 4px; }
 
-  .details-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; padding: 1px; background: var(--rule); }
-  .details-grid .detail-card { padding: clamp(18px, 2.7vw, 40px); background: var(--page-panel); border: 0; }
-  h3 { font-size: clamp(1.3rem, 2vw, 1.8rem); line-height: 1.15; font-weight: 720; letter-spacing: -.03em; margin-bottom: 12px; }
-  .detail-card p, .highlights li { color: var(--text-muted); }
-  .highlights { padding-block: clamp(26px, 5vw, 72px); }
-  .highlights ul { columns: 2; column-gap: clamp(24px, 4vw, 64px); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
-  .highlights li { padding-block: 13px; border-bottom: 1px solid var(--rule); break-inside: avoid; }
+  .gallery { display: grid; grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr)); gap: clamp(16px, 2.3vw, 32px); align-items: end; margin-top: clamp(48px, 6vw, 88px); }
+  .gallery[data-count="2"] { --count: 2; }
+  .gallery[data-count="4"] { --count: 4; }
+  .gallery figure { margin: 0; aspect-ratio: 4 / 5; }
+  .gallery[data-count="2"] figure { aspect-ratio: 6 / 5; }
+  .gallery[data-count="4"] figure { aspect-ratio: 3 / 4; }
+  /* The middle arch of three stands a little taller, like a row of doorways on a slope. */
+  .gallery[data-count="3"] figure:nth-child(2) { aspect-ratio: 4 / 5.5; }
+  .gallery figure > div { isolation: isolate; }
+  .gallery :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out); }
+  .gallery figure:hover :global(img) { transform: scale(1.03); }
 
-  .booking { display: flex; justify-content: space-between; gap: clamp(20px, 4vw, 56px); align-items: center; padding: clamp(18px, 4vw, 50px); border: 1px solid var(--rule); background: var(--page-panel); }
-  .booking h2 { font-size: clamp(1.5rem, 2.4vw, 2.4rem); }
-  .booking-aside { display: grid; justify-items: start; gap: 4px; }
+  /* The programme as cards. */
+  .program-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.3vw, 32px); margin-top: clamp(48px, 6vw, 88px); }
+  .detail-card { display: flex; flex-direction: column; min-width: 0; padding: clamp(24px, 2.6vw, 36px); border-radius: var(--radius-card); background: var(--panel); }
+  .detail-number {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 28px;
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--white);
+    font: 700 15px/1 var(--font-heading);
+    font-variant-numeric: tabular-nums;
+  }
+  :global(:root[data-theme='dark']) .detail-number { background: var(--white); color: var(--night); }
+  .detail-card h3 { margin: 0 0 12px; font: 700 clamp(21px, 1.8vw, 26px)/1.15 var(--font-heading); letter-spacing: -.025em; text-wrap: balance; }
+  .detail-card p { margin: 0; color: var(--text-soft); }
+
+  /* On the route: the one dark band of the page. */
+  .highlights { padding-block: clamp(72px, 8.4vw, 120px); background: var(--night); color: var(--white); }
+  :global(:root[data-theme='dark']) .highlights { border-block: 1px solid var(--rule-dark); background: var(--night-deep); }
+  .highlights-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(32px, 5vw, 80px); align-items: start; }
+  .highlights ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(24px, 3vw, 48px); margin: 0; padding: 0; list-style: none; }
+  .highlights li { display: flex; align-items: flex-start; gap: 14px; padding-block: 18px; border-bottom: 1px solid var(--rule-dark); color: var(--ink-muted-dark-3); font-size: clamp(17px, 1.3vw, 19px); font-weight: 600; line-height: 1.4; }
+  .highlights li :global(svg) { margin-top: -1px; color: var(--lantern-soft); }
+
+  /* Booking: one lantern action next to the price tag. */
+  .booking-section { padding-block: clamp(72px, 8vw, 112px); }
+  .booking {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 32px clamp(32px, 5vw, 80px);
+    align-items: center;
+    padding: clamp(28px, 4.4vw, 64px);
+    border-radius: var(--radius-panel);
+    background: var(--panel);
+  }
+  .booking-text p { max-width: 34em; margin: 20px 0 0; color: var(--text-soft); font-size: clamp(17px, 1.3vw, 19px); }
+  .booking-aside { display: grid; justify-items: start; gap: 8px; }
   .booking-aside p { margin: 0; }
-  .booking-price { color: var(--price-ink); font-size: 1.6rem; font-weight: 800; }
-  .booking-note { font-size: .95rem; }
-  .booking-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  @media (max-width: 740px) {
-    .details-grid, .gallery, .gallery[data-count] { grid-template-columns: minmax(0, 1fr); }
-    .highlights ul { columns: 1; }
-    .facts > div, .facts > div + div { padding: 14px 0; border-inline-start: 0; }
-    .facts > div + div { border-top: 1px solid var(--rule); }
-    .booking { flex-direction: column; align-items: flex-start; }
+  .booking-price { margin-bottom: 8px !important; }
+  .booking-price .n-tag { --n-tag-height: 52px; --n-tag-point: 20px; --n-tag-hole: 30px; padding: 0 24px 0 50px; font-size: 18px; }
+  .booking-note { color: var(--text-soft); font-size: 16px; font-weight: 600; }
+  .booking-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+  @media (max-width: 1099px) {
+    .program-grid { grid-template-columns: minmax(0, 1fr); }
+    .detail-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 20px; }
+    .detail-number { grid-row: span 2; margin: 0; }
+  }
+  @media (max-width: 899px) {
+    .tour-intro, .highlights-grid, .booking { grid-template-columns: minmax(0, 1fr); }
+    .highlights ul { grid-template-columns: minmax(0, 1fr); }
+    /* Phones: no sideways scroll; three photos become one wide arch over two narrow ones. */
+    .gallery, .gallery[data-count] { --count: 2; }
+    .gallery figure, .gallery[data-count] figure, .gallery[data-count="3"] figure:nth-child(2) { aspect-ratio: 3 / 4; }
+    .gallery[data-count="3"] figure:first-child { grid-column: 1 / -1; aspect-ratio: 1; }
+  }
+  @media (max-width: 599px) {
+    .detail-card { display: flex; }
+    .detail-number { margin-bottom: 20px; }
+    .booking-actions .n-btn { flex: 1 1 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
+    .gallery :global(img) { transition: none; }
     .gallery figure:hover :global(img) { transform: none; }
   }
 </style>

@@ -1,6 +1,6 @@
 ---
 import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../data/site.mjs';
-import Layout from '../layouts/Layout.astro';
+import PaperLayout from '../layouts/PaperLayout.astro';
 import SectionHero from '../components/SectionHero.astro';
 import Icon from '../components/Icon.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -125,31 +125,34 @@ const experiencesSchema = {
 };
 ---
 
-<Layout
+<PaperLayout
   title="Необычные экскурсии на Амальфи от местных | Atrani.ru"
   description="Экскурсии на машине и катере, фотосессии, винные дегустации и кулинарные мастер-классы. Индивидуальные впечатления от местных жителей Атрани."
   ogImage={coastPhoto}
   ogImageAlt={coastPhotoAlt}
+  section="experience"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(experiencesSchema)} />
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Впечатления', url: '/experience' }]} hideVisually={true} />
-  <SectionHero image={coastPhoto} alt={coastPhotoAlt} position="66% 42%">
+  <SectionHero variant="night" image={coastPhoto} alt={coastPhotoAlt} imageWidth={1080} imageHeight={1080} position="66% 42%">
     <Fragment slot="title">Впечатления <span>на Амальфи</span></Fragment>
     <p slot="description">По побережью на машине, катере и мотоцикле. Снимаем фотосессии и ездим на дегустации в горы.</p>
     <Fragment slot="actions">
-      <a class="experience-link" data-liquid="on-dark" href="#experiences">Выбрать впечатление <Icon name="arrow-down" size={17} /></a>
-      <a class="experience-link" data-liquid="on-dark" href="/contacts#contact-form">Запросить даты <Icon name="arrow-up-right" size={17} /></a>
+      <a class="n-btn n-btn--lantern" data-liquid="lantern" href="/contacts#contact-form">Запросить даты <Icon name="arrow-up-right" size={18} /></a>
+      <a class="n-btn n-btn--outline" data-liquid="on-dark" href="#experiences">Выбрать впечатление <Icon name="arrow-down" size={18} /></a>
     </Fragment>
     <a slot="meta" class="section-hero__back" href="/tours-gastronomy">На гастрономической прогулке <Icon name="arrow-up-right" size={16} /></a>
   </SectionHero>
-  <div class="experience-folio">
-    <section class="experience-index" id="experiences" aria-labelledby="experience-list-title">
-      <h2 class="experience-list-title" id="experience-list-title">Выберите впечатление</h2>
-      <div class="experience-grid">
+
+  <section class="experience-index" id="experiences" aria-labelledby="experience-list-title">
+    <div class="experience-wrap">
+      <h2 class="experience-list-title n-h2" id="experience-list-title">Выберите впечатление</h2>
+      <div class="experience-list">
         <!-- Card 1: Экскурсии на машине -->
         <a class="experience-card reveal" href="/tours-car">
-          <div class="card-image">
-            <CldImage src="/images/index/excursion-by-car.webp" alt="Автомобильная экскурсия по Амальфитанскому побережью с видом на море" width={2200} height={1467} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
+          <div class="card-media">
+            <div class="n-arch card-image"><div><CldImage src="/images/index/excursion-by-car.webp" alt="Автомобильная экскурсия по Амальфитанскому побережью с видом на море" width={2200} height={1467} sizes="(max-width: 699px) 100vw, (max-width: 1099px) 50vw, 33vw" /></div></div>
+            <span class="card-badge" aria-hidden="true"><Icon name="car" size={28} /></span>
           </div>
           <div class="card-body">
             <h3 class="card-title">На машине по побережью</h3>
@@ -157,15 +160,16 @@ const experiencesSchema = {
             <p class="card-description">Вдоль SS163 от Сорренто до Равелло, в горы Трамонти на дегустации или по вашему собственному маршруту.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount">от&#8239;€400</span>
-            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
+            <span class="price-amount n-tag">от&#8239;€400</span>
+            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={22} /></span>
           </div>
         </a>
 
         <!-- Card 2: Экскурсии на катере -->
         <a class="experience-card reveal" href="/tours-boat">
-          <div class="card-image">
-            <CldImage src="/images/index/excursion-boat.webp" alt="Лодочная экскурсия вдоль скал Амальфи" width={2400} height={1800} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
+          <div class="card-media">
+            <div class="n-arch card-image"><div><CldImage src="/images/index/excursion-boat.webp" alt="Лодочная экскурсия вдоль скал Амальфи" width={2400} height={1800} sizes="(max-width: 699px) 100vw, (max-width: 1099px) 50vw, 33vw" /></div></div>
+            <span class="card-badge" aria-hidden="true"><Icon name="boat" size={28} /></span>
           </div>
           <div class="card-body">
             <h3 class="card-title">На катере</h3>
@@ -173,15 +177,16 @@ const experiencesSchema = {
             <p class="card-description">Увидеть Позитано с моря, заплыть в Изумрудный грот, искупаться в уединённых бухтах, куда не добраться по суше. Побережье открывается с воды совсем иначе.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount price-on-request">по запросу</span>
-            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
+            <span class="price-amount price-on-request n-tag">по запросу</span>
+            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={22} /></span>
           </div>
         </a>
 
         <!-- Card 3: Экскурсии на мотоцикле -->
         <a class="experience-card reveal" href="/tours-moto">
-          <div class="card-image">
-            <CldImage src="/images/photosessions/camelia/007-camelia-photoshooting-moto.webp" alt="Камелия на красной Vespa на дороге в Трамонти" width={2000} height={1339} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
+          <div class="card-media">
+            <div class="n-arch card-image"><div><CldImage src="/images/photosessions/camelia/007-camelia-photoshooting-moto.webp" alt="Камелия на красной Vespa на дороге в Трамонти" width={2000} height={1339} sizes="(max-width: 699px) 100vw, (max-width: 1099px) 50vw, 33vw" /></div></div>
+            <span class="card-badge" aria-hidden="true"><Icon name="motorcycle" size={28} /></span>
           </div>
           <div class="card-body">
             <h3 class="card-title">На мотоцикле</h3>
@@ -189,15 +194,16 @@ const experiencesSchema = {
             <p class="card-description">Горные и прибрежные серпантины, панорамные остановки и свой темп. Маршрут подбираем по погоде и уровню опыта.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount">от&#8239;€350</span>
-            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
+            <span class="price-amount n-tag">от&#8239;€350</span>
+            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={22} /></span>
           </div>
         </a>
 
         <!-- Card 4: Гастрономические экскурсии -->
         <a class="experience-card reveal" href="/tours-gastronomy">
-          <div class="card-image">
-            <CldImage src="/images/gastronomy-wine.webp" alt="Бокал местного вина на гастрономической экскурсии в Трамонти" width={2000} height={2000} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
+          <div class="card-media">
+            <div class="n-arch card-image"><div><CldImage src="/images/gastronomy-wine.webp" alt="Бокал местного вина на гастрономической экскурсии в Трамонти" width={2000} height={2000} sizes="(max-width: 699px) 100vw, (max-width: 1099px) 50vw, 33vw" /></div></div>
+            <span class="card-badge" aria-hidden="true"><Icon name="wine" size={28} /></span>
           </div>
           <div class="card-body">
             <h3 class="card-title">Вкус гор</h3>
@@ -205,15 +211,16 @@ const experiencesSchema = {
             <p class="card-description">Гастрономический маршрут вглубь гор: местные сыры, редкие сорта винограда, семейные хозяйства и панорамы вдали от прибрежной толпы.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount">от&#8239;€450</span>
-            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
+            <span class="price-amount n-tag">от&#8239;€450</span>
+            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={22} /></span>
           </div>
         </a>
 
         <!-- Card 5: Фотосессии -->
         <a class="experience-card reveal" href="/photos">
-          <div class="card-image">
-            <CldImage src="/images/index/photoshootings.webp" alt="Фотосессия на Амальфитанском побережье" width={2400} height={1600} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
+          <div class="card-media">
+            <div class="n-arch card-image"><div><CldImage src="/images/index/photoshootings.webp" alt="Фотосессия на Амальфитанском побережье" width={2400} height={1600} sizes="(max-width: 699px) 100vw, (max-width: 1099px) 50vw, 33vw" /></div></div>
+            <span class="card-badge" aria-hidden="true"><Icon name="camera" size={28} /></span>
           </div>
           <div class="card-body">
             <h3 class="card-title">Фотосессии</h3>
@@ -221,15 +228,16 @@ const experiencesSchema = {
             <p class="card-description">Соло, пары, блогеры: четыре пакета от €200 до €400. Локации от тихого Атрани до Равелло, Амальфи и Позитано. С местным фотографом, который знает, где и когда свет ложится правильно.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount">от&#8239;€200</span>
-            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
+            <span class="price-amount n-tag">от&#8239;€200</span>
+            <span class="card-link" aria-hidden="true"><Icon name="arrow-up-right" size={22} /></span>
           </div>
         </a>
 
         <!-- Card 6: Кулинарные мастер-классы (Coming Soon) -->
         <article class="experience-card reveal coming-soon">
-          <div class="card-image">
-            <CldImage src="/images/cooking-class.webp" alt="Кулинарный мастер-класс - скоро открытие" width={1148} height={1104} sizes="(max-width: 580px) 100vw, (max-width: 900px) 50vw, 33vw" />
+          <div class="card-media">
+            <div class="n-arch card-image"><div><CldImage src="/images/cooking-class.webp" alt="Кулинарный мастер-класс - скоро открытие" width={1148} height={1104} sizes="(max-width: 699px) 100vw, (max-width: 1099px) 50vw, 33vw" /></div></div>
+            <span class="card-badge" aria-hidden="true"><Icon name="fork-knife" size={28} /></span>
           </div>
           <div class="card-body">
             <h3 class="card-title">Кулинарные мастер-классы</h3>
@@ -237,17 +245,18 @@ const experiencesSchema = {
             <p class="card-description">Готовим настоящую неаполитанскую пиццу, лепим пасту с нонной, учимся выбирать сыры и вина. Скоро откроется, следите за обновлениями.</p>
           </div>
           <div class="card-footer">
-            <span class="price-amount price-on-request">Открытие в 2027 году</span>
+            <span class="price-amount price-on-request card-soon"><Icon name="calendar" size={18} />Открытие в 2027 году</span>
           </div>
         </article>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Story -->
-    <section class="story">
+  <!-- Story -->
+  <section class="story" aria-labelledby="story-title">
+    <div class="experience-wrap story-grid">
       <div class="section-header">
-
-        <h2 class="section-title">Как проходят наши экскурсии</h2>
+        <h2 class="section-title n-h2" id="story-title">Как проходят наши экскурсии</h2>
       </div>
       <div class="story-content">
         <p>Мы возим на машине, катере и мотоцикле, снимаем фотосессии и ездим на дегустации в горы Трамонти.</p>
@@ -259,148 +268,164 @@ const experiencesSchema = {
         </blockquote>
 
         <div class="info-box">
+          <span class="n-badge n-badge--sm" aria-hidden="true"><Icon name="compass" size={22} /></span>
           <p><strong>Как это работает:</strong> Все впечатления собираем под вас: вы выбираете время старта, продолжительность и точки интереса. Мы встречаем вас там, где удобно: в отеле, порту или прямо на площади Атрани. Бронируйте заранее через форму или напишите нам в Telegram.</p>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="experience-contact">
+  <section class="experience-contact" aria-labelledby="experience-contact-title">
+    <div class="experience-wrap contact-grid">
       <div>
-        <h2>Обсудим маршрут?</h2>
+        <h2 class="n-h2" id="experience-contact-title">Обсудим маршрут?</h2>
         <p>Расскажите, когда приезжаете и что хотите увидеть. Поможем спланировать поездку по побережью.</p>
       </div>
       <div class="experience-contact-actions">
-        <a class="experience-link" data-liquid="accent" href="/contacts#contact-form">Запросить даты <Icon name="arrow-up-right" size={17} /></a>
-        <a class="experience-link" data-liquid="accent" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Написать в WhatsApp <Icon name="arrow-up-right" size={17} /></a>
+        <a class="n-btn n-btn--lantern" data-liquid="lantern" href="/contacts#contact-form">Запросить даты <Icon name="arrow-up-right" size={18} /></a>
+        <a class="n-btn n-btn--outline" data-liquid href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Написать в WhatsApp <Icon name="arrow-up-right" size={18} /></a>
       </div>
-    </section>
-  </div>
-</Layout>
+    </div>
+  </section>
+</PaperLayout>
 
 <style>
-  .experience-folio {
-    --experience-inset: clamp(16px, 2.5vw, 42px);
-    --experience-chapter: clamp(30px, 5vw, 78px);
-    width: min(1540px, 100% - 2 * var(--gutter, 4vw));
+  .experience-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1440px;
     margin-inline: auto;
-    border-inline: 1px solid var(--rule);
-    color: var(--text-main);
+    padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
   }
 
-  .experience-folio > section { border-top: 1px solid var(--rule); }
-  .experience-index { scroll-margin-top: 90px; }
-  .story, .experience-contact {
-    display: grid;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
-    align-items: end;
-    gap: clamp(20px, 5vw, 75px);
-    padding: var(--experience-chapter) var(--experience-inset);
-  }
+  /* List of experiences: arch cards with price tags, as in «Планы на день» on the home page. */
+  .experience-index { padding-block: clamp(72px, 8.4vw, 120px); overflow-x: clip; }
+  .experience-list-title { margin-bottom: clamp(36px, 4vw, 56px); }
+  .experience-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(56px, 5vw, 72px) clamp(20px, 2.3vw, 32px); }
 
-  .experience-list-title {
-    margin: 0;
-    padding: var(--experience-chapter) var(--experience-inset) clamp(16px, 2.5vw, 34px);
-    font-size: clamp(1.8rem, 4vw, 4rem);
-    line-height: 1.08;
-    letter-spacing: -.04em;
-    font-weight: 720;
-  }
-
-  .experience-contact p {
-    max-width: 42ch;
-    margin-bottom: 12px;
-    color: var(--text-muted);
-    font-size: clamp(1rem, 1.3vw, 1.2rem);
-  }
-
-  .experience-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; width: fit-content; color: var(--link-tone); font-weight: 620; text-decoration: none; }
-  .experience-link:hover { text-decoration: underline; text-underline-offset: .24em; }
-  .experience-link:focus-visible { outline: 2px solid var(--link-tone); outline-offset: 3px; }
-
-  .experience-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  :global(body.coastal-site #main) .experience-grid .experience-card {
+  .experience-card {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: var(--experience-inset);
-    border: 0;
-    border-top: 1px solid var(--rule);
-    border-radius: 0;
-    box-shadow: none;
-    background: transparent;
-    color: inherit;
+    color: var(--text);
     text-decoration: none;
-    transform: none;
   }
-
-  :global(body.coastal-site #main) .experience-grid .experience-card:hover { transform: none; }
-  .experience-card:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--link-tone); outline-offset: 3px; }
-  .card-image { aspect-ratio: 1.15; overflow: hidden; border-radius: var(--photo-radius); }
-  .card-image :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--ease-out); }
+  .experience-card:focus-visible { outline: 3px solid var(--lantern); outline-offset: 6px; border-radius: var(--radius-photo); }
+  .card-media { position: relative; }
+  .card-image { aspect-ratio: 7 / 8; }
+  .card-image > div { isolation: isolate; }
+  .card-image :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s var(--ease-out);
+  }
   .experience-card[href="/tours-moto"] .card-image :global(img) { object-position: 50% 44%; }
-  .experience-card:is(:hover, :focus-visible) .card-image :global(img) { transform: scale(1.025); }
-  .card-body { padding-top: clamp(14px, 2vw, 24px); }
-  :global(body.coastal-site #main) .experience-folio .card-title {
-    font-size: clamp(1.35rem, 2.65vw, 2.7rem);
-    line-height: 1.08;
-    font-weight: 750;
-    letter-spacing: -.035em;
-    hyphens: none;
-    overflow-wrap: normal;
-    text-wrap: pretty;
-  }
-  .card-tagline { margin-block: 8px 5px; font-weight: 650; }
-  .card-description { color: var(--text-muted); font-size: clamp(.94rem, 1.1vw, 1.08rem); line-height: 1.6; }
-  .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; }
-  .price-amount { color: var(--price-ink); font-size: 1.08rem; font-variant-numeric: tabular-nums; font-weight: 800; }
-  .price-on-request { color: var(--text-main); font-weight: 650; }
-  .card-link {
-    display: inline-grid;
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
+  .experience-card[href="/tours-car"] .card-image :global(img) { object-position: 30% 50%; }
+  .experience-card:is(:hover, :focus-visible) .card-image :global(img) { transform: scale(1.03); }
+
+  .card-badge {
+    position: absolute;
+    left: 20px;
+    bottom: -24px;
+    display: grid;
     place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 5px solid var(--ground);
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--white);
+  }
+  :global(:root[data-theme='dark']) .card-badge { background: var(--white); color: var(--night); }
+
+  .card-body { padding-top: 44px; }
+  .card-title { margin: 0 0 6px; font: 700 clamp(22px, 1.8vw, 26px)/1.15 var(--font-heading); letter-spacing: -.025em; text-wrap: balance; }
+  .card-tagline { margin: 0 0 10px; color: var(--text-accent); font-size: 15px; font-weight: 700; }
+  .card-description { margin: 0; color: var(--text-soft); font-size: 16px; line-height: 1.55; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 24px; }
+  .card-link { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--rule); border-radius: 999px; color: var(--text); transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+  .experience-card:is(:hover, :focus-visible) .card-link { border-color: var(--lantern); background: var(--lantern); color: var(--on-lantern); }
+  .experience-card:is(:hover, :focus-visible) .card-link :global(svg) { filter: drop-shadow(var(--on-lantern-shadow)); }
+  .card-soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
     border: 1px solid var(--rule);
-    border-radius: 50%;
-    color: var(--link-tone);
-    transition: border-color .2s ease, background-color .2s ease;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
   }
-  .experience-card:is(:hover, :focus-visible) .card-link { border-color: var(--link-tone); background: var(--note-surface); }
-  .story { align-items: start; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); }
-  :global(body.coastal-site #main) .experience-folio :is(.section-title, .experience-contact h2) {
-    font-size: clamp(1.75rem, 3.4vw, 3.6rem);
-    line-height: 1.08;
-    letter-spacing: -.045em;
-    hyphens: none;
-    overflow-wrap: normal;
-  }
-  .story-content { min-width: 0; max-width: 66ch; }
-  .story-content p { margin-bottom: 15px; }
-  .story-content blockquote, .info-box { border-top: 1px solid var(--rule); padding-block: 18px 0; margin: 18px 0 0; }
-  .experience-contact p { margin: 12px 0 0; }
-  .experience-contact { align-items: center; }
-  .experience-contact-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 28px; justify-self: end; }
+  .coming-soon .card-image :global(img) { filter: saturate(.7); }
 
-  @media (min-width: 961px) {
-    :global(body.coastal-site #main) .experience-grid .experience-card:not(:nth-child(3n)) { border-inline-end: 1px solid var(--rule); }
+  /* Story: the one dark band of the page between the light list and the light contact block. */
+  .story { padding-block: clamp(72px, 8.4vw, 120px); background: var(--night); color: var(--white); }
+  :global(:root[data-theme='dark']) .story { border-block: 1px solid var(--rule-dark); background: var(--night-deep); }
+  .story-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .story-content { display: grid; gap: 18px; max-width: 40em; color: var(--ink-muted-dark-2); font-size: clamp(17px, 1.3vw, 19px); }
+  .story-content p { margin: 0; }
+  .story-content blockquote {
+    position: relative;
+    margin: 18px 0 6px;
+    padding: 0 0 0 clamp(28px, 3vw, 44px);
+    color: var(--white);
+    font: 700 clamp(21px, 2vw, 28px)/1.3 var(--font-heading);
+    letter-spacing: -.02em;
+    text-wrap: balance;
   }
-
-  @media (min-width: 581px) and (max-width: 960px) {
-    .experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    :global(body.coastal-site #main) .experience-grid .experience-card:nth-child(odd) { border-inline-end: 1px solid var(--rule); }
+  .story-content blockquote::before {
+    content: '«';
+    content: '«' / '';
+    position: absolute;
+    left: 0;
+    top: -.1em;
+    color: var(--lantern-soft);
+    font: 800 1.4em/1 var(--font-heading);
   }
-
-  @media (max-width: 700px) {
-    .story, .experience-contact { grid-template-columns: minmax(0, 1fr); }
-    .experience-contact-actions { justify-content: flex-start; justify-self: start; }
+  .info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    margin-top: 12px;
+    padding: clamp(20px, 2.4vw, 28px);
+    border: 1px solid var(--rule-dark);
+    border-radius: var(--radius-card);
+    background: var(--night-sea);
+    font-size: 16px;
   }
+  .info-box strong { color: var(--white); }
 
-  @media (max-width: 580px) {
-    .experience-grid { grid-template-columns: minmax(0, 1fr); }
-    .card-image { aspect-ratio: 4 / 3; }
+  /* Closing call: one lantern action, the messenger as an outline capsule. */
+  .experience-contact { padding-block: clamp(72px, 8vw, 112px); }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px clamp(28px, 5vw, 80px); align-items: end; }
+  .experience-contact p { max-width: 34em; margin: 18px 0 0; color: var(--text-soft); font-size: clamp(17px, 1.4vw, 20px); }
+  .experience-contact-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+  .experience-contact-actions :global(svg), .section-hero :global(.n-btn svg) { flex: none; }
+  .experience-contact-actions .n-btn--lantern :global(svg) { filter: drop-shadow(var(--on-lantern-shadow)); }
+
+  @media (max-width: 1099px) {
+    .experience-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 899px) {
+    .story-grid, .contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .experience-contact-actions { justify-content: flex-start; }
+  }
+  @media (max-width: 699px) {
+    .experience-list { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+    .card-image { aspect-ratio: 1; }
+    .card-badge { left: 16px; bottom: -22px; width: 56px; height: 56px; border-width: 4px; }
+    .card-badge :global(svg) { width: 24px; height: 24px; }
+    .card-body { padding-top: 36px; }
+    .experience-contact-actions .n-btn { flex: 1 1 100%; }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .card-image :global(img), .card-link { transition: none; }
     .experience-card:is(:hover, :focus-visible) .card-image :global(img) { transform: none; }
   }
 </style>

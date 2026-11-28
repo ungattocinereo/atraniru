@@ -1,0 +1,96 @@
+/* «Ночной Атрани»: the one place that holds colour values. Everything else reads these tokens.
+   Palette constants never change with the theme; the semantic tokens below them do.
+   Legacy names (--coast-*, --page-bg, --text-main…) are aliased onto these in palette.css. */
+:root {
+  /* Palette */
+  --night: #000A27;
+  --night-sea: #0A1628;
+  --night-deep: #00061A;
+  --lantern: #FF5722;
+  --lantern-soft: #FF8A50;
+  --lantern-light: #FF8A3D;
+  --lantern-deep: #E63E0C;
+  --lemon: #FFD84D;
+  --wash: #F3F5F9;
+  --white: #FFFFFF;
+  --terracotta: #B8380F;
+  --ink-muted: #4A5670;
+  --ink-faint: #8A94AB;
+  --ink-muted-dark: #A9B4CC;
+  --ink-muted-dark-2: #C5CDDF;
+  --ink-muted-dark-3: #E4E9F5;
+  --rule-light: #D5DBE8;
+  --rule-dark: rgb(255 255 255 / 16%);
+  --photo-ground-light: #D9DFEA;
+
+  /* Effects */
+  --on-lantern: var(--white);
+  --on-lantern-shadow: 0 1px 2px rgb(110 28 0 / 35%);
+  --lantern-gradient: linear-gradient(120deg, var(--lantern-light), var(--lantern) 55%, var(--lantern-deep));
+  --glass-night: rgb(0 10 39 / 72%);
+  --glass-dock: rgb(10 22 40 / 90%);
+  --glass-blur: blur(14px);
+  --shadow-panel: 0 30px 80px rgb(0 6 26 / 45%);
+  --shadow-card: 0 10px 24px rgb(0 10 39 / 12%);
+  --glint-light: color-mix(in srgb, var(--lemon) 60%, transparent);
+
+  /* Per-apartment icon colour and tint, from the owner's booking manager. */
+  --apt-casa-carina: #E11D48;
+  --apt-casa-carina-tint: #FFF1F2;
+  --apt-awesome-view: #8B5CF6;
+  --apt-awesome-view-tint: #F5F3FF;
+  --apt-harmony-suite: #059669;
+  --apt-harmony-suite-tint: #ECFDF5;
+  --apt-royal-suite: #CA8A04;
+  --apt-royal-suite-tint: #FEFCE8;
+  --apt-vintage-room: #BE185D;
+  --apt-vintage-room-tint: #FDF2F8;
+  --apt-central-room: #2563EB;
+  --apt-central-room-tint: #EFF6FF;
+  --apt-orange-room: #EA580C;
+  --apt-orange-room-tint: #FFF7ED;
+  --apt-solo-room: #4F46E5;
+  --apt-solo-room-tint: #EEF2FF;
+  --apt-bunkbed-room: #0891B2;
+  --apt-bunkbed-room-tint: #ECFEFF;
+  --apt-villa-ravello: #0F766E;
+  --apt-villa-ravello-tint: #F0FDFA;
+
+  /* Type */
+  --font-heading: 'Unbounded', 'Arial Black', sans-serif;
+  --font-text: 'Manrope', Arial, sans-serif;
+
+  /* Shape and layout */
+  --radius-photo: 20px;
+  --radius-card: 24px;
+  --radius-panel: 28px;
+  --radius-input: 16px;
+  --gutter: clamp(16px, 5.56vw, 80px);
+
+  /* Semantic tokens, light theme */
+  color-scheme: light;
+  --ground: var(--wash);
+  --panel: var(--white);
+  --panel-tint: var(--wash);
+  --tint: color-mix(in srgb, var(--rule-light) 50%, var(--wash));
+  --text: var(--night);
+  --text-soft: var(--ink-muted);
+  --text-faint: var(--ink-faint);
+  --text-accent: var(--terracotta);
+  --rule: var(--rule-light);
+  --photo-ground: var(--photo-ground-light);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: var(--night);
+  --panel: var(--night-sea);
+  --panel-tint: rgb(255 255 255 / 7%);
+  --tint: color-mix(in srgb, var(--white) 6%, var(--night));
+  --text: var(--ink-muted-dark-3);
+  --text-soft: var(--ink-muted-dark);
+  --text-faint: var(--ink-muted-dark);
+  --text-accent: var(--lantern-soft);
+  --rule: var(--rule-dark);
+  --photo-ground: color-mix(in srgb, var(--white) 8%, var(--night-sea));
+}

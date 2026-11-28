@@ -11,8 +11,10 @@ import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/fonts.css';
 import '../styles/form-fields.css';
 import '../styles/motion.css';
+import '../styles/night-components.css';
 
-// The shared shell of every page. Layout adds its legacy sheets and the body class on top.
+// The one shell of every page: head, header with its menus, footer. Layout adds the legacy
+// sheets and the body class of pages that are not redesigned yet on top of it.
 type Props = ComponentProps<typeof SiteHead> & { preview?: boolean; bodyClass?: string; section?: string };
 const { preview = false, bodyClass, section, ...metadata } = Astro.props;
 ---
@@ -46,28 +48,44 @@ const { preview = false, bodyClass, section, ...metadata } = Astro.props;
 
 <style is:global>
   html.paper-edition {
-    --paper: var(--page-bg);
-    --ink: var(--text-main);
-    --gutter: clamp(18px, 4.3vw, 78px);
-    --font-body: 'Onest', Arial, sans-serif;
-    --font-display: var(--font-body);
+    /* Legacy names some page styles still read. */
+    --paper: var(--ground);
+    --ink: var(--text);
     color-scheme: light dark;
-    background: var(--paper-grain) repeat var(--paper);
-    color: var(--ink);
-    font-family: var(--font-body);
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--font-text);
     font-synthesis: none;
     -webkit-text-size-adjust: 100%;
   }
+  html.paper-edition body { font-size: 17px; line-height: 1.55; }
+  @media (max-width: 899px) {
+    html.paper-edition body { font-size: 16px; }
+  }
   .paper-edition *, .paper-edition *::before, .paper-edition *::after { box-sizing: border-box; }
   .paper-edition body { margin: 0; }
-  .paper-edition :where(h1, h2, h3, p, figure, blockquote, dl, dd, ul, ol) { margin: 0; }
-  .paper-edition :where(button, input) { font: inherit; }
-  .paper-edition :where(a) { color: inherit; }
-  .paper-edition :where(img) { max-width: 100%; }
-  .paper-edition :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .paper-edition ::selection { color: var(--paper); background: var(--link-tone); }
+  /* Zero-specificity resets, so any component class wins over them. */
+  :where(.paper-edition) :where(h1, h2, h3, p, figure, blockquote, dl, dd, ul, ol) { margin: 0; }
+  :where(.paper-edition) :where(h1, h2, h3) { text-wrap: balance; }
+  :where(.paper-edition) :where(button, input) { font: inherit; }
+  :where(.paper-edition) :where(a) { color: inherit; }
+  :where(.paper-edition) :where(img) { max-width: 100%; }
+  .paper-edition :focus-visible { outline: 3px solid var(--lantern); outline-offset: 3px; }
+  .paper-edition ::selection { color: var(--white); background: var(--lantern); }
   /* Shown only for keyboard focus, so a tap or Escape on mobile does not leave it on screen. */
-  .paper-skip { position: fixed; left: var(--gutter); top: 8px; z-index: 1000; padding: 12px 18px; color: var(--paper); background: var(--link-tone); transform: translateY(-150%); }
-  html.paper-edition .paper-skip { text-decoration: underline; text-underline-offset: .2em; }
-  html.paper-edition .paper-skip:focus-visible { transform: none; outline: 2px solid var(--link-tone); outline-offset: 2px; }
+  .paper-skip {
+    position: fixed;
+    left: var(--gutter);
+    top: 8px;
+    z-index: 1000;
+    padding: 12px 20px;
+    border-radius: 999px;
+    color: var(--on-lantern);
+    background: var(--lantern);
+    font-weight: 700;
+    text-shadow: var(--on-lantern-shadow);
+    transform: translateY(-150%);
+  }
+  html.paper-edition .paper-skip { text-decoration: none; }
+  html.paper-edition .paper-skip:focus-visible { transform: none; outline: 3px solid var(--white); outline-offset: 2px; }
 </style>

@@ -1,7 +1,10 @@
 ---
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
+import Brand from './Brand.astro';
+import PaperNavigationMobile from './preview/PaperNavigationMobile.astro';
 import { PaperMenu } from './preview/PaperNavigationClient';
+import { listIcon, svgMarkup } from './preview/PaperNavigationData';
 import './preview/PaperNavigation.css';
 
 interface Props { preview?: boolean }
@@ -11,12 +14,12 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const menu = renderToString(createElement(PaperMenu, { preview, path }));
 ---
 <header class="paper-header">
-  <a class="paper-wordmark" href={home} aria-label="Главная страница Atrani.ru" aria-current={path === home ? 'page' : undefined}>
-    <span class="paper-wordmark-arches" aria-hidden="true"></span>
-    <span>ATRANI<span class="paper-wordmark-ru">.RU</span></span>
-  </a>
-  <div data-paper-menu-client data-preview={String(preview)} data-path={path} set:html={menu}></div>
+  <Brand class="paper-wordmark" href={home} current={path === home} />
+  <div class="paper-nav-mount" data-paper-menu-client data-preview={String(preview)} data-path={path} set:html={menu}></div>
+  <button class="paper-menu-button" type="button" data-liquid="icon" data-tone="lantern" data-mobile-menu-open
+    aria-haspopup="dialog" aria-controls="night-menu" aria-label="Открыть меню"><Fragment set:html={svgMarkup(listIcon, 22)} /></button>
 </header>
+<PaperNavigationMobile preview={preview} path={path} />
 
 <script>
   import { createElement } from 'react';
@@ -31,14 +34,16 @@ const menu = renderToString(createElement(PaperMenu, { preview, path }));
   // On PaperLayout pages the header sits over the first screen and scrolls away with it.
   // Past the first screen (the whole panorama on /, the cover on /about) it docks to the
   // top of the window and stays there until the page is back at the very top, where the
-  // docked and the resting positions coincide.
+  // docked and the resting positions coincide. Phones have the bottom dock instead.
   const header = document.querySelector<HTMLElement>('.paper-header');
-  if (header && getComputedStyle(header).position === 'absolute') {
+  const wide = matchMedia('(min-width: 900px)');
+  if (header && !document.body.classList.contains('coastal-site')) {
     // Only reads scrollY and flips one attribute, so it runs straight from the event:
     // a frame callback can lag behind while the panorama renders.
     const update = () => {
       const y = window.scrollY;
-      if (!header.hasAttribute('data-docked') && y > window.innerHeight) header.setAttribute('data-docked', '');
+      if (!wide.matches) header.removeAttribute('data-docked');
+      else if (!header.hasAttribute('data-docked') && y > window.innerHeight) header.setAttribute('data-docked', '');
       else if (header.hasAttribute('data-docked') && y < 1) header.removeAttribute('data-docked');
     };
     addEventListener('scroll', update, { passive: true });

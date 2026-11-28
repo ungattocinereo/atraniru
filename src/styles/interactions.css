@@ -1,25 +1,27 @@
-/* One action system for Layout pages: every .btn shares one geometry and is
-   coloured only through the --action-* variables. On [data-liquid] controls
-   liquid-buttons.css paints the face, edge and label; these rules still set
-   the size, type and states. */
+/* One action system for Layout pages: every .btn shares one capsule geometry and is
+   coloured only through the --action-* variables, which read the night tokens. On [data-liquid]
+   controls liquid-buttons.css paints the face, edge and label; these rules still set the size,
+   type and states. */
 body.coastal-site #main :is(.btn, .newsletter-btn) {
-  --action-fill: var(--coast-blue);
-  --action-hover: var(--coast-deep-blue);
-  --action-text: var(--on-blue);
+  --action-fill: var(--night);
+  --action-hover: var(--night-sea);
+  --action-text: var(--white);
   --action-edge: transparent;
+  --liquid-pad: 0 24px;
+  --liquid-min-height: 52px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .65rem;
   width: fit-content;
   max-width: 100%;
-  min-height: 46px;
-  padding: .72rem 1.2rem;
-  border: 1px solid var(--action-edge);
-  border-radius: var(--field-radius);
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1.5px solid var(--action-edge);
+  border-radius: 999px;
   background: var(--action-fill);
   color: var(--action-text);
-  font: 600 1rem/1.35 var(--font-body);
+  font: 700 1rem/1.25 var(--font-text);
   letter-spacing: normal;
   text-transform: none;
   text-align: center;
@@ -28,11 +30,16 @@ body.coastal-site #main :is(.btn, .newsletter-btn) {
   cursor: pointer;
   transition: background-color .18s ease, color .18s ease, border-color .18s ease;
 }
+:root[data-theme='dark'] body.coastal-site #main .btn {
+  --action-fill: var(--white);
+  --action-hover: var(--wash);
+  --action-text: var(--night);
+}
 body.coastal-site #main .btn { flex: 0 1 auto; align-self: flex-start; }
 body.coastal-site #main .btn-white {
   --action-fill: var(--white);
-  --action-hover: var(--coast-cream);
-  --action-text: var(--coast-deep-blue);
+  --action-hover: var(--wash);
+  --action-text: var(--night);
 }
 body.coastal-site #main .btn-outline {
   --action-fill: transparent;
@@ -41,9 +48,10 @@ body.coastal-site #main .btn-outline {
   --action-edge: currentColor;
 }
 body.coastal-site #main .newsletter-btn {
-  --action-fill: var(--coast-orange);
+  --action-fill: var(--lantern);
   --action-hover: var(--orange-hover);
-  --action-text: var(--on-orange);
+  --action-text: var(--on-lantern);
+  text-shadow: var(--on-lantern-shadow);
 }
 body.coastal-site #main .btn-small { padding-inline: 1rem; }
 body.coastal-site #main :is(.btn, .newsletter-btn):not(:disabled, [aria-disabled='true']):is(:hover, :active) {
@@ -51,7 +59,7 @@ body.coastal-site #main :is(.btn, .newsletter-btn):not(:disabled, [aria-disabled
   color: var(--action-text);
 }
 body.coastal-site #main :is(.btn, .newsletter-btn):focus-visible {
-  outline: 2px solid var(--link-tone);
+  outline: 3px solid var(--lantern);
   outline-offset: 3px;
 }
 body.coastal-site #main :is(.btn, .newsletter-btn):is(:disabled, [aria-disabled='true']) {
@@ -59,7 +67,7 @@ body.coastal-site #main :is(.btn, .newsletter-btn):is(:disabled, [aria-disabled=
   cursor: not-allowed;
 }
 body.coastal-site #main .newsletter-form { align-items: start; }
-body.coastal-site #main form :is(.newsletter-btn, .btn-submit) { border-radius: var(--field-radius); }
+body.coastal-site #main form :is(.newsletter-btn, .btn-submit) { border-radius: 999px; }
 body.coastal-site #main form :is(input[type="email"], .form-input, .form-textarea)::placeholder { color: var(--field-placeholder); opacity: 1; }
 
 /* Standalone Fill glyphs replace the heavy square icon backplates. */

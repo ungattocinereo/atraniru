@@ -12,7 +12,7 @@ const applyTheme = (preference: string) => {
   const dark = preference === 'dark' || (preference === 'system' && systemTheme.matches);
   root.dataset.theme = dark ? 'dark' : 'light';
   root.style.colorScheme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#191919' : '#fbf9f0');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000A27' : '#F3F5F9');
   buttons.forEach(button => {
     const label = dark ? button.dataset.lightLabel || 'Включить светлую тему' : button.dataset.darkLabel || 'Включить тёмную тему';
     button.setAttribute('aria-label', label);

@@ -1,8 +1,8 @@
 /** @jsxImportSource react */
 import * as React from 'react';
 import { NavigationMenu } from '@base-ui/react/navigation-menu';
-import { getMenuSections } from './PaperNavigationData';
-import { NavLabel, PaperNavigationPanel } from './PaperNavigationPanel';
+import { caretIcon, getMenuSections } from './PaperNavigationData';
+import { Glyph, NavLabel, PaperNavigationPanel } from './PaperNavigationPanel';
 import { createTabPill, currentMenuSection } from './PaperNavigationPill';
 
 function PageLink(props: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
@@ -59,7 +59,7 @@ export function PaperMenu({ preview, path }: { preview: boolean; path: string })
   };
 
   return (
-    <NavigationMenu.Root ref={nav} aria-label="Основные разделы" value={open} delay={80} closeDelay={190}
+    <NavigationMenu.Root ref={nav} className="paper-nav" aria-label="Основные разделы" value={open} delay={80} closeDelay={190}
       onKeyDownCapture={event => { if (event.key === 'Escape') resetPreview(); }}
       onValueChange={(value, details) => {
         if (value === null && details.reason === 'escape-key') {
@@ -69,10 +69,11 @@ export function PaperMenu({ preview, path }: { preview: boolean; path: string })
         }
         setOpen(value);
       }}>
-      <NavigationMenu.List ref={list} className="paper-menu-list">
+      <NavigationMenu.List ref={list} className="paper-menu-list" data-selected-section={selected ?? undefined}>
         {sections.map(section => (
           <NavigationMenu.Item key={section.id} value={section.id} className="paper-nav-item"
             data-section={section.id} data-section-current={current === section.id ? '' : undefined}
+            data-selected={selected === section.id ? '' : undefined}
             onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(section.id); }}
             onPointerLeave={event => {
               if (event.pointerType === 'mouse') setHovered(value => value === section.id ? null : value);
@@ -90,7 +91,7 @@ export function PaperMenu({ preview, path }: { preview: boolean; path: string })
                 setFocused(value => value === section.id ? null : value);
               }
             }}>
-            <NavigationMenu.Trigger className="paper-shortcut" aria-label={section.label} title={section.label}
+            <NavigationMenu.Trigger className="paper-shortcut"
               nativeButton={false} render={<a href={section.href ?? '#site-directory'} role="link"
                 aria-current={path === section.href ? 'page' : current === section.id ? 'location' : undefined} />}
               onClick={section.href ? undefined : event => event.preventDefault()}>
@@ -103,17 +104,17 @@ export function PaperMenu({ preview, path }: { preview: boolean; path: string })
                 resetPreview();
                 setOpen(value => value === section.id ? null : section.id);
               }}>
-              <span className="paper-caret" />
+              <Glyph svg={caretIcon} size={14} className="paper-caret" />
             </a>}
             <NavigationMenu.Content className="paper-menu-content">
-              <PaperNavigationPanel section={section} link={PageLink} />
+              <PaperNavigationPanel section={section} link={PageLink} path={path} />
             </NavigationMenu.Content>
           </NavigationMenu.Item>
         ))}
       </NavigationMenu.List>
       <NavigationMenu.Portal>
-        <NavigationMenu.Positioner className="paper-menu-positioner" side="bottom" align="center"
-          anchor={() => nav.current?.closest('header') ?? null} collisionPadding={8} positionMethod="absolute">
+        <NavigationMenu.Positioner className="paper-menu-positioner" side="bottom" align="end"
+          anchor={() => nav.current} collisionPadding={8} positionMethod="absolute">
           <NavigationMenu.Popup className="paper-menu-popup" render={<div />}>
             <NavigationMenu.Viewport className="paper-menu-viewport" />
           </NavigationMenu.Popup>

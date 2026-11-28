@@ -1,17 +1,33 @@
 ---
+// The «Ночной Атрани» wordmark: three lantern arches and ATRANI.RU in Unbounded.
+// Used by the header, the phone menu and the footer; each place sizes it with font-size.
 interface Props {
+  href?: string;
+  label?: string;
   class?: string;
+  /** Leave out the arches (the footer card shows only the letters). */
+  arches?: boolean;
+  current?: boolean;
 }
-const { class: className } = Astro.props;
+const { href = '/', label = 'Главная страница Atrani.ru', class: className, arches = true, current = false } = Astro.props;
 ---
-
-<a class:list={['site-brand', className]} href="/" aria-label="Atrani.ru — главная">
-  <img class="site-brand-mark" src="/icon-192.png" width="40" height="40" alt="" aria-hidden="true" decoding="async" />
-  <span>atrani<span class="site-brand-domain">.ru</span></span>
+<a class:list={['site-brand', className]} href={href} aria-label={label} aria-current={current ? 'page' : undefined}>
+  {arches && <svg class="site-brand-arches" aria-hidden="true" focusable="false" viewBox="0 0 42 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1.5 20V9a6 6 0 0 1 12 0v11M14.5 20V9a6 6 0 0 1 12 0v11M27.5 20V9a6 6 0 0 1 12 0v11" /></svg>}
+  <span class="site-brand-word" translate="no">ATRANI<span class="site-brand-domain">.RU</span></span>
 </a>
 
 <style is:global>
-  :where(.site-brand) { display: inline-flex; align-items: center; gap: 9px; width: fit-content; font-family: 'Unbounded', sans-serif; font-size: 21px; font-weight: 800; line-height: 1; letter-spacing: -.06em; white-space: nowrap; }
-  .site-brand-mark { display: block; width: 1.9em; height: 1.9em; flex-shrink: 0; border-radius: 4px; }
-  .site-brand-domain { opacity: .65; }
+  :where(.site-brand) {
+    display: inline-flex;
+    align-items: center;
+    gap: .67em;
+    width: fit-content;
+    color: inherit;
+    font: 700 18px/1 var(--font-heading);
+    letter-spacing: -.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-brand-arches { flex: none; width: 2.33em; height: 1.11em; color: var(--lantern); }
+  .site-brand-domain { font-weight: 500; opacity: .7; }
 </style>

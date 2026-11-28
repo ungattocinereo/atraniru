@@ -1,19 +1,17 @@
 @import './theme-transition.css';
 
-/* Semantic surfaces keep editorial content and photographic overlays distinct. */
+/* Legacy semantic surfaces for pages that are not redesigned yet; values come from night-tokens.css. */
 :root {
-  color-scheme: light;
   --surface: var(--page-bg);
   --surface-raised: var(--page-panel);
   --surface-gallery: var(--page-tint);
-  --surface-inverse: #222;
-  --surface-inverse-soft: #303030;
+  --surface-inverse: var(--night);
+  --surface-inverse-soft: var(--night-sea);
   --muted: var(--text-muted);
   --error-surface: var(--warm-surface);
 }
 
 :root[data-theme='dark'] {
-  color-scheme: dark;
   --ink: var(--text-main);
   --accent: var(--link-tone);
   --accent-text: var(--link-tone);
@@ -27,7 +25,7 @@
   --color-bg-light: var(--page-panel);
 }
 
-[data-theme='dark'] body.coastal-site #main .article-content .kg-callout-card-accent { background: var(--coast-deep-blue); color: var(--coast-cream); }
+[data-theme='dark'] body.coastal-site #main .article-content .kg-callout-card-accent { background: var(--night-sea); color: var(--text); }
 [data-theme='dark'] body.coastal-site #main input::placeholder,
 [data-theme='dark'] body.coastal-site #main textarea::placeholder { color: var(--text-muted); opacity: 1; }
 [data-theme='dark'] body.coastal-site #main select:not(.custom-select select) { background-image: url('/icons/caret-down-light-fill.svg'); }

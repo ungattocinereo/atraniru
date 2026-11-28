@@ -3,12 +3,20 @@ import { globSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generate, lexer, parse, walk } from 'css-tree';
 
-const palette = 'src/styles/palette.css';
+// «Ночной Атрани»: every colour value lives in night-tokens.css (see .claude/skills/atrani-redesign).
+const palette = 'src/styles/night-tokens.css';
 const swatches = {
-  '--coast-deep-blue': '#001bb7',
-  '--coast-blue': '#0046ff',
-  '--coast-orange': '#ff8040',
-  '--coast-cream': '#f5f1dc',
+  '--night': '#000a27',
+  '--night-sea': '#0a1628',
+  '--night-deep': '#00061a',
+  '--lantern': '#ff5722',
+  '--lantern-soft': '#ff8a50',
+  '--lemon': '#ffd84d',
+  '--wash': '#f3f5f9',
+  '--terracotta': '#b8380f',
+  '--ink-muted': '#4a5670',
+  '--rule-light': '#d5dbe8',
+  '--photo-ground-light': '#d9dfea',
 };
 const cookieButtonColors = {
   '--cookie-button-fill': 'rgb(23 24 26/7%)',
@@ -17,12 +25,12 @@ const cookieButtonColors = {
   '--cookie-button-on-inverse': '#f4f3f1',
 };
 
-test('the brand tokens match the four Color Hunt swatches', () => {
+test('the night tokens match the palette of the approved design', () => {
   const found = {};
   walk(parse(readFileSync(palette, 'utf8'), { parseCustomProperty: true }), {
     visit: 'Declaration',
     enter(node) {
-      if (Object.hasOwn(swatches, node.property)) found[node.property] = generate(node.value);
+      if (Object.hasOwn(swatches, node.property)) found[node.property] = generate(node.value).toLowerCase();
     },
   });
   assert.deepEqual(found, swatches);
@@ -62,7 +70,8 @@ test('visitor-facing UI styles take chromatic paint from the brand palette', () 
       const color = colorLiteral(node);
       if (!color) return;
       const property = this.declaration.property;
-      if (file === palette && swatches[property] === color) return;
+      // The token file is the palette: it may declare any colour as a custom property.
+      if (file === palette && property.startsWith('--')) return;
       const selector = this.rule && generate(this.rule.prelude);
       // The consent buttons retain the original Cookie Bite light-theme colors.
       if (file === 'src/styles/cookie-bite.css' && selector === '.cookie-bite-actions' && cookieButtonColors[property] === color) return;

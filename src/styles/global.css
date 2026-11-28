@@ -10,9 +10,10 @@
    ========================================================================== */
 
 :root {
-  /* Typography */
+  /* Legacy typography names; the night tokens are --font-text and --font-heading.
+     --font-display stays on the text face until each page is redesigned, so old headings keep their width. */
   --font-display: var(--font-body);
-  --font-body: 'Onest', Arial, sans-serif;
+  --font-body: var(--font-text);
   --font-mono: var(--font-body);
 
   /* --ease-out lives in motion.css, which both layouts load. */
@@ -34,10 +35,14 @@ html {
 }
 
 body {
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (max-width: 899px) {
+  body { font-size: 16px; }
 }
 
 img {
@@ -75,6 +80,7 @@ a {
   font-weight: 900;
   color: var(--color-orange);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {

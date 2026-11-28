@@ -1,15 +1,16 @@
 @import './liquid-motion.css';
 
+/* Only the --liquid-* colours follow the night tokens; the wave, mirrored glyphs and ripple are unchanged.
+   A control can size itself through --liquid-pad and --liquid-min-height (see .n-btn). */
 @layer atrani-liquid {
   [data-liquid] {
-    --liquid-ink: var(--text-main);
-    --liquid-active-text: var(--page-panel);
+    --liquid-ink: var(--text);
+    --liquid-active-text: var(--panel);
     --liquid-type: var(--liquid-ink);
     --liquid-face: transparent;
     --liquid-edge: var(--liquid-ink);
-    /* The focus ring sits on the page, not on the face: a pressed (orange) control keeps a ring
-       in the surrounding ink instead of its dark label colour. */
-    --liquid-ring: var(--liquid-type);
+    /* The focus ring sits on the page, not on the face, so it stays the lantern colour everywhere. */
+    --liquid-ring: var(--lantern);
     position: relative;
     isolation: isolate;
     overflow: hidden !important;
@@ -26,20 +27,25 @@
     justify-content: center;
     align-items: center;
     gap: .5em;
-    min-height: 44px;
+    min-height: var(--liquid-min-height, 44px);
     max-width: 100%;
-    padding: .58em 1.1em !important;
+    padding: var(--liquid-pad, .58em 1.1em) !important;
     line-height: 1.25;
     text-align: center;
   }
 
-  [data-liquid="accent"] { --liquid-ink: var(--link-tone); }
+  [data-liquid="accent"] {
+    --liquid-ink: var(--lantern);
+    --liquid-type: var(--text-accent);
+    --liquid-edge: var(--text-accent);
+    --liquid-active-text: var(--on-lantern);
+  }
   [data-liquid="field"] { border-radius: var(--field-radius, 8px) !important; }
 
-  [data-liquid="on-dark"], :is(.paper-footer, .paper-lightbox, .section-hero) [data-liquid] {
+  [data-liquid="on-dark"], [data-tone="on-dark"][data-liquid],
+  :is(.night-footer, .night-menu, .paper-lightbox, .section-hero) [data-liquid] {
     --liquid-ink: var(--white);
-    --liquid-active-text: var(--charcoal);
-    --liquid-pressed-ring: var(--white);
+    --liquid-active-text: var(--night);
   }
 
   /* Over the panorama an opaque resting surface keeps each glyph legible. */
@@ -48,27 +54,28 @@
     --liquid-edge: var(--liquid-face);
   }
 
-  .newsletter-btn[data-liquid] {
-    --liquid-face: var(--coast-orange);
-    --liquid-edge: var(--liquid-face);
-    --liquid-type: var(--on-orange);
-    --liquid-ink: var(--orange-ink);
-    --liquid-active-text: var(--white);
+  /* The orange primary action: white type with the soft shadow, a darker terracotta wave. */
+  [data-liquid="lantern"], [data-tone="lantern"][data-liquid], .newsletter-btn[data-liquid] {
+    --liquid-face: var(--lantern);
+    --liquid-edge: var(--lantern);
+    --liquid-type: var(--on-lantern);
+    --liquid-ink: var(--terracotta);
+    --liquid-active-text: var(--on-lantern);
+    text-shadow: var(--on-lantern-shadow);
   }
 
   [data-liquid]:is([aria-pressed="true"], [aria-current="page"], [aria-selected="true"]),
   details[open] > summary[data-liquid] {
-    --liquid-ink: var(--coast-orange);
+    --liquid-ink: var(--lantern);
     --liquid-face: var(--liquid-ink);
     --liquid-edge: var(--liquid-ink);
-    --liquid-type: var(--on-orange);
-    --liquid-active-text: var(--on-orange);
-    --liquid-ring: var(--liquid-pressed-ring, var(--text-main));
+    --liquid-type: var(--on-lantern);
+    --liquid-active-text: var(--on-lantern);
   }
 
   [data-liquid]:has(> [data-liquid-wave]) { border-color: var(--liquid-ink) !important; }
   [data-liquid]:focus-visible {
-    outline: 2px solid var(--liquid-ring) !important;
+    outline: 3px solid var(--liquid-ring) !important;
     outline-offset: 3px !important;
   }
 

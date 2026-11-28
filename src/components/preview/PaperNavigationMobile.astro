@@ -1,0 +1,119 @@
+---
+// Phones (below 900px): the full-screen menu with three tabs and the bottom dock that opens it.
+// Static markup and a small script; the desktop panels are the React menu in PaperNavigationClient.
+import Brand from '../Brand.astro';
+import ThemeToggle from '../ThemeToggle.astro';
+import {
+  type MenuLink, arrowIcon, arrowRightIcon, bedIcon, boatIcon, channel, channelIcon, closeIcon, getMenuSections,
+  listIcon, mailIcon, svgMarkup,
+} from './PaperNavigationData';
+import { currentMenuSection } from './PaperNavigationPill';
+
+interface Props { preview?: boolean; path: string }
+const { preview = false, path } = Astro.props;
+const home = preview ? '/preview' : '/';
+const sections = getMenuSections(preview);
+const current = currentMenuSection(path, sections);
+const openTab = current ?? 'experience';
+
+type Row = MenuLink & { all?: boolean };
+function rows(section: (typeof sections)[number]): Row[] {
+  const links: Row[] = section.groups.flatMap(group => group.links);
+  // The channel is a card in the desktop panel and an ordinary row here, after the blog.
+  if (section.channel) {
+    const blog = links.findIndex(link => link.href === '/blog');
+    links.splice(blog + 1, 0, { href: section.channel.href, label: channel.label, icon: channelIcon });
+  }
+  if (section.all) links.push({ href: section.all.href, label: section.all.label, note: section.all.note, icon: arrowRightIcon, all: true });
+  return links;
+}
+const here = (href: string) => (href === path ? 'page' : undefined);
+---
+<dialog class="night-menu" id="night-menu" aria-label="Меню">
+  <div class="night-menu-bar">
+    <Brand class="night-menu-brand" href={home} current={path === home} />
+    <button type="button" class="night-menu-close" data-mobile-menu-close aria-label="Закрыть меню"><Fragment set:html={svgMarkup(closeIcon, 22)} /></button>
+  </div>
+  <div class="night-menu-tabs" role="tablist" aria-label="Разделы меню">
+    {sections.map(section => (
+      <button type="button" role="tab" class="night-menu-tab" id={`night-tab-${section.id}`} aria-controls={`night-panel-${section.id}`}
+        aria-selected={String(section.id === openTab)} tabindex={section.id === openTab ? 0 : -1} data-tab={section.id}>{section.shortLabel}</button>
+    ))}
+  </div>
+  {sections.map(section => (
+    <section class="night-menu-panel" role="tabpanel" id={`night-panel-${section.id}`} aria-labelledby={`night-tab-${section.id}`} hidden={section.id !== openTab} data-panel={section.id}>
+      <h2>{section.shortLabel}</h2>
+      <ul>
+        {rows(section).map(row => (
+          <li><a href={row.href} aria-current={here(row.href)} data-all={row.all ? '' : undefined}>
+            <span class="night-menu-dot"><Fragment set:html={svgMarkup(row.icon, 22)} /></span>
+            <span class="night-menu-text">
+              <strong translate={row.apartment ? 'no' : undefined}>{row.label}</strong>
+              {row.note && <small translate={row.latin && !row.apartment ? 'no' : undefined}>{row.note}</small>}
+            </span>
+            <Fragment set:html={svgMarkup(arrowIcon, 18, 'night-menu-go')} />
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <div class="night-menu-foot">
+    <ThemeToggle class="night-menu-theme" size={24} tone="on-dark" />
+    <a class="n-btn n-btn--lantern night-menu-write" data-liquid="lantern" href="/contacts#contact-form"><Fragment set:html={svgMarkup(mailIcon, 22)} />Написать нам</a>
+  </div>
+</dialog>
+
+<nav class="night-dock" aria-label="Быстрые действия">
+  <a href="/experience" aria-current={current === 'experience' ? (path === '/experience' ? 'page' : 'location') : undefined}><Fragment set:html={svgMarkup(boatIcon, 20)} />Туры</a>
+  <a href="/apartments" aria-current={current === 'apartments' ? (path === '/apartments' ? 'page' : 'location') : undefined}><Fragment set:html={svgMarkup(bedIcon, 20)} />Жильё</a>
+  <button type="button" class="night-dock-menu" data-mobile-menu-open aria-haspopup="dialog" aria-controls="night-menu"><Fragment set:html={svgMarkup(listIcon, 20)} />Меню</button>
+</nav>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#night-menu');
+  if (dialog) {
+    const openers = document.querySelectorAll<HTMLElement>('[data-mobile-menu-open]');
+    const tabs = [...dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      for (const other of tabs) {
+        const active = other === tab;
+        other.setAttribute('aria-selected', String(active));
+        other.tabIndex = active ? 0 : -1;
+        dialog.querySelector<HTMLElement>('#' + other.getAttribute('aria-controls'))!.hidden = !active;
+      }
+      if (focus) tab.focus();
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      openers.forEach(opener => opener.setAttribute('aria-expanded', 'true'));
+      // Start on the open tab, so a screen reader hears which section the list shows.
+      tabs.find(tab => tab.getAttribute('aria-selected') === 'true')?.focus();
+    };
+    openers.forEach(opener => {
+      opener.setAttribute('aria-expanded', 'false');
+      opener.addEventListener('click', open);
+    });
+    dialog.addEventListener('close', () => openers.forEach(opener => opener.setAttribute('aria-expanded', 'false')));
+    dialog.querySelector('[data-mobile-menu-close]')?.addEventListener('click', () => dialog.close());
+    // Same-page anchors (/#newsletter) would otherwise scroll behind the open menu.
+    dialog.addEventListener('click', event => {
+      if ((event.target as Element).closest('a[href]')) dialog.close();
+    });
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', event => {
+        const keys: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
+        if (!(event.key in keys)) return;
+        event.preventDefault();
+        select(tabs[(keys[event.key] + tabs.length) % tabs.length], true);
+      });
+    });
+
+    // The menu belongs to phones; a window widened past the breakpoint gets the header panels.
+    matchMedia('(min-width: 900px)').addEventListener('change', event => { if (event.matches && dialog.open) dialog.close(); });
+  }
+</script>

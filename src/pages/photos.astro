@@ -1,38 +1,53 @@
 ---
 import { WHATSAPP_URL } from '../data/site.mjs';
-import Layout from '../layouts/Layout.astro';
-import AtlasIntro from '../components/AtlasIntro.astro';
+import PaperLayout from '../layouts/PaperLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CldImage from '../components/CldImage.astro';
+import Icon from '../components/Icon.astro';
 ---
 
-<Layout
+<PaperLayout
   title="Фотосессии на Амальфи: пакеты от €200 | Atrani.ru"
   description="Киношные фотосессии в Атрани, Равелло и Позитано. Для пар, соло и блогеров, с местным фотографом. Пакеты от €200, галерея за 7 дней."
   ogImage="/images/photosessions/regan-tay-main.webp"
   ogImageAlt="Фотосессия на Амальфитанском побережье, пара в Равелло"
+  section="photos"
 >
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Фотосессии', url: '/photos' }]} hideVisually={true} />
 
-  <AtlasIntro
-    title="Фотосессии"
-    accent="на Амальфи"
-    description="Портреты и парные съёмки в Атрани, Равелло, Амальфи и Позитано. Поможем выбрать место и время для съёмки."
-    image="/images/photosessions/regan-tay/HERO-regan-walk-ravello-love.webp"
-    imageAlt="Тейлор и Риган в Равелло во время помолвочной съёмки"
-    imageWidth={2400}
-    imageHeight={1600}
-    position="60% center"
-  >
-    <a href="#pakety" class="btn btn-primary" data-liquid="on-dark">Выбрать пакет</a>
-    <a href="/contacts#contact-form" class="btn btn-outline" data-liquid="on-dark">Забронировать съёмку</a>
-    <span slot="meta">Равелло · помолвочная съёмка</span>
-  </AtlasIntro>
+  <!-- Hero: the one arch on the page frames the main photo. -->
+  <section class="ph-hero ph-dark" aria-labelledby="atlas-title">
+    <div class="ph-wrap ph-hero-grid">
+      <div class="ph-hero-copy">
+        <h1 class="ph-hero-title" id="atlas-title">Фотосессии <span>на Амальфи</span></h1>
+        <p class="ph-hero-lead">Портреты и парные съёмки в Атрани, Равелло, Амальфи и Позитано. Поможем выбрать место и время для съёмки.</p>
+        <div class="ph-actions">
+          <a href="#pakety" class="n-btn n-btn--lantern" data-liquid="lantern">Выбрать пакет</a>
+          <a href="/contacts#contact-form" class="n-btn n-btn--outline" data-liquid="on-dark">Забронировать съёмку</a>
+        </div>
+      </div>
+      <figure class="ph-hero-figure">
+        <div class="ph-hero-photo">
+          <div class="n-arch ph-hero-arch">
+            <CldImage
+              src="/images/photosessions/regan-tay/HERO-regan-walk-ravello-love.webp"
+              alt="Тейлор и Риган в Равелло во время помолвочной съёмки"
+              width={2400}
+              height={1600}
+              sizes="(max-width: 899px) 100vw, 40vw"
+              priority
+            />
+          </div>
+          <span class="n-badge ph-hero-badge" aria-hidden="true"><Icon name="camera" size={26} /></span>
+        </div>
+        <figcaption class="ph-hero-caption"><Icon name="map-pin" size={18} />Равелло · помолвочная съёмка</figcaption>
+      </figure>
+    </div>
+  </section>
 
   <!-- Manifesto -->
-  <section class="manifesto">
-    <div class="manifesto-content reveal">
-
+  <section class="ph-section manifesto">
+    <div class="ph-wrap manifesto-content reveal">
       <div class="manifesto-text">
         <p class="manifesto-lead">Мы не фотографируем достопримечательности. Мы фотографируем людей, которые впервые видят красоту, от которой перехватывает дыхание.</p>
         <p>Каждая улочка Атрани, каждая лестница Равелло, каждый закат в Позитано не декорация, а соавтор вашей истории. Мы просто нажимаем на кнопку в правильный момент.</p>
@@ -40,770 +55,804 @@ import CldImage from '../components/CldImage.astro';
     </div>
   </section>
 
-  <!-- Showcase Carousel (replaces "Каждый кадр") -->
-  <section class="showcase" aria-label="Локации съёмок">
-    <div class="showcase-slideshow">
-      <img src="/images/photosessions/hero-atrani.webp" alt="Фотосессия в Атрани" class="showcase-slide is-active" data-caption="Атрани" loading="lazy" decoding="async">
-      <img src="/images/photosessions/hero-ravello.webp" alt="Фотосессия в Равелло" class="showcase-slide" aria-hidden="true" data-caption="Равелло" loading="lazy" decoding="async">
-      <img src="/images/photosessions/hero-amalfi.webp" alt="Фотосессия в Амальфи" class="showcase-slide" aria-hidden="true" data-caption="Амальфи" loading="lazy" decoding="async">
-      <img src="/images/photosessions/hero-tramonti.webp" alt="Фотосессия в Трамонти" class="showcase-slide" aria-hidden="true" data-caption="Трамонти" loading="lazy" decoding="async">
-    </div>
-    <div class="showcase-overlay">
-      <div class="showcase-content">
-        <h2 class="showcase-title" id="showcase-title" aria-live="polite">Атрани</h2>
-        <p class="showcase-sub">От тихих улочек до драматических панорам: каждый кадр рождается там, где свет ложится правильно</p>
+  <!-- Showcase carousel: the slides, captions and controls are driven by the script below. -->
+  <div class="ph-wrap">
+    <section class="showcase" aria-label="Локации съёмок">
+      <div class="showcase-slideshow">
+        <img src="/images/photosessions/hero-atrani.webp" width="2000" height="1333" alt="Фотосессия в Атрани" class="showcase-slide is-active" data-caption="Атрани" loading="lazy" decoding="async">
+        <img src="/images/photosessions/hero-ravello.webp" width="2000" height="1333" alt="Фотосессия в Равелло" class="showcase-slide" aria-hidden="true" data-caption="Равелло" loading="lazy" decoding="async">
+        <img src="/images/photosessions/hero-amalfi.webp" width="2400" height="1600" alt="Фотосессия в Амальфи" class="showcase-slide" aria-hidden="true" data-caption="Амальфи" loading="lazy" decoding="async">
+        <img src="/images/photosessions/hero-tramonti.webp" width="2000" height="1339" alt="Фотосессия в Трамонти" class="showcase-slide" aria-hidden="true" data-caption="Трамонти" loading="lazy" decoding="async">
       </div>
-      <div class="showcase-controls">
-      <div class="showcase-dots" role="group" aria-label="Выбор локации">
-        <button class="showcase-dot" data-liquid="on-dark" type="button" aria-pressed="true">Атрани</button>
-        <button class="showcase-dot" data-liquid="on-dark" type="button" aria-pressed="false">Равелло</button>
-        <button class="showcase-dot" data-liquid="on-dark" type="button" aria-pressed="false">Амальфи</button>
-        <button class="showcase-dot" data-liquid="on-dark" type="button" aria-pressed="false">Трамонти</button>
+      <div class="showcase-overlay">
+        <div class="showcase-content">
+          <h2 class="showcase-title" id="showcase-title" aria-live="polite">Атрани</h2>
+          <p class="showcase-sub">От тихих улочек до драматических панорам: каждый кадр рождается там, где свет ложится правильно</p>
+        </div>
+        <div class="showcase-controls">
+          <div class="showcase-dots" role="group" aria-label="Выбор локации">
+            <button class="showcase-dot" data-liquid="on-dark" type="button" aria-pressed="true">Атрани</button>
+            <button class="showcase-dot" data-liquid="on-dark" type="button" aria-pressed="false">Равелло</button>
+            <button class="showcase-dot" data-liquid="on-dark" type="button" aria-pressed="false">Амальфи</button>
+            <button class="showcase-dot" data-liquid="on-dark" type="button" aria-pressed="false">Трамонти</button>
+          </div>
+          <button class="showcase-pause" data-liquid="on-dark" type="button" hidden>Пауза</button>
+        </div>
       </div>
-      <button class="showcase-pause" data-liquid="on-dark" type="button" hidden>Пауза</button>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- Packages -->
-  <section class="ps-section" id="pakety">
-    <div class="section-header reveal">
-
-      <h2 class="section-title">Пакеты <span>съёмок</span></h2>
-    </div>
-
-    <div class="ps-packages-grid">
-      <!-- Solo 1 -->
-      <article class="ps-package reveal">
-        <h3 class="ps-package-title">Портрет путешественника</h3>
-        <p class="ps-package-tag">Соло</p>
-        <div class="ps-package-price">
-          <span class="ps-price-amount">€200</span>
-          <span class="ps-price-meta">≈ 45 минут</span>
-        </div>
-        <ul class="ps-package-list">
-          <li>2 локации в Атрани</li>
-          <li>25+ обработанных фото</li>
-          <li>Утро или золотой час</li>
-          <li>Форматы под Instagram и LinkedIn</li>
-          <li>Онлайн-галерея за 7 рабочих дней</li>
-        </ul>
-        <p class="ps-package-for">Для соло-путешественников, создателей контента, деловых портретов на выезде.</p>
-        <a class="ps-package-choose" href="/contacts?service=photosession#contact-form" aria-label="Выбрать пакет: Портрет путешественника">Выбрать</a>
-      </article>
-
-      <!-- Solo 2 -->
-      <article class="ps-package reveal">
-        <h3 class="ps-package-title">Истории побережья</h3>
-        <p class="ps-package-tag">Блогер</p>
-        <div class="ps-package-price">
-          <span class="ps-price-amount">€320</span>
-          <span class="ps-price-meta">≈ 1,5 часа</span>
-        </div>
-        <ul class="ps-package-list">
-          <li>3–4 локации: Атрани и окрестности</li>
-          <li>50+ обработанных фото</li>
-          <li>3 чёрно-белых варианта</li>
-          <li>Экспресс-превью (3 фото за 24 часа)</li>
-          <li>Скрытые места вне туристических троп</li>
-          <li>Онлайн-галерея за 7 рабочих дней</li>
-        </ul>
-        <p class="ps-package-for">Для блогеров, тревел-авторов, подарка себе на день рождения, контента в портфолио.</p>
-        <a class="ps-package-choose" href="/contacts?service=photosession#contact-form" aria-label="Выбрать пакет: Истории побережья">Выбрать</a>
-      </article>
-
-      <!-- Couple 1 -->
-      <article class="ps-package reveal">
-        <h3 class="ps-package-title">Золотой час в Атрани</h3>
-        <p class="ps-package-tag">Пара</p>
-        <div class="ps-package-price">
-          <span class="ps-price-amount">€280</span>
-          <span class="ps-price-meta">≈ 1 час</span>
-        </div>
-        <ul class="ps-package-list">
-          <li>2–3 локации в Атрани</li>
-          <li>40+ обработанных фото</li>
-          <li>Рассвет или закат, золотой свет</li>
-          <li>Консультация по образу</li>
-          <li>Онлайн-галерея за 7 рабочих дней</li>
-        </ul>
-        <p class="ps-package-for">Для медового месяца, годовщины, романтического уикенда, save-the-date.</p>
-        <a class="ps-package-choose" href="/contacts?service=photosession#contact-form" aria-label="Выбрать пакет: Золотой час в Атрани">Выбрать</a>
-      </article>
-
-      <!-- Couple 2 -->
-      <article class="ps-package reveal">
-        <h3 class="ps-package-title">Панорама двух городков</h3>
-        <p class="ps-package-tag">Пара</p>
-        <div class="ps-package-price">
-          <span class="ps-price-amount">€400</span>
-          <span class="ps-price-meta">≈ 2 часа</span>
-        </div>
-        <ul class="ps-package-list">
-          <li>4–6 локаций: Атрани + Амальфи</li>
-          <li>80+ обработанных фото</li>
-          <li>5 чёрно-белых вариантов</li>
-          <li>Экспресс-превью (3–5 фото за 24 часа)</li>
-          <li>И живой кадр на ходу, и классическая поза</li>
-          <li>Онлайн-галерея за 7 рабочих дней</li>
-        </ul>
-        <p class="ps-package-for">Для помолвки, proposal, побега-свадьбы, годовщины, больших соцсетей.</p>
-        <a class="ps-package-choose" href="/contacts?service=photosession#contact-form" aria-label="Выбрать пакет: Панорама двух городков">Выбрать</a>
-      </article>
-    </div>
-
-    <div class="ps-package-cta reveal">
-      <a href="/contacts#contact-form" class="btn btn-primary" data-liquid="accent">Забронировать сессию</a>
-      <a href={WHATSAPP_URL} target="_blank" rel="noopener" class="btn btn-outline" data-liquid>Спросить в WhatsApp</a>
-    </div>
-  </section>
-
-  <!-- What's Included -->
-  <section class="ps-section ps-included">
-    <div class="section-header reveal">
-
-      <h2 class="section-title">Что входит <span>в съёмку</span></h2>
-    </div>
-
-    <div class="ps-included-grid">
-      <div class="ps-included-item reveal">
-
-        <h3>Консультация до съёмки</h3>
-        <p>Созвон или переписка в WhatsApp: обсудим настроение, образ, места. Никаких сюрпризов в день съёмки.</p>
+  <section class="ph-section" id="pakety">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Пакеты <span>съёмок</span></h2>
       </div>
-      <div class="ps-included-item reveal">
 
-        <h3>Профессиональная ретушь</h3>
-        <p>Цветокоррекция, аккуратная работа с кожей, киношный колор. Каждый кадр доведён до финальной версии.</p>
+      <div class="ph-packages">
+        <!-- Solo 1 -->
+        <article class="ps-package n-card reveal">
+          <h3 class="ps-package-title">Портрет путешественника</h3>
+          <p class="ps-package-tag">Соло</p>
+          <div class="ps-package-price">
+            <span class="ps-price-amount n-tag">€200</span>
+            <span class="ps-price-meta"><Icon name="clock" size={18} />≈ 45 минут</span>
+          </div>
+          <ul class="ps-package-list">
+            <li><Icon name="check" size={18} />2 локации в Атрани</li>
+            <li><Icon name="check" size={18} />25+ обработанных фото</li>
+            <li><Icon name="check" size={18} />Утро или золотой час</li>
+            <li><Icon name="check" size={18} />Форматы под Instagram и LinkedIn</li>
+            <li><Icon name="check" size={18} />Онлайн-галерея за 7 рабочих дней</li>
+          </ul>
+          <p class="ps-package-for">Для соло-путешественников, создателей контента, деловых портретов на выезде.</p>
+          <a class="ps-package-choose n-btn n-btn--outline n-btn--sm" data-liquid href="/contacts?service=photosession#contact-form" aria-label="Выбрать пакет: Портрет путешественника">Выбрать<Icon name="arrow-right" size={18} /></a>
+        </article>
+
+        <!-- Solo 2 -->
+        <article class="ps-package n-card reveal">
+          <h3 class="ps-package-title">Истории побережья</h3>
+          <p class="ps-package-tag">Блогер</p>
+          <div class="ps-package-price">
+            <span class="ps-price-amount n-tag">€320</span>
+            <span class="ps-price-meta"><Icon name="clock" size={18} />≈ 1,5 часа</span>
+          </div>
+          <ul class="ps-package-list">
+            <li><Icon name="check" size={18} />3–4 локации: Атрани и окрестности</li>
+            <li><Icon name="check" size={18} />50+ обработанных фото</li>
+            <li><Icon name="check" size={18} />3 чёрно-белых варианта</li>
+            <li><Icon name="check" size={18} />Экспресс-превью (3 фото за 24 часа)</li>
+            <li><Icon name="check" size={18} />Скрытые места вне туристических троп</li>
+            <li><Icon name="check" size={18} />Онлайн-галерея за 7 рабочих дней</li>
+          </ul>
+          <p class="ps-package-for">Для блогеров, тревел-авторов, подарка себе на день рождения, контента в портфолио.</p>
+          <a class="ps-package-choose n-btn n-btn--outline n-btn--sm" data-liquid href="/contacts?service=photosession#contact-form" aria-label="Выбрать пакет: Истории побережья">Выбрать<Icon name="arrow-right" size={18} /></a>
+        </article>
+
+        <!-- Couple 1 -->
+        <article class="ps-package n-card reveal">
+          <h3 class="ps-package-title">Золотой час в Атрани</h3>
+          <p class="ps-package-tag">Пара</p>
+          <div class="ps-package-price">
+            <span class="ps-price-amount n-tag">€280</span>
+            <span class="ps-price-meta"><Icon name="clock" size={18} />≈ 1 час</span>
+          </div>
+          <ul class="ps-package-list">
+            <li><Icon name="check" size={18} />2–3 локации в Атрани</li>
+            <li><Icon name="check" size={18} />40+ обработанных фото</li>
+            <li><Icon name="check" size={18} />Рассвет или закат, золотой свет</li>
+            <li><Icon name="check" size={18} />Консультация по образу</li>
+            <li><Icon name="check" size={18} />Онлайн-галерея за 7 рабочих дней</li>
+          </ul>
+          <p class="ps-package-for">Для медового месяца, годовщины, романтического уикенда, save-the-date.</p>
+          <a class="ps-package-choose n-btn n-btn--outline n-btn--sm" data-liquid href="/contacts?service=photosession#contact-form" aria-label="Выбрать пакет: Золотой час в Атрани">Выбрать<Icon name="arrow-right" size={18} /></a>
+        </article>
+
+        <!-- Couple 2 -->
+        <article class="ps-package n-card reveal">
+          <h3 class="ps-package-title">Панорама двух городков</h3>
+          <p class="ps-package-tag">Пара</p>
+          <div class="ps-package-price">
+            <span class="ps-price-amount n-tag">€400</span>
+            <span class="ps-price-meta"><Icon name="clock" size={18} />≈ 2 часа</span>
+          </div>
+          <ul class="ps-package-list">
+            <li><Icon name="check" size={18} />4–6 локаций: Атрани + Амальфи</li>
+            <li><Icon name="check" size={18} />80+ обработанных фото</li>
+            <li><Icon name="check" size={18} />5 чёрно-белых вариантов</li>
+            <li><Icon name="check" size={18} />Экспресс-превью (3–5 фото за 24 часа)</li>
+            <li><Icon name="check" size={18} />И живой кадр на ходу, и классическая поза</li>
+            <li><Icon name="check" size={18} />Онлайн-галерея за 7 рабочих дней</li>
+          </ul>
+          <p class="ps-package-for">Для помолвки, proposal, побега-свадьбы, годовщины, больших соцсетей.</p>
+          <a class="ps-package-choose n-btn n-btn--outline n-btn--sm" data-liquid href="/contacts?service=photosession#contact-form" aria-label="Выбрать пакет: Панорама двух городков">Выбрать<Icon name="arrow-right" size={18} /></a>
+        </article>
       </div>
-      <div class="ps-included-item reveal">
 
-        <h3>Фото в полном разрешении</h3>
-        <p>JPEG в максимальном качестве, хоть печатать 60×90, хоть выкладывать в сторис.</p>
-      </div>
-      <div class="ps-included-item reveal">
-
-        <h3>Локации от местного</h3>
-        <p>Проведём по тихим улочкам, террасам с видом и углам, которые не достать по Google. Знаем, во сколько туда приходит свет.</p>
-      </div>
-      <div class="ps-included-item reveal">
-
-        <h3>Направляем по ходу</h3>
-        <p>Никакого «постойте здесь неловко». Подскажем, куда повернуть голову, чем занять руки, чтобы получилось живо.</p>
-      </div>
-      <div class="ps-included-item reveal">
-
-        <h3>Онлайн-галерея</h3>
-        <p>Закрытая ссылка с доступом на 90 дней. Скачивайте сами, делитесь с родителями и друзьями.</p>
+      <div class="ps-package-cta ph-actions reveal">
+        <a href="/contacts#contact-form" class="n-btn n-btn--lantern" data-liquid="lantern">Забронировать сессию</a>
+        <a href={WHATSAPP_URL} target="_blank" rel="noopener" class="n-btn n-btn--outline" data-liquid><Icon name="whatsapp-logo" size={22} />Спросить в WhatsApp</a>
       </div>
     </div>
   </section>
 
-  <!-- Travel Zones -->
-  <section class="ps-section ps-zones">
-    <div class="section-header reveal">
+  <!-- What's included -->
+  <section class="ph-section ps-included">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Что входит <span>в съёмку</span></h2>
+      </div>
 
-      <h2 class="section-title">Стоимость <span>выезда</span></h2>
-    </div>
-
-    <div class="ps-zones-table reveal">
-      <div class="ps-zone-row ps-zone-head">
-        <div>Зона</div>
-        <div>Города</div>
-        <div>Доплата</div>
-      </div>
-      <div class="ps-zone-row">
-        <div class="ps-zone-label">База</div>
-        <div>Атрани, Амальфи</div>
-        <div class="ps-zone-price">включено</div>
-      </div>
-      <div class="ps-zone-row">
-        <div class="ps-zone-label">Зона 1</div>
-        <div>Равелло, Минори, Майори</div>
-        <div class="ps-zone-price">+€30</div>
-      </div>
-      <div class="ps-zone-row">
-        <div class="ps-zone-label">Зона 2</div>
-        <div>Четара, Виетри-суль-Маре, Трамонти, Скала</div>
-        <div class="ps-zone-price">+€50</div>
-      </div>
-      <div class="ps-zone-row">
-        <div class="ps-zone-label">Зона 3</div>
-        <div>Позитано, Прайано, Фуроре</div>
-        <div class="ps-zone-price">+€70</div>
-      </div>
-      <div class="ps-zone-row">
-        <div class="ps-zone-label">Зона 4</div>
-        <div>Сорренто, Салерно</div>
-        <div class="ps-zone-price">+€100</div>
-      </div>
-      <div class="ps-zone-row">
-        <div class="ps-zone-label">Зона 5</div>
-        <div>Капри, Неаполь, Помпеи</div>
-        <div class="ps-zone-price">+€150 + транспорт</div>
+      <div class="ph-included">
+        <div class="ps-included-item n-card reveal">
+          <span class="ph-icon" aria-hidden="true"><Icon name="chat-circle" size={24} /></span>
+          <h3>Консультация до съёмки</h3>
+          <p>Созвон или переписка в WhatsApp: обсудим настроение, образ, места. Никаких сюрпризов в день съёмки.</p>
+        </div>
+        <div class="ps-included-item n-card reveal">
+          <span class="ph-icon" aria-hidden="true"><Icon name="star" size={24} /></span>
+          <h3>Профессиональная ретушь</h3>
+          <p>Цветокоррекция, аккуратная работа с кожей, киношный колор. Каждый кадр доведён до финальной версии.</p>
+        </div>
+        <div class="ps-included-item n-card reveal">
+          <span class="ph-icon" aria-hidden="true"><Icon name="magnifying-glass-plus" size={24} /></span>
+          <h3>Фото в полном разрешении</h3>
+          <p>JPEG в максимальном качестве, хоть печатать 60×90, хоть выкладывать в сторис.</p>
+        </div>
+        <div class="ps-included-item n-card reveal">
+          <span class="ph-icon" aria-hidden="true"><Icon name="map-pin" size={24} /></span>
+          <h3>Локации от местного</h3>
+          <p>Проведём по тихим улочкам, террасам с видом и углам, которые не достать по Google. Знаем, во сколько туда приходит свет.</p>
+        </div>
+        <div class="ps-included-item n-card reveal">
+          <span class="ph-icon" aria-hidden="true"><Icon name="users" size={24} /></span>
+          <h3>Направляем по ходу</h3>
+          <p>Никакого «постойте здесь неловко». Подскажем, куда повернуть голову, чем занять руки, чтобы получилось живо.</p>
+        </div>
+        <div class="ps-included-item n-card reveal">
+          <span class="ph-icon" aria-hidden="true"><Icon name="paper-plane-tilt" size={24} /></span>
+          <h3>Онлайн-галерея</h3>
+          <p>Закрытая ссылка с доступом на 90 дней. Скачивайте сами, делитесь с родителями и друзьями.</p>
+        </div>
       </div>
     </div>
+  </section>
 
-    <p class="ps-zones-note reveal">Время дороги не съедает вашу съёмку. Для 3–5 зон минимум 1,5 часа. Если бронируете 2+ часа в зонах 1–2, доплата за выезд сокращается в два раза.</p>
+  <!-- Travel zones -->
+  <section class="ph-section ps-zones">
+    <div class="ph-wrap ps-zones-layout">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Стоимость <span>выезда</span></h2>
+      </div>
+
+      <div class="ps-zones-table n-card reveal">
+        <div class="ps-zone-row ps-zone-head">
+          <div>Зона</div>
+          <div>Города</div>
+          <div>Доплата</div>
+        </div>
+        <div class="ps-zone-row">
+          <div class="ps-zone-label">База</div>
+          <div class="ps-zone-towns">Атрани, Амальфи</div>
+          <div class="ps-zone-price"><span class="n-tag n-tag--sm">включено</span></div>
+        </div>
+        <div class="ps-zone-row">
+          <div class="ps-zone-label">Зона 1</div>
+          <div class="ps-zone-towns">Равелло, Минори, Майори</div>
+          <div class="ps-zone-price"><span class="n-tag n-tag--sm">+€30</span></div>
+        </div>
+        <div class="ps-zone-row">
+          <div class="ps-zone-label">Зона 2</div>
+          <div class="ps-zone-towns">Четара, Виетри-суль-Маре, Трамонти, Скала</div>
+          <div class="ps-zone-price"><span class="n-tag n-tag--sm">+€50</span></div>
+        </div>
+        <div class="ps-zone-row">
+          <div class="ps-zone-label">Зона 3</div>
+          <div class="ps-zone-towns">Позитано, Прайано, Фуроре</div>
+          <div class="ps-zone-price"><span class="n-tag n-tag--sm">+€70</span></div>
+        </div>
+        <div class="ps-zone-row">
+          <div class="ps-zone-label">Зона 4</div>
+          <div class="ps-zone-towns">Сорренто, Салерно</div>
+          <div class="ps-zone-price"><span class="n-tag n-tag--sm">+€100</span></div>
+        </div>
+        <div class="ps-zone-row">
+          <div class="ps-zone-label">Зона 5</div>
+          <div class="ps-zone-towns">Капри, Неаполь, Помпеи</div>
+          <div class="ps-zone-price"><span class="n-tag n-tag--sm">+€150 + транспорт</span></div>
+        </div>
+      </div>
+
+      <p class="ps-zones-note ph-note reveal">Время дороги не съедает вашу съёмку. Для 3–5 зон минимум 1,5 часа. Если бронируете 2+ часа в зонах 1–2, доплата за выезд сокращается в два раза.</p>
+    </div>
   </section>
 
   <!-- Add-ons -->
-  <section class="ps-section">
-    <div class="section-header reveal">
+  <section class="ph-section">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Дополнения <span>к съёмке</span></h2>
+      </div>
 
-      <h2 class="section-title">Дополнения <span>к съёмке</span></h2>
+      <div class="ph-addons">
+        <div class="ps-addon n-card reveal">
+          <span class="ps-addon-price n-tag n-tag--sm">+€60</span>
+          <h3>Срочная доставка</h3>
+          <p>Все обработанные фото за 48 часов вместо недели.</p>
+        </div>
+        <div class="ps-addon n-card reveal">
+          <span class="ps-addon-price n-tag n-tag--sm">+€25</span>
+          <h3>Экспресс-превью</h3>
+          <p>5 лёгко отредактированных кадров через 12 часов после съёмки.</p>
+        </div>
+        <div class="ps-addon n-card reveal">
+          <span class="ps-addon-price n-tag n-tag--sm">+€40</span>
+          <h3>Полный чёрно-белый сет</h3>
+          <p>Весь пакет дополнительно в чёрно-белой версии.</p>
+        </div>
+        <div class="ps-addon n-card reveal">
+          <span class="ps-addon-price n-tag n-tag--sm">+€120/час</span>
+          <h3>Дополнительное время</h3>
+          <p>Продлить любую сессию на час сверху.</p>
+        </div>
+        <div class="ps-addon n-card reveal">
+          <span class="ps-addon-price n-tag n-tag--sm">+€80</span>
+          <h3>RAW-файлы</h3>
+          <p>Исходники без обработки, если хотите свой колор.</p>
+        </div>
+        <div class="ps-addon n-card reveal">
+          <span class="ps-addon-price n-tag n-tag--sm">+€120</span>
+          <h3>Эксклюзивные права</h3>
+          <p>Фото не пойдут в наше портфолио и соцсети, только ваши.</p>
+        </div>
+        <div class="ps-addon n-card reveal">
+          <span class="ps-addon-price n-tag n-tag--sm">+€50</span>
+          <h3>Комплект принтов</h3>
+          <p>10 архивных отпечатков 13×18 см, как открытки или для рамок.</p>
+        </div>
+        <div class="ps-addon n-card reveal">
+          <span class="ps-addon-price n-tag n-tag--sm">+€70</span>
+          <h3>Слайдшоу-ролик</h3>
+          <p>60-секундное видео с лучшими кадрами и музыкой.</p>
+        </div>
+        <div class="ps-addon n-card reveal">
+          <span class="ps-addon-price n-tag n-tag--sm">+€30/чел</span>
+          <h3>Дополнительный человек</h3>
+          <p>Если приехала подруга, ребёнок или собака, они присоединятся без проблем.</p>
+        </div>
+      </div>
+
+      <p class="ps-addons-note ph-note reveal">В праздники (Рождество, Новый год, Пасха, 15 августа) доплата +20%.</p>
     </div>
-
-    <div class="ps-addons-grid">
-      <div class="ps-addon reveal">
-        <span class="ps-addon-price">+€60</span>
-        <h3>Срочная доставка</h3>
-        <p>Все обработанные фото за 48 часов вместо недели.</p>
-      </div>
-      <div class="ps-addon reveal">
-        <span class="ps-addon-price">+€25</span>
-        <h3>Экспресс-превью</h3>
-        <p>5 лёгко отредактированных кадров через 12 часов после съёмки.</p>
-      </div>
-      <div class="ps-addon reveal">
-        <span class="ps-addon-price">+€40</span>
-        <h3>Полный чёрно-белый сет</h3>
-        <p>Весь пакет дополнительно в чёрно-белой версии.</p>
-      </div>
-      <div class="ps-addon reveal">
-        <span class="ps-addon-price">+€120/час</span>
-        <h3>Дополнительное время</h3>
-        <p>Продлить любую сессию на час сверху.</p>
-      </div>
-      <div class="ps-addon reveal">
-        <span class="ps-addon-price">+€80</span>
-        <h3>RAW-файлы</h3>
-        <p>Исходники без обработки, если хотите свой колор.</p>
-      </div>
-      <div class="ps-addon reveal">
-        <span class="ps-addon-price">+€120</span>
-        <h3>Эксклюзивные права</h3>
-        <p>Фото не пойдут в наше портфолио и соцсети, только ваши.</p>
-      </div>
-      <div class="ps-addon reveal">
-        <span class="ps-addon-price">+€50</span>
-        <h3>Комплект принтов</h3>
-        <p>10 архивных отпечатков 13×18 см, как открытки или для рамок.</p>
-      </div>
-      <div class="ps-addon reveal">
-        <span class="ps-addon-price">+€70</span>
-        <h3>Слайдшоу-ролик</h3>
-        <p>60-секундное видео с лучшими кадрами и музыкой.</p>
-      </div>
-      <div class="ps-addon reveal">
-        <span class="ps-addon-price">+€30/чел</span>
-        <h3>Дополнительный человек</h3>
-        <p>Если приехала подруга, ребёнок или собака, они присоединятся без проблем.</p>
-      </div>
-    </div>
-
-    <p class="ps-addons-note reveal">В праздники (Рождество, Новый год, Пасха, 15 августа) доплата +20%.</p>
   </section>
 
   <!-- Seasons -->
-  <section class="ps-section ps-seasons">
-    <div class="section-header reveal">
+  <section class="ph-section ps-seasons">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Сезоны <span>и скидки</span></h2>
+      </div>
 
-      <h2 class="section-title">Сезоны <span>и скидки</span></h2>
-    </div>
-
-    <div class="ps-seasons-grid">
-      <article class="ps-season reveal">
-        <div class="ps-season-head">
-          <h3>Высокий сезон</h3>
-          <span class="ps-season-months">июнь–сентябрь</span>
-        </div>
-        <p class="ps-season-price">Стандартная цена</p>
-        <p class="ps-season-desc">Бронируйте за 2–4 недели. Рассветные сессии помогают обойти толпу и поймать тихое побережье.</p>
-      </article>
-
-      <article class="ps-season reveal">
-
-        <div class="ps-season-head">
-          <h3>Средний сезон</h3>
-          <span class="ps-season-months">апрель–май, октябрь</span>
-        </div>
-        <p class="ps-season-price">Акция 2026: минус 20%</p>
-        <p class="ps-season-desc">Лучший свет, минимум туристов. Идеальный баланс для неспешной, киношной съёмки, можно выдохнуть и не торопиться.</p>
-      </article>
-
-      <article class="ps-season reveal">
-
-        <div class="ps-season-head">
-          <h3>Низкий сезон</h3>
-          <span class="ps-season-months">ноябрь–март</span>
-        </div>
-        <p class="ps-season-price">Минус 15% + 10 бонусных фото</p>
-        <p class="ps-season-desc">Драматическое небо, зимнее море, пустые улицы. Совсем другая Амальфи со своей тишиной и характером.</p>
-      </article>
-    </div>
-
-    <p class="ps-seasons-loyalty reveal">Вернувшимся клиентам скидка 10% на следующую сессию. Приведёте друга: вам обоим по €30 скидки.</p>
-  </section>
-
-  <!-- Individual Portfolio -->
-  <section class="ps-section ps-portfolio">
-    <div class="section-header reveal">
-
-      <h2 class="section-title">Индивидуальные <span>съёмки</span></h2>
-    </div>
-
-    <div class="ps-gallery">
-      <a href="/photosessions/shifa" class="ps-gallery-item reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/shifa-main.webp" alt="Фотосессия блогера в Амальфи, Шифа" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/shifa-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Блогер</span>
-          <h3>Амальфи днём</h3>
-          <p>Смелые позы, солнечные улицы и контент, на котором залипают.</p>
-          <span class="ps-gallery-location">Амальфи</span>
-        </div>
-      </a>
-
-      <a href="/photosessions/loreana" class="ps-gallery-item reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/loreana-main.webp" alt="Фотосессия в Равелло, Лореана" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/loreana-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Личная</span>
-          <h3>Подарок самой себе</h3>
-          <p>Одинокий побег по садам Равелло, террасы, золотой час.</p>
-          <span class="ps-gallery-location">Равелло</span>
-        </div>
-      </a>
-
-      <a href="/photosessions/lashada" class="ps-gallery-item reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/lashada-main.webp" alt="Утренняя фотосессия в Атрани, Лашанда" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/lashada-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Личная</span>
-          <h3>Утренний свет. Настоящий Атрани</h3>
-          <p>Первые лучи на пастельных стенах, пока мир ещё спит.</p>
-          <span class="ps-gallery-location">Атрани</span>
-        </div>
-      </a>
-
-      <a href="/photosessions/julietta" class="ps-gallery-item reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/julietta-main.webp" alt="Фотосессия в Майори, Джулиетта" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/julietta-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Личная</span>
-          <h3>Подарочный закат</h3>
-          <p>Тёплые тона, лесные тропы и золотой свет, упакованный как подарок.</p>
-          <span class="ps-gallery-location">Майори</span>
-        </div>
-      </a>
-
-      <a href="/photosessions/ravello-photoshooting" class="ps-gallery-item ps-gallery-wide reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/ravello-editorial-main.webp" alt="Редакторская съёмка в Равелло" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/ravello-editorial-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Редакторская</span>
-          <h3>Равелло. Свет и шёлк</h3>
-          <p>Вилла Руфоло, струящиеся ткани, средиземноморская элегантность.</p>
-          <span class="ps-gallery-location">Равелло</span>
-        </div>
-      </a>
-
-      <a href="/photosessions/ayuna" class="ps-gallery-item reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/ayuna-main.webp" alt="Фотоистория в Атрани, Аюна" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/ayuna-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Личная</span>
-          <h3>Фотодневник Аюны</h3>
-          <p>Визуальная история по улочкам и лестницам Атрани.</p>
-          <span class="ps-gallery-location">Атрани</span>
-        </div>
-      </a>
-
-      <a href="/photosessions/camelia" class="ps-gallery-item reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/camelia-main.webp" alt="Фотосессия с мото в Трамонти, Камелия" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/camelia-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Мото</span>
-          <h3>Камелия и мото</h3>
-          <p>Мото, горные дороги и кадры, как из кино.</p>
-          <span class="ps-gallery-location">Трамонти</span>
-        </div>
-      </a>
-
-      <a href="/photosessions/concept-editorial" class="ps-gallery-item reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/iiana-main.webp" alt="Концептуальная съёмка в Атрани, Иана" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/iiana-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Редакторская</span>
-          <h3>Цвета Атрани</h3>
-          <p>Концептуальная съёмка: смелый стайлинг на фоне самого цветного городка побережья.</p>
-          <span class="ps-gallery-location">Атрани</span>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- Couple Portfolio -->
-  <section class="ps-section ps-portfolio">
-    <div class="section-header reveal">
-
-      <h2 class="section-title">Парные <span>истории</span></h2>
-    </div>
-
-    <div class="ps-gallery ps-gallery-2col">
-      <a href="/photosessions/regan-tay-ravello" class="ps-gallery-item reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/regan-tay-main.webp" alt="Парная фотосессия в Равелло, Тейлор и Риган" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/regan-tay-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Пара</span>
-          <h3>Романтика Равелло</h3>
-          <p>Тейлор и Риган: бесконечные виды, старые сады, влюблённые взгляды.</p>
-          <span class="ps-gallery-location">Равелло</span>
-        </div>
-      </a>
-
-      <a href="/photosessions/olga-marat" class="ps-gallery-item reveal">
-        <div class="ps-gallery-frame">
-          <img src="/images/photosessions/olga-marat-main.webp" alt="Парная фотосессия в Атрани, Ольга и Марат" decoding="async" loading="lazy" class="ps-img-main">
-          <img src="/images/photosessions/olga-marat-hover.webp" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
-        </div>
-        <div class="ps-gallery-overlay">
-          <span class="ps-gallery-tag">Пара</span>
-          <h3>Симфония любви</h3>
-          <p>Ольга и Марат: украденные взгляды и смех в самом сердце Атрани.</p>
-          <span class="ps-gallery-location">Атрани</span>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- Locations Narrative -->
-  <section class="locations">
-    <div class="section-header reveal">
-
-      <h2 class="section-title">Где мы <span>снимаем</span></h2>
-    </div>
-
-    <div class="locations-list">
-      <article class="location-item reveal">
-        <div class="location-image">
-          <CldImage src="/images/index/atrani-4-index.webp" alt="Атрани, самый маленький город Италии" width={2400} height={1600} sizes="(max-width: 768px) 100vw, 33vw" />
-        </div>
-        <div class="location-content">
-
-          <h3>Атрани</h3>
-          <p>Самый маленький город Италии и наш дом. Узкие арки, вертикальные лестницы, площадь у моря: каждый угол здесь создан для камеры. Минимум туристов, максимум аутентичности. Идеально для утренних съёмок, когда свет пробивается сквозь арки старого города.</p>
-          <div class="location-tags">
-            <span class="tag">Утренний свет</span>
-            <span class="tag">Арки</span>
-            <span class="tag">Море</span>
+      <div class="ps-seasons-grid">
+        <article class="ps-season n-card reveal">
+          <div class="ps-season-head">
+            <h3>Высокий сезон</h3>
+            <span class="ps-season-months">июнь–сентябрь</span>
           </div>
-        </div>
-      </article>
+          <p class="ps-season-price">Стандартная цена</p>
+          <p class="ps-season-desc">Бронируйте за 2–4 недели. Рассветные сессии помогают обойти толпу и поймать тихое побережье.</p>
+        </article>
 
-      <article class="location-item reverse reveal">
-        <div class="location-image">
-          <CldImage src="/images/index/excursion-boat.webp" alt="Вид на побережье с моря" width={2400} height={1800} sizes="(max-width: 768px) 100vw, 33vw" />
-        </div>
-        <div class="location-content">
-
-          <h3>Побережье с моря</h3>
-          <p>Арендуем лодку и снимаем с воды. Это абсолютно другой ракурс: горы, террасы, разноцветные домики, уходящие в небо. Бирюзовая вода, белая пена, ваш силуэт на носу лодки. Такие кадры невозможно повторить с берега.</p>
-          <div class="location-tags">
-            <span class="tag">Лодка</span>
-            <span class="tag">Панорама</span>
-            <span class="tag">Закат</span>
+        <article class="ps-season n-card reveal">
+          <div class="ps-season-head">
+            <h3>Средний сезон</h3>
+            <span class="ps-season-months">апрель–май, октябрь</span>
           </div>
-        </div>
-      </article>
+          <p class="ps-season-price">Акция 2026: минус 20%</p>
+          <p class="ps-season-desc">Лучший свет, минимум туристов. Идеальный баланс для неспешной, киношной съёмки, можно выдохнуть и не торопиться.</p>
+        </article>
 
-      <article class="location-item reveal">
-        <div class="location-image">
-          <CldImage src="/images/index/excursion-by-car.webp" alt="Серпантин побережья Амальфи" width={2200} height={1467} sizes="(max-width: 768px) 100vw, 33vw" />
-        </div>
-        <div class="location-content">
-
-          <h3>Серпантин SS163</h3>
-          <p>Легендарная дорога вдоль побережья, одна из самых красивых в мире. Останавливаемся на смотровых площадках, снимаем на фоне бескрайнего моря и вертикальных скал. Драматичные ракурсы, ощущение свободы и бесконечности.</p>
-          <div class="location-tags">
-            <span class="tag">Драма</span>
-            <span class="tag">Высота</span>
-            <span class="tag">Серпантин</span>
+        <article class="ps-season n-card reveal">
+          <div class="ps-season-head">
+            <h3>Низкий сезон</h3>
+            <span class="ps-season-months">ноябрь–март</span>
           </div>
-        </div>
-      </article>
+          <p class="ps-season-price">Минус 15% + 10 бонусных фото</p>
+          <p class="ps-season-desc">Драматическое небо, зимнее море, пустые улицы. Совсем другая Амальфи со своей тишиной и характером.</p>
+        </article>
+      </div>
+
+      <p class="ps-seasons-loyalty ph-note reveal">Вернувшимся клиентам скидка 10% на следующую сессию. Приведёте друга: вам обоим по €30 скидки.</p>
     </div>
   </section>
 
-  <!-- Locations Marquee -->
+  <!-- Individual portfolio: photos sit on a night band. -->
+  <section class="ph-section ph-dark ps-portfolio">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Индивидуальные <span>съёмки</span></h2>
+      </div>
+
+      <div class="ph-gallery">
+        <a href="/photosessions/shifa" class="ps-gallery-item reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/shifa-main.webp" width="2400" height="1600" alt="Фотосессия блогера в Амальфи, Шифа" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/shifa-hover.webp" width="2400" height="1600" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Блогер</span>
+            <h3>Амальфи днём</h3>
+            <p>Смелые позы, солнечные улицы и контент, на котором залипают.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Амальфи</span>
+          </div>
+        </a>
+
+        <a href="/photosessions/loreana" class="ps-gallery-item reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/loreana-main.webp" width="2400" height="1600" alt="Фотосессия в Равелло, Лореана" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/loreana-hover.webp" width="1666" height="2499" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Личная</span>
+            <h3>Подарок самой себе</h3>
+            <p>Одинокий побег по садам Равелло, террасы, золотой час.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Равелло</span>
+          </div>
+        </a>
+
+        <a href="/photosessions/lashada" class="ps-gallery-item reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/lashada-main.webp" width="2400" height="1600" alt="Утренняя фотосессия в Атрани, Лашанда" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/lashada-hover.webp" width="2400" height="1600" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Личная</span>
+            <h3>Утренний свет. Настоящий Атрани</h3>
+            <p>Первые лучи на пастельных стенах, пока мир ещё спит.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Атрани</span>
+          </div>
+        </a>
+
+        <a href="/photosessions/julietta" class="ps-gallery-item reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/julietta-main.webp" width="2400" height="1600" alt="Фотосессия в Майори, Джулиетта" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/julietta-hover.webp" width="1999" height="2499" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Личная</span>
+            <h3>Подарочный закат</h3>
+            <p>Тёплые тона, лесные тропы и золотой свет, упакованный как подарок.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Майори</span>
+          </div>
+        </a>
+
+        <a href="/photosessions/ravello-photoshooting" class="ps-gallery-item ps-gallery-wide reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/ravello-editorial-main.webp" width="2400" height="1600" alt="Редакторская съёмка в Равелло" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/ravello-editorial-hover.webp" width="1500" height="1000" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Редакторская</span>
+            <h3>Равелло. Свет и шёлк</h3>
+            <p>Вилла Руфоло, струящиеся ткани, средиземноморская элегантность.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Равелло</span>
+          </div>
+        </a>
+
+        <a href="/photosessions/ayuna" class="ps-gallery-item reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/ayuna-main.webp" width="2400" height="1600" alt="Фотоистория в Атрани, Аюна" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/ayuna-hover.webp" width="2400" height="1155" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Личная</span>
+            <h3>Фотодневник Аюны</h3>
+            <p>Визуальная история по улочкам и лестницам Атрани.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Атрани</span>
+          </div>
+        </a>
+
+        <a href="/photosessions/camelia" class="ps-gallery-item reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/camelia-main.webp" width="2400" height="1607" alt="Фотосессия с мото в Трамонти, Камелия" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/camelia-hover.webp" width="2000" height="1339" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Мото</span>
+            <h3>Камелия и мото</h3>
+            <p>Мото, горные дороги и кадры, как из кино.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Трамонти</span>
+          </div>
+        </a>
+
+        <a href="/photosessions/concept-editorial" class="ps-gallery-item reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/iiana-main.webp" width="1024" height="680" alt="Концептуальная съёмка в Атрани, Иана" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/iiana-hover.webp" width="1024" height="766" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Редакторская</span>
+            <h3>Цвета Атрани</h3>
+            <p>Концептуальная съёмка: смелый стайлинг на фоне самого цветного городка побережья.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Атрани</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Couple portfolio -->
+  <section class="ph-section ph-dark ps-portfolio ps-portfolio-couples">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Парные <span>истории</span></h2>
+      </div>
+
+      <div class="ph-gallery ph-gallery-2col">
+        <a href="/photosessions/regan-tay-ravello" class="ps-gallery-item reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/regan-tay-main.webp" width="2400" height="1600" alt="Парная фотосессия в Равелло, Тейлор и Риган" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/regan-tay-hover.webp" width="2000" height="1333" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Пара</span>
+            <h3>Романтика Равелло</h3>
+            <p>Тейлор и Риган: бесконечные виды, старые сады, влюблённые взгляды.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Равелло</span>
+          </div>
+        </a>
+
+        <a href="/photosessions/olga-marat" class="ps-gallery-item reveal">
+          <div class="ps-gallery-frame">
+            <img src="/images/photosessions/olga-marat-main.webp" width="2000" height="1130" alt="Парная фотосессия в Атрани, Ольга и Марат" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/olga-marat-hover.webp" width="2000" height="1333" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
+          </div>
+          <div class="ps-gallery-overlay">
+            <span class="ps-gallery-tag">Пара</span>
+            <h3>Симфония любви</h3>
+            <p>Ольга и Марат: украденные взгляды и смех в самом сердце Атрани.</p>
+            <span class="ps-gallery-location"><Icon name="map-pin" size={16} />Атрани</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Locations -->
+  <section class="ph-section locations">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Где мы <span>снимаем</span></h2>
+      </div>
+
+      <div class="locations-list">
+        <article class="location-item reveal">
+          <div class="location-image">
+            <CldImage src="/images/index/atrani-4-index.webp" alt="Атрани, самый маленький город Италии" width={2400} height={1600} sizes="(max-width: 768px) 100vw, 50vw" />
+          </div>
+          <div class="location-content">
+            <h3>Атрани</h3>
+            <p>Самый маленький город Италии и наш дом. Узкие арки, вертикальные лестницы, площадь у моря: каждый угол здесь создан для камеры. Минимум туристов, максимум аутентичности. Идеально для утренних съёмок, когда свет пробивается сквозь арки старого города.</p>
+            <div class="location-tags">
+              <span class="ph-pill">Утренний свет</span>
+              <span class="ph-pill">Арки</span>
+              <span class="ph-pill">Море</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="location-item reverse reveal">
+          <div class="location-image">
+            <CldImage src="/images/index/excursion-boat.webp" alt="Вид на побережье с моря" width={2400} height={1800} sizes="(max-width: 768px) 100vw, 50vw" />
+          </div>
+          <div class="location-content">
+            <h3>Побережье с моря</h3>
+            <p>Арендуем лодку и снимаем с воды. Это абсолютно другой ракурс: горы, террасы, разноцветные домики, уходящие в небо. Бирюзовая вода, белая пена, ваш силуэт на носу лодки. Такие кадры невозможно повторить с берега.</p>
+            <div class="location-tags">
+              <span class="ph-pill">Лодка</span>
+              <span class="ph-pill">Панорама</span>
+              <span class="ph-pill">Закат</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="location-item reveal">
+          <div class="location-image">
+            <CldImage src="/images/index/excursion-by-car.webp" alt="Серпантин побережья Амальфи" width={2200} height={1467} sizes="(max-width: 768px) 100vw, 50vw" />
+          </div>
+          <div class="location-content">
+            <h3>Серпантин SS163</h3>
+            <p>Легендарная дорога вдоль побережья, одна из самых красивых в мире. Останавливаемся на смотровых площадках, снимаем на фоне бескрайнего моря и вертикальных скал. Драматичные ракурсы, ощущение свободы и бесконечности.</p>
+            <div class="location-tags">
+              <span class="ph-pill">Драма</span>
+              <span class="ph-pill">Высота</span>
+              <span class="ph-pill">Серпантин</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <!-- Process -->
-  <section class="process">
-    <div class="section-header reveal">
+  <section class="ph-section process">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">От заявки <span>до галереи</span></h2>
+      </div>
 
-      <h2 class="section-title">От заявки <span>до галереи</span></h2>
-    </div>
-
-    <div class="process-steps">
-      <div class="process-step reveal">
-        <div class="step-number" aria-hidden="true">01</div>
-        <div class="step-line" aria-hidden="true"></div>
-        <h3>Пишете нам</h3>
-        <p>Рассказываете о себе, датах поездки, и что для вас важно. Мы подбираем формат, локации и время с лучшим светом.</p>
-      </div>
-      <div class="process-step reveal">
-        <div class="step-number" aria-hidden="true">02</div>
-        <div class="step-line" aria-hidden="true"></div>
-        <h3>Встречаемся</h3>
-        <p>В день съёмки встречаем вас на месте. Никакого стресса. Начинаем с прогулки и кофе, чтобы вы расслабились перед камерой.</p>
-      </div>
-      <div class="process-step reveal">
-        <div class="step-number" aria-hidden="true">03</div>
-        <div class="step-line" aria-hidden="true"></div>
-        <h3>Снимаем</h3>
-        <p>Гуляем по локациям, ловим свет, шутим, пьём аперитив. Фотосессия у нас скорее приключение, чем работа.</p>
-      </div>
-      <div class="process-step reveal">
-        <div class="step-number" aria-hidden="true">04</div>
-        <div class="step-line" aria-hidden="true"></div>
-        <h3>Получаете</h3>
-        <p>В течение 5–7 дней отправляем готовую галерею с цветокоррекцией и ретушью. Все фото в высоком разрешении.</p>
+      <div class="process-steps">
+        <div class="process-step n-card reveal">
+          <div class="step-number" aria-hidden="true">01</div>
+          <div class="step-line" aria-hidden="true"></div>
+          <h3>Пишете нам</h3>
+          <p>Рассказываете о себе, датах поездки, и что для вас важно. Мы подбираем формат, локации и время с лучшим светом.</p>
+        </div>
+        <div class="process-step n-card reveal">
+          <div class="step-number" aria-hidden="true">02</div>
+          <div class="step-line" aria-hidden="true"></div>
+          <h3>Встречаемся</h3>
+          <p>В день съёмки встречаем вас на месте. Никакого стресса. Начинаем с прогулки и кофе, чтобы вы расслабились перед камерой.</p>
+        </div>
+        <div class="process-step n-card reveal">
+          <div class="step-number" aria-hidden="true">03</div>
+          <div class="step-line" aria-hidden="true"></div>
+          <h3>Снимаем</h3>
+          <p>Гуляем по локациям, ловим свет, шутим, пьём аперитив. Фотосессия у нас скорее приключение, чем работа.</p>
+        </div>
+        <div class="process-step n-card reveal">
+          <div class="step-number" aria-hidden="true">04</div>
+          <div class="step-line" aria-hidden="true"></div>
+          <h3>Получаете</h3>
+          <p>В течение 5–7 дней отправляем готовую галерею с цветокоррекцией и ретушью. Все фото в высоком разрешении.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Testimonials -->
-  <section class="ps-section ps-testimonials">
-    <div class="section-header reveal">
+  <section class="ph-section ph-dark ps-testimonials">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Что <span>говорят</span></h2>
+      </div>
 
-      <h2 class="section-title">Что <span>говорят</span></h2>
-    </div>
+      <div class="ps-testimonials-grid">
+        <blockquote class="ps-testimonial reveal">
+          <p>«Спасибо ещё раз за то, что сделали путешествие нашей семьи по-настоящему запоминающимся. Мы неделю провели с Тейлор и Риган, фотографии невероятные. Они без остановки говорят о вашем терпении и гибкости. Возможно, у нас будет свадьба в Амальфи, и вы первыми в нашем списке.»</p>
+          <footer>
+            <cite translate="no">Estrallita Bloss</cite>
+            <span>Равелло · 2023</span>
+          </footer>
+        </blockquote>
 
-    <div class="ps-testimonials-grid">
-      <blockquote class="ps-testimonial reveal">
-        <p>«Спасибо ещё раз за то, что сделали путешествие нашей семьи по-настоящему запоминающимся. Мы неделю провели с Тейлор и Риган, фотографии невероятные. Они без остановки говорят о вашем терпении и гибкости. Возможно, у нас будет свадьба в Амальфи, и вы первыми в нашем списке.»</p>
-        <footer>
-          <cite>Estrallita Bloss</cite>
-          <span>Равелло · 2023</span>
-        </footer>
-      </blockquote>
+        <blockquote class="ps-testimonial reveal">
+          <p>«Грег отличный фотограф. Ракурсы, свет, фокус: всё прекрасно. Снял меня на побережье Амальфи так, что я теперь одержима этими кадрами и не могу перестать смотреть. Рекомендую всем, кому нужны профессиональные фото.»</p>
+          <footer>
+            <cite translate="no">Bisaan Hanouneh</cite>
+            <span>Побережье Амальфи · 2020</span>
+          </footer>
+        </blockquote>
 
-      <blockquote class="ps-testimonial reveal">
-        <p>«Грег отличный фотограф. Ракурсы, свет, фокус: всё прекрасно. Снял меня на побережье Амальфи так, что я теперь одержима этими кадрами и не могу перестать смотреть. Рекомендую всем, кому нужны профессиональные фото.»</p>
-        <footer>
-          <cite>Bisaan Hanouneh</cite>
-          <span>Побережье Амальфи · 2020</span>
-        </footer>
-      </blockquote>
+        <blockquote class="ps-testimonial reveal">
+          <p>«Выражаю огромную благодарность Грегори: помимо увлекательной фотосессии он провёл нам настоящую экскурсию и показал места, которые сами мы вряд ли нашли бы. Вся любовь, доброта и настроение Амальфи.»</p>
+          <footer>
+            <cite translate="no">Alex Dolgov</cite>
+            <span>Гость · 2020</span>
+          </footer>
+        </blockquote>
 
-      <blockquote class="ps-testimonial reveal">
-        <p>«Выражаю огромную благодарность Грегори: помимо увлекательной фотосессии он провёл нам настоящую экскурсию и показал места, которые сами мы вряд ли нашли бы. Вся любовь, доброта и настроение Амальфи.»</p>
-        <footer>
-          <cite>Alex Dolgov</cite>
-          <span>Гость · 2020</span>
-        </footer>
-      </blockquote>
-
-      <blockquote class="ps-testimonial reveal">
-        <p>«Чудесное, незабываемое путешествие. Всего одна ночь в уютной комнате со вкусом, о которой заботился очень внимательный и надёжный хозяин. Советы по маршруту и дополнительная помощь от Грега стали настоящим сюрпризом.»</p>
-        <footer>
-          <cite>У Хаою (吴昊游)</cite>
-          <span>Гость · 2019</span>
-        </footer>
-      </blockquote>
+        <blockquote class="ps-testimonial reveal">
+          <p>«Чудесное, незабываемое путешествие. Всего одна ночь в уютной комнате со вкусом, о которой заботился очень внимательный и надёжный хозяин. Советы по маршруту и дополнительная помощь от Грега стали настоящим сюрпризом.»</p>
+          <footer>
+            <cite>У Хаою (吴昊游)</cite>
+            <span>Гость · 2019</span>
+          </footer>
+        </blockquote>
+      </div>
     </div>
   </section>
 
   <!-- Stats -->
-  <section class="stats photo-stats">
-    <div class="stats-grid reveal">
-      <div class="stat-item">
-        <div class="stat-number">500+</div>
-        <div class="stat-label">съёмок проведено</div>
+  <section class="ph-dark ph-stats">
+    <div class="ph-wrap ph-stats-grid reveal">
+      <div class="ph-stat">
+        <div class="ph-stat-number">500+</div>
+        <div class="ph-stat-label">съёмок проведено</div>
       </div>
-      <div class="stat-item">
-        <div class="stat-number">6</div>
-        <div class="stat-label">городов побережья</div>
+      <div class="ph-stat">
+        <div class="ph-stat-number">6</div>
+        <div class="ph-stat-label">городов побережья</div>
       </div>
-      <div class="stat-item">
-        <div class="stat-number">С 2006</div>
-        <div class="stat-label">года на побережье</div>
+      <div class="ph-stat">
+        <div class="ph-stat-number">С 2006</div>
+        <div class="ph-stat-label">года на побережье</div>
       </div>
-      <div class="stat-item">
-        <div class="stat-number">98%</div>
-        <div class="stat-label">рекомендуют друзьям</div>
+      <div class="ph-stat">
+        <div class="ph-stat-number">98%</div>
+        <div class="ph-stat-label">рекомендуют друзьям</div>
       </div>
     </div>
   </section>
 
   <!-- Partners -->
-  <section class="ps-section ps-partners">
-    <div class="section-header reveal">
+  <section class="ph-section ph-dark ps-partners">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Где ещё <span>нас найдут</span></h2>
+      </div>
 
-      <h2 class="section-title">Где ещё <span>нас найдут</span></h2>
-    </div>
-
-    <div class="ps-partners-grid">
-      <a href="https://www.localgrapher.com/profile/gregory/" target="_blank" rel="noopener" class="ps-partner reveal">
-        <span class="ps-partner-name">Localgrapher</span>
-        <span class="ps-partner-badge">Special Arrangement Hero</span>
-      </a>
-      <a href="https://www.getyourguide.com/atrani-l128528/amalfi-sunrise-photoshoot-t1013879/" target="_blank" rel="noopener" class="ps-partner reveal">
-        <span class="ps-partner-name">GetYourGuide</span>
-        <span class="ps-partner-badge">Featured Experience</span>
-      </a>
-      <a href="https://airbnb.com/sv/amalfiday" target="_blank" rel="noopener" class="ps-partner reveal">
-        <span class="ps-partner-name">Airbnb</span>
-        <span class="ps-partner-badge">Quality Photographer</span>
-      </a>
+      <div class="ps-partners-grid">
+        <a href="https://www.localgrapher.com/profile/gregory/" target="_blank" rel="noopener" class="ps-partner reveal">
+          <span class="ps-partner-name" translate="no">Localgrapher</span>
+          <span class="ps-partner-badge" translate="no">Special Arrangement Hero</span>
+          <Icon name="arrow-up-right" size={22} class="ps-partner-arrow" />
+        </a>
+        <a href="https://www.getyourguide.com/atrani-l128528/amalfi-sunrise-photoshoot-t1013879/" target="_blank" rel="noopener" class="ps-partner reveal">
+          <span class="ps-partner-name" translate="no">GetYourGuide</span>
+          <span class="ps-partner-badge" translate="no">Featured Experience</span>
+          <Icon name="arrow-up-right" size={22} class="ps-partner-arrow" />
+        </a>
+        <a href="https://airbnb.com/sv/amalfiday" target="_blank" rel="noopener" class="ps-partner reveal">
+          <span class="ps-partner-name" translate="no">Airbnb</span>
+          <span class="ps-partner-badge" translate="no">Quality Photographer</span>
+          <Icon name="arrow-up-right" size={22} class="ps-partner-arrow" />
+        </a>
+      </div>
     </div>
   </section>
 
   <!-- Policies -->
-  <section class="ps-section ps-policies">
-    <div class="section-header reveal">
+  <section class="ph-section ps-policies">
+    <div class="ph-wrap">
+      <div class="n-section-head reveal">
+        <h2 class="n-h2">Как проходит <span>бронирование</span></h2>
+      </div>
 
-      <h2 class="section-title">Как проходит <span>бронирование</span></h2>
-    </div>
-
-    <div class="ps-policies-grid">
-      <div class="ps-policy reveal">
-        <h3>Оплата</h3>
-        <ul>
-          <li>Предоплата 30% для подтверждения даты</li>
-          <li>Остаток в день съёмки</li>
-          <li>Наличные (€), PayPal, Stripe, банковский перевод</li>
-          <li>Счёт от CristallPont S.R.L.</li>
-        </ul>
-      </div>
-      <div class="ps-policy reveal">
-        <h3>Отмена и перенос</h3>
-        <ul>
-          <li>За 7+ дней: полный возврат</li>
-          <li>За 3–7 дней: 50% возврата или бесплатный перенос</li>
-          <li>Менее 3 дней: предоплата не возвращается (перенос возможен)</li>
-          <li>Дождь? Переносим бесплатно, без вопросов</li>
-        </ul>
-      </div>
-      <div class="ps-policy reveal">
-        <h3>Доставка</h3>
-        <ul>
-          <li>Стандарт: 7 рабочих дней</li>
-          <li>Hi-res JPEG, подготовленные под печать и веб</li>
-          <li>Онлайн-галерея: 90 дней на скачивание</li>
-          <li>Повторная загрузка после 90 дней <strong class="ps-policy-price">€20</strong></li>
-        </ul>
-      </div>
-      <div class="ps-policy reveal">
-        <h3>Права на фото</h3>
-        <ul>
-          <li>Неэксклюзивное использование: для личных целей без ограничений</li>
-          <li>Фотограф может показать кадры в портфолио и соцсетях</li>
-          <li>Эксклюзивные права: отдельной опцией</li>
-          <li>Коммерческое использование: обсуждаем отдельно</li>
-        </ul>
+      <div class="ps-policies-grid">
+        <div class="ps-policy n-card reveal">
+          <h3>Оплата</h3>
+          <ul>
+            <li><Icon name="arrow-right" size={16} />Предоплата 30% для подтверждения даты</li>
+            <li><Icon name="arrow-right" size={16} />Остаток в день съёмки</li>
+            <li><Icon name="arrow-right" size={16} />Наличные (€), PayPal, Stripe, банковский перевод</li>
+            <li><Icon name="arrow-right" size={16} />Счёт от CristallPont S.R.L.</li>
+          </ul>
+        </div>
+        <div class="ps-policy n-card reveal">
+          <h3>Отмена и перенос</h3>
+          <ul>
+            <li><Icon name="arrow-right" size={16} />За 7+ дней: полный возврат</li>
+            <li><Icon name="arrow-right" size={16} />За 3–7 дней: 50% возврата или бесплатный перенос</li>
+            <li><Icon name="arrow-right" size={16} />Менее 3 дней: предоплата не возвращается (перенос возможен)</li>
+            <li><Icon name="arrow-right" size={16} />Дождь? Переносим бесплатно, без вопросов</li>
+          </ul>
+        </div>
+        <div class="ps-policy n-card reveal">
+          <h3>Доставка</h3>
+          <ul>
+            <li><Icon name="arrow-right" size={16} />Стандарт: 7 рабочих дней</li>
+            <li><Icon name="arrow-right" size={16} />Hi-res JPEG, подготовленные под печать и веб</li>
+            <li><Icon name="arrow-right" size={16} />Онлайн-галерея: 90 дней на скачивание</li>
+            <li><Icon name="arrow-right" size={16} />Повторная загрузка после 90 дней <strong class="ps-policy-price n-tag n-tag--sm">€20</strong></li>
+          </ul>
+        </div>
+        <div class="ps-policy n-card reveal">
+          <h3>Права на фото</h3>
+          <ul>
+            <li><Icon name="arrow-right" size={16} />Неэксклюзивное использование: для личных целей без ограничений</li>
+            <li><Icon name="arrow-right" size={16} />Фотограф может показать кадры в портфолио и соцсетях</li>
+            <li><Icon name="arrow-right" size={16} />Эксклюзивные права: отдельной опцией</li>
+            <li><Icon name="arrow-right" size={16} />Коммерческое использование: обсуждаем отдельно</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Final CTA -->
-  <section class="cta ps-final-cta">
-    <div class="cta-content reveal">
-
-      <h2 class="section-title">Напишите даты, настроение и идею, <span>остальное мы возьмём на себя</span></h2>
-      <p class="ps-cta-sub">План можно скинуть за пару минут. Говорим по-английски, по-итальянски и по-русски.</p>
-      <div class="ps-cta-actions">
-        <a href="/contacts#contact-form" class="btn btn-white" data-liquid="on-dark">Написать</a>
-        <a href={WHATSAPP_URL} target="_blank" rel="noopener" class="btn btn-outline ps-btn-whatsapp" data-liquid="on-dark">WhatsApp</a>
+  <section class="ph-section ph-final">
+    <div class="ph-wrap">
+      <div class="ph-final-card n-card reveal">
+        <h2 class="n-h2">Напишите даты, настроение и идею, <span>остальное мы возьмём на себя</span></h2>
+        <div class="ph-final-side">
+          <p class="ps-cta-sub">План можно скинуть за пару минут. Говорим по-английски, по-итальянски и по-русски.</p>
+          <div class="ph-actions">
+            <a href="/contacts#contact-form" class="n-btn n-btn--lantern" data-liquid="lantern">Написать</a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener" class="n-btn n-btn--outline" data-liquid><Icon name="whatsapp-logo" size={22} />WhatsApp</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
-</Layout>
+</PaperLayout>
 
 <style>
-  /* Sections share one rhythm: paper background, a hairline between them. */
-  .manifesto, .ps-section, .locations, .process {
-    padding: clamp(30px, 6vw, 86px) var(--page-gutter);
-    background: transparent;
+  /* ===== FRAME ===== */
+  .ph-wrap { width: min(1280px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+  .ph-section { padding-block: clamp(64px, 8.3vw, 120px); }
+  /* Two light sections in a row share one gap; a light section after a night band keeps its own. */
+  .ph-section:not(.ph-dark) + .ph-section:not(.ph-dark) { padding-top: 0; }
+  .ph-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ph-actions :global(svg) { flex: none; }
+  .ph-note { max-width: 46em; margin: 32px auto 0; color: var(--text-soft); font-size: 15px; line-height: 1.6; text-align: center; text-wrap: pretty; }
+
+  /* Night bands for photos; in the dark theme they lift to the sea panel colour. */
+  .ph-dark { background: var(--night); color: var(--white); }
+  :root[data-theme='dark'] .ph-dark { background: var(--night-sea); }
+  .ph-dark + .ph-dark { padding-top: 0; }
+
+  /* ===== HERO ===== */
+  .ph-hero { padding: clamp(112px, 11vw, 160px) 0 clamp(56px, 7vw, 104px); overflow: hidden; }
+  .ph-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(40px, 5.5vw, 88px);
+    align-items: end;
   }
-
-  .ps-section, .locations, .process { border-top: 1px solid var(--rule); }
-
-  .section-header,
-  .ps-section .section-header {
-    max-width: 1200px;
-    margin: 0 auto 30px;
+  .ph-hero-copy { padding-bottom: clamp(8px, 2vw, 40px); }
+  .ph-hero-title {
+    margin: 0 0 28px;
+    font-family: var(--font-heading);
+    font-size: clamp(40px, 5.8vw, 84px);
+    font-weight: 800;
+    line-height: .98;
+    letter-spacing: -.04em;
+    text-wrap: balance;
   }
-
-  .section-title {
-    font-family: var(--font-body);
-    font-size: clamp(2rem, 4.4vw, 4.5rem);
-    font-weight: 720;
-    line-height: 1.08;
-    letter-spacing: -0.055em;
-    color: var(--text-main);
+  .ph-hero-title span { display: block; color: var(--lantern-soft); white-space: nowrap; }
+  .ph-hero-lead { max-width: 32em; margin: 0 0 36px; color: var(--ink-muted-dark-3); font-size: clamp(17px, 1.45vw, 20px); line-height: 1.5; }
+  .ph-hero-figure { margin: 0; }
+  .ph-hero-photo { position: relative; }
+  .ph-hero-arch { height: clamp(440px, 44vw, 640px); }
+  .ph-hero-arch :global(img) { object-position: 60% center; }
+  .ph-hero-badge {
+    position: absolute;
+    left: 20px;
+    bottom: -24px;
+    border: 5px solid var(--night);
+    box-sizing: content-box;
   }
-
-  .section-title span { font-weight: 270; }
+  :root[data-theme='dark'] .ph-hero-badge { border-color: var(--night-sea); }
+  .ph-hero-caption {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-height: 24px;
+    margin-top: 14px;
+    color: var(--ink-muted-dark-2);
+    font-size: 14px;
+    font-weight: 600;
+  }
 
   /* ===== MANIFESTO ===== */
-  .manifesto-content {
-    max-width: 1200px;
-    margin: 0 auto;
+  .manifesto-text {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(24px, 5vw, 80px);
+    align-items: end;
   }
-
   .manifesto-lead {
-    font-family: var(--font-body);
-    font-size: clamp(24px, 3vw, 36px);
+    margin: 0;
+    font-size: clamp(24px, 2.5vw, 34px);
     font-weight: 700;
     line-height: 1.3;
-    color: var(--text-main);
-    margin-bottom: 24px;
+    letter-spacing: -.01em;
+    text-wrap: balance;
   }
-
-  .manifesto-text p:not(.manifesto-lead) {
-    font-size: 18px;
-    line-height: 1.8;
-    color: var(--text-muted);
-  }
+  .manifesto-text p:not(.manifesto-lead) { margin: 0; color: var(--text-soft); font-size: 18px; line-height: 1.65; }
 
   /* ===== SHOWCASE CAROUSEL ===== */
   .showcase {
     position: relative;
-    height: 80vh;
-    min-height: 560px;
-    max-height: 820px;
+    height: clamp(520px, 56vw, 780px);
     overflow: hidden;
-    background: var(--night);
-    border-radius: var(--photo-radius);
-    width: min(1440px, 100% - 2 * var(--page-gutter));
-    margin: 0 auto clamp(30px, 5vw, 68px);
+    border-radius: var(--radius-panel);
+    background: var(--night-sea);
+    color: var(--white);
   }
-
-  .showcase-slideshow {
-    position: absolute;
-    inset: 0;
-  }
-
+  .showcase-slideshow { position: absolute; inset: 0; }
   .showcase-slide {
     position: absolute;
     inset: 0;
@@ -813,799 +862,409 @@ import CldImage from '../components/CldImage.astro';
     opacity: 0;
     transition: opacity 1.2s var(--ease-out);
   }
-
   .showcase-slide.is-active { opacity: 1; }
-
   .showcase-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.35) 55%, rgb(0 0 0 / 0.92) 100%);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: clamp(15px, 4vw, 55px);
-    color: var(--white);
     z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 32px;
+    padding: clamp(20px, 3.4vw, 48px);
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--night) 20%, transparent) 0%,
+      transparent 32%,
+      transparent 46%,
+      color-mix(in srgb, var(--night) 86%, transparent) 100%);
   }
-
-  .showcase-content {
-    max-width: 1400px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
+  .showcase-content { flex: 1 1 420px; min-width: 0; }
   .showcase-title {
-    font-family: var(--font-body);
-    font-size: clamp(48px, 9vw, 120px);
-    font-weight: 720;
-    line-height: 0.95;
-    letter-spacing: -0.05em;
-    margin: 0 0 20px;
-    color: var(--white);
+    margin: 0 0 16px;
+    font-family: var(--font-heading);
+    font-size: clamp(44px, 7.4vw, 108px);
+    font-weight: 800;
+    line-height: .92;
+    letter-spacing: -.04em;
   }
-
-  .showcase-sub {
-    font-size: clamp(16px, 1.6vw, 20px);
-    max-width: 640px;
-    color: rgb(255 255 255 / 0.86);
-    line-height: 1.5;
-    margin: 0 0 32px;
+  .showcase-sub { max-width: 34em; margin: 0; color: var(--ink-muted-dark-3); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; }
+  .showcase-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .showcase-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--glass-night);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
   }
-
-  .showcase-dots { display: flex; flex-wrap: wrap; gap: 6px; }
-
-  /* The face stays opaque so the label never depends on the photo behind it. */
-  .showcase-dot,
-  .showcase-pause {
-    min-height: 44px;
-    padding: 6px 11px;
-    border: 1px solid rgb(255 255 255 / 0.6);
-    background: var(--night);
-  }
-
-  .showcase-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .showcase-dot, .showcase-pause { --liquid-min-height: 44px; --liquid-pad: 0 18px; font-size: 15px; font-weight: 700; }
+  /* Resting chips are clear inside the glass capsule; the pressed one turns lantern (liquid-buttons.css). */
+  .showcase-dot:not([aria-pressed='true']) { --liquid-edge: transparent; }
+  /* The liquid layer sets display on every control, so the hidden attribute needs restating. */
+  .showcase-pause[hidden] { display: none; }
+  .showcase-pause:not([aria-pressed='true']) { --liquid-face: var(--glass-night); --liquid-edge: var(--glass-night); --liquid-min-height: 52px; --liquid-pad: 0 22px; }
 
   /* ===== PACKAGES ===== */
-  .ps-packages-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1px;
-    background: var(--rule);
-  }
-
-  .ps-package {
-    position: relative;
-    padding: 48px 40px;
-    background: var(--page-panel);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .ps-package-tag {
-    align-self: flex-start;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    margin-bottom: 20px;
-    color: var(--text-muted);
-  }
-
+  .ph-packages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .ps-package { display: flex; flex-direction: column; padding: clamp(28px, 3vw, 44px); }
+  .ps-package-tag { order: -1; margin: 0 0 10px; color: var(--text-accent); font-size: 14px; font-weight: 700; }
   .ps-package-title {
-    font-family: var(--font-body);
-    font-size: 32px;
+    margin: 0 0 24px;
+    font-family: var(--font-heading);
+    font-size: clamp(22px, 2.1vw, 30px);
     font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.5px;
-    margin-bottom: 8px;
+    line-height: 1.12;
+    letter-spacing: -.025em;
   }
-
   .ps-package-price {
     display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin-bottom: 28px;
-    padding-bottom: 28px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+    margin: 0 0 24px;
+    padding: 4px 0 24px;
     border-bottom: 1px solid var(--rule);
   }
+  .ps-price-amount { --n-tag-height: 48px; padding-inline: 44px 22px; font-size: 20px; }
+  .ps-price-meta { display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: 15px; font-weight: 600; }
+  .ps-package-list { flex: 1; margin: 0 0 24px; padding: 0; list-style: none; }
+  .ps-package-list li { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; font-size: 16px; line-height: 1.45; }
+  .ps-package-list li :global(svg) { flex: none; margin-top: .2em; color: var(--text-accent); }
+  .ps-policy li :global(svg) { color: var(--text-accent); }
+  .ps-package-for { margin: auto 0 20px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--text-soft); font-size: 15px; line-height: 1.5; }
+  .ps-package-choose { align-self: flex-start; }
+  .ps-package-cta { justify-content: center; margin-top: clamp(40px, 4.5vw, 64px); }
 
-  .ps-price-amount {
-    font-family: var(--font-body);
-    font-size: 48px;
-    font-weight: 800;
-    color: var(--price-ink);
-    line-height: 1;
+  /* ===== INCLUDED ===== */
+  .ph-included { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .ps-included-item { padding: 32px 30px; }
+  .ph-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 22px;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--ground);
   }
-
-  .ps-price-meta {
-    font-size: 15px;
-    color: var(--text-muted);
+  .ps-included-item h3, .ps-addon h3, .ps-season h3, .process-step h3, .ps-policy h3 {
+    margin: 0 0 10px;
+    font-family: var(--font-heading);
+    font-size: clamp(19px, 1.6vw, 22px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    text-wrap: balance;
   }
+  .ps-included-item p, .ps-addon p, .ps-season-desc, .process-step p { margin: 0; color: var(--text-soft); font-size: 16px; line-height: 1.55; }
 
-  .ps-package-list {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 24px;
-    flex: 1;
+  /* ===== ZONES ===== */
+  .ps-zones-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-areas: 'head table' 'note table';
+    grid-template-rows: auto 1fr;
+    gap: 0 clamp(32px, 5vw, 80px);
+    align-items: start;
   }
-
-  .ps-package-list li {
-    padding: 8px 0 8px 20px;
-    position: relative;
-    font-size: 15px;
-    line-height: 1.5;
+  .ps-zones-layout > .n-section-head { grid-area: head; margin-bottom: 24px; }
+  .ps-zones-table { grid-area: table; }
+  .ps-zones-note { grid-area: note; margin: 0; text-align: left; }
+  .ps-zones-table { padding: 8px clamp(20px, 3vw, 36px); }
+  .ps-zone-row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    gap: 8px 24px;
+    align-items: center;
+    min-height: 76px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 16px;
   }
+  .ps-zone-row:last-child { border-bottom: 0; }
+  .ps-zone-head { min-height: 52px; color: var(--text-soft); font-size: 14px; font-weight: 700; }
+  .ps-zone-head > :last-child { text-align: right; }
+  .ps-zone-label { font-family: var(--font-heading); font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+  .ps-zone-towns { color: var(--text-soft); }
+  .ps-zone-price { display: flex; justify-content: flex-end; padding-right: 6px; }
 
-  .ps-package-list li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 1.15em;
-    width: 8px;
-    height: 1px;
-    background: var(--text-muted);
-  }
+  /* ===== ADD-ONS ===== */
+  .ph-addons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .ps-addon { padding: 30px 28px 32px; }
+  .ps-addon-price { margin: 0 0 22px 2px; }
 
-  .ps-package-for {
-    font-size: 14px;
-    color: var(--text-muted);
-    margin-top: auto;
-    padding-top: 16px;
-    border-top: 1px solid var(--rule);
-  }
-
-  .ps-package-choose {
+  /* ===== SEASONS ===== */
+  .ps-seasons-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .ps-season { display: flex; flex-direction: column; padding: 32px 30px; }
+  .ps-season-head { display: flex; flex-direction: column-reverse; gap: 6px; margin-bottom: 18px; }
+  .ps-season-head h3 { margin: 0; }
+  .ps-season-months { color: var(--text-accent); font-size: 14px; font-weight: 700; }
+  .ps-season-price {
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    margin-top: 8px;
-    font-size: 15px;
-    font-weight: 650;
-    color: var(--link-tone);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    text-decoration-thickness: 1px;
-  }
-
-  .ps-package-choose:is(:hover, :focus-visible) { text-decoration-thickness: 2px; }
-
-  .ps-package-cta {
-    max-width: 1200px;
-    margin: 60px auto 0;
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  /* ===== INCLUDED ===== */
-  .ps-included-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--rule);
-  }
-
-  .ps-included-item {
-    padding: 40px 32px;
-    background: var(--page-tint);
-  }
-
-  .ps-included-item h3 {
-    font-family: var(--font-body);
-    font-size: 20px;
+    min-height: 36px;
+    margin: 0 0 18px;
+    padding: 0 14px;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    color: var(--text-accent);
+    font-size: 14px;
     font-weight: 700;
-    margin-bottom: 12px;
-    letter-spacing: -0.3px;
   }
-
-  .ps-included-item p {
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--text-muted);
-  }
-
-  /* ===== ZONES ===== */
-  .ps-zones-table {
-    max-width: 960px;
-    margin: 0 auto;
-    border: 1px solid var(--rule);
-  }
-
-  .ps-zone-row {
-    display: grid;
-    grid-template-columns: 140px 1fr 180px;
-    gap: 24px;
-    padding: 20px 28px;
-    border-bottom: 1px solid var(--rule);
-    align-items: center;
-    font-size: 15px;
-    min-width: 0;
-  }
-
-  .ps-zone-row:last-child { border-bottom: none; }
-
-  .ps-zone-head {
-    background: var(--page-tint);
-    color: var(--text-muted);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .ps-zone-label {
-    font-family: var(--font-body);
-    font-weight: 700;
-    font-size: 15px;
-    color: var(--text-main);
-  }
-
-  .ps-zone-price {
-    color: var(--price-ink);
-    font-family: var(--font-body);
-    font-weight: 800;
-    font-size: 16px;
-    text-align: right;
-  }
-
-  .ps-zones-note {
-    max-width: 960px;
-    margin: 32px auto 0;
-    font-size: 14px;
-    color: var(--text-muted);
-    line-height: 1.6;
-    text-align: center;
-  }
-
-  /* ===== ADD-ONS ===== */
-  .ps-addons-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--rule);
-  }
-
-  .ps-addon {
-    padding: 32px 28px;
-    background: var(--page-panel);
-    position: relative;
-    min-width: 0;
-  }
-
-  .ps-addon-price {
-    display: block;
-    font-family: var(--font-body);
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--price-ink);
-    margin-bottom: 12px;
-  }
-
-  .ps-addon h3 {
-    font-family: var(--font-body);
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 8px;
-    letter-spacing: -0.3px;
-  }
-
-  .ps-addon p {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--text-muted);
-    margin: 0;
-  }
-
-  .ps-addons-note {
-    max-width: 1200px;
-    margin: 32px auto 0;
-    font-size: 14px;
-    color: var(--text-muted);
-    text-align: center;
-  }
-
-  /* ===== SEASONS ===== */
-  .ps-seasons-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--rule);
-  }
-
-  .ps-season {
-    position: relative;
-    padding: 40px 32px;
-    background: var(--page-panel);
-  }
-
-  .ps-season-head { margin-bottom: 20px; }
-
-  .ps-season h3 {
-    font-family: var(--font-body);
-    font-size: 24px;
-    font-weight: 700;
-    margin-bottom: 6px;
-    letter-spacing: -0.3px;
-  }
-
-  .ps-season-months {
-    font-size: 15px;
-    color: var(--text-muted);
-  }
-
-  .ps-season-price {
-    font-family: var(--font-body);
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--price-ink);
-    margin-bottom: 14px;
-  }
-
-  .ps-season-desc {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--text-muted);
-    margin: 0;
-  }
-
-  .ps-seasons-loyalty {
-    max-width: 800px;
-    margin: 40px auto 0;
-    font-size: 15px;
-    text-align: center;
-    color: var(--text-muted);
-    line-height: 1.6;
-  }
+  .ps-seasons-loyalty { font-size: 16px; }
 
   /* ===== PORTFOLIO GALLERY ===== */
-  .ps-gallery {
-    max-width: 1400px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--rule);
-  }
-
-  .ps-gallery-2col { grid-template-columns: repeat(2, 1fr); }
-
-  .ps-gallery-item { min-width: 0; display: flex; flex-direction: column; padding: 12px; background: var(--page-panel); color: var(--text-main); text-decoration: none; }
+  .ph-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 24px; }
+  .ph-gallery-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ps-gallery-item { display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; border-radius: var(--radius-photo); }
   .ps-gallery-wide { grid-column: span 2; }
-  .ps-gallery-frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--photo-radius); }
-  .ps-gallery-wide .ps-gallery-frame { aspect-ratio: 8 / 3; }
-  .ps-img-main, .ps-img-hover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s var(--ease-out); }
-  .ps-img-hover { opacity: 0; }
-  .ps-gallery-item:is(:hover, :focus-visible) .ps-img-hover { opacity: 1; }
-  .ps-gallery-overlay { padding: 16px 0 4px; }
-  .ps-gallery-tag { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
-
-  .ps-gallery-overlay h3 {
-    font-family: var(--font-body);
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 8px;
-    letter-spacing: -0.3px;
-    line-height: 1.15;
-  }
-
-  .ps-gallery-overlay p {
-    font-size: 14px;
-    line-height: 1.5;
-    margin-bottom: 10px;
-    color: var(--text-muted);
-  }
-
-  .ps-gallery-location {
-    font-size: 14px;
-    color: var(--text-muted);
-  }
-
-  /* ===== LOCATIONS ===== */
-  .locations-list {
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .location-item {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
-    align-items: center;
-    margin-bottom: 100px;
-  }
-
-  .location-item:last-child { margin-bottom: 0; }
-  .location-item.reverse { direction: rtl; }
-  .location-item.reverse > * { direction: ltr; }
-
-  .location-image {
+  .ps-gallery-frame {
     position: relative;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
-    aspect-ratio: 4/3;
-    border-radius: var(--photo-radius);
+    border-radius: var(--radius-photo);
+    background: color-mix(in srgb, var(--white) 8%, transparent);
   }
-
-  .location-image img {
+  .ph-gallery-2col .ps-gallery-frame { aspect-ratio: 3 / 2; }
+  .ps-gallery-wide .ps-gallery-frame { aspect-ratio: auto; height: 100%; min-height: 0; }
+  .ps-gallery-wide { display: grid; grid-template-rows: 1fr auto; }
+  .ps-img-main, .ps-img-hover {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: var(--photo-radius);
-    transition: transform 0.45s var(--ease-out);
+    border-radius: 0;
+    transition: opacity .35s var(--ease-out), transform .5s var(--ease-out);
   }
+  .ps-img-hover { opacity: 0; }
+  .ps-gallery-item:is(:hover, :focus-visible) .ps-img-hover { opacity: 1; }
+  .ps-gallery-item:hover :is(.ps-img-main, .ps-img-hover) { transform: scale(1.03); }
+  .ps-gallery-overlay { padding-top: 20px; }
+  .ps-gallery-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    margin-bottom: 12px;
+    padding: 0 12px;
+    border: 1px solid var(--rule-dark);
+    border-radius: 999px;
+    color: var(--ink-muted-dark-3);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .ps-gallery-overlay h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-heading);
+    font-size: clamp(20px, 1.8vw, 24px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+  .ps-gallery-overlay p { margin: 0 0 12px; color: var(--ink-muted-dark-2); font-size: 16px; line-height: 1.5; }
+  .ps-gallery-location { display: inline-flex; align-items: center; gap: 6px; color: var(--lantern-soft); font-size: 14px; font-weight: 700; }
 
-  .location-item:hover .location-image img { transform: scale(1.025); }
-
+  /* ===== LOCATIONS ===== */
+  .locations-list { display: grid; gap: clamp(56px, 7vw, 104px); }
+  .location-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .location-item.reverse .location-image { order: 2; }
+  .location-image { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-panel); background: var(--photo-ground); }
+  .location-image :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: transform .5s var(--ease-out); }
+  .location-item:hover .location-image :global(img) { transform: scale(1.03); }
   .location-content h3 {
-    font-family: var(--font-body);
-    font-size: clamp(28px, 4vw, 42px);
-    font-weight: 720;
-    letter-spacing: -0.04em;
-    color: var(--text-main);
-    margin-bottom: 16px;
+    margin: 0 0 16px;
+    font-family: var(--font-heading);
+    font-size: clamp(26px, 3vw, 40px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -.03em;
   }
-
-  .location-content p {
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--text-muted);
-    margin-bottom: 20px;
-  }
-
-  .location-tags {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .tag {
+  .location-content p { margin: 0 0 24px; color: var(--text-soft); font-size: 17px; line-height: 1.65; }
+  .location-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ph-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--panel);
     font-size: 14px;
     font-weight: 600;
-    padding: 6px 14px;
-    border: 1px solid var(--rule);
-    color: var(--text-muted);
   }
 
   /* ===== PROCESS ===== */
-  .process-steps {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: var(--rule);
-  }
-
-  .process-step {
-    background: var(--page-panel);
-    padding: 40px;
-    position: relative;
-  }
-
-  /* Decorative ordinal; muted ink keeps it above 3:1 in both themes. */
+  .process-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .process-step { padding: 32px 28px; }
   .step-number {
-    font-family: var(--font-body);
+    margin-bottom: 20px;
+    color: var(--text-accent);
+    font-family: var(--font-heading);
     font-size: 48px;
-    font-weight: 300;
-    color: var(--text-muted);
+    font-weight: 800;
     line-height: 1;
-    margin-bottom: 24px;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
   }
+  .step-line { width: 40px; height: 3px; margin-bottom: 20px; border-radius: 3px; background: var(--rule); }
 
-  .step-line {
-    width: 40px;
-    height: 1px;
-    background: var(--rule);
-    margin-bottom: 24px;
-  }
-
-  .process-step h3 {
-    font-family: var(--font-body);
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--text-main);
-    margin-bottom: 12px;
-  }
-
-  .process-step p {
-    font-size: 14px;
-    line-height: 1.7;
-    color: var(--text-muted);
-  }
-
-  /* ===== TESTIMONIALS, PARTNERS, FINAL CTA (deep blue) ===== */
-  .ps-testimonials, .ps-partners, .ps-final-cta {
-    background: var(--coast-deep-blue);
-    color: var(--coast-cream);
-  }
-
-  .ps-testimonials .section-title,
-  .ps-partners .section-title,
-  .ps-final-cta .section-title {
-    color: var(--coast-cream);
-  }
-
-  .ps-testimonials-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 32px;
-  }
-
+  /* ===== TESTIMONIALS ===== */
+  .ps-testimonials-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .ps-testimonial {
-    border: 1px solid color-mix(in srgb, var(--coast-cream) 24%, transparent);
-    padding: 36px 36px 28px;
-    margin: 0;
-    position: relative;
-  }
-
-  .ps-testimonial p {
-    font-size: 16px;
-    line-height: 1.7;
-    color: color-mix(in srgb, var(--coast-cream) 92%, transparent);
-    margin: 0 0 24px;
-  }
-
-  .ps-testimonial footer {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding-top: 20px;
-    border-top: 1px solid color-mix(in srgb, var(--coast-cream) 20%, transparent);
+    margin: 0;
+    padding: clamp(28px, 3vw, 40px);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--white) 6%, transparent);
   }
-
-  .ps-testimonial cite {
-    font-family: var(--font-body);
-    font-style: normal;
-    font-weight: 700;
-    font-size: 15px;
-  }
-
-  .ps-testimonial footer span {
-    font-size: 14px;
-    color: color-mix(in srgb, var(--coast-cream) 78%, transparent);
-  }
+  .ps-testimonial p { margin: 0 0 24px; color: var(--ink-muted-dark-3); font-size: 17px; line-height: 1.6; }
+  .ps-testimonial footer { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--rule-dark); }
+  .ps-testimonial cite { font-family: var(--font-heading); font-size: 16px; font-style: normal; font-weight: 700; letter-spacing: -.01em; }
+  .ps-testimonial footer span { color: var(--ink-muted-dark); font-size: 14px; }
 
   /* ===== STATS ===== */
-  .stats {
-    background: var(--night);
-    padding: clamp(30px, 6vw, 86px) var(--page-gutter);
-  }
-
-  .stats-grid {
+  .ph-stats { padding-bottom: clamp(64px, 8.3vw, 120px); }
+  .ph-stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 40px;
-    max-width: 1200px;
-    margin: 0 auto;
-    text-align: center;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    padding-top: clamp(40px, 5vw, 64px);
+    border-top: 1px solid var(--rule-dark);
   }
-
-  .stat-number {
-    font-family: var(--font-body);
-    font-size: 64px;
+  .ph-stat-number {
+    color: var(--lantern-soft);
+    font-family: var(--font-heading);
+    font-size: clamp(40px, 4.6vw, 64px);
     font-weight: 800;
-    color: var(--coast-orange);
     line-height: 1;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
   }
-
-  .stat-label {
-    font-size: 15px;
-    color: var(--coast-cream);
-    margin-top: 8px;
-  }
+  .ph-stat-label { margin-top: 10px; color: var(--ink-muted-dark-2); font-size: 15px; }
 
   /* ===== PARTNERS ===== */
-  .ps-partners-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: color-mix(in srgb, var(--coast-cream) 20%, transparent);
-  }
-
+  .ps-partners-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .ps-partner {
-    padding: 40px 28px;
-    background: var(--coast-deep-blue);
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+    min-height: 150px;
+    padding: 30px 28px;
+    border: 1px solid var(--rule-dark);
+    border-radius: var(--radius-card);
+    color: inherit;
     text-decoration: none;
-    color: var(--coast-cream);
-    transition: background 0.2s;
+    transition: background-color .2s var(--ease-out), border-color .2s var(--ease-out);
   }
-
-  .ps-partner:is(:hover, :focus-visible) {
-    background: color-mix(in srgb, var(--coast-deep-blue) 82%, var(--white));
-  }
-
-  .ps-partner-name {
-    font-family: var(--font-body);
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-  }
-
-  .ps-partner-badge {
-    font-size: 15px;
-    color: color-mix(in srgb, var(--coast-cream) 78%, transparent);
-  }
+  .ps-partner:hover { border-color: var(--white); background: color-mix(in srgb, var(--white) 8%, transparent); }
+  .ps-partner-name { padding-right: 36px; font-family: var(--font-heading); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  .ps-partner-badge { margin-top: auto; color: var(--ink-muted-dark-2); font-size: 15px; }
+  .ps-partner :global(.ps-partner-arrow) { position: absolute; top: 28px; right: 26px; color: var(--lantern-soft); transition: transform .2s var(--ease-out); }
+  .ps-partner:hover :global(.ps-partner-arrow) { transform: translate(2px, -2px); }
 
   /* ===== POLICIES ===== */
-  .ps-policies-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1px;
-    background: var(--rule);
-  }
-
-  .ps-policy {
-    padding: 40px 36px;
-    background: var(--page-panel);
-  }
-
-  .ps-policy h3 {
-    font-family: var(--font-body);
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 20px;
-    letter-spacing: -0.3px;
-    color: var(--text-main);
-  }
-
-  .ps-policy ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
+  .ps-policies-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .ps-policy { padding: clamp(28px, 3vw, 40px); }
+  .ps-policy h3 { margin-bottom: 14px; }
+  .ps-policy ul { margin: 0; padding: 0; list-style: none; }
   .ps-policy li {
-    padding: 10px 0 10px 22px;
     position: relative;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--text-muted);
+    padding: 12px 0 12px 26px;
     border-bottom: 1px solid var(--rule);
+    color: var(--text-soft);
+    font-size: 16px;
+    line-height: 1.5;
   }
-
-  .ps-policy li:last-child { border-bottom: none; }
-
-  .ps-policy li::before {
-    content: '';
-    display: inline-block;
-    width: 1em;
-    height: 1em;
-    background-color: currentColor;
-    mask: url('/icons/arrow-right-fill.svg') center / contain no-repeat;
-    position: absolute;
-    left: 0;
-    top: 0.8em;
-    color: var(--text-muted);
-  }
-
-  .ps-policy-price { color: var(--price-ink); font-weight: 800; }
+  .ps-policy li :global(svg) { position: absolute; left: 0; top: calc(12px + .2em); margin: 0; }
+  .ps-policy li:last-child { border-bottom: 0; }
+  .ps-policy-price { margin: 4px 0 0 8px; vertical-align: middle; }
 
   /* ===== FINAL CTA ===== */
-  .ps-final-cta {
-    padding: clamp(30px, 6vw, 86px) var(--page-gutter);
-    text-align: center;
+  /* A light panel, so the page's last call does not merge with the night footer below it. */
+  .ph-final-card {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 32px clamp(32px, 5vw, 80px);
+    align-items: end;
+    padding: clamp(32px, 5.5vw, 80px);
+    border-radius: var(--radius-panel);
   }
-
-  .ps-final-cta .section-title { margin: 16px 0 20px; }
-
-  .ps-cta-sub {
-    font-size: 18px;
-    line-height: 1.5;
-    max-width: 540px;
-    margin: 0 auto 32px;
-  }
-
-  .ps-cta-actions {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .cta-content {
-    max-width: 800px;
-    margin: 0 auto;
-    text-align: center;
-    position: relative;
-    z-index: 1;
-  }
+  .ph-final-card .n-h2 { font-size: clamp(28px, 3.4vw, 48px); }
+  .ps-cta-sub { max-width: 30em; margin: 0 0 28px; color: var(--text-soft); font-size: clamp(17px, 1.4vw, 19px); line-height: 1.5; }
 
   /* ===== RESPONSIVE ===== */
-  @media (max-width: 1024px) {
-    .process-steps { grid-template-columns: repeat(2, 1fr); }
-    .stats-grid { grid-template-columns: repeat(2, 1fr); }
-
-    .ps-packages-grid,
-    .ps-included-grid,
-    .ps-addons-grid,
-    .ps-seasons-grid,
-    .ps-partners-grid,
-    .ps-policies-grid,
-    .ps-testimonials-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .ps-gallery { grid-template-columns: repeat(2, 1fr); }
-
-    .ps-gallery-wide {
-      grid-column: span 1;
-      aspect-ratio: 3/4;
-    }
+  @media (max-width: 1100px) {
+    .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ph-included, .ph-addons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  @media (max-width: 768px) {
-    .showcase {
-      height: 70vh;
-      min-height: 460px;
-    }
+  @media (max-width: 1024px) {
+    .ph-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ps-gallery-wide { grid-column: span 2; }
+    .ps-gallery-wide .ps-gallery-frame { aspect-ratio: 16 / 7; height: auto; }
+    .ps-seasons-grid, .ps-partners-grid { grid-template-columns: 1fr; }
+    .ps-partner { min-height: 0; }
+    .ph-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+  }
 
-    .ps-package { padding: 36px 28px; }
-    .ps-package-title { font-size: 26px; }
-    .ps-price-amount { font-size: 38px; }
-
-    .ps-gallery,
-    .ps-gallery-2col { grid-template-columns: 1fr; }
-
-    .ps-gallery-wide {
-      grid-column: span 1;
-      aspect-ratio: 3/4;
-    }
-
-    .ps-zone-row {
-      grid-template-columns: 1fr;
-      gap: 6px;
-      padding: 16px 20px;
-    }
-
-    .ps-zone-head { display: none; }
-    .ps-zone-price { text-align: left; }
-
-    .location-item,
-    .location-item.reverse {
-      grid-template-columns: 1fr;
-      gap: 32px;
-      direction: ltr;
-    }
-
-    .process-steps { grid-template-columns: 1fr; }
-
-    .stats-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-    }
-
-    .stat-number { font-size: 48px; }
+  @media (max-width: 899px) {
+    .ph-hero { padding-top: 96px; }
+    .ph-hero-grid, .manifesto-text, .ph-final-card { grid-template-columns: 1fr; }
+    .ps-zones-layout { grid-template-columns: 1fr; grid-template-areas: 'head' 'table' 'note'; grid-template-rows: auto; }
+    .ps-zones-note { margin-top: 24px; }
+    .ph-hero-copy { padding-bottom: 0; }
+    .ph-hero-arch { height: clamp(380px, 110vw, 560px); }
+    /* Keeps the arch taller than wide on tablets. */
+    .ph-hero-photo { max-width: 520px; }
+    .ph-hero-caption { justify-content: flex-start; margin-top: 12px; padding-left: 108px; }
+    .ph-packages, .ps-testimonials-grid, .ps-policies-grid { grid-template-columns: 1fr; }
+    .location-item { grid-template-columns: 1fr; gap: 24px; }
+    .location-item.reverse .location-image { order: 0; }
+    .showcase-controls { width: 100%; }
   }
 
   @media (max-width: 640px) {
-    .ps-gallery-wide .ps-gallery-frame { aspect-ratio: 4 / 3; }
+    .ph-actions { flex-direction: column; align-items: stretch; }
+    .ps-package-cta { align-items: stretch; }
+    .ps-package-choose { align-self: stretch; }
+    .ph-included, .ph-addons, .process-steps,
+    .ph-gallery, .ph-gallery-2col { grid-template-columns: 1fr; }
+    .ps-gallery-wide { grid-column: auto; }
+    .ps-gallery-wide .ps-gallery-frame, .ph-gallery-2col .ps-gallery-frame { aspect-ratio: 4 / 3; }
+    .ps-zone-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'label price' 'towns towns'; min-height: 0; padding: 16px 0; }
+    .ps-zone-label { grid-area: label; }
+    .ps-zone-towns { grid-area: towns; }
+    .ps-zone-price { grid-area: price; }
+    .ps-zone-head { display: none; }
+    .showcase { height: clamp(520px, 150vw, 640px); }
+    .showcase-overlay {
+      background: linear-gradient(180deg,
+        transparent 12%,
+        color-mix(in srgb, var(--night) 72%, transparent) 42%,
+        color-mix(in srgb, var(--night) 92%, transparent) 100%);
+    }
+    .showcase-dots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 26px; }
+    .showcase-dot { --liquid-pad: 0 10px; }
+  }
+
+  /* The shared 32px h2 floor is too wide for «Индивидуальные» on the narrowest phones. */
+  @media (max-width: 379px) {
+    .ph-wrap .n-h2 { font-size: 28px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .showcase-slide,
-    .ps-img-main,
-    .ps-img-hover,
-    .location-image img,
-    .ps-partner {
-      transition: none;
-    }
-
-    .location-item:hover .location-image img { transform: none; }
+    .showcase-slide, .ps-img-main, .ps-img-hover, .location-image :global(img), .ps-partner, .ps-partner :global(.ps-partner-arrow) { transition: none; }
+    .ps-gallery-item:hover :is(.ps-img-main, .ps-img-hover),
+    .location-item:hover .location-image :global(img),
+    .ps-partner:hover :global(.ps-partner-arrow) { transform: none; }
   }
 </style>
 

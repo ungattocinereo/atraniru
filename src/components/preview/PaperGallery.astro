@@ -1,5 +1,5 @@
 ---
-import Icon from '../Icon.astro';
+import { homeIcon } from './night-home-icons';
 
 const photographs = [
   { src: '/images/paper-preview/atrani-from-sea.webp', thumb: 'from-sea', title: 'Атрани с моря', alt: 'Вечерние лучи освещают белые дома Атрани под зелёной скалой' },
@@ -12,7 +12,7 @@ const photographs = [
 <div class="paper-gallery" data-paper-gallery>
   <a class="photo-stage" href={photographs[0].src} data-photo-open aria-label={'Увеличить фото «' + photographs[0].title + '»'}>
     <img src={photographs[0].src} srcset={`/images/paper-preview/atrani-from-sea-780.webp 780w, ${photographs[0].src} 1500w`} sizes="(max-width: 740px) 90vw, 56vw" width="1500" height="1125" alt={photographs[0].alt} loading="lazy" decoding="async" />
-    <span aria-hidden="true"><Icon name="magnifying-glass-plus" size={19}/></span>
+    <span class="photo-zoom" aria-hidden="true"><Fragment set:html={homeIcon('magnifying-glass-plus', 20)} /></span>
   </a>
   <div class="sheet-rail">
     <div class="thumbnails" aria-label="Выбор фотографии">
@@ -25,11 +25,11 @@ const photographs = [
     <span class="sheet-count" aria-live="polite" data-photo-count>1 / {photographs.length}</span>
   </div>
   <dialog class="paper-lightbox" aria-label="Фотографии побережья">
-    <div class="lightbox-bar"><span data-lightbox-title></span><button data-liquid="icon" type="button" aria-label="Закрыть фотографию" data-close><Icon name="x" size={22}/></button></div>
+    <div class="lightbox-bar"><span data-lightbox-title></span><button data-liquid="icon" type="button" aria-label="Закрыть фотографию" data-close><Fragment set:html={homeIcon('x', 22)} /></button></div>
     <img data-zoom-image alt="" width="1500" height="1125"/>
     <div class="lightbox-nav">
-      <button data-liquid="icon" type="button" aria-label="Предыдущее фото" data-step="-1"><Icon name="arrow-left"/></button>
-      <button data-liquid="icon" type="button" aria-label="Следующее фото" data-step="1"><Icon name="arrow-right"/></button>
+      <button data-liquid="icon" type="button" aria-label="Предыдущее фото" data-step="-1"><Fragment set:html={homeIcon('arrow-left', 20)} /></button>
+      <button data-liquid="icon" type="button" aria-label="Следующее фото" data-step="1"><Fragment set:html={homeIcon('arrow-right', 20)} /></button>
     </div>
   </dialog>
 </div>
@@ -89,26 +89,77 @@ const photographs = [
   }
 </script>
 <style>
-  .paper-gallery { align-self: stretch; min-width: 0; display: flex; flex-direction: column; }
-  .photo-stage { display: block; flex: 1; overflow: hidden; color: white; position: relative; aspect-ratio: 1.55; }
-  .photo-stage > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 56%; transition: transform .45s ease; }
-  .photo-stage span { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; display: grid; place-items: center; background: rgb(0 0 0 / .6); border: 1px solid #ffffff85; border-radius: 50%; }
-  .photo-stage:hover img { transform: scale(1.02); }
-  .sheet-rail { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; }
-  .thumbnails { display: flex; flex-wrap: wrap; gap: 5px; }
-  .thumbnails a { display: block; overflow: hidden; width: clamp(44px, 4vw, 68px); height: 44px; padding: 3px; box-sizing: border-box; border: 1px solid transparent; }
-  .thumbnails a[aria-current] { border-color: var(--link-tone); }
-  .thumbnails img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .sheet-count { font: 520 .76rem/1 Onest, Arial, sans-serif; white-space: nowrap; }
-  .paper-lightbox { width: min(94vw, 1200px); max-height: 95svh; border: 0; margin: auto; padding: 12px 18px; color: var(--coast-cream); background: var(--charcoal); box-sizing: border-box; }
-  .paper-lightbox::backdrop { background: rgb(0 0 0 / .88); }
+  .paper-gallery { align-self: stretch; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .photo-stage {
+    position: relative;
+    display: block;
+    flex: 1;
+    aspect-ratio: 1.55;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    background: var(--photo-ground);
+    color: var(--white);
+  }
+  .photo-stage > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 56%; transition: transform .5s var(--ease-out); }
+  .photo-stage:hover > img { transform: scale(1.03); }
+  .photo-zoom {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: var(--glass-night);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  .sheet-rail { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .thumbnails { display: flex; flex-wrap: wrap; gap: 8px; }
+  .thumbnails a {
+    display: block;
+    width: clamp(48px, 4.6vw, 68px);
+    height: 48px;
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    transition: border-color .15s ease;
+  }
+  .thumbnails a:hover { border-color: var(--rule); }
+  .thumbnails a[aria-current] { border-color: var(--lantern); }
+  .thumbnails img { display: block; width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+  .sheet-count {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .paper-lightbox {
+    box-sizing: border-box;
+    width: min(94vw, 1200px);
+    max-height: 95svh;
+    margin: auto;
+    padding: 16px 20px 20px;
+    border: 0;
+    border-radius: var(--radius-panel);
+    color: var(--white);
+    background: var(--night);
+  }
+  .paper-lightbox::backdrop { background: color-mix(in srgb, var(--night-deep) 88%, transparent); }
   .paper-lightbox img { display: block; width: 100%; height: min(70svh, 900px); object-fit: contain; }
-  .lightbox-bar, .lightbox-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-  .lightbox-nav { justify-content: flex-end; gap: 10px; }
-  .paper-lightbox button { color: inherit; background: transparent; border: 1px solid rgb(255 255 255 / 40%); width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
-  .paper-lightbox button:focus-visible { outline: 2px solid var(--coast-orange); outline-offset: 2px; }
-  .paper-lightbox button:hover { background: var(--coast-deep-blue); }
-  @media (max-width: 740px) { .photo-stage { flex: auto; aspect-ratio: 1.45; } }
-  @media (max-width: 355px) { .sheet-rail { gap: 4px; } .thumbnails { gap: 1px; } }
-  @media (prefers-reduced-motion: reduce) { .photo-stage > img { transition: none; } .photo-stage:hover img { transform: none; } }
+  .lightbox-bar, .lightbox-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .lightbox-bar { margin-bottom: 12px; font: 700 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .lightbox-nav { justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .paper-lightbox button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; cursor: pointer; }
+  @media (max-width: 899px) { .photo-stage { flex: auto; aspect-ratio: 1.45; border-radius: var(--radius-photo); } }
+  @media (max-width: 355px) { .sheet-rail { gap: 4px; } .thumbnails { gap: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .photo-stage > img, .thumbnails a { transition: none; } .photo-stage:hover > img { transform: none; } }
 </style>

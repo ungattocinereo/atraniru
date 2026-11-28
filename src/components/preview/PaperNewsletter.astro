@@ -1,5 +1,5 @@
 ---
-import Icon from '../Icon.astro';
+import { homeIcon } from './night-home-icons';
 
 const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.env.GHOST_ADMIN_API_KEY || process.env.GHOST_ADMIN_API_KEY);
 ---
@@ -16,7 +16,7 @@ const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.
     </> : <p class="newsletter-text">Подписка по почте временно закрыта. Новые истории и маршруты можно читать <a href="/blog/rss/">в RSS-ленте</a>.</p>}
   </div>
   <div class="newsletter-success" role="status" tabindex="-1">
-    <span class="newsletter-success-check" aria-hidden="true"><Icon name="check-circle" size={32}/></span>
+    <span class="newsletter-success-check" aria-hidden="true"><Fragment set:html={homeIcon('check-circle', 32)} /></span>
     <h2 class="newsletter-title">Вы подписаны</h2>
     <p class="newsletter-text">Следующее письмо из Атрани придёт на вашу почту.</p>
   </div>
@@ -59,45 +59,86 @@ const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.
   }
 </script>
 <style>
+/* «Письма из Атрани»: on the home page under the lemon banner, and under every blog page.
+   The parent gives the panel; the block fits any width, two columns once there is room. */
+.newsletter { container-type: inline-size; }
+.newsletter-form-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 40px;
+  align-items: center;
+}
+@container (min-width: 720px) {
+  .newsletter-form-wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .newsletter-form-wrap > .newsletter-title { grid-column: 1; }
+  .newsletter-form-wrap > .newsletter-text { grid-column: 1; margin-bottom: 0; }
+  .newsletter-form-wrap > .newsletter-form { grid-column: 2; grid-row: 1 / span 2; }
+  .newsletter-form-wrap > .newsletter-error { grid-column: 2; }
+}
 .newsletter-title {
   margin: 0;
-  color: var(--text-main);
-  font: 720 clamp(2.05rem, 3.45vw, 4.5rem) / 1.06 Onest, Arial, sans-serif;
-  letter-spacing: -.05em;
+  color: var(--text);
+  font: 700 clamp(26px, 2.6vw, 36px) / 1.1 var(--font-heading);
+  letter-spacing: -.025em;
+  text-wrap: balance;
 }
-.newsletter-title .light-type { font-weight: 300; }
-.newsletter-text { margin-block: .8rem 1.15rem; font-size: 1rem; color: var(--text-muted); max-width: 40ch; }
+.newsletter-title .light-type { font-weight: inherit; }
+.newsletter-text { max-width: 40ch; margin: 10px 0 16px; color: var(--text-soft); font-size: 16px; }
+.newsletter-text a { color: var(--text); font-weight: 700; }
 .newsletter-form {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px;
-  background: var(--field-surface);
-  border-radius: var(--field-radius);
-  box-shadow: inset 0 0 0 1px var(--field-edge);
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--ground);
+  box-shadow: inset 0 0 0 1px var(--rule);
 }
-.newsletter-form:focus-within { outline: 2px solid var(--link-tone); outline-offset: 2px; }
-.newsletter-input { flex: 1 1 8rem; min-width: 0; height: 44px; background: transparent; color: var(--field-ink); border: 0; border-radius: 4px; padding: 0 .75rem; font: inherit; }
+.newsletter-form:focus-within { outline: 3px solid var(--lantern); outline-offset: 3px; }
+.newsletter-input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
 .newsletter-input:focus-visible { outline: none; }
-.newsletter-input::placeholder { color: var(--field-placeholder); opacity: 1; }
-.newsletter-btn { flex: none; min-height: 44px; padding: .5rem clamp(.6rem,1.2vw,1.25rem); border: 0; border-radius: 5px; background: var(--coast-orange); color: var(--on-orange); font: inherit; font-weight: 620; cursor: pointer; }
-.newsletter-btn:hover { background: var(--orange-hover); }
-.newsletter-btn:focus-visible { outline-offset: -3px; }
-.newsletter-error { color: var(--error-text); font-size: .85rem; }
-.newsletter-error.is-visible { margin-top: .75rem; }
+.newsletter-input::placeholder { color: var(--text-soft); opacity: 1; }
+.newsletter-btn {
+  --liquid-min-height: 48px;
+  --liquid-pad: 0 24px;
+  flex: none;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lantern);
+  color: var(--on-lantern);
+  font: inherit;
+  font-weight: 700;
+  text-shadow: var(--on-lantern-shadow);
+  cursor: pointer;
+}
+.newsletter-btn:focus-visible { outline-offset: 3px; }
+.newsletter-error { color: var(--text-accent); font-size: 14px; font-weight: 600; }
+.newsletter-error.is-visible { margin-top: 10px; }
 .newsletter-success, .newsletter.is-success .newsletter-form-wrap { display: none; }
 .newsletter.is-success .newsletter-success { display: block; }
-.newsletter-success-check { margin-bottom: .5rem; color: var(--link-tone); }
+.newsletter-success .newsletter-text { margin-bottom: 0; }
+.newsletter-success-check { display: inline-block; margin-bottom: 8px; color: var(--lantern); }
 .newsletter-btn:disabled { cursor: wait; opacity: .65; }
 @keyframes newsletter-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes check-pop { from { opacity: 0; transform: scale(.6); } 60% { transform: scale(1.12); } to { opacity: 1; transform: none; } }
-.newsletter-success-check { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
-  .newsletter.is-success .newsletter-success { animation: newsletter-in .35s ease-out both; }
-  .newsletter.is-success .newsletter-success-check { animation: check-pop .3s .15s ease-out both; }
+  .newsletter.is-success .newsletter-success { animation: newsletter-in .35s var(--ease-out) both; }
+  .newsletter.is-success .newsletter-success-check { animation: check-pop .3s .15s var(--ease-out) both; }
 }
-@media (max-width: 360px) {
-  .newsletter-form { display: grid; }
+@container (max-width: 340px) {
+  .newsletter-form { display: grid; border-radius: 24px; }
   .newsletter-input { flex: auto; }
 }
 </style>

@@ -22,7 +22,8 @@ body.coastal-site button { cursor: pointer; }
 body.coastal-site main { min-height: 50vh; }
 body.coastal-site [id] { scroll-margin-top: 108px; }
 body.coastal-modal-open { overflow: hidden; }
-body.coastal-site :focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+/* The focus ring of «Ночной Атрани» (skill: 3px lantern, 3px offset), as in PaperLayout. */
+body.coastal-site :focus-visible { outline: 3px solid var(--lantern); outline-offset: 3px; }
 
 /* Every internal page shares the geometry and typography of its cards and headings. */
 body.coastal-site #main :is(.contact-card, .experience-card, .detail-card, .info-box, .package-card, .pricing-card, .story-card, .blog-card, .form-panel, .contact-form) { border-radius: 0; }

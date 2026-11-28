@@ -18,7 +18,7 @@ import CldImage from '../components/CldImage.astro';
       photo={{ src: "/images/Orel-and-reshka-Amalfi-Kolya-Serga-1.webp", alt: "Съёмки «Орла и решки» в Амальфи", width: 1500, height: 1000 }}
     >
       <span slot="title-tail"> решка</span>
-      <a href="#video" class="btn btn-primary" data-liquid="on-dark">Смотреть видео</a>
+      <a href="#video" class="n-btn n-btn--lantern" data-liquid="lantern"><Icon name="play" size={18} />Смотреть видео</a>
       <nav slot="meta" aria-label="Разделы страницы">
         <a class="guide-jump" href="#story">История</a>
         <a class="guide-jump" href="#facts">Факты</a>
@@ -27,12 +27,12 @@ import CldImage from '../components/CldImage.astro';
     </GuideHeader>
 
   <section class="guide-section" id="video">
-    <div class="section-header reveal">
-      <h2 class="section-title">Морской сезон 2: Сорренто</h2>
+    <div class="guide-head guide-head--stack reveal">
+      <h2 class="guide-title">Морской сезон 2: Сорренто</h2>
+      <p class="guide-intro">
+        Программа «Орёл и решка» в Сорренто и на Амальфитанском побережье. Август 2018 года.
+      </p>
     </div>
-    <p class="guide-intro reveal">
-      Программа «Орёл и решка» в Сорренто и на Амальфитанском побережье. Август 2018 года.
-    </p>
     <div class="video-block reveal">
       <div class="video-embed">
         <iframe
@@ -44,7 +44,7 @@ import CldImage from '../components/CldImage.astro';
           loading="lazy"
         ></iframe>
       </div>
-      <a href="https://orelireshka.tv/sea/episode-31/sorrento/" target="_blank" rel="noopener" class="btn btn-primary" data-liquid="accent">
+      <a href="https://orelireshka.tv/sea/episode-31/sorrento/" target="_blank" rel="noopener" class="n-btn n-btn--sm" data-liquid>
         Смотреть на orelireshka.tv
         <Icon name="arrow-up-right" size={16} />
       </a>
@@ -52,16 +52,18 @@ import CldImage from '../components/CldImage.astro';
   </section>
 
   <section class="guide-section" id="story">
-    <div class="section-header reveal">
-      <h2 class="section-title">Да, монетку действительно подкидывают</h2>
-    </div>
-    <div class="guide-text reveal">
-      <p>
-        В конце августа 2018 года на побережье Амальфи проходили съёмки программы «Орёл и решка». При нашем непосредственном участии. Съёмки и правда длились всего одни выходные и были очень интенсивными. Команде приходится работать на износ, чтобы показать максимум.
-      </p>
-      <p>
-        Компания засылает скаута, и начинается подготовка. Мы встретились с выпускающим редактором почти за неделю до начала в Позитано. В первый день мы объехали всё побережье на мотоцикле, заходя во все известные туристические места.
-      </p>
+    <div class="story-grid">
+      <div class="guide-head reveal">
+        <h2 class="guide-title">Да, монетку действительно подкидывают</h2>
+      </div>
+      <div class="guide-text reveal">
+        <p>
+          В конце августа 2018 года на побережье Амальфи проходили съёмки программы «Орёл и решка». При нашем непосредственном участии. Съёмки и правда длились всего одни выходные и были очень интенсивными. Команде приходится работать на износ, чтобы показать максимум.
+        </p>
+        <p>
+          Компания засылает скаута, и начинается подготовка. Мы встретились с выпускающим редактором почти за неделю до начала в Позитано. В первый день мы объехали всё побережье на мотоцикле, заходя во все известные туристические места.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -73,7 +75,7 @@ import CldImage from '../components/CldImage.astro';
       </figure>
 
       <div class="highlight-copy reveal">
-        <h2 class="section-title">Такие моменты не отрепетируешь</h2>
+        <h2 class="guide-title">Такие моменты не отрепетируешь</h2>
         <div class="guide-text">
           <p class="highlight-lead">В Позитано платное всё.</p>
           <p>
@@ -91,7 +93,7 @@ import CldImage from '../components/CldImage.astro';
     <ul class="gallery-grid" role="list">
       <li class="reveal">
         <figure class="guide-figure">
-          <CldImage src="/images/Orel-reshka-brosanie-monety-napoli.webp" alt="Бросание монеты в Неаполе" width={2400} height={1220} sizes="(max-width: 768px) 100vw, 33vw" />
+          <div class="guide-zoom"><CldImage src="/images/Orel-reshka-brosanie-monety-napoli.webp" alt="Бросание монеты в Неаполе" width={2400} height={1220} sizes="(max-width: 768px) 100vw, 33vw" /></div>
           <figcaption>
             <h3>Аэропорт Каподикино</h3>
             <p>Начало съёмок. Тот самый момент</p>
@@ -100,7 +102,7 @@ import CldImage from '../components/CldImage.astro';
       </li>
       <li class="reveal">
         <figure class="guide-figure">
-          <CldImage src="/images/Orel-and-reshka-Amalfi-Kolya-Serga-2.webp" alt="Коля и Гриша на побережье" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" />
+          <div class="guide-zoom"><CldImage src="/images/Orel-and-reshka-Amalfi-Kolya-Serga-2.webp" alt="Коля и Гриша на побережье" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" /></div>
           <figcaption>
             <h3>Коля и Гриша</h3>
             <p>Белый Smart и путешествие по побережью</p>
@@ -109,7 +111,7 @@ import CldImage from '../components/CldImage.astro';
       </li>
       <li class="reveal">
         <figure class="guide-figure">
-          <CldImage src="/images/orel-reshka-positano-beach3.webp" alt="Пляж Позитано" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" />
+          <div class="guide-zoom"><CldImage src="/images/orel-reshka-positano-beach3.webp" alt="Пляж Позитано" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" /></div>
           <figcaption>
             <h3>Позитано</h3>
             <p>Съёмки на знаменитом пляже</p>
@@ -118,7 +120,7 @@ import CldImage from '../components/CldImage.astro';
       </li>
       <li class="reveal">
         <figure class="guide-figure">
-          <CldImage src="/images/Orel-and-reshka-Amalfi-2018-2.webp" alt="Съёмочная группа" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" />
+          <div class="guide-zoom"><CldImage src="/images/Orel-and-reshka-Amalfi-2018-2.webp" alt="Съёмочная группа" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" /></div>
           <figcaption>
             <h3>Съёмочная группа</h3>
             <p>Работа на износ ради идеального кадра</p>
@@ -127,7 +129,7 @@ import CldImage from '../components/CldImage.astro';
       </li>
       <li class="reveal">
         <figure class="guide-figure">
-          <CldImage src="/images/Orel-and-reshka-Amalfi-Kolya-Serga-3.webp" alt="На видовой площадке" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" />
+          <div class="guide-zoom"><CldImage src="/images/Orel-and-reshka-Amalfi-Kolya-Serga-3.webp" alt="На видовой площадке" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" /></div>
           <figcaption>
             <h3>Видовая площадка</h3>
             <p>Раннее утро на побережье</p>
@@ -136,7 +138,7 @@ import CldImage from '../components/CldImage.astro';
       </li>
       <li class="reveal">
         <figure class="guide-figure">
-          <CldImage src="/images/Orel-and-reshka-Amalfi-2018-5.webp" alt="Амальфитанское побережье" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" />
+          <div class="guide-zoom"><CldImage src="/images/Orel-and-reshka-Amalfi-2018-5.webp" alt="Амальфитанское побережье" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" /></div>
           <figcaption>
             <h3>Амальфи</h3>
             <p>Самые красивые кадры побережья</p>
@@ -147,37 +149,37 @@ import CldImage from '../components/CldImage.astro';
   </section>
 
   <section class="guide-section">
-    <ul class="guide-ruled" role="list">
+    <ul class="guide-ruled story-notes" role="list">
       <li class="reveal">
-        <Icon name="boat" size={24} class="guide-icon" />
+        <span class="guide-badge"><Icon name="boat" size={24} class="guide-icon" /></span>
         <h3>Морской сезон 2</h3>
         <p>
           У передачи «Орёл и решка» есть несколько спин-оффов и вообще разных форматов. Этот был посвящён морскому отдыху. Коля и Алина были ведущими этого выпуска.
         </p>
       </li>
       <li class="reveal">
-        <Icon name="users" size={24} class="guide-icon" />
+        <span class="guide-badge"><Icon name="users" size={24} class="guide-icon" /></span>
         <h3>Коля и Алина</h3>
         <p>
           Договорняк или нет, но Алина вытянула золотую карту, а Коле достались белый Smart и Гриша. На самом деле съёмки начались на следующий день, после того как все собрались.
         </p>
       </li>
       <li class="reveal">
-        <Icon name="clock" size={24} class="guide-icon" />
+        <span class="guide-badge"><Icon name="clock" size={24} class="guide-icon" /></span>
         <h3>Ранние съёмки</h3>
         <p>
           Самые красивые кадры побережья были сняты ранним утром. Ещё до 6 утра мы выехали из Сорренто на двух машинах. К видовой площадке подоспели примерно за час до того, как там начали собираться толпы туристов.
         </p>
       </li>
       <li class="reveal">
-        <Icon name="camera" size={24} class="guide-icon" />
+        <span class="guide-badge"><Icon name="camera" size={24} class="guide-icon" /></span>
         <h3>Дрон в Позитано</h3>
         <p>
           Съёмка с дронов в Позитано запрещена. Прайваси и всё такое. Но операторы запустили дрон из укромного места так, что никто не заметил. Хотя у них было чёткое ощущение, что их искали…
         </p>
       </li>
       <li class="reveal">
-        <Icon name="seal-check" size={24} class="guide-icon" />
+        <span class="guide-badge"><Icon name="seal-check" size={24} class="guide-icon" /></span>
         <h3>Итог</h3>
         <p>
           50-минутный выпуск снимался почти двое суток с перерывом на сон и перекус. Дайвинг с Алиной вошёл только в неудачные дубли. Финальные кадры были сняты глубокой ночью в Сорренто.
@@ -187,14 +189,17 @@ import CldImage from '../components/CldImage.astro';
   </section>
 
   <section class="guide-section">
-    <blockquote class="quote-large reveal">
-      Команде приходится работать на износ, чтобы показать максимум за одни выходные. Но результат того стоит: получился отличный эпизод о нашем любимом побережье.
-    </blockquote>
+    <div class="quote-card reveal">
+      <div class="craq" aria-hidden="true"></div>
+      <blockquote class="quote-large">
+        Команде приходится работать на износ, чтобы показать максимум за одни выходные. Но результат того стоит: получился отличный эпизод о нашем любимом побережье.
+      </blockquote>
+    </div>
   </section>
 
   <section class="guide-section" id="facts">
-    <div class="section-header reveal">
-      <h2 class="section-title">Интересные факты</h2>
+    <div class="guide-head reveal">
+      <h2 class="guide-title">Интересные факты</h2>
     </div>
 
     <ul class="guide-ruled facts-grid" role="list">
@@ -226,12 +231,12 @@ import CldImage from '../components/CldImage.astro';
   </section>
 
   <section class="guide-section" id="bloopers">
-    <div class="section-header reveal">
-      <h2 class="section-title">Неудачные дубли</h2>
+    <div class="guide-head guide-head--stack reveal">
+      <h2 class="guide-title">Неудачные дубли</h2>
+      <p class="guide-intro">
+        Смешные и неудачные дубли со съёмок: то, что не вошло в основной выпуск, но точно стоит посмотреть.
+      </p>
     </div>
-    <p class="guide-intro reveal">
-      Смешные и неудачные дубли со съёмок: то, что не вошло в основной выпуск, но точно стоит посмотреть.
-    </p>
     <div class="video-block reveal">
       <div class="video-embed video-embed--bloopers">
         <iframe
@@ -248,11 +253,11 @@ import CldImage from '../components/CldImage.astro';
 
   <section class="guide-cta">
     <div class="guide-cta-content reveal">
-      <h2 class="section-title">Хотите побывать на побережье?</h2>
+      <h2 class="guide-title">Хотите побывать на побережье?</h2>
       <p>Позитано, Амальфи и видовые площадки из выпуска можно увидеть на наших экскурсиях.</p>
       <div class="guide-cta-actions">
-        <a href="/experience" class="guide-link" data-liquid="accent">Экскурсии</a>
-        <a href="/apartments" class="guide-link" data-liquid>Апартаменты</a>
+        <a href="/experience" class="n-btn n-btn--lantern" data-liquid="lantern">Экскурсии</a>
+        <a href="/apartments" class="n-btn" data-liquid>Апартаменты</a>
       </div>
     </div>
   </section>
@@ -268,11 +273,11 @@ import CldImage from '../components/CldImage.astro';
 
   .video-embed {
     position: relative;
-    width: min(100%, 1040px);
+    width: min(100%, 1120px);
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: var(--photo-radius, 4px);
-    background: var(--page-tint) url('https://img.youtube.com/vi/OP83dBP1vy0/maxresdefault.jpg') center / cover no-repeat;
+    border-radius: var(--radius-panel);
+    background: var(--night) url('https://img.youtube.com/vi/OP83dBP1vy0/maxresdefault.jpg') center / cover no-repeat;
   }
 
   .video-embed--bloopers {
@@ -286,24 +291,37 @@ import CldImage from '../components/CldImage.astro';
     height: 100%;
   }
 
+  /* Story: the heading on the left, the text on the right. */
+  .story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 24px var(--guide-gap);
+    align-items: start;
+  }
+
+  .story-grid .guide-head { margin-bottom: 0; }
+
   .highlight-copy {
     display: grid;
     gap: 24px;
   }
 
   .paper-guide .highlight-lead {
-    color: var(--text-main);
-    font-size: 1.375rem;
-    font-weight: 650;
+    color: var(--text);
+    font: 700 clamp(20px, 1.8vw, 24px)/1.3 var(--font-heading);
+    letter-spacing: -.02em;
   }
 
-  .highlight-quote {
-    max-width: 60ch;
+  /* A quote with the lantern bar on its edge. */
+  .paper-guide .highlight-quote {
+    max-width: 52ch;
     margin: 0;
-    padding-inline-start: 20px;
-    border-inline-start: 1px solid var(--text-main);
-    color: var(--text-main);
-    font-size: 1.25rem;
+    padding: 20px 24px;
+    border-inline-start: 4px solid var(--lantern);
+    border-radius: 0 var(--radius-photo) var(--radius-photo) 0;
+    background: var(--panel);
+    color: var(--text);
+    font-size: clamp(18px, 1.5vw, 21px);
     font-weight: 600;
     line-height: 1.45;
   }
@@ -311,7 +329,7 @@ import CldImage from '../components/CldImage.astro';
   .gallery-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(28px, 3vw, 40px) clamp(16px, 2vw, 28px);
+    gap: clamp(28px, 3vw, 44px) clamp(14px, 1.6vw, 24px);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -319,39 +337,68 @@ import CldImage from '../components/CldImage.astro';
 
   .paper-guide .gallery-grid img {
     aspect-ratio: 4 / 3;
+    border-radius: 0;
   }
 
-  .gallery-grid figcaption {
-    padding-top: 12px;
-  }
+  .gallery-grid figcaption { padding-top: 16px; }
 
-  .gallery-grid h3 {
+  .paper-guide .gallery-grid h3 {
     margin-bottom: 4px;
-    font-size: 1.125rem;
-    font-weight: 700;
-  }
-
-  .gallery-grid p {
-    color: var(--text-muted);
-    font-size: .9375rem;
-    line-height: 1.5;
-  }
-
-  .paper-guide .quote-large {
-    max-width: 30ch;
-    margin-block: 0;
-    margin-inline: max(0px, (100% - var(--guide-width)) / 2) auto;
-    color: var(--text-main);
-    font-size: clamp(1.5rem, 3.4vw, 2.5rem);
-    font-weight: 600;
-    line-height: 1.3;
+    font: 700 clamp(18px, 1.5vw, 21px)/1.2 var(--font-heading);
     letter-spacing: -.02em;
   }
 
-  .facts-grid { --ruled-min: 240px; }
+  .paper-guide .gallery-grid p {
+    color: var(--text-soft);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .paper-guide .guide-ruled .guide-badge { margin-bottom: 8px; }
+
+  /* Five notes: two full rows, the second with two wider cards. */
+  .paper-guide .story-notes { display: flex; flex-wrap: wrap; }
+  .paper-guide .story-notes > li { flex: 1 1 340px; }
+
+  /* The big quote on a night card with the ceramic net. */
+  .quote-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(36px, 6vw, 96px) clamp(24px, 6vw, 96px);
+    border-radius: var(--radius-panel);
+    background: var(--guide-night);
+    color: var(--white);
+  }
+
+  :global(:root[data-theme='dark']) .quote-card { box-shadow: inset 0 0 0 1px var(--rule); }
+
+  .paper-guide .quote-large {
+    position: relative;
+    z-index: 1;
+    max-width: 26ch;
+    margin: 0;
+    color: var(--white);
+    font: 700 clamp(24px, 3.2vw, 44px)/1.2 var(--font-heading);
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+
+  .paper-guide .quote-large::before {
+    content: '';
+    display: block;
+    width: 64px;
+    height: 6px;
+    margin-bottom: clamp(20px, 2.4vw, 32px);
+    border-radius: 999px;
+    background: var(--lantern-gradient);
+  }
+
+  .facts-grid { --ruled-min: 260px; }
 
   @media (max-width: 1024px) {
     .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .story-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
   @media (max-width: 600px) {

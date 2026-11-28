@@ -363,7 +363,7 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
       photo={{ src: "/images/atrani-with-3-bikes-no-plates.webp", alt: "Мотоциклы, припаркованные у дороги над Атрани", width: 2000, height: 1581 }}
     >
       <span slot="title-tail"> на Амальфи</span>
-      <a href="#prices" class="btn btn-primary" data-liquid="on-dark">Цены по городам</a>
+      <a href="#prices" class="n-btn n-btn--lantern" data-liquid="lantern">Цены по городам</a>
       <nav slot="meta" aria-label="Разделы страницы">
         <a class="guide-jump" href="#prices">Цены</a>
         <a class="guide-jump" href="#ztl">Зоны ZTL</a>
@@ -375,8 +375,8 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     <section class="guide-section">
         <div class="guide-split">
             <div class="reveal">
-                <div class="section-header">
-                    <h2 class="section-title">Парковаться здесь реально сложно</h2>
+                <div class="guide-head">
+                    <h2 class="guide-title">Парковаться здесь реально сложно</h2>
                 </div>
                 <div class="guide-text">
                     <p>
@@ -409,20 +409,19 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     </section>
 
     <section class="guide-section" id="prices">
-        <div class="section-header reveal">
-            <h2 class="section-title">В каждом городе разная цена</h2>
+        <div class="guide-head guide-head--stack reveal">
+            <h2 class="guide-title">В каждом городе разная цена</h2>
+            <p class="guide-intro">
+                Цены ниже отражают официальные муниципальные тарифы 2025–2026 (где опубликованы) и проверенные диапазоны частных гаражей. В высокий сезон цены могут меняться.
+            </p>
         </div>
-
-        <p class="guide-intro reveal">
-            Цены ниже отражают официальные муниципальные тарифы 2025–2026 (где опубликованы) и проверенные диапазоны частных гаражей. В высокий сезон цены могут меняться.
-        </p>
 
         <div class="guide-ruled towns-grid">
             {towns.map((town) => (
                 <article class="town-card reveal">
                     <header class="town-header">
                         <h3>{town.name}</h3>
-                        <p class="guide-meta">{town.badge}</p>
+                        <p class="guide-chip">{town.badge}</p>
                     </header>
 
                     <ul class="guide-list town-options">
@@ -430,7 +429,7 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
                             <li class="parking-option">
                                 <p class="option-head">
                                     <span class="option-name">{opt.name}</span>
-                                    <span class="guide-meta">{sourceLabels[opt.source]}</span>
+                                    <span class:list={['option-source', `option-source--${opt.source}`]}>{sourceLabels[opt.source]}</span>
                                 </p>
                                 <p class="option-prices">
                                     {opt.perHour && <span><span class="guide-price">{eur(opt.perHour)}</span> в час</span>}
@@ -449,48 +448,50 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     </section>
 
     <section class="guide-section" id="ztl">
-        <div class="section-header reveal">
-            <h2 class="section-title">ZTL: зоны ограниченного движения</h2>
+        <div class="guide-head guide-head--stack reveal">
+            <h2 class="guide-title">ZTL: зоны ограниченного движения</h2>
+            <p class="guide-intro">
+                Зоны ограниченного движения (Zona a Traffico Limitato) действуют в исторических центрах <strong>Амальфи, Позитано, Равелло и Атрани</strong>. Контроль ведётся камерами, которые автоматически считывают номера.
+            </p>
         </div>
-
-        <p class="guide-intro reveal">
-            Зоны ограниченного движения (Zona a Traffico Limitato) действуют в исторических центрах <strong>Амальфи, Позитано, Равелло и Атрани</strong>. Контроль ведётся камерами, которые автоматически считывают номера.
-        </p>
 
         <ul class="guide-ruled ztl-checks reveal" role="list">
             <li>
+                <span class="guide-badge"><Icon name="clock" size={24} /></span>
                 <h3>Время действия</h3>
                 <p>Указано на знаках при въезде в каждую зону. Внимательно читайте.</p>
             </li>
             <li>
+                <span class="guide-badge"><Icon name="car" size={24} /></span>
                 <h3>Класс машины</h3>
                 <p>Действуют ограничения. Машины Euro 0–3 обычно запрещены.</p>
             </li>
             <li>
+                <span class="guide-badge"><Icon name="bed" size={24} /></span>
                 <h3>Гости отелей</h3>
                 <p>Могут быть освобождены при предварительной регистрации. Спросите на ресепшене.</p>
             </li>
         </ul>
 
         <div class="guide-panel guide-panel--warm ztl-alert reveal">
-            <h3 class="alert-head">
-                <Icon name="warning" size={24} />
-                Штраф: от €150 и выше
-            </h3>
-            <p>Нарушения наказываются штрафом от €150 плюс расходы на эвакуатор при необходимости.</p>
-            <p class="guide-meta">Полезно знать: даже если вы уже выехали из отеля, проживание обычно может зарегистрировать ваш номер задним числом. Документы о проживании коммуна обычно собирает в течение 1–2 месяцев.</p>
+            <span class="guide-badge guide-badge--lantern"><Icon name="warning" size={26} /></span>
+            <div class="ztl-alert-copy">
+                <h3 class="alert-head">Штраф: от €150 и выше</h3>
+                <p>Нарушения наказываются штрафом от €150 плюс расходы на эвакуатор при необходимости.</p>
+                <p class="guide-meta">Полезно знать: даже если вы уже выехали из отеля, проживание обычно может зарегистрировать ваш номер задним числом. Документы о проживании коммуна обычно собирает в течение 1–2 месяцев.</p>
+            </div>
         </div>
     </section>
 
     <section class="guide-section" id="tips">
-        <div class="section-header reveal">
-            <h2 class="section-title">Как сэкономить деньги и нервы</h2>
+        <div class="guide-head reveal">
+            <h2 class="guide-title">Как сэкономить деньги и нервы</h2>
         </div>
 
         <ul class="guide-ruled strategies-grid" role="list">
             {strategies.map((s) => (
                 <li class="reveal">
-                    <p class="guide-meta">{s.accent}</p>
+                    <p class="strategy-accent">{s.accent}</p>
                     <h3>{s.title}</h3>
                     <p>{s.text}</p>
                 </li>
@@ -499,18 +500,18 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     </section>
 
     <section class="guide-section">
-        <div class="section-header reveal">
-            <h2 class="section-title">Три способа сделать всё правильно</h2>
+        <div class="guide-head reveal">
+            <h2 class="guide-title">Три способа сделать всё правильно</h2>
         </div>
 
         <ul class="guide-ruled routes-grid" role="list">
             {routes.map((r) => (
-                <li class="route-scenario reveal">
+                <li class:list={['route-scenario', 'reveal', { 'guide-card--night': r.recommended }]}>
                     <h3>{r.title}</h3>
-                    {r.recommended && <p class="guide-meta">Рекомендуем</p>}
+                    {r.recommended && <p class="guide-chip guide-chip--lantern">Рекомендуем</p>}
                     <p class="route-base"><strong>База:</strong> {r.base}</p>
                     <ul class="guide-list route-benefits">
-                        {r.benefits.map((b) => <li>{eur(b)}</li>)}
+                        {r.benefits.map((b) => <li><Icon name="check" size={18} class="benefit-mark" />{eur(b)}</li>)}
                     </ul>
                 </li>
             ))}
@@ -518,13 +519,14 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     </section>
 
     <section class="guide-section">
-        <div class="section-header reveal">
-            <h2 class="section-title">Не учитесь на своих ошибках</h2>
+        <div class="guide-head reveal">
+            <h2 class="guide-title">Не учитесь на своих ошибках</h2>
         </div>
 
         <ul class="guide-ruled warnings-grid" role="list">
             {warnings.map((w) => (
                 <li class="reveal">
+                    <Icon name="warning" size={24} class="warning-mark" />
                     <h3>{w.title}</h3>
                     <p>{w.text}</p>
                 </li>
@@ -533,46 +535,49 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     </section>
 
     <section class="guide-section" id="alternatives">
-        <div class="section-header reveal">
-            <h2 class="section-title">А может, ну её, эту машину?</h2>
+        <div class="guide-head guide-head--stack reveal">
+            <h2 class="guide-title">А может, ну её, эту машину?</h2>
+            <p class="guide-intro">
+                Честно говоря, лучшая стратегия парковки на Амальфитанском побережье: вообще не искать парковку.
+            </p>
         </div>
 
-        <p class="guide-intro reveal">
-            Честно говоря, лучшая стратегия парковки на Амальфитанском побережье: вообще не искать парковку.
-        </p>
-
         <div class="alt-cards">
-            <article class="alt-card reveal">
+            <article class="guide-card alt-card reveal">
                 <div class="alt-image guide-zoom">
                     <CldImage src="/images/transport/travelmar.webp" alt="Паром TravelMar" width={2400} height={1800} sizes="(max-width: 1024px) 100vw, 600px" />
                 </div>
-                <h3>Паромы TravelMar</h3>
-                <p>
-                    Связывают Салерно, Четару, Майори, Минори, Амальфи и Позитано. Ходят с апреля по октябрь. От €5 за поездку.
-                </p>
-                <div><a href="/transport#ferries" class="btn btn-primary btn-small" data-liquid="accent">Расписание паромов</a></div>
+                <div class="alt-copy">
+                    <h3>Паромы TravelMar</h3>
+                    <p>
+                        Связывают Салерно, Четару, Майори, Минори, Амальфи и Позитано. Ходят с апреля по октябрь. От €5 за поездку.
+                    </p>
+                    <div><a href="/transport#ferries" class="n-btn n-btn--sm" data-liquid>Расписание паромов <Icon name="arrow-right" size={16} /></a></div>
+                </div>
             </article>
 
-            <article class="alt-card reveal">
+            <article class="guide-card alt-card reveal">
                 <div class="alt-image guide-zoom">
                     <CldImage src="/images/transport/sitasud-amalfi-bus-amalfi-1350x770.webp" alt="Автобус SITA на побережье" width={1350} height={770} sizes="(max-width: 1024px) 100vw, 600px" />
                 </div>
-                <h3>Автобусы SITA</h3>
-                <p>
-                    Покрывают всё побережье. €1,40–2,40 за поездку. Часто переполнены летом, но работают круглый год и надёжны.
-                </p>
-                <div><a href="/transport#buses" class="btn btn-primary btn-small" data-liquid="accent">Расписание автобусов</a></div>
+                <div class="alt-copy">
+                    <h3>Автобусы SITA</h3>
+                    <p>
+                        Покрывают всё побережье. €1,40–2,40 за поездку. Часто переполнены летом, но работают круглый год и надёжны.
+                    </p>
+                    <div><a href="/transport#buses" class="n-btn n-btn--sm" data-liquid>Расписание автобусов <Icon name="arrow-right" size={16} /></a></div>
+                </div>
             </article>
         </div>
     </section>
 
     <section class="guide-section" id="contacts">
-        <div class="section-header reveal">
-            <h2 class="section-title">Перед поездкой</h2>
+        <div class="guide-head reveal">
+            <h2 class="guide-title">Перед поездкой</h2>
         </div>
 
         <div class="tools-grid">
-            <div class="reveal">
+            <div class="guide-panel tools-panel reveal">
                 <h3 class="tools-subtitle">Полезные ссылки</h3>
                 <ul class="guide-list tools-list">
                     <li>
@@ -599,7 +604,7 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
                 </ul>
             </div>
 
-            <div class="guide-panel contacts-card reveal">
+            <div class="guide-panel guide-panel--warm contacts-card reveal">
                 <h3 class="tools-subtitle">Прямые контакты</h3>
                 <ul class="guide-list contacts-list">
                     <li>
@@ -615,60 +620,61 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
 
     <section class="guide-cta">
         <div class="guide-cta-content reveal">
-            <h2 class="section-title">Где остановиться</h2>
+            <h2 class="guide-title">Где остановиться</h2>
             <p>Забронируйте апартаменты с парковкой и начните путешествие без головной боли.</p>
             <div class="guide-cta-actions">
-                <a href="/apartments" class="guide-link" data-liquid="accent">Апартаменты</a>
-                <a href="/contacts" class="guide-link" data-liquid>Связаться</a>
+                <a href="/apartments" class="n-btn n-btn--lantern" data-liquid="lantern">Апартаменты</a>
+                <a href="/contacts" class="n-btn" data-liquid>Связаться</a>
             </div>
         </div>
     </section>
   </div>
 <style>
     /* Line colour legend */
-    .line-legend { margin-top: 32px; max-width: 65ch; }
+    .paper-guide .line-legend { margin-top: 32px; max-width: 62ch; }
 
-    .legend-item {
+    .paper-guide .legend-item {
         display: flex;
         align-items: center;
         gap: 16px;
-        color: var(--text-muted);
+        color: var(--text-soft);
         line-height: 1.5;
     }
 
-    .legend-item strong { color: var(--text-main); }
+    .legend-item strong { color: var(--text); }
 
     .legend-bar {
         display: inline-block;
-        width: 40px;
-        height: 6px;
+        width: 44px;
+        height: 8px;
         flex-shrink: 0;
-        border-radius: 1px;
+        border-radius: 999px;
     }
-    .legend-blue .legend-bar { background: var(--coast-blue); }
+    /* The swatches show the real paint colours of the kerb markings. */
+    .legend-blue .legend-bar { background: var(--apt-central-room); }
     .legend-white .legend-bar {
         background: var(--white);
-        box-shadow: inset 0 0 0 1px var(--rule);
+        box-shadow: inset 0 0 0 1px var(--rule-light);
     }
-    /* The swatch illustrates actual yellow curb markings. */
-    .legend-yellow .legend-bar { background: #facc15; }
-
-    .strategies-grid, .warnings-grid { --ruled-min: 240px; }
+    .legend-yellow .legend-bar { background: var(--lemon); }
 
     /* Towns */
-    .paper-guide .towns-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+    .towns-grid { --ruled-min: 340px; }
 
-    .town-card { gap: 16px; }
+    .paper-guide .town-card { gap: 4px; }
 
     .town-header {
         display: flex;
         flex-wrap: wrap;
-        align-items: baseline;
+        align-items: center;
         justify-content: space-between;
-        gap: 4px 16px;
+        gap: 8px 16px;
+        margin-bottom: 8px;
     }
 
-    .paper-guide .town-header h3 { font-size: 1.75rem; }
+    .paper-guide .town-header h3 { font-size: clamp(24px, 2.2vw, 30px); }
+
+    .paper-guide .town-options > li:first-child { border-top: 0; }
 
     .paper-guide .parking-option {
         display: grid;
@@ -684,123 +690,173 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
         gap: 4px 12px;
     }
 
-    .option-name { font-weight: 650; color: var(--text-main); }
+    .option-name { font-weight: 700; color: var(--text); }
 
-    .option-prices {
+    .paper-guide .option-source { color: var(--text-soft); font-size: 13px; font-weight: 700; }
+    .paper-guide .option-source--official { color: var(--text-accent); }
+
+    .paper-guide .option-prices {
         display: flex;
         flex-wrap: wrap;
+        align-items: baseline;
         gap: 4px 20px;
-        color: var(--text-muted);
-        font-size: .9375rem;
+        color: var(--text-soft);
+        font-size: 15px;
     }
 
-    .option-prices .guide-price { font-size: 1.25rem; }
+    .option-prices .guide-price { font-size: 20px; }
 
-    .paper-guide .option-notes,
+    .paper-guide .option-notes {
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
     .paper-guide .town-tip {
-        color: var(--text-muted);
-        font-size: .9375rem;
-        line-height: 1.6;
+        margin-top: 12px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: var(--panel-tint);
+        color: var(--text-soft);
+        font-size: 15px;
+        line-height: 1.55;
     }
 
-    .paper-guide :is(.option-notes, .town-tip, .route-base) strong { color: var(--text-main); font-weight: 650; }
+    .paper-guide :is(.option-notes, .town-tip, .route-base) strong { color: var(--text); font-weight: 700; }
 
     /* ZTL */
-    .ztl-checks { margin-bottom: clamp(28px, 4vw, 48px); }
+    .ztl-checks { margin-bottom: clamp(14px, 1.6vw, 24px); }
+    .paper-guide .ztl-checks .guide-badge { margin-bottom: 8px; }
 
-    .paper-guide .ztl-alert { max-width: 860px; margin-inline: max(0px, (100% - var(--guide-width)) / 2) auto; }
-
-    .alert-head {
+    .paper-guide .ztl-alert {
         display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
-        font-size: 1.375rem;
-        font-weight: 700;
-        color: var(--text-main);
+        align-items: flex-start;
+        gap: clamp(16px, 2.4vw, 32px);
     }
 
-    .ztl-alert p { color: var(--text-main); line-height: 1.6; }
-    .ztl-alert p + p { margin-top: 10px; }
+    .paper-guide .alert-head {
+        margin-bottom: 12px;
+        color: var(--white);
+        font: 700 clamp(24px, 2.4vw, 34px)/1.1 var(--font-heading);
+        letter-spacing: -.03em;
+    }
 
-    /* Routes */
-    .route-base { color: var(--text-muted); }
-    .paper-guide .route-benefits li { color: var(--text-muted); font-size: .9375rem; }
+    .paper-guide .ztl-alert p { max-width: 62ch; color: var(--ink-muted-dark-3); line-height: 1.6; }
+    .paper-guide .ztl-alert p + p { margin-top: 10px; }
+    .paper-guide .ztl-alert .guide-meta { color: var(--ink-muted-dark); font-size: 15px; font-weight: 500; }
+
+    /* Tips, scenarios, warnings */
+    .strategies-grid, .warnings-grid { --ruled-min: 260px; }
+
+    .paper-guide .strategy-accent {
+        color: var(--text-accent);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .routes-grid { --ruled-min: 300px; }
+
+    .paper-guide .route-scenario .guide-chip { align-self: flex-start; }
+
+    .paper-guide .route-base { color: var(--text-soft); }
+    .paper-guide .route-scenario.guide-card--night .route-base { color: var(--ink-muted-dark-2); }
+    .paper-guide .route-scenario.guide-card--night .route-base strong { color: var(--white); }
+
+    .paper-guide .route-benefits { margin-top: 4px; }
+
+    .paper-guide .route-benefits li {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        color: var(--text-soft);
+        font-size: 15px;
+    }
+    .paper-guide .route-scenario.guide-card--night .route-benefits li { color: var(--ink-muted-dark-3); }
+
+    .route-benefits :global(.benefit-mark) { flex: none; align-self: center; color: var(--text-accent); }
+    .route-scenario.guide-card--night :global(.benefit-mark) { color: var(--lantern-soft); }
+
+    .warnings-grid :global(.warning-mark) { color: var(--text-accent); }
 
     /* Alternatives */
     .alt-cards {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: clamp(24px, 4vw, 48px);
+        gap: clamp(14px, 1.6vw, 24px);
     }
 
-    .alt-card {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-    }
+    .paper-guide .alt-card { gap: 20px; padding: 12px 12px var(--guide-card-pad); }
 
     .alt-image img {
-        display: block;
-        width: 100%;
-        aspect-ratio: 16 / 10;
+        aspect-ratio: 16 / 9;
         height: auto;
         object-fit: cover;
     }
 
-    .alt-card h3 { margin-top: 8px; font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; }
-    .alt-card p { color: var(--text-muted); line-height: 1.65; max-width: 60ch; }
+    .alt-copy {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        padding-inline: calc(var(--guide-card-pad) - 12px);
+    }
+
+    .alt-copy > div { margin-top: auto; padding-top: 8px; }
+    .paper-guide .alt-card h3 { font-size: clamp(22px, 2vw, 28px); }
+    .paper-guide .alt-card p { max-width: 56ch; }
 
     /* Tools and contacts */
     .tools-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: var(--guide-gap);
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: clamp(14px, 1.6vw, 24px);
         align-items: start;
     }
 
-    .tools-subtitle {
-        margin-bottom: 16px;
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text-main);
+    .paper-guide .tools-subtitle {
+        margin-bottom: 12px;
+        font: 700 clamp(20px, 1.7vw, 24px)/1.15 var(--font-heading);
+        letter-spacing: -.025em;
     }
+
+    .paper-guide .tools-list > li:first-child { border-top: 0; }
+    .paper-guide .tools-list > li:last-child { border-bottom: 0; }
 
     .tool-link {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-areas: 'name arrow' 'desc arrow';
         align-items: center;
-        gap: 4px 16px;
+        gap: 2px 16px;
         min-height: 44px;
         padding-block: 6px;
-        color: var(--text-main);
+        color: var(--text);
         text-decoration: none;
     }
 
-    .tool-name { grid-area: name; font-weight: 650; }
-    .tool-desc { grid-area: desc; color: var(--text-muted); font-size: .9375rem; }
-    .tool-link :global(.tool-arrow) { grid-area: arrow; transition: transform .2s var(--ease-out); }
-    .tool-link:hover .tool-name { color: var(--link-tone); text-decoration: underline; text-underline-offset: .2em; }
+    .tool-name { grid-area: name; font-weight: 700; }
+    .tool-desc { grid-area: desc; color: var(--text-soft); font-size: 15px; }
+    .tool-link :global(.tool-arrow) { grid-area: arrow; color: var(--text-accent); transition: transform .2s var(--ease-out); }
+    .tool-link:hover .tool-name { text-decoration: underline; text-underline-offset: .2em; }
 
     @media (prefers-reduced-motion: no-preference) {
         .tool-link:hover :global(.tool-arrow) { transform: translate(2px, -2px); }
     }
 
-    .contacts-list > li:first-child { border-top: 0; }
-    .contacts-list > li:last-child { border-bottom: 0; }
+    .paper-guide .contacts-card .tools-subtitle { color: var(--white); }
+    .paper-guide .contacts-list > li:first-child { border-top: 0; }
+    .paper-guide .contacts-list > li:last-child { border-bottom: 0; }
 
     .contact-item {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 4px;
         min-height: 44px;
-        color: var(--text-main);
+        color: var(--white);
         text-decoration: none;
     }
 
-    .contact-name { color: var(--text-muted); font-size: .9375rem; }
-    .contact-phone { font-size: 1.25rem; font-weight: 700; color: var(--link-tone); font-variant-numeric: tabular-nums; }
+    .contact-name { color: var(--ink-muted-dark-2); font-size: 15px; }
+    .contact-phone { font: 700 clamp(18px, 1.6vw, 22px)/1.25 var(--font-heading); letter-spacing: -.02em; color: var(--lantern-soft); font-variant-numeric: tabular-nums; }
     .contact-item:hover .contact-phone { text-decoration: underline; text-underline-offset: .2em; }
 
     @media (max-width: 1024px) {
@@ -809,6 +865,7 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
 
     @media (max-width: 760px) {
         .alt-cards { grid-template-columns: minmax(0, 1fr); }
+        .paper-guide .ztl-alert { flex-direction: column; }
     }
 </style>
 </Layout>

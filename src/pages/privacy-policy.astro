@@ -1,5 +1,6 @@
 ---
 import { EMAIL, EMAIL_URL, TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../data/site.mjs';
+import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import GuideHeader from '../components/GuideHeader.astro';
 import '../styles/guides.css';
@@ -19,8 +20,8 @@ import '../styles/guides.css';
       compactTitle
     >
       <span slot="title-tail"> конфиденциальности</span>
-      <a href="#analytics-settings" data-liquid="accent">Настройки аналитики</a>
-      <a slot="meta" href="/contacts">К контактам</a>
+      <a href="#analytics-settings" class="n-btn n-btn--lantern" data-liquid="lantern">Настройки аналитики</a>
+      <a slot="meta" href="/contacts">К контактам <Icon name="arrow-right" size={16} /></a>
     </GuideHeader>
 
   <section class="privacy-content">
@@ -52,8 +53,8 @@ import '../styles/guides.css';
         <div class="analytics-controls" data-analytics-controls hidden>
           <p class="analytics-current">Сейчас: <strong data-analytics-current></strong></p>
           <div class="analytics-choice" role="group" aria-label="Cookie аналитики">
-            <button type="button" data-liquid data-analytics-choice="essential" aria-pressed="false">Без аналитики</button>
-            <button type="button" data-liquid data-analytics-choice="optional" aria-pressed="false">Разрешить</button>
+            <button type="button" class="n-btn n-btn--sm" data-liquid data-analytics-choice="essential" aria-pressed="false">Без аналитики</button>
+            <button type="button" class="n-btn n-btn--sm" data-liquid data-analytics-choice="optional" aria-pressed="false">Разрешить</button>
           </div>
         </div>
         <p class="analytics-status" role="status" aria-live="polite" data-analytics-status></p>
@@ -113,7 +114,7 @@ import '../styles/guides.css';
       </div>
 
       <div class="privacy-back">
-        <a href="/contacts" class="guide-link" data-liquid>Вернуться к контактам</a>
+        <a href="/contacts" class="n-btn n-btn--sm" data-liquid><Icon name="arrow-left" size={16} />Вернуться к контактам</a>
       </div>
     </div>
   </section>
@@ -161,53 +162,73 @@ import '../styles/guides.css';
 
 <style>
   .privacy-content {
-    padding-inline: var(--guide-gutter);
+    padding: var(--guide-spacing) var(--guide-gutter);
   }
 
+  /* The policy as one long sheet on the page ground, 72 characters wide. */
   .privacy-container {
-    max-width: 71ch;
+    max-width: 880px;
     margin-inline: auto;
-    font-size: 1.0625rem;
-    line-height: 1.75;
-    color: var(--text-muted);
+    padding: clamp(24px, 5vw, 72px);
+    border-radius: var(--radius-panel);
+    background: var(--panel);
+    color: var(--text-soft);
+    font-size: clamp(16px, 1.2vw, 17px);
+    line-height: 1.7;
   }
+
+  .privacy-container > * { max-width: 72ch; }
 
   .privacy-section + .privacy-section {
-    margin-top: 32px;
-    padding-top: 32px;
+    margin-top: clamp(28px, 3vw, 40px);
+    padding-top: clamp(28px, 3vw, 40px);
     border-top: 1px solid var(--rule);
   }
 
   h2 {
-    font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
-    line-height: 1.25;
-    letter-spacing: -.035em;
-    color: var(--text-main);
+    color: var(--text);
+    font: 700 clamp(20px, 1.9vw, 26px)/1.2 var(--font-heading);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+    scroll-margin-top: 108px;
   }
 
   p, ul { margin-top: .85em; }
-  ul { list-style: disc; padding-inline-start: 1.3em; }
-  li + li { margin-top: .4em; }
-  li::marker { color: var(--price-ink); }
-  li a { color: var(--link-tone); text-decoration: underline; }
-  .privacy-back { margin-top: 36px; }
-  .analytics-current strong { color: var(--text-main); font-weight: 600; }
+  ul { list-style: none; padding-inline-start: 0; }
+  li { position: relative; padding-inline-start: 22px; }
+  li + li { margin-top: .5em; }
+  li::before {
+    content: '';
+    position: absolute;
+    top: .68em;
+    left: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--lantern);
+  }
+  li a { color: var(--text-accent); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+
+  /* The analytics switch is the one interactive part of the sheet. */
+  .privacy-section.analytics-settings {
+    padding: clamp(20px, 2.6vw, 32px);
+    border-top: 0;
+    border-radius: var(--radius-photo);
+    background: var(--panel-tint);
+  }
+  .privacy-section + .analytics-settings,
+  .analytics-settings + .privacy-section { margin-top: clamp(28px, 3vw, 40px); }
+  .analytics-settings + .privacy-section { border-top: 0; padding-top: 0; }
+
+  .privacy-back { margin-top: clamp(28px, 3vw, 40px); }
+  .analytics-current strong { color: var(--text); font-weight: 700; }
   .analytics-choice {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 16px;
   }
-  .analytics-choice button {
-    font: 550 .9375rem/1.25 var(--font-body);
-    cursor: pointer;
-  }
-  .analytics-status { min-height: 1.75em; margin-top: 12px; color: var(--text-main); }
+  .analytics-choice button { cursor: pointer; }
+  .analytics-status { min-height: 1.75em; margin-top: 12px; color: var(--text); font-weight: 600; }
   .analytics-status:empty { margin-top: 0; }
-
-  @media (max-width: 390px) {
-    .privacy-page :global(.section-hero--compact .section-hero__title) {
-      font-size: clamp(1.55rem, 8.5vw, 2rem);
-    }
-  }
 </style>

@@ -1,7 +1,9 @@
 ---
 import PaperLayout from '../layouts/PaperLayout.astro';
-import CoastHero from '../components/preview/CoastHero.astro';
-import PaperAbout from '../components/preview/PaperAbout.astro';
+import GuideHeader from '../components/GuideHeader.astro';
+import PaperScene from '../components/preview/PaperScene.astro';
+import Icon from '../components/Icon.astro';
+import '../styles/guides.css';
 ---
 
 <PaperLayout
@@ -10,6 +12,96 @@ import PaperAbout from '../components/preview/PaperAbout.astro';
   ogImage="/images/founder.webp"
   ogImageAlt="Гриша у штурвала катера на побережье Амальфи"
 >
-  <CoastHero />
-  <PaperAbout />
+  <div class="paper-guide about-page">
+    <GuideHeader
+      title="Мы живём"
+      titleId="about-title"
+      position="57% 53%"
+      lead="Меня зовут Гриша Смирнов. Я фотограф, по образованию эногастроном."
+      photo={{
+        src: '/images/paper-preview/atrani-from-sea.webp',
+        srcset: '/images/paper-preview/atrani-from-sea-780.webp 780w, /images/paper-preview/atrani-from-sea.webp 1500w',
+        width: 1500,
+        height: 1125,
+        alt: 'Дома и арки набережной Атрани со стороны моря',
+      }}
+    >
+      <span slot="title-tail"> в Атрани</span>
+      <a href="/contacts" class="n-btn n-btn--lantern" data-liquid="lantern">Написать Грише <Icon name="arrow-up-right" size={17} /></a>
+      <a slot="meta" href="#panorama">3D-панорама Атрани <Icon name="arrow-down" size={17} /></a>
+    </GuideHeader>
+
+    <article class="guide-section about-letter" aria-labelledby="about-host-title">
+      <div class="spread">
+        <figure class="portrait n-arch reveal">
+          <img src="/images/founder.webp" alt="Гриша у штурвала катера на побережье Амальфи" width="1500" height="1800" loading="lazy" decoding="async" />
+        </figure>
+        <div class="letter reveal">
+          <h2 class="guide-title" id="about-host-title">Гриша Смирнов</h2>
+          <p class="letter-lead">В пяти минутах ходьбы от Амальфи есть площадь Умберто Примо. По утрам там пьют кофе рыбаки, днём играют дети. По вечерам на площадь выходит весь город.</p>
+          <p>Мы с семьёй влюбились в это место и решили остаться. Теперь показываем побережье гостям. Можно отправиться на катере вдоль берега, заглянуть на кухню или взять камеру и пройтись по улочкам Атрани.</p>
+          <p class="signature">Граф Монтегриша</p>
+        </div>
+      </div>
+    </article>
+
+    <div class="about-panorama">
+      <PaperScene variant="about" />
+    </div>
+  </div>
 </PaperLayout>
+
+<style>
+  /* Host letter: the arch portrait on the left, the letter on the right (the host block of the home page). */
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 6.6vw, 96px);
+    align-items: center;
+  }
+
+  .portrait {
+    margin: 0;
+    height: clamp(420px, 39vw, 580px);
+  }
+
+  .portrait img { object-position: 50% 22%; }
+
+  .paper-guide .letter .guide-title {
+    margin-bottom: 24px;
+    font-size: clamp(36px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -.035em;
+  }
+
+  .letter p {
+    max-width: 36em;
+    margin: 0;
+    color: var(--text-soft);
+    font-size: clamp(17px, 1.25vw, 18px);
+    line-height: 1.65;
+  }
+
+  .letter p + p { margin-top: 1em; }
+
+  .paper-guide .letter .letter-lead {
+    color: var(--text);
+    font-size: clamp(20px, 1.8vw, 26px);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .paper-guide .letter .signature {
+    margin-top: 28px;
+    color: var(--text-accent);
+    font: 700 clamp(17px, 1.4vw, 20px)/1.3 var(--font-heading);
+    letter-spacing: -.02em;
+  }
+
+  .about-panorama { padding-top: var(--guide-spacing); }
+
+  @media (max-width: 760px) {
+    .spread { grid-template-columns: minmax(0, 1fr); }
+    .portrait { width: min(100%, 360px); height: auto; aspect-ratio: 5 / 6; }
+  }
+</style>

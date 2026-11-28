@@ -1,300 +1,477 @@
+/* Reference pages of «Ночной Атрани» (transport, parking, «Орёл и решка», privacy).
+   Colours come from night-tokens.css only. Shared buttons, chips and tags are the n- classes of
+   night-components.css; this sheet adds the guide hero, sections, cards and the closing card.
+
+   .guide-hero          first screen: photo under a navy veil, title bottom left, section capsules bottom right
+   .guide-section       one section on the page ground, content box 1280px
+   .guide-head          heading row of a section; .guide-title is the h2
+   .guide-split         text beside a photograph
+   .guide-ruled         grid of cards (the old ruled columns, now panels on the ground)
+   .guide-card          one card; --night for the single notice or offer of a section
+   .guide-panel         wide card; --warm is the night notice
+   .guide-badge         icon in a circle
+   .guide-chip          small label capsule (source, "Популярный", "Рекомендуем")
+   .guide-cta           closing card with the next step
+   Old class names (.guide-intro, .guide-text, .guide-meta, .guide-price, .guide-list, .guide-zoom,
+   .guide-figure, .guide-jump) keep working with the new look. */
+
 .paper-guide {
-  --guide-gutter: var(--page-gutter, clamp(20px, 4vw, 56px));
-  --guide-spacing: clamp(40px, 7vw, 96px);
-  --guide-width: 1440px;
-  --guide-gap: clamp(32px, 6vw, 80px);
-  --guide-panel-radius: 8px;
-  background: var(--paper-grain) repeat, var(--page-bg);
-  color: var(--text-main);
+  --guide-gutter: var(--gutter);
+  --guide-spacing: clamp(64px, 8.4vw, 120px);
+  --guide-width: 1280px;
+  --guide-gap: clamp(32px, 5vw, 72px);
+  --guide-card-pad: clamp(22px, 2.2vw, 32px);
+  --guide-night: var(--night);
+  --guide-badge-ground: var(--night);
+  --guide-badge-ink: var(--white);
+  background: var(--ground);
+  color: var(--text);
+}
+:root[data-theme='dark'] .paper-guide {
+  --guide-night: var(--night-deep);
+  --guide-badge-ground: var(--panel-tint);
+  --guide-badge-ink: var(--lantern-soft);
 }
 
-.paper-guide > section:not(.guide-header) {
-  border-block-start: 1px solid var(--rule);
-}
+.paper-guide a { overflow-wrap: break-word; }
 
-.paper-guide > :where(section, .guide-header) + section {
-  padding-block: var(--guide-spacing);
-}
+/* ==========================================================================
+   Hero
+   ========================================================================== */
 
-.paper-guide a {
-  overflow-wrap: break-word;
+.guide-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  min-height: clamp(580px, 86svh, 880px);
+  background: var(--night);
+  color: var(--white);
 }
-
-.paper-guide .guide-link {
+.guide-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+.guide-hero__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--hero-focus, center);
+}
+.guide-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--night) 50%, transparent) 0%,
+      transparent 24%,
+      transparent 40%,
+      color-mix(in srgb, var(--night) 90%, transparent) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--night) 55%, transparent), transparent 66%);
+}
+/* The title takes the full width; the lead and actions sit under it on the left and the section
+   capsules at the bottom right. The copy box dissolves into this grid. */
+.guide-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: end;
+  column-gap: 48px;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 148px var(--gutter) clamp(40px, 4.4vw, 64px);
+}
+.guide-hero__copy { display: contents; }
+.guide-hero__copy > * { grid-column: 1; }
+.guide-hero__copy > .guide-hero__title { grid-column: 1 / -1; max-width: 13em; }
+.guide-hero .guide-hero__title {
+  margin: 0;
+  color: var(--white);
+  font: 800 clamp(40px, 7.2vw, 104px)/.95 var(--font-heading);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+/* The tail of a title ("на Амальфи") starts its own line, as in the night variant of SectionHero. */
+.guide-hero__title > span { display: block; }
+.guide-hero--compact { min-height: clamp(500px, 68svh, 700px); }
+/* A long single word ("конфиденциальности") has to fit a 320px screen; hyphenation is the last resort. */
+.guide-hero--compact .guide-hero__copy > .guide-hero__title { max-width: none; font-size: clamp(20px, 6vw, 76px); line-height: 1; hyphens: auto; }
+.guide-hero .guide-hero__lead {
+  max-width: 34em;
+  margin: 24px 0 0;
+  color: var(--ink-muted-dark-3);
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.guide-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(24px, 2.6vw, 36px);
+}
+.guide-hero__meta {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: end;
+  min-width: 0;
+  max-width: 560px;
+}
+.guide-hero__meta nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* The page's own sections as glass capsules: the table of contents of a long guide. */
+.guide-hero__meta a,
+.paper-guide .guide-jump {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 10px 18px;
-  border: 1px solid currentColor;
-  color: var(--link-tone);
-  font-size: .9375rem;
-  font-weight: 650;
-  text-align: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--glass-night);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--white);
+  font: 600 15px/1.2 var(--font-text);
   text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .15s var(--ease-out), color .15s var(--ease-out);
+}
+.guide-hero__meta a:hover,
+.paper-guide .guide-jump:hover { background: var(--white); color: var(--night); }
+
+@keyframes guide-hero-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes guide-photo-settle { from { transform: scale(1.04); filter: brightness(.7); } to { transform: none; filter: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .guide-hero__copy > *, .guide-hero__meta { animation: guide-hero-rise .85s var(--ease-out) both; }
+  .guide-hero__copy > :nth-child(2) { animation-delay: 70ms; }
+  .guide-hero__copy > :nth-child(3) { animation-delay: 140ms; }
+  .guide-hero__meta { animation-delay: 210ms; }
+  .guide-hero__media img { animation: guide-photo-settle 1.4s var(--ease-out) both; }
 }
 
-.paper-guide .guide-link:hover {
-  background: var(--note-surface);
-}
-
-.paper-guide :where(a, button, input, textarea, select):focus-visible {
-  outline: 2px solid var(--link-tone);
-  outline-offset: 3px;
-}
-
-.paper-guide :where(.intro-image, .tickets-image, .alt-image, .ferry-image, .gallery-image) img {
-  border-radius: var(--photo-radius, 4px);
-}
-
-.paper-guide :where(.towns-grid, .bus-routes, .tools-grid, .strategies-grid, .routes-grid, .ferry-companies, .gallery-grid, .transport-grid, .contact-info-grid, .form-row) > * {
-  min-width: 0;
-}
-
-.paper-guide .intro-section .section-header {
-  margin-bottom: clamp(18px, 3vw, 32px);
-}
-
-.paper-guide .intro-content > .section-header:has(+ .intro-text) {
-  margin-bottom: 0;
+@media (max-width: 760px) {
+  .guide-hero { min-height: min(100svh, 780px); }
+  /* The phone dock covers about 72px at the bottom of the first screen. */
+  .guide-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 124px var(--gutter) calc(100px + env(safe-area-inset-bottom));
+  }
+  .guide-hero__meta { grid-column: 1; grid-row: auto; margin-top: 24px; max-width: none; }
+  .guide-hero__meta nav { justify-content: flex-start; }
+  .guide-hero__meta a { min-height: 44px; padding-inline: 16px; font-size: 14px; }
+  .guide-hero::before {
+    background:
+      linear-gradient(180deg,
+        color-mix(in srgb, var(--night) 55%, transparent) 0%,
+        color-mix(in srgb, var(--night) 10%, transparent) 26%,
+        color-mix(in srgb, var(--night) 40%, transparent) 52%,
+        color-mix(in srgb, var(--night) 94%, transparent) 100%);
+  }
 }
 
 /* ==========================================================================
-   Guide section primitives (opt-in by class, shared by the guide pages)
+   Sections and type
    ========================================================================== */
 
-/* One paper section with the shared spacing and one content box. */
 .paper-guide .guide-section {
-  padding: var(--guide-spacing) var(--guide-gutter);
+  padding: var(--guide-spacing) var(--guide-gutter) 0;
   background: transparent;
 }
-
 .paper-guide .guide-section > * {
   max-width: var(--guide-width);
   margin-inline: auto;
 }
-
-.paper-guide .guide-section .section-header {
-  margin-bottom: clamp(20px, 3vw, 36px);
+.paper-guide .guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: clamp(24px, 3vw, 40px);
 }
-
-.paper-guide .guide-section .section-title {
-  color: var(--text-main);
-  font-size: clamp(2rem, 4.4vw, 4rem);
-  font-weight: 720;
-  line-height: 1.08;
+.paper-guide .guide-title {
+  margin: 0;
+  max-width: 22ch;
+  color: var(--text);
+  font: 700 clamp(30px, 3.9vw, 56px)/1.05 var(--font-heading);
+  letter-spacing: -.03em;
+  text-wrap: balance;
 }
+.paper-guide .guide-head > .guide-title { flex: 1 1 auto; }
+/* A heading row that keeps its intro under the title. */
+.paper-guide .guide-head--stack { flex-direction: column; align-items: flex-start; }
+.paper-guide .guide-head--stack .guide-intro { margin: 0; }
 
 /* An intro or note under a heading: left-aligned on the heading's edge. */
 .paper-guide .guide-intro {
-  max-width: 65ch;
-  margin-block: 0 clamp(28px, 4vw, 48px);
-  color: var(--text-muted);
-  font-size: 1.0625rem;
-  line-height: 1.65;
+  max-width: 62ch;
+  margin-block: 0 clamp(28px, 3.4vw, 44px);
+  color: var(--text-soft);
+  font-size: clamp(17px, 1.3vw, 19px);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
-
-/* Keep the 65ch measure but start on the left edge of the content box. */
 .paper-guide .guide-section > :is(.guide-intro, .guide-text) {
-  max-width: 65ch;
+  max-width: 62ch;
   margin-inline: max(0px, (100% - var(--guide-width)) / 2) auto;
 }
-
 .paper-guide .guide-text {
-  max-width: 65ch;
-  color: var(--text-muted);
-  font-size: 1.125rem;
-  line-height: 1.7;
+  max-width: 62ch;
+  color: var(--text-soft);
+  font-size: clamp(17px, 1.25vw, 18px);
+  line-height: 1.65;
+  text-wrap: pretty;
 }
-
 .paper-guide .guide-text + .guide-text,
-.paper-guide .guide-text > p + p {
-  margin-top: 1em;
+.paper-guide .guide-text > p + p { margin-top: 1em; }
+.paper-guide .guide-text strong,
+.paper-guide .guide-intro strong { color: var(--text); font-weight: 700; }
+
+/* Quiet sentence-case meta line in place of uppercase badges. */
+.paper-guide .guide-meta {
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* Small label capsule: a source, a status, a recommendation. */
+.paper-guide .guide-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--text);
+  font: 700 13px/1.2 var(--font-text);
+  white-space: nowrap;
+}
+.paper-guide .guide-chip--lantern {
+  background: var(--lantern);
+  color: var(--on-lantern);
+  text-shadow: var(--on-lantern-shadow);
+}
+.paper-guide .guide-price {
+  color: var(--text-accent);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.paper-guide .guide-text strong {
-  color: var(--text-main);
-}
+/* ==========================================================================
+   Text beside a photograph, figures, photo zoom
+   ========================================================================== */
 
-/* Text beside a photograph. */
 .paper-guide .guide-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--guide-gap);
   align-items: center;
 }
-
-.paper-guide .guide-figure {
-  margin: 0;
-}
-
+.paper-guide .guide-figure { margin: 0; }
 .paper-guide .guide-figure img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--photo-radius, 4px);
+  border-radius: var(--radius-panel);
+  background: var(--photo-ground);
   object-fit: cover;
 }
-
-.paper-guide .guide-caption {
+.paper-guide .guide-caption,
+.paper-guide .guide-figure > figcaption:not(:has(h3)) {
   margin-top: 12px;
-  color: var(--text-muted);
-  font-size: .875rem;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+.paper-guide .guide-zoom {
+  overflow: hidden;
+  border-radius: var(--radius-photo);
+  background: var(--photo-ground);
+}
+.paper-guide .guide-zoom img { display: block; width: 100%; transition: transform .5s var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .paper-guide :is(article, a, li):hover > .guide-zoom img,
+  .paper-guide :is(article, a, li):hover > * > .guide-zoom img { transform: scale(1.03); }
 }
 
-/* Columns divided by a single hairline on top of each entry, never boxed. */
+/* ==========================================================================
+   Cards
+   ========================================================================== */
+
+/* A grid of cards on the page ground. The name is kept from the ruled columns it replaces. */
 .paper-guide .guide-ruled {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ruled-min, 300px)), 1fr));
-  gap: 0 clamp(24px, 3vw, 40px);
-  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ruled-min, 340px)), 1fr));
+  gap: clamp(14px, 1.6vw, 24px);
   margin-block: 0;
   padding: 0;
+  list-style: none;
 }
-
-.paper-guide .guide-ruled > * {
+.paper-guide .guide-ruled > *,
+.paper-guide .guide-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-block: clamp(20px, 2.4vw, 28px);
-  border-top: 1px solid var(--rule);
+  min-width: 0;
+  padding: var(--guide-card-pad);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--text);
 }
-
-.paper-guide .guide-ruled h3 {
-  color: var(--text-main);
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -.02em;
+.paper-guide .guide-ruled h3,
+.paper-guide .guide-card h3 {
+  margin: 0;
+  color: inherit;
+  font: 700 clamp(20px, 1.7vw, 24px)/1.15 var(--font-heading);
+  letter-spacing: -.025em;
+  text-wrap: balance;
 }
-
-.paper-guide .guide-ruled p {
-  color: var(--text-muted);
-  font-size: 1rem;
-  line-height: 1.6;
+.paper-guide .guide-ruled p,
+.paper-guide .guide-card p {
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 1.55;
 }
+/* The one night card of a section: an offer or a warning. */
+.paper-guide .guide-card--night,
+.paper-guide .guide-ruled > .guide-card--night,
+.paper-guide .guide-panel.guide-panel--warm {
+  background: var(--guide-night);
+  color: var(--white);
+}
+:root[data-theme='dark'] .paper-guide :is(.guide-card--night, .guide-panel--warm) { box-shadow: inset 0 0 0 1px var(--rule); }
+.paper-guide :is(.guide-card--night, .guide-panel--warm) :is(p, .guide-meta) { color: var(--ink-muted-dark-2); }
+.paper-guide :is(.guide-card--night, .guide-panel--warm) .guide-price { color: var(--lantern-soft); }
+.paper-guide :is(.guide-card--night, .guide-panel--warm) .guide-chip { background: rgb(255 255 255 / 12%); color: var(--white); }
 
-/* A light, slightly rounded field for a notice or a contact block. */
+/* A wide card for a notice or a contact block. */
 .paper-guide .guide-panel {
-  padding: clamp(20px, 3vw, 36px);
-  border: 1px solid var(--rule);
-  border-radius: var(--guide-panel-radius);
-  background: var(--page-panel);
-  color: var(--text-main);
+  padding: clamp(24px, 3.2vw, 44px);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  color: var(--text);
 }
 
-.paper-guide .guide-panel--warm {
-  border-inline-start: 3px solid var(--price-ink);
-  background: var(--warm-surface);
+/* Icon in a circle; night on light, lantern-soft glyph on dark. */
+.paper-guide .guide-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--guide-badge-ground);
+  color: var(--guide-badge-ink);
 }
-
-/* Quiet sentence-case meta line in place of uppercase badges. */
-.paper-guide .guide-meta {
-  color: var(--text-muted);
-  font-size: .875rem;
-  font-weight: 500;
-  line-height: 1.4;
+.paper-guide .guide-badge--lantern {
+  background: var(--lantern);
+  color: var(--on-lantern);
+  filter: drop-shadow(var(--on-lantern-shadow));
 }
-
-.paper-guide .guide-price {
-  color: var(--price-ink);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
+.paper-guide .guide-icon { color: inherit; flex: none; }
 
 /* Rows separated by one hairline. */
 .paper-guide .guide-list {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
-
 .paper-guide .guide-list > li {
-  padding-block: 10px;
+  padding-block: 12px;
   border-top: 1px solid var(--rule);
 }
+.paper-guide .guide-list > li:last-child { border-bottom: 1px solid var(--rule); }
+.paper-guide :is(.guide-card--night, .guide-panel--warm) .guide-list > li { border-color: var(--rule-dark); }
 
-.paper-guide .guide-list > li:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-
-.paper-guide .guide-icon {
-  color: var(--text-muted);
-  flex: none;
-}
-
-/* Photo zoom on hover, the site-wide cue for media inside a card. */
-.paper-guide .guide-zoom {
-  overflow: hidden;
-  border-radius: var(--photo-radius, 4px);
-}
-
-.paper-guide .guide-zoom img {
-  transition: transform .45s var(--ease-out);
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .paper-guide :is(article, a):hover > .guide-zoom img,
-  .paper-guide :is(article, a):hover > * > .guide-zoom img {
-    transform: scale(1.025);
-  }
-}
-
-/* In-page section list in the hero meta of the long guides. */
-.paper-guide .guide-jump {
-  display: inline-flex;
+/* Row of buttons under a card or a section. */
+.paper-guide .guide-actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  min-height: 44px;
+  gap: 10px;
 }
+
+/* Buttons inside cards sit at the bottom edge and shrink on phones. */
+.paper-guide .n-btn--sm { font-size: 15px; }
+
+/* Long URLs and names inside cards never push the page wider. */
+.paper-guide :where(.guide-ruled, .guide-split, .guide-cta-content) > * { min-width: 0; }
 
 @media (max-width: 1024px) {
   .paper-guide .guide-split {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(28px, 6vw, 48px);
   }
-
   /* Stacked, a tall photo would push the next section a screen away. */
-  .paper-guide .guide-split .guide-figure img {
-    aspect-ratio: 16 / 10;
-  }
+  .paper-guide .guide-split .guide-figure img { aspect-ratio: 16 / 10; }
 }
 
 /* ==========================================================================
-   Closing call to action
+   Closing card
    ========================================================================== */
 
 .paper-guide .guide-cta {
   padding: var(--guide-spacing) var(--guide-gutter);
-  background: var(--page-tint);
+  background: transparent;
 }
-
-.guide-cta-content {
-  max-width: 850px;
-  margin-inline: auto;
-}
-
-.paper-guide .guide-cta .guide-cta-content {
+.paper-guide .guide-cta-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px 48px;
   max-width: var(--guide-width);
+  margin-inline: auto;
+  padding: clamp(28px, 4.4vw, 64px);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  color: var(--text);
 }
-
-.paper-guide .guide-cta .guide-cta-content > * {
-  max-width: 850px;
+.paper-guide .guide-cta-content > :not(.guide-cta-actions) { grid-column: 1; max-width: 40ch; }
+.paper-guide .guide-cta-content > .guide-title { max-width: 18ch; }
+.paper-guide .guide-cta-content p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.5;
 }
-
-.paper-guide .guide-cta .section-title {
-  color: var(--text-main);
-}
-
-.guide-cta-content p {
-  margin-top: 16px;
-  color: var(--text-muted);
-  font-size: 1.125rem;
-  line-height: 1.6;
-}
-
-.guide-cta-actions {
+.paper-guide .guide-cta-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 24px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  justify-content: flex-end;
+}
+@media (max-width: 860px) {
+  .paper-guide .guide-cta-content { grid-template-columns: minmax(0, 1fr); }
+  .paper-guide .guide-cta-actions { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 12px; }
+}
+@media (max-width: 760px) {
+  /* The last card clears the phone dock with the footer's own spacing. */
+  .paper-guide .guide-cta { padding-bottom: calc(var(--guide-spacing) - 16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-hero__meta a, .paper-guide .guide-jump, .paper-guide .guide-zoom img { transition: none; }
 }

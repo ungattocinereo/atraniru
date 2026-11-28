@@ -1,8 +1,16 @@
 ---
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
-import GuideHeader from '../components/GuideHeader.astro';
 import '../styles/guides.css';
+
+const sections = [
+  { href: '/', icon: 'house', title: 'Главная', text: 'Начать знакомство с побережьем с самого начала.' },
+  { href: '/experience', icon: 'compass', title: 'Впечатления', text: 'Лодки, гастрономия, прогулки по Амальфи и Равелло.' },
+  { href: '/apartments', icon: 'bed', title: 'Апартаменты', text: 'Жильё в Атрани от собственников, без посредников.' },
+  { href: '/photos', icon: 'camera', title: 'Фотопрогулки', text: 'Снимаем побережье, вас и закаты, как в журнале.' },
+  { href: '/blog', icon: 'newspaper', title: 'Бложенька', text: 'Истории, маршруты и наблюдения с побережья.' },
+  { href: '/contacts', icon: 'chat-circle', title: 'Контакты', text: 'WhatsApp, Telegram, email: отвечаем в течение часа.' },
+] as const;
 ---
 
 <Layout
@@ -10,85 +18,180 @@ import '../styles/guides.css';
   description="Страница не найдена. Вернитесь на главную или выберите раздел: апартаменты, впечатления, фотопрогулки, блог."
   noindex={true}
 >
-  <div class="paper-guide">
-    <GuideHeader
-      title="Ошибка 404"
-      position="72% 42%"
-      photo={{ src: "/images/index/imagehero.webp", alt: "Набережная Атрани в золотой час", width: 2000, height: 2500 }}
-      lead="Этот уголок Амальфи мы ещё не открыли. Но не беда, в Атрани и без него есть куда пойти. Выберите направление ниже."
-    >
-      <span slot="title-tail"> Страница не найдена</span>
-      <a href="/" class="btn btn-primary" data-liquid="on-dark">Вернуться на главную</a>
-      <nav slot="meta" aria-label="Помощь с навигацией">
-        <a class="guide-jump" href="#sections">Куда дальше</a>
-        <a class="guide-jump" href="/contacts">Написать нам</a>
-      </nav>
-    </GuideHeader>
+  <!-- The 404 page is night in both themes: it redefines the page tokens for itself. -->
+  <div class="paper-guide nf-page n-on-dark">
+    <section class="nf-hero" aria-labelledby="section-title">
+      <div class="craq" aria-hidden="true"></div>
+      <div class="nf-hero__inner">
+        <div class="nf-arcade" aria-hidden="true">
+          <span class="nf-arch">4</span>
+          <span class="nf-arch nf-arch--lantern">0</span>
+          <span class="nf-arch">4</span>
+        </div>
+        <div class="nf-copy">
+          <h1 class="nf-title" id="section-title">Ошибка 404<span> Страница не найдена</span></h1>
+          <p class="nf-lead">Этот уголок Амальфи мы ещё не открыли. Но не беда, в Атрани и без него есть куда пойти. Выберите направление ниже.</p>
+          <div class="guide-actions nf-actions">
+            <a href="/" class="n-btn n-btn--lantern" data-liquid="lantern">Вернуться на главную</a>
+          </div>
+          <nav class="nf-help" aria-label="Помощь с навигацией">
+            <a class="guide-jump" href="#sections">Куда дальше <Icon name="arrow-down" size={16} /></a>
+            <a class="guide-jump" href="/contacts">Написать нам <Icon name="arrow-right" size={16} /></a>
+          </nav>
+        </div>
+      </div>
+    </section>
 
-  <section class="guide-section" id="sections" aria-labelledby="sections-title">
-    <div class="section-header">
-      <h2 class="section-title" id="sections-title">Куда дальше</h2>
-    </div>
+    <section class="guide-section nf-sections" id="sections" aria-labelledby="sections-title">
+      <div class="guide-head">
+        <h2 class="guide-title" id="sections-title">Куда дальше</h2>
+      </div>
 
-    <ul class="nf-nav-grid" role="list">
-      <li>
-        <a href="/" class="nf-card">
-          <h3 class="nf-card-title">Главная</h3>
-          <p class="nf-card-text">Начать знакомство с побережьем с самого начала.</p>
-          <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
-        </a>
-      </li>
-      <li>
-        <a href="/experience" class="nf-card">
-          <h3 class="nf-card-title">Впечатления</h3>
-          <p class="nf-card-text">Лодки, гастрономия, прогулки по Амальфи и Равелло.</p>
-          <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
-        </a>
-      </li>
-      <li>
-        <a href="/apartments" class="nf-card">
-          <h3 class="nf-card-title">Апартаменты</h3>
-          <p class="nf-card-text">Жильё в Атрани от собственников, без посредников.</p>
-          <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
-        </a>
-      </li>
-      <li>
-        <a href="/photos" class="nf-card">
-          <h3 class="nf-card-title">Фотопрогулки</h3>
-          <p class="nf-card-text">Снимаем побережье, вас и закаты, как в журнале.</p>
-          <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
-        </a>
-      </li>
-      <li>
-        <a href="/blog" class="nf-card">
-          <h3 class="nf-card-title">Бложенька</h3>
-          <p class="nf-card-text">Истории, маршруты и наблюдения с побережья.</p>
-          <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
-        </a>
-      </li>
-      <li>
-        <a href="/contacts" class="nf-card">
-          <h3 class="nf-card-title">Контакты</h3>
-          <p class="nf-card-text">WhatsApp, Telegram, email: отвечаем в течение часа.</p>
-          <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
-        </a>
-      </li>
-    </ul>
-  </section>
+      <ul class="nf-nav-grid" role="list">
+        {sections.map((s) => (
+          <li>
+            <a href={s.href} class="nf-card">
+              <span class="guide-badge"><Icon name={s.icon} size={24} /></span>
+              <span class="nf-card-arrow" aria-hidden="true"><Icon name="arrow-right" size={22} /></span>
+              <h3 class="nf-card-title">{s.title}</h3>
+              <p class="nf-card-text">{s.text}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   </div>
 </Layout>
 
 <style>
+  .nf-page {
+    --ground: var(--night);
+    --panel: var(--night-sea);
+    --text: var(--ink-muted-dark-3);
+    --text-soft: var(--ink-muted-dark);
+    --text-accent: var(--lantern-soft);
+    --rule: var(--rule-dark);
+    --guide-badge-ground: rgb(255 255 255 / 8%);
+    --guide-badge-ink: var(--lantern-soft);
+    color-scheme: dark;
+    background: var(--night);
+    color: var(--text);
+  }
+
+  /* First screen: the ceramic net, the copy on the left and an arcade of three arches on the right. */
+  .nf-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-height: clamp(640px, 92svh, 900px);
+  }
+
+  /* The net fades out towards the cards so the hero has no hard lower edge. */
+  .nf-hero > .craq {
+    z-index: -1;
+    -webkit-mask: var(--craq-net) 0 0 / 360px 360px, linear-gradient(#000 50%, transparent);
+    -webkit-mask-composite: source-in;
+    mask: var(--craq-net) 0 0 / 360px 360px, linear-gradient(#000 50%, transparent);
+    mask-composite: intersect;
+  }
+
+  .nf-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'copy arcade';
+    align-items: end;
+    gap: 48px clamp(32px, 6vw, 96px);
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 160px var(--gutter) clamp(56px, 6vw, 96px);
+  }
+
+  .nf-copy { grid-area: copy; min-width: 0; }
+
+  .paper-guide .nf-title {
+    margin: 0;
+    color: var(--white);
+    font: 800 clamp(40px, 7.2vw, 104px)/.95 var(--font-heading);
+    letter-spacing: -.04em;
+    text-wrap: balance;
+  }
+
+  .nf-title span {
+    display: block;
+    margin-top: .35em;
+    color: var(--lantern-soft);
+    font-size: .42em;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.025em;
+  }
+
+  .paper-guide .nf-lead {
+    max-width: 34em;
+    margin: 28px 0 0;
+    color: var(--ink-muted-dark-3);
+    font-size: clamp(17px, 1.5vw, 22px);
+    line-height: 1.45;
+  }
+
+  .nf-actions { margin-top: clamp(24px, 2.6vw, 36px); }
+
+  .nf-help {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .paper-guide .nf-help .guide-jump { background: rgb(255 255 255 / 8%); }
+  .paper-guide .nf-help .guide-jump:hover { background: var(--white); color: var(--night); }
+
+  /* «404» stands in three arches on a lemon baseline, like the arcade of the Atrani seafront. */
+  .nf-arcade {
+    container-type: inline-size;
+    grid-area: arcade;
+    justify-self: end;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.4vw, 20px);
+    width: min(100%, 520px);
+    padding-bottom: 10px;
+    background: linear-gradient(var(--lemon), var(--lemon)) bottom / 100% 10px no-repeat;
+  }
+
+  .nf-arch {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 2;
+    border-radius: 999px 999px 0 0;
+    background: var(--night-sea);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 10%);
+    color: var(--white);
+    font: 800 22cqw/1 var(--font-heading);
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nf-arch--lantern {
+    background: var(--lantern-gradient);
+    box-shadow: none;
+    color: var(--on-lantern);
+    text-shadow: var(--on-lantern-shadow);
+  }
+
+  /* Sections */
+  .paper-guide .nf-sections { padding-bottom: var(--guide-spacing); }
+  .paper-guide .nf-sections .guide-title { color: var(--white); }
+
   .nf-nav-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
+    gap: clamp(14px, 1.6vw, 24px);
     margin: 0;
     padding: 0;
-    border: 1px solid var(--rule);
-    border-radius: var(--guide-panel-radius, 8px);
-    overflow: hidden;
-    background: var(--rule);
     list-style: none;
   }
 
@@ -96,31 +199,46 @@ import '../styles/guides.css';
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-content: start;
-    align-items: center;
-    gap: 8px 12px;
+    gap: 6px 12px;
     height: 100%;
-    padding: clamp(20px, 3vw, 32px);
-    color: var(--text-main);
-    background: var(--page-panel);
+    min-height: 44px;
+    padding: var(--guide-card-pad);
+    border-radius: var(--radius-card);
+    background: var(--night-sea);
+    color: var(--white);
     text-decoration: none;
-    transition: background-color .2s var(--ease-out), color .2s var(--ease-out);
+    transition: background-color .2s var(--ease-out), transform .2s var(--ease-out);
   }
 
-  .nf-card:is(:hover, :focus-visible) { background: var(--note-surface); color: var(--link-tone); }
-  .nf-card:focus-visible { outline-offset: -3px; }
-  .nf-card-title { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
-  .nf-card-text { grid-row: 2; grid-column: 1 / -1; color: var(--text-muted); line-height: 1.55; }
-  .nf-card-arrow { display: inline-flex; grid-row: 1; grid-column: 2; color: currentColor; transition: transform .2s ease; }
+  .nf-card .guide-badge { grid-row: 1; grid-column: 1; margin-bottom: 18px; }
+  .nf-card-arrow { display: inline-flex; grid-row: 1; grid-column: 2; align-self: start; color: var(--lantern-soft); transition: transform .2s var(--ease-out); }
+  .paper-guide .nf-card-title { grid-column: 1 / -1; color: var(--white); font: 700 clamp(20px, 1.7vw, 24px)/1.15 var(--font-heading); letter-spacing: -.025em; }
+  .paper-guide .nf-card-text { grid-column: 1 / -1; color: var(--ink-muted-dark); line-height: 1.55; }
+
+  .nf-card:hover { background: color-mix(in srgb, var(--white) 8%, var(--night-sea)); }
 
   @media (prefers-reduced-motion: no-preference) {
+    .nf-card:is(:hover, :focus-visible) { transform: translateY(-2px); }
     .nf-card:is(:hover, :focus-visible) .nf-card-arrow { transform: translateX(3px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-card, .nf-card-arrow { transition: none; }
   }
 
   @media (max-width: 1024px) {
     .nf-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 760px) {
+    .nf-hero { min-height: 0; }
+    .nf-hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'arcade' 'copy';
+      gap: 36px;
+      padding: 112px var(--gutter) 64px;
+    }
+    .nf-arcade { justify-self: start; width: min(100%, 264px); }
     .nf-nav-grid { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

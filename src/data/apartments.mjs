@@ -1,3 +1,10 @@
+// Fields added for the «Ночной Атрани» apartments page (T03):
+//   imageSize  width and height of `image`;
+//   icon       Phosphor Regular icon of the apartment, from the owner's booking manager
+//              (its colour is --apt-<id> in night-tokens.css);
+//   stack      the second and third photos of the shuffle stack under `image`. An entry with
+//              `stand` is not a photo of this apartment: 'city' is a view of Atrani, 'facade' a
+//              house front, 'detail' a zoomed part of the apartment's own photo (`position`, `zoom`).
 export const apartments = [
   {
     id: 'casa-carina',
@@ -7,6 +14,12 @@ export const apartments = [
     guests: 4,
     beds: 2,
     image: '/apartments/casa-carina.jpeg.avif',
+    imageSize: [1440, 960],
+    icon: 'heart',
+    stack: [
+      { src: '/apartments/atrani-ru-casa-carina3.jpg', width: 2000, height: 1333 },
+      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+    ],
   },
   {
     id: 'awesome-view',
@@ -16,6 +29,12 @@ export const apartments = [
     guests: 4,
     beds: 2,
     image: '/apartments/3-view-from-cristall-Pont.jpg',
+    imageSize: [1768, 1450],
+    icon: 'sparkle',
+    stack: [
+      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810 },
+      { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
+    ],
   },
   {
     id: 'harmony-suite',
@@ -25,6 +44,12 @@ export const apartments = [
     guests: 2,
     beds: 1,
     image: '/apartments/harmony.jpg.avif',
+    imageSize: [1440, 960],
+    icon: 'music-notes',
+    stack: [
+      { src: '/apartments/dragone-2.webp', width: 1000, height: 1500, stand: 'facade' },
+      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+    ],
   },
   {
     id: 'royal-suite',
@@ -34,6 +59,12 @@ export const apartments = [
     guests: 4,
     beds: 2,
     image: '/apartments/royal.jpeg.avif',
+    imageSize: [1440, 960],
+    icon: 'crown',
+    stack: [
+      { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
+      { src: '/apartments/dragone-2.webp', width: 1000, height: 1500, stand: 'facade' },
+    ],
   },
   {
     id: 'vintage-room',
@@ -43,6 +74,12 @@ export const apartments = [
     guests: 2,
     beds: 1,
     image: '/apartments/room-in-atrani-vintage.webp',
+    imageSize: [1500, 1000],
+    icon: 'wine',
+    stack: [
+      { src: '/images/vintage-interior-room-with-a-balcony.webp', width: 1000, height: 667 },
+      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+    ],
   },
   {
     id: 'central-room',
@@ -52,6 +89,12 @@ export const apartments = [
     guests: 2,
     beds: 1,
     image: '/apartments/2room-in-atrani-in-center.webp',
+    imageSize: [2500, 1666],
+    icon: 'door-open',
+    stack: [
+      { src: '/images/DSC0053.webp', width: 2400, height: 1599 },
+      { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
+    ],
     inquiryOnly: true,
   },
   {
@@ -62,6 +105,12 @@ export const apartments = [
     guests: 2,
     beds: 1,
     image: '/apartments/orange-room.jpg',
+    imageSize: [1024, 683],
+    icon: 'orange',
+    stack: [
+      { src: '/apartments/dragone-2.webp', width: 1000, height: 1500, stand: 'facade' },
+      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+    ],
   },
   {
     id: 'solo-room',
@@ -71,6 +120,12 @@ export const apartments = [
     guests: 1,
     beds: 1,
     image: '/apartments/romfor-1-person.jpg.webp',
+    imageSize: [1200, 800],
+    icon: 'user',
+    stack: [
+      { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
+      { src: '/apartments/dragone-2.webp', width: 1000, height: 1500, stand: 'facade' },
+    ],
   },
   {
     id: 'bunkbed-room',
@@ -80,6 +135,12 @@ export const apartments = [
     guests: 2,
     beds: 2,
     image: '/apartments/casa-bunkbed-room.jpg',
+    imageSize: [1000, 667],
+    icon: 'lightning',
+    stack: [
+      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+      { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
+    ],
   },
   {
     id: 'villa-ravello',
@@ -89,5 +150,11 @@ export const apartments = [
     guests: 6,
     beds: 3,
     image: '/apartments/villa-ravello-amalfiday-rent-1500x770.webp',
+    imageSize: [1500, 770],
+    icon: 'buildings',
+    stack: [
+      { src: '/apartments/villa-ravello-amalfiday-rent-2-1500x770.webp', width: 1500, height: 770 },
+      { src: '/apartments/villa-ravello-amalfiday-rent-1500x770.webp', width: 1500, height: 770, stand: 'detail', position: '80% 70%', zoom: 1.9 },
+    ],
   },
 ];

@@ -1,11 +1,34 @@
 ---
-import Icon from '../components/Icon.astro';
-import Layout from '../layouts/Layout.astro';
+import PaperLayout from '../layouts/PaperLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ApartmentHero from '../components/ApartmentHero.astro';
 import AvailabilityCalendar from '../components/AvailabilityCalendar.astro';
 import { apartments } from '../data/apartments.mjs';
 import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY, whatsappUrl } from '../data/site.mjs';
+
+// Phosphor Regular, inlined so each icon takes the text colour.
+import heartSvg from '@phosphor-icons/core/assets/regular/heart.svg?raw';
+import sparkleSvg from '@phosphor-icons/core/assets/regular/sparkle.svg?raw';
+import musicNotesSvg from '@phosphor-icons/core/assets/regular/music-notes.svg?raw';
+import crownSvg from '@phosphor-icons/core/assets/regular/crown.svg?raw';
+import wineSvg from '@phosphor-icons/core/assets/regular/wine.svg?raw';
+import doorOpenSvg from '@phosphor-icons/core/assets/regular/door-open.svg?raw';
+import orangeSvg from '@phosphor-icons/core/assets/regular/orange.svg?raw';
+import userSvg from '@phosphor-icons/core/assets/regular/user.svg?raw';
+import lightningSvg from '@phosphor-icons/core/assets/regular/lightning.svg?raw';
+import buildingsSvg from '@phosphor-icons/core/assets/regular/buildings.svg?raw';
+import pinSvg from '@phosphor-icons/core/assets/regular/map-pin.svg?raw';
+import usersSvg from '@phosphor-icons/core/assets/regular/users.svg?raw';
+import bedSvg from '@phosphor-icons/core/assets/regular/bed.svg?raw';
+import wifiSvg from '@phosphor-icons/core/assets/regular/wifi-high.svg?raw';
+import potSvg from '@phosphor-icons/core/assets/regular/cooking-pot.svg?raw';
+import envelopeSvg from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
+import whatsappSvg from '@phosphor-icons/core/assets/regular/whatsapp-logo.svg?raw';
+import cameraSvg from '@phosphor-icons/core/assets/regular/camera.svg?raw';
+import listSvg from '@phosphor-icons/core/assets/regular/list.svg?raw';
+import houseSvg from '@phosphor-icons/core/assets/regular/house.svg?raw';
+import sunSvg from '@phosphor-icons/core/assets/regular/sun.svg?raw';
+import chatSvg from '@phosphor-icons/core/assets/regular/chat-circle.svg?raw';
 
 const SITE = SITE_URL;
 const requestDatesFor = (title: string) => `/contacts?service=apartments&apartment=${encodeURIComponent(title)}#contact-form`;
@@ -61,129 +84,572 @@ const apartmentsListSchema = {
     };
   })
 };
+
+const svg = (raw: string, size: number) =>
+  raw.replace('<svg', `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
+const apartmentIcons: Record<string, string> = {
+  'heart': heartSvg, 'sparkle': sparkleSvg, 'music-notes': musicNotesSvg, 'crown': crownSvg, 'wine': wineSvg,
+  'door-open': doorOpenSvg, 'orange': orangeSvg, 'user': userSvg, 'lightning': lightningSvg, 'buildings': buildingsSvg,
+};
+type Kind = 'apt' | 'room' | 'villa';
+const kindOf = (apt: { id: string; number: string }): Kind =>
+  apt.id.startsWith('villa') ? 'villa' : apt.number.startsWith('RM') ? 'room' : 'apt';
+const kindLabel: Record<Kind, string> = { apt: 'Апартаменты', room: 'Комната', villa: 'Вилла' };
+const guestsLabel = (n: number) => `${n} ${n === 1 ? 'гость' : n < 5 ? 'гостя' : 'гостей'}`;
+const bedsLabel = (n: number) => `${n} ${n === 1 ? 'кровать' : 'кровати'}`;
+
+const rooms = apartments.map(apt => {
+  const kind = kindOf(apt);
+  return {
+    ...apt,
+    kind,
+    place: /Ravello/.test(apt.title) ? 'Равелло' : 'Атрани',
+    iconSvg: apartmentIcons[apt.icon] ?? bedSvg,
+    shots: [
+      { src: apt.image, width: apt.imageSize[0], height: apt.imageSize[1], alt: apt.title },
+      ...apt.stack.map(shot => ({ ...shot, alt: '' })),
+    ],
+  };
+});
+const filters: { kind: Kind | 'all'; label: string; icon: string }[] = [
+  { kind: 'all', label: 'Все', icon: listSvg },
+  { kind: 'apt', label: 'Апартаменты', icon: houseSvg },
+  { kind: 'room', label: 'Комнаты', icon: bedSvg },
+  { kind: 'villa', label: 'Вилла', icon: sunSvg },
+];
+const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.filter(room => room.kind === kind).length;
 ---
 
-<Layout
+<PaperLayout
   title="Апартаменты в Атрани и Равелло от собственника | Atrani.ru"
   description="10 апартаментов и комнат в Атрани и Равелло от местных. Прямое бронирование без посредников, проверенные квартиры с видом на Амальфитанское побережье."
   ogImage="/apartments/aria-di-mare-for-amalfi-day-2.webp"
   ogImageAlt="Апартаменты Aria di Mare в Атрани — вид на море"
+  section="apartments"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(apartmentsListSchema)} />
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Апартаменты', url: '/apartments' }]} hideVisually={true} />
-  <!-- Hero Section -->
   <ApartmentHero />
 
-  <div class="stay-folio">
-    <section class="stay-facts" aria-label="Об апартаментах Atrani.ru">
-      <dl>
-        <div><dt>Апартаментов</dt><dd>{apartments.length}</dd></div>
-        <div><dt>Довольных гостей</dt><dd>2000+</dd></div>
-        <div><dt>С этого года мы на побережье</dt><dd>2006</dd></div>
-      </dl>
-    </section>
-    <section id="apartments-list" class="stay-list" aria-labelledby="stay-heading">
-      <h2 id="stay-heading">Где <span>остановиться</span></h2>
-      {apartments.map(apt => (
-        <article class="stay-entry" id={`apt-${apt.id}`} aria-labelledby={`name-${apt.id}`}>
-          <div class="stay-photo"><span class="stay-photo-frame"><img src={apt.image} alt={apt.title} width="1200" height="800" loading="lazy" decoding="async" /></span></div>
-          <div class="stay-copy">
-            <h3 id={`name-${apt.id}`}>{apt.title}</h3>
-            <p>{apt.description}</p>
-            <div class="stay-meta">
-              <span><Icon name="users" size={17}/>{apt.guests} {apt.guests === 1 ? 'гость' : apt.guests < 5 ? 'гостя' : 'гостей'}</span>
-              <span><Icon name="bed" size={17}/>{apt.beds} {apt.beds === 1 ? 'кровать' : 'кровати'}</span>
-            </div>
+  <section id="apartments-list" class="apts" aria-labelledby="apts-heading">
+    <div class="apts-intro">
+      <div class="apts-intro-copy reveal">
+        <h2 id="apts-heading" class="n-h2">Где остановиться</h2>
+        <p class="apts-lead">Уютные комнаты и&nbsp;апартаменты в&nbsp;Атрани, вилла с&nbsp;террасой над&nbsp;морем в&nbsp;Равелло.</p>
+      </div>
+      <div class="apts-intro-side">
+        <nav class="apts-keys" aria-label="Быстрый выбор жилья">
+          <p class="apts-keys-head">
+            <strong>Десять ключей</strong>
+            <span class="apts-keys-name" aria-hidden="true" data-key-label>
+              <span class="apts-keys-hint apts-keys-hint--hover">Наведите на&nbsp;значок</span><span class="apts-keys-hint apts-keys-hint--touch">нажмите на&nbsp;значок</span>
+            </span>
+          </p>
+          <ul>
+            {rooms.map(room => (
+              <li><a class="apts-key" href={`#apt-${room.id}`} aria-label={room.title} data-key-name={room.title}
+                style={`--key: var(--apt-${room.id}); --key-tint: var(--apt-${room.id}-tint)`}><Fragment set:html={svg(room.iconSvg, 26)} /></a></li>
+            ))}
+          </ul>
+        </nav>
+        <dl class="apts-facts">
+          <div><dt>Апартаментов</dt><dd>{apartments.length}</dd></div>
+          <div><dt>Довольных гостей</dt><dd>2000+</dd></div>
+          <div><dt>С этого года мы на побережье</dt><dd>2006</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="apts-filter" role="group" aria-label="Тип жилья" data-apts-filter hidden>
+      {filters.map(filter => (
+        <button type="button" class="n-chip apts-chip" data-filter={filter.kind} aria-pressed={filter.kind === 'all' ? 'true' : 'false'}>
+          <Fragment set:html={svg(filter.icon, 20)} />{filter.label}<span class="apts-chip-count">{countOf(filter.kind)}</span>
+        </button>
+      ))}
+    </div>
+    <p class="apts-sr" aria-live="polite" data-filter-status></p>
+
+    <div class="apts-list">
+      {rooms.map((room, index) => (
+        <article class="apts-entry" id={`apt-${room.id}`} data-kind={room.kind} aria-labelledby={`name-${room.id}`}>
+          <button type="button" class="apts-stack" data-stack aria-label={`Следующее фото, ${room.title}`}>
+            {room.shots.map((shot, slot) => (
+              <span class="apts-shot" data-slot={slot}>
+                <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async"
+                  style={[shot.position && `object-position: ${shot.position}`, shot.zoom && `transform: scale(${shot.zoom})`, shot.position && `transform-origin: ${shot.position}`].filter(Boolean).join('; ') || undefined} />
+              </span>
+            ))}
+            <span class="apts-stack-badge" aria-hidden="true"><Fragment set:html={svg(room.iconSvg, 26)} /></span>
+            <span class="apts-stack-count" aria-hidden="true"><Fragment set:html={svg(cameraSvg, 18)} /><span data-stack-count>1 / {room.shots.length}</span></span>
+          </button>
+
+          <div class="apts-copy">
+            <p class="apts-kind">{kindLabel[room.kind]}</p>
+            <h3 id={`name-${room.id}`} translate="no">{room.title}</h3>
+            <p class="apts-desc">{room.description}</p>
+            <ul class="apts-meta">
+              <li><Fragment set:html={svg(pinSvg, 18)} />{room.place}</li>
+              <li><Fragment set:html={svg(usersSvg, 18)} />{guestsLabel(room.guests)}</li>
+              <li><Fragment set:html={svg(bedSvg, 18)} />{bedsLabel(room.beds)}</li>
+              <li><Fragment set:html={svg(wifiSvg, 18)} /><span translate="no">Wi-Fi</span></li>
+              {room.kind !== 'room' && <li><Fragment set:html={svg(potSvg, 18)} />Кухня</li>}
+            </ul>
           </div>
-          <div class:list={['stay-dates', { 'by-inquiry': apt.inquiryOnly }]}>
-            {apt.inquiryOnly ? <>
-              <h4>Даты по запросу</h4>
-              <p>Уточним свободные даты и условия в переписке.</p>
-            </> : <AvailabilityCalendar id={apt.id} title={apt.title}/>}
-            <div class="stay-request">
-              <a href={requestDatesFor(apt.title)} class="btn btn-primary" data-liquid="accent">Запросить даты<span class="visually-hidden"> в {apt.title}</span></a>
-              <a href={whatsappFor(apt.title)} class="stay-whatsapp" target="_blank" rel="noopener"><Icon name="whatsapp-logo" size={18}/>Написать в WhatsApp<span class="visually-hidden"> о {apt.title}</span></a>
+
+          <div class:list={['apts-dates', { 'by-inquiry': room.inquiryOnly }]}>
+            {room.inquiryOnly ? (
+              <div class="apts-inquiry">
+                <span class="n-badge apts-inquiry-badge" aria-hidden="true"><Fragment set:html={svg(chatSvg, 26)} /></span>
+                <h4>Даты по&nbsp;запросу</h4>
+                <p>Уточним свободные даты и&nbsp;условия в&nbsp;переписке.</p>
+              </div>
+            ) : <AvailabilityCalendar id={room.id} title={room.title} open={index === 0} />}
+            <div class="apts-request">
+              <a href={requestDatesFor(room.title)} class="n-btn n-btn--lantern apts-request-button" data-liquid="lantern"><Fragment set:html={svg(envelopeSvg, 20)} />Запросить даты<span class="apts-sr"> в {room.title}</span></a>
+              <a href={whatsappFor(room.title)} class="apts-messenger" target="_blank" rel="noopener"><Fragment set:html={svg(whatsappSvg, 20)} />Написать в WhatsApp<span class="apts-sr"> о {room.title}</span></a>
             </div>
           </div>
         </article>
       ))}
-    </section>
-  </div>
+    </div>
+  </section>
 
-  <!-- CTA -->
-  <section class="cta">
-
-    <div class="cta-content reveal">
-      <h2 class="section-title">Готовы к отдыху?</h2>
-      <p>Напишите нам — мы поможем выбрать идеальное жильё и организуем ваш отдых от А до Я.</p>
-      <div class="cta-actions">
-        <a href="/contacts" class="btn btn-white" data-liquid="on-dark">Связаться с нами</a>
-        <a href={WHATSAPP_URL} class="btn btn-outline" data-liquid="on-dark" target="_blank" rel="noopener">WhatsApp</a>
+  <section class="apts-cta" aria-labelledby="apts-cta-title">
+    <div class="apts-cta-card reveal">
+      <h2 id="apts-cta-title" class="n-h2">Готовы к&nbsp;отдыху?</h2>
+      <p>Напишите нам — мы поможем выбрать идеальное жильё и&nbsp;организуем ваш отдых от&nbsp;А до&nbsp;Я.</p>
+      <div class="apts-cta-actions">
+        <a href="/contacts" class="n-btn n-btn--lantern" data-liquid="lantern"><Fragment set:html={svg(chatSvg, 22)} />Связаться с нами</a>
+        <a href={WHATSAPP_URL} class="n-btn n-btn--outline" data-liquid target="_blank" rel="noopener"><Fragment set:html={svg(whatsappSvg, 22)} /><span translate="no">WhatsApp</span></a>
       </div>
     </div>
   </section>
-</Layout>
+</PaperLayout>
 
 <style>
-  .stay-folio {
-    --stay-inset: clamp(1rem, 2vw, 2.15rem);
+  .apts {
     max-width: 1440px;
-    width: calc(100% - 2 * var(--page-gutter));
-    margin: 0 auto clamp(3rem,6vw,7rem);
-    border-inline: 1px solid var(--rule);
-    color: var(--text-main);
+    margin: 0 auto;
+    padding: 0 var(--gutter) clamp(56px, 6.7vw, 96px);
   }
-  .stay-facts dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0; border-block: 1px solid var(--rule); }
-  .stay-facts dl > div { display: grid; grid-template-rows: auto 1fr; align-items: start; padding: clamp(1.3rem,3.5vw,3.5rem) var(--stay-inset); }
-  .stay-facts dl > div + div { border-inline-start: 1px solid var(--rule); }
-  .stay-facts dd { grid-row: 1; margin: 0; font-size: clamp(2.25rem,5vw,5.25rem); font-weight: 660; line-height: 1; letter-spacing: -.065em; white-space: nowrap; }
-  .stay-facts dt { grid-row: 2; color: var(--text-muted); line-height: 1.3; font-size: clamp(.85rem,1.2vw,1.1rem); margin-top: .75rem; }
-  .stay-list > h2 { font-weight: 720; font-size: clamp(2rem,4.4vw,5rem); line-height: 1.08; letter-spacing: -.055em; padding: clamp(2rem,5vw,5rem) var(--stay-inset) clamp(1.25rem,3vw,3rem); margin: 0; }
-  .stay-list > h2 span { font-weight: 270; }
-  .stay-entry { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.82fr) minmax(0,1.4fr); grid-template-areas: "photo description dates"; border-top: 1px solid var(--rule); scroll-margin-top: 6rem; }
-  .stay-entry:last-child { border-bottom: 1px solid var(--rule); }
-  .stay-photo, .stay-copy, .stay-dates { min-width: 0; padding: var(--stay-inset); }
-  .stay-photo { grid-area: photo; }
-  .stay-photo-frame { display: block; height: 100%; max-height: 26rem; overflow: hidden; border-radius: var(--photo-radius); }
-  .stay-photo img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; transition: transform .45s var(--ease-out); }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .stay-photo:hover img { transform: scale(1.025); }
+  .apts-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  @media (prefers-reduced-motion: reduce) { .stay-photo img { transition: none; } }
-  .stay-copy { grid-area: description; border-inline-start: 1px solid var(--rule); }
-  .stay-copy h3, .by-inquiry h4 { font-size: clamp(1.65rem,2.35vw,2.75rem); font-weight: 680; line-height: 1.09; letter-spacing: -.045em; margin: 0; }
-  .stay-copy p, .by-inquiry p { color: var(--text-muted); margin: .8rem 0 1rem; line-height: 1.55; max-width: 45ch; }
-  .stay-meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--text-muted); font-size: .85rem; font-weight: 550; }
-  .stay-meta span { display: inline-flex; gap: .4rem; align-items: center; white-space: nowrap; }
-  .stay-dates { grid-area: dates; align-content: center; border-inline-start: 1px solid var(--rule); background: var(--page-panel); }
-  .by-inquiry h4 { font-size: 1.4rem; }
-  .stay-request { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: 1.1rem; }
-  .stay-whatsapp { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: var(--link-tone); font-weight: 600; }
-  .stay-whatsapp:hover { text-decoration: underline; text-underline-offset: .2em; }
-  .stay-whatsapp:focus-visible { outline: 2px solid var(--link-tone); outline-offset: 2px; border-radius: 2px; }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .cta { background: var(--coast-deep-blue); color: var(--coast-cream); }
-  @media (min-width: 721px) and (max-width: 1150px) {
-    .stay-entry { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); grid-template-areas: "photo dates" "description dates"; grid-template-rows: auto 1fr; }
-    .stay-photo { padding-bottom: 0; }
-    .stay-photo-frame { height: auto; }
-    .stay-photo img { height: auto; aspect-ratio: 2 / 1; }
-    .stay-copy { border-inline-start: 0; }
+
+  /* Intro: title and lead on the left, the ten keys and the facts on the right. */
+  .apts-intro {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px;
+    align-items: end;
+    padding-top: clamp(64px, 7.8vw, 112px);
   }
-  @media (max-width: 480px) {
-    :global([data-apartment-hero] .section-hero__actions) { display: grid; grid-template-columns: minmax(0,1fr); }
-    :global(#main [data-apartment-hero] .section-hero__actions .btn) { width: 100%; }
+  .apts-intro-copy h2 { margin-bottom: 20px; }
+  .apts-lead { max-width: 520px; margin: 0; font-size: 22px; font-weight: 600; line-height: 1.4; }
+  .apts-intro-side { display: grid; gap: 16px; min-width: 0; }
+
+  .apts-keys {
+    padding: 20px 22px 22px;
+    border-radius: var(--radius-card);
+    background: var(--night);
+    color: var(--white);
   }
-  @media (max-width: 720px) {
-    .stay-facts dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .stay-facts dl > div:nth-child(odd) { border-inline-start: 0; }
-    .stay-facts dl > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
-    .stay-facts dl > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-    .stay-entry { grid-template-columns: minmax(0,1fr); grid-template-areas: "photo" "description" "dates"; }
-    .stay-photo { padding-bottom: 0; }
-    .stay-photo-frame { height: auto; }
-    .stay-photo img { height: auto; aspect-ratio: 3 / 2; }
-    .stay-copy, .stay-dates { border-inline-start: 0; }
-    .stay-dates { border-top: 1px solid var(--rule); }
+  :root[data-theme='dark'] .apts-keys { background: var(--night-sea); }
+  .apts-keys-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+  .apts-keys-head strong { font: 700 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .apts-keys-name {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--lantern-soft);
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .apts-keys-hint--touch { display: none; }
+  @media (hover: none), (pointer: coarse) {
+    .apts-keys-hint--hover { display: none; }
+    .apts-keys-hint--touch { display: inline; }
+  }
+  .apts-keys ul {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .apts-key {
+    display: grid;
+    place-items: center;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--key-tint);
+    color: var(--key);
+    transition: transform .18s var(--ease-out);
+  }
+  .apts-key:hover, .apts-key:focus-visible { transform: translateY(-5px) rotate(-6deg); }
+
+  .apts-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
+  .apts-facts > div {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 22px 24px;
+    border-radius: 20px;
+    background: var(--panel);
+  }
+  .apts-facts dd {
+    grid-row: 1;
+    margin: 0;
+    font: 700 34px/1.1 var(--font-heading);
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .apts-facts dt { grid-row: 2; margin-top: 4px; color: var(--text-soft); font-size: 15px; line-height: 1.35; }
+
+  /* Filter by kind. */
+  .apts-filter { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 56px; }
+  .apts-filter[hidden] { display: none; }
+  .apts-chip { padding: 0 8px 0 20px; }
+  .apts-chip-count {
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink-faint) 22%, transparent);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One card per apartment: shuffle stack, copy, dates. */
+  .apts-list { margin-top: 24px; scroll-margin-top: 112px; }
+  .apts-entry {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr) 452px;
+    grid-template-areas: "stack copy dates";
+    gap: 48px;
+    align-items: center;
+    padding: 56px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .apts-entry[hidden] { display: none; }
+
+  .apts-stack {
+    grid-area: stack;
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 400px;
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .apts-shot {
+    position: absolute;
+    inset: 8px 30px 30px 18px;
+    overflow: hidden;
+    border: 6px solid var(--white);
+    border-radius: 22px;
+    background: var(--photo-ground);
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--night) 18%, transparent);
+    transition: transform .55s cubic-bezier(.3, .7, .2, 1);
+  }
+  .apts-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .apts-shot[data-slot='0'] { z-index: 3; transform: rotate(-2deg); }
+  .apts-shot[data-slot='1'] { z-index: 2; transform: translate(30px, 6px) rotate(5deg) scale(.96); }
+  .apts-shot[data-slot='2'] { z-index: 1; transform: translate(-22px, 14px) rotate(-8deg) scale(.93); }
+  /* The top card leaves to the left and slides under the pile. */
+  .apts-shot:global(.is-leaving) { animation: apts-to-back .75s cubic-bezier(.3, .7, .2, 1) both; }
+  @keyframes apts-to-back {
+    0% { transform: rotate(-2deg); z-index: 4; }
+    45% { transform: translate(-34%, -3%) rotate(-11deg); z-index: 4; }
+    55% { transform: translate(-34%, -3%) rotate(-11deg) scale(.95); z-index: 0; }
+    100% { transform: translate(-22px, 14px) rotate(-8deg) scale(.93); z-index: 1; }
+  }
+  .apts-stack-badge {
+    position: absolute;
+    z-index: 5;
+    left: 6px;
+    bottom: 2px;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border: 5px solid var(--ground);
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--white);
+  }
+  .apts-stack-count {
+    position: absolute;
+    z-index: 5;
+    right: 14px;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-theme='dark'] :is(.apts-stack-badge, .apts-stack-count) { background: var(--night-sea); box-shadow: inset 0 0 0 1px var(--rule-dark); }
+
+  .apts-copy { grid-area: copy; min-width: 0; }
+  .apts-kind { margin: 0 0 8px; color: var(--text-accent); font-size: 14px; font-weight: 700; }
+  .apts-copy h3 {
+    margin: 0 0 14px;
+    font: 700 30px/1.12 var(--font-heading);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+  .apts-desc { margin: 0 0 22px; color: var(--text-soft); }
+  .apts-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 600; }
+  .apts-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--panel);
+    white-space: nowrap;
+  }
+
+  .apts-dates {
+    grid-area: dates;
+    min-width: 0;
+    padding: 24px 28px;
+    border-radius: var(--radius-card);
+    background: var(--panel);
+  }
+  .apts-inquiry h4 { margin: 16px 0 8px; font: 700 20px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .apts-inquiry p { margin: 0; color: var(--text-soft); }
+  .apts-inquiry-badge { width: 56px; height: 56px; }
+  .apts-request { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 20px; }
+  .apts-request-button { --n-btn-height: 52px; --liquid-pad: 0 24px; padding-inline: 24px; }
+  .apts-messenger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .apts-messenger:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .apts-messenger :global(svg) { flex: none; }
+
+  /* Closing call to action. */
+  .apts-cta { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter) clamp(64px, 7.8vw, 112px); }
+  /* A light panel, so it does not merge with the dark footer that follows. */
+  .apts-cta-card {
+    padding: clamp(36px, 5vw, 72px);
+    border-radius: var(--radius-panel);
+    background: var(--panel);
+    color: var(--text);
+  }
+  .apts-cta-card h2 { margin-bottom: 16px; }
+  .apts-cta-card p { max-width: 560px; margin: 0 0 32px; color: var(--text-soft); font-size: 20px; line-height: 1.5; }
+  .apts-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* Mid widths: the dates move under the copy, next to the stack. */
+  @media (min-width: 900px) and (max-width: 1239px) {
+    .apts-entry {
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      grid-template-areas: "stack copy" "stack dates";
+      gap: 28px 40px;
+      align-items: start;
+    }
+    .apts-stack { align-self: center; }
+  }
+  @media (max-width: 1099px) {
+    .apts-intro { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  }
+
+  /* Phones. */
+  @media (max-width: 899px) {
+    .apts-intro { padding-top: 64px; gap: 28px; }
+    .apts-intro-copy h2 { margin-bottom: 14px; }
+    .apts-lead { font-size: 18px; }
+    .apts-intro-side { gap: 10px; }
+    .apts-keys-head strong { font-size: 17px; }
+    .apts-keys-name { font-size: 13px; }
+    .apts-keys ul { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .apts-key { height: 54px; }
+    .apts-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .apts-facts > div { padding: 16px; border-radius: 16px; }
+    .apts-facts > div:last-child { grid-column: 1 / -1; }
+    .apts-facts dd { font-size: 20px; }
+    .apts-facts dt { margin-top: 2px; font-size: 14px; }
+
+    /* The filter becomes a dark glass rail that stays at the top while the list scrolls. */
+    .apts-filter {
+      position: sticky;
+      top: 10px;
+      z-index: 6;
+      flex-wrap: nowrap;
+      gap: 4px;
+      margin: 32px -8px 28px;
+      padding: 6px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      border-radius: 999px;
+      background: var(--glass-dock);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+    .apts-filter::-webkit-scrollbar { display: none; }
+    .apts-chip {
+      flex: none;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 0;
+      background: transparent;
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .apts-chip :global(svg) { display: none; }
+    .apts-chip:hover { background: var(--rule-dark); color: var(--white); }
+    .apts-chip[aria-pressed='true'] { background: var(--lantern-gradient); color: var(--on-lantern); text-shadow: var(--on-lantern-shadow); }
+    .apts-chip-count { min-width: 0; height: auto; padding: 0; background: none; opacity: .75; }
+    .apts-list { margin-top: 0; scroll-margin-top: 84px; }
+
+    .apts-entry {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "stack" "copy" "dates";
+      gap: 0;
+      padding: 0 0 56px;
+      border-top: 0;
+      overflow-x: clip;
+    }
+    .apts-stack { height: 300px; }
+    .apts-shot { inset: 8px 34px 26px 22px; border-radius: 18px; }
+    .apts-stack-badge { left: 4px; bottom: 0; width: 52px; height: 52px; border-width: 4px; }
+    .apts-stack-badge :global(svg) { width: 24px; height: 24px; }
+    .apts-stack-count { right: 8px; bottom: 4px; }
+    .apts-kind { margin: 24px 0 6px; }
+    .apts-copy h3 { margin-bottom: 10px; font-size: 24px; line-height: 1.15; }
+    .apts-desc { margin-bottom: 16px; }
+    .apts-meta { gap: 6px; margin-bottom: 20px; }
+    .apts-meta li { min-height: 34px; }
+    .apts-dates { padding: 8px 16px 16px; border-radius: 20px; }
+    .apts-dates.by-inquiry { padding-top: 16px; }
+    .apts-inquiry { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; padding-bottom: 4px; }
+    .apts-inquiry-badge { grid-row: span 2; width: 44px; height: 44px; }
+    .apts-inquiry-badge :global(svg) { width: 22px; height: 22px; }
+    .apts-inquiry h4 { margin: 0 0 2px; font: 700 16px/1.3 var(--font-text); letter-spacing: 0; }
+    .apts-inquiry p { font-size: 15px; }
+    .apts-request { display: grid; gap: 4px; margin-top: 12px; }
+    .apts-request-button { width: 100%; }
+    .apts-messenger { justify-content: center; min-height: 48px; }
+    .apts { padding-bottom: 8px; }
+    .apts-cta-card { padding: 32px 24px; }
+    .apts-cta-card p { font-size: 17px; }
+    .apts-cta-actions :global(.n-btn) { flex: 1 1 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .apts-key, .apts-shot { transition: none; }
+    .apts-key:hover, .apts-key:focus-visible { transform: none; }
+    .apts-shot:global(.is-leaving) { animation: none; }
   }
 </style>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Shuffle stack: hover deals the cards every 1.7 s, a click or tap deals one.
+  for (const stack of document.querySelectorAll<HTMLButtonElement>('[data-stack]')) {
+    const shots = Array.from(stack.querySelectorAll<HTMLElement>('.apts-shot'));
+    const count = stack.querySelector<HTMLElement>('[data-stack-count]')!;
+    let deck = 0;
+    let dealer: ReturnType<typeof setInterval> | undefined;
+    const deal = () => {
+      deck += 1;
+      const size = shots.length;
+      shots.forEach((shot, index) => { shot.dataset.slot = String((((index - deck) % size) + size) % size); });
+      const leaving = shots[(((deck - 1) % size) + size) % size];
+      if (!still.matches) {
+        leaving.classList.remove('is-leaving');
+        void leaving.offsetWidth;
+        leaving.classList.add('is-leaving');
+      }
+      count.textContent = `${(deck % size) + 1} / ${size}`;
+    };
+    for (const shot of shots) shot.addEventListener('animationend', () => shot.classList.remove('is-leaving'));
+    const rest = () => { clearInterval(dealer); dealer = undefined; };
+    stack.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || still.matches) return;
+      deal();
+      rest();
+      dealer = setInterval(deal, 1700);
+    });
+    stack.addEventListener('pointerleave', rest);
+    stack.addEventListener('click', event => {
+      // The hover has just dealt a card; a mouse click right after it deals the next one.
+      if (dealer && event.detail > 0) { rest(); dealer = setInterval(deal, 1700); }
+      deal();
+    });
+  }
+
+  // Filter by kind and the ten keys.
+  const filter = document.querySelector<HTMLElement>('[data-apts-filter]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  const entries = Array.from(document.querySelectorAll<HTMLElement>('.apts-entry'));
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  let current = 'all';
+  const pick = (kind: string, announce = true) => {
+    current = kind;
+    let shown = 0;
+    for (const entry of entries) {
+      const visible = kind === 'all' || entry.dataset.kind === kind;
+      entry.hidden = !visible;
+      if (visible) shown += 1;
+    }
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === kind));
+    if (announce && status) status.textContent = `Показано: ${shown}`;
+  };
+  const list = document.querySelector<HTMLElement>('.apts-list');
+  for (const chip of chips) chip.addEventListener('click', () => {
+    pick(chip.dataset.filter || 'all');
+    // Past the top of the list, bring its first card back under the (sticky on phones) filter.
+    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
+  });
+  if (filter) filter.hidden = false;
+
+  const label = document.querySelector<HTMLElement>('[data-key-label]');
+  const hint = label?.innerHTML ?? '';
+  for (const key of document.querySelectorAll<HTMLAnchorElement>('.apts-key')) {
+    // A hidden card cannot be scrolled to, so a key first shows every apartment.
+    key.addEventListener('click', () => { if (current !== 'all') pick('all', false); });
+    const name = () => { if (label) label.textContent = key.dataset.keyName || ''; };
+    const reset = () => { if (label) label.innerHTML = hint; };
+    key.addEventListener('mouseenter', name);
+    key.addEventListener('focus', name);
+    key.addEventListener('mouseleave', reset);
+    key.addEventListener('blur', reset);
+  }
+</script>

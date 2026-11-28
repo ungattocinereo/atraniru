@@ -1,6 +1,17 @@
 ---
-import Icon from './Icon.astro';
-import SectionHero from './SectionHero.astro';
+// First screen of /apartments: three photos that wipe into each other, a caption pill, the title,
+// two actions and the slider controls. The slide engine (decode first, clip-path wipe, pause on
+// hover, focus and swipe) is the site's existing one; only the frame around it is new.
+import arrowLeftSvg from '@phosphor-icons/core/assets/regular/arrow-left.svg?raw';
+import arrowRightSvg from '@phosphor-icons/core/assets/regular/arrow-right.svg?raw';
+import arrowDownSvg from '@phosphor-icons/core/assets/regular/arrow-down.svg?raw';
+import pauseSvg from '@phosphor-icons/core/assets/regular/pause.svg?raw';
+import playSvg from '@phosphor-icons/core/assets/regular/play.svg?raw';
+import pinSvg from '@phosphor-icons/core/assets/regular/map-pin.svg?raw';
+import chatSvg from '@phosphor-icons/core/assets/regular/chat-circle.svg?raw';
+
+const svg = (raw: string, size: number, className = '') =>
+  raw.replace('<svg', `<svg${className ? ` class="${className}"` : ''} width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
 
 const slides = [
   { src: '/apartments/villa-ravello-amalfiday-rent-2-1500x770.webp', width: 1500, height: 770, title: 'Терраса над морем', location: 'Равелло', alt: 'Терраса виллы в Равелло с видом на Амальфитанское побережье', position: 'center' },
@@ -8,74 +19,155 @@ const slides = [
   { src: '/apartments/harmony.jpg.avif', width: 1440, height: 960, title: 'Место для двоих', location: 'Harmony Suite · Атрани', alt: 'Светлая спальня Harmony Suite с цветами у кровати', position: 'center 55%' },
 ];
 ---
-<SectionHero titleId="apartments-title" data-apartment-hero>
-  <Fragment slot="title">Апартаменты <span>на побережье</span></Fragment>
-  <p slot="description">Уютные комнаты и апартаменты в Атрани, вилла с террасой над морем в Равелло.</p>
-  <Fragment slot="actions">
-    <a href="#apartments-list" class="btn btn-primary" data-liquid="on-dark">Смотреть жильё</a>
-    <a href="/contacts" class="btn btn-outline" data-liquid="on-dark">Связаться с нами</a>
-  </Fragment>
-  <div slot="media" class="apartment-slides" aria-live="off">
+<section class="apt-hero" data-apartment-hero aria-labelledby="apartments-title">
+  <div class="apt-hero-slides" aria-live="off">
     {slides.map((slide, index) => (
       <div class:list={['apartment-slide', { 'is-current': index === 0 }]} data-slide data-title={slide.title} data-location={slide.location} aria-hidden={index !== 0 ? 'true' : 'false'}>
         <img src={slide.src} width={slide.width} height={slide.height} alt={slide.alt} style={`object-position: ${slide.position}`} draggable="false" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} decoding="async" />
       </div>
     ))}
   </div>
-  <div slot="meta" class="apartment-slider-footer">
-    <div class="apartment-slide-caption" aria-live="off" aria-atomic="true">
-      <span class="apartment-slide-count" data-slide-count>01 / {String(slides.length).padStart(2, '0')}</span>
-      <p data-slide-caption>{slides[0].title}</p>
-      <span class="apartment-slide-location" data-slide-location>{slides[0].location}</span>
-    </div>
-    <div class="apartment-slider-controls" role="group" aria-label="Фотографии апартаментов" hidden>
-      <button data-liquid="icon" type="button" data-slide-prev aria-label="Предыдущее фото"><Icon name="arrow-left" size={21} /></button>
-      <button data-liquid="icon" type="button" data-slide-next aria-label="Следующее фото"><Icon name="arrow-right" size={21} /></button>
-      <button data-liquid="icon" type="button" data-slide-pause aria-label="Приостановить смену фото" title="Приостановить смену фото"><Icon name="pause" size={17} class="slider-pause" /><Icon name="play" size={17} class="slider-play" /></button>
+  <div class="apt-hero-scrim" aria-hidden="true"></div>
+
+  <div class="apt-hero-copy">
+    <p class="apt-hero-caption apartment-slide-caption" aria-live="off" aria-atomic="true">
+      <span class="apt-hero-count" data-slide-count>01 / {String(slides.length).padStart(2, '0')}</span>
+      <span data-slide-caption>{slides[0].title}</span>
+      <span class="apt-hero-place"><Fragment set:html={svg(pinSvg, 18)} /><span data-slide-location>{slides[0].location}</span></span>
+    </p>
+    <h1 id="apartments-title" class="apt-hero-title"><span class="apt-hero-word">Апартаменты</span> <span class="apt-hero-rest">на побережье</span></h1>
+    <div class="apt-hero-actions">
+      <a href="#apartments-list" class="n-btn apt-hero-primary" data-liquid><Fragment set:html={svg(arrowDownSvg, 20)} />Смотреть жильё</a>
+      <a href="/contacts" class="n-btn n-btn--outline" data-liquid="on-dark"><Fragment set:html={svg(chatSvg, 20)} />Связаться с нами</a>
     </div>
   </div>
-</SectionHero>
+
+  <div class="apt-hero-controls apartment-slider-controls" role="group" aria-label="Фотографии апартаментов" hidden>
+    <button class="apt-hero-arrow" data-liquid="icon" data-tone="on-dark" type="button" data-slide-prev aria-label="Предыдущее фото"><Fragment set:html={svg(arrowLeftSvg, 20)} /></button>
+    <button class="apt-hero-arrow" data-liquid="icon" data-tone="on-dark" type="button" data-slide-next aria-label="Следующее фото"><Fragment set:html={svg(arrowRightSvg, 20)} /></button>
+    <button class="apt-hero-pause" data-liquid="icon" data-tone="lantern" type="button" data-slide-pause aria-label="Приостановить смену фото" title="Приостановить смену фото"><Fragment set:html={svg(pauseSvg, 20, 'slider-pause')} /><Fragment set:html={svg(playSvg, 20, 'slider-play')} /></button>
+  </div>
+</section>
 
 <style>
-  :global([data-apartment-hero]) { touch-action: pan-y pinch-zoom; }
-  .apartment-slides {
+  .apt-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 24px clamp(24px, 4vw, 64px);
+    min-height: clamp(640px, 100svh, 820px);
+    padding: 140px var(--gutter) 44px;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--white);
+    touch-action: pan-y pinch-zoom;
+  }
+  .apt-hero-slides { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
+  .apartment-slide { position: absolute; inset: 0; visibility: hidden; }
+  .apartment-slide:global(.is-current), .apartment-slide:global(.is-entering) { visibility: visible; }
+  .apartment-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .apt-hero-scrim {
     position: absolute;
     inset: 0;
-    overflow: hidden;
-    background: var(--charcoal);
-    pointer-events: auto;
+    pointer-events: none;
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--night) 28%, transparent) 0%,
+      transparent 30%,
+      transparent 50%,
+      color-mix(in srgb, var(--night) 82%, transparent) 100%);
   }
-  .apartment-slide { position: absolute; inset: 0; visibility: hidden; }
-  .apartment-slide.is-current, .apartment-slide.is-entering { visibility: visible; }
-  .apartment-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .apt-hero-copy, .apt-hero-controls { position: relative; z-index: 1; }
+  .apt-hero-copy { min-width: 0; }
 
-  .apartment-slider-footer {
-    display: grid;
-    gap: 12px;
-    justify-items: end;
-    text-align: right;
-    color: var(--white);
+  .apt-hero-caption {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: 44px;
+    margin: 0 0 20px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--glass-night);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
   }
-  .apartment-slide-caption { display: grid; gap: 2px; font-size: .9rem; line-height: 1.35; }
-  .apartment-slide-caption p { margin: 0; font-weight: 650; }
-  .apartment-slide-count, .apartment-slide-location { font-size: .8rem; }
-  .apartment-slide-count { font-variant-numeric: tabular-nums; }
+  .apt-hero-count { color: var(--lantern-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .apt-hero-place { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-muted-dark-3); }
+  .apt-hero-place :global(svg) { flex: none; }
 
-  .apartment-slider-controls { display: flex; align-items: center; gap: 6px; }
-  .apartment-slider-controls[hidden] { display: none; }
-  .apartment-slider-controls button {
-    --liquid-face: rgb(0 0 0 / .45);
-    --liquid-ink: var(--white);
-    --liquid-active-text: var(--charcoal);
+  .apt-hero-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    line-height: .9;
+    letter-spacing: -.04em;
+    text-wrap: balance;
+  }
+  /* The single hero word of the page is set in capitals, the rest of the title in sentence case. */
+  .apt-hero-word { display: block; font-size: clamp(35px, 7.2vw, 104px); text-transform: uppercase; }
+  .apt-hero-rest { display: block; margin-top: .3em; font-size: clamp(20px, 3vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
+
+  .apt-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  /* White resting face, orange ink under the pointer. */
+  .apt-hero-primary {
+    --liquid-face: var(--white);
+    --liquid-edge: var(--white);
+    --liquid-type: var(--night);
+    --liquid-ink: var(--lantern);
+    --liquid-active-text: var(--on-lantern);
+    background: var(--white);
+    color: var(--night);
+  }
+
+  .apt-hero-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .apt-hero-controls[hidden] { display: none; }
+  .apt-hero-controls button {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    padding: 0;
     cursor: pointer;
   }
-  .slider-play { display: none; }
-  :global([data-paused='true']) .slider-play { display: block; }
-  :global([data-paused='true']) .slider-pause { display: none; }
+  .apt-hero-arrow {
+    --liquid-face: var(--glass-night);
+    width: 48px;
+    height: 48px;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  .apt-hero-pause { width: 56px; height: 56px; }
+  .apt-hero-pause :global(svg) { filter: drop-shadow(var(--on-lantern-shadow)); }
+  .apt-hero :global(.slider-play) { display: none; }
+  .apt-hero:global([data-paused='true']) :global(.slider-play) { display: block; }
+  .apt-hero:global([data-paused='true']) :global(.slider-pause) { display: none; }
+
+  /* Phones: controls first, then caption and title; everything clears the bottom dock (about 72px). */
+  @media (max-width: 899px) {
+    .apt-hero {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: end;
+      gap: 14px;
+      min-height: max(600px, 100svh);
+      padding: 96px 20px calc(28px + 84px + env(safe-area-inset-bottom));
+    }
+    .apt-hero-controls { grid-row: 1; margin: 0; }
+    .apt-hero-arrow { width: 44px; height: 44px; }
+    .apt-hero-pause { width: 52px; height: 52px; }
+    .apt-hero-scrim {
+      background: linear-gradient(180deg,
+        color-mix(in srgb, var(--night) 30%, transparent) 0%,
+        transparent 22%,
+        transparent 34%,
+        color-mix(in srgb, var(--night) 88%, transparent) 78%);
+    }
+    .apt-hero-caption { margin-bottom: 14px; padding: 8px 14px; border-radius: 20px; font-size: 14px; }
+    .apt-hero-actions { margin-top: 22px; }
+    .apt-hero-actions :global(.n-btn) { flex: 1 1 100%; }
+  }
 </style>
 
 <script>

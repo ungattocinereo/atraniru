@@ -2,23 +2,24 @@
 import { homeIcon } from './night-home-icons';
 
 const photographs = [
-  { src: '/images/paper-preview/atrani-from-sea.webp', thumb: 'from-sea', title: 'Атрани с моря', alt: 'Вечерние лучи освещают белые дома Атрани под зелёной скалой' },
-  { src: '/images/index/atrani-4-index.webp', thumb: 'dusk', title: 'Сумерки в Атрани', alt: 'Огни Атрани зажигаются над синим морем' },
-  { src: '/images/index/imagehero.webp', thumb: 'sunlight', title: 'Золотой час', alt: 'Солнце окрашивает набережную и дома в медный цвет' },
-  { src: '/images/photosessions/olga-marat/0001-olga-marat-atrani-2023.webp', thumb: 'walk', title: 'Фотопрогулка', alt: 'Кадр с фотопрогулки Ольги и Марата в Атрани' },
-  { src: '/images/index/excursion-boat.webp', thumb: 'boat', title: 'По воде', alt: 'Лодка идёт вдоль скал Амальфитанского побережья' },
-];
+  { name: 'atrani-above', title: 'Атрани сверху', alt: 'Атрани в ущелье над синим морем, в бухте стоит белый парусный лайнер' },
+  { name: 'road-to-atrani', title: 'Дорога в Атрани', alt: 'Дорога огибает скалу и ведёт к Атрани, вдали церковь и горы на рассвете' },
+  { name: 'boat-under-bridge', title: 'По воде', alt: 'Катер с итальянским флагом идёт под скалами и арочным мостом Атрани' },
+  { name: 'selfie-over-bay', title: 'Над бухтой', alt: 'Пара делает селфи у каменной ограды, позади Атрани и бухта' },
+  { name: 'walk-in-shallows', title: 'Босиком по воде', alt: 'Женщина с сандалиями в руке идёт по мелководью, позади башня и гора в лучах солнца' },
+  { name: 'sunset-lanterns', title: 'Закат на набережной', alt: 'Пара шагает за руки между двумя фонарями под оранжево-розовым небом' },
+].map(photo => ({ ...photo, src: `/images/coast/${photo.name}.webp` }));
 ---
 <div class="paper-gallery" data-paper-gallery>
   <a class="photo-stage" href={photographs[0].src} data-photo-open aria-label={'Увеличить фото «' + photographs[0].title + '»'}>
-    <img src={photographs[0].src} srcset={`/images/paper-preview/atrani-from-sea-780.webp 780w, ${photographs[0].src} 1500w`} sizes="(max-width: 740px) 90vw, 56vw" width="1500" height="1125" alt={photographs[0].alt} loading="lazy" decoding="async" />
+    <img src={photographs[0].src} srcset={`/images/coast/${photographs[0].name}-780.webp 780w, ${photographs[0].src} 1500w`} sizes="(max-width: 740px) 90vw, 56vw" width="1500" height="1000" alt={photographs[0].alt} loading="lazy" decoding="async" />
     <span class="photo-zoom" aria-hidden="true"><Fragment set:html={homeIcon('magnifying-glass-plus', 20)} /></span>
   </a>
   <div class="sheet-rail">
     <div class="thumbnails" aria-label="Выбор фотографии">
       {photographs.map((photo, index) => (
         <a href={photo.src} data-photo-thumb={photo.title} aria-label={photo.title} aria-current={index === 0 ? 'true' : undefined}>
-          <img src={`/images/paper-preview/${photo.thumb}-thumb.webp`} alt={photo.alt} width="132" height="88" loading="lazy" decoding="async"/>
+          <img src={`/images/coast/${photo.name}-thumb.webp`} alt={photo.alt} width="132" height="88" loading="lazy" decoding="async"/>
         </a>
       ))}
     </div>
@@ -26,7 +27,7 @@ const photographs = [
   </div>
   <dialog class="paper-lightbox" aria-label="Фотографии побережья">
     <div class="lightbox-bar"><span data-lightbox-title></span><button data-liquid="icon" type="button" aria-label="Закрыть фотографию" data-close><Fragment set:html={homeIcon('x', 22)} /></button></div>
-    <img data-zoom-image alt="" width="1500" height="1125"/>
+    <img data-zoom-image alt="" width="1500" height="1000"/>
     <div class="lightbox-nav">
       <button data-liquid="icon" type="button" aria-label="Предыдущее фото" data-step="-1"><Fragment set:html={homeIcon('arrow-left', 20)} /></button>
       <button data-liquid="icon" type="button" aria-label="Следующее фото" data-step="1"><Fragment set:html={homeIcon('arrow-right', 20)} /></button>

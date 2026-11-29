@@ -62,8 +62,7 @@ html.paper-edition [id] { scroll-margin-top: 112px; }
 }
 .paper-header .paper-wordmark:focus-visible,
 .paper-shortcut:focus-visible,
-.paper-disclosure:focus-visible,
-.paper-menu-button:focus-visible {
+.paper-disclosure:focus-visible {
   outline: 3px solid var(--lantern);
   outline-offset: 2px;
 }
@@ -133,14 +132,12 @@ html.paper-edition [id] { scroll-margin-top: 112px; }
 }
 .paper-nav-item[data-section="more"] .paper-glyph { filter: drop-shadow(var(--on-lantern-shadow)); }
 /* «Меню» shows a cross while its panel is open. */
-.paper-nav-close, .paper-shortcut[data-popup-open] .paper-nav-icon:not(.paper-nav-close) { display: none; }
+.paper-nav-close, .paper-nav-item[data-section="more"] .paper-shortcut[data-popup-open] .paper-nav-icon:not(.paper-nav-close) { display: none; }
 .paper-shortcut[data-popup-open] .paper-nav-close { display: inline-grid; }
 .paper-caret { transition: transform .2s var(--ease-out); }
 :is([data-popup-open], [aria-expanded="true"]) > .paper-caret { transform: rotate(180deg); }
 .paper-header .paper-disclosure { width: 36px; padding: 0; margin-left: -10px; }
 .paper-header .paper-touch-disclosure { display: none; }
-
-.paper-menu-button { display: none; }
 
 /* Panels: compact, at most 980 × 530, dropped in from the nav capsule. The gap sits inside the
    positioner so slow diagonal travel from the trigger stays in the menu. */
@@ -449,7 +446,7 @@ html.paper-edition [id] { scroll-margin-top: 112px; }
   .paper-header .paper-shortcut { padding-inline: 12px; }
 }
 
-/* Phones: wordmark capsule and a round lantern menu button on top, the dock at the bottom. */
+/* Phones: wordmark capsule on top, the menu lives in the dock at the bottom. */
 @media (max-width: 899px) {
   .paper-header,
   .coastal-site .paper-header {
@@ -458,15 +455,6 @@ html.paper-edition [id] { scroll-margin-top: 112px; }
   }
   .paper-header .paper-wordmark { min-height: 48px; padding: 0 16px; font-size: 15px; }
   .paper-nav-mount { display: none; }
-  .paper-menu-button {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    cursor: pointer;
-  }
-  .paper-menu-button svg { filter: drop-shadow(var(--on-lantern-shadow)); }
 }
 
 /* Phone menu: full screen, three tabs. */

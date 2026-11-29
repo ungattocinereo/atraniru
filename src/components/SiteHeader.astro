@@ -4,7 +4,6 @@ import { renderToString } from 'react-dom/server';
 import Brand from './Brand.astro';
 import PaperNavigationMobile from './preview/PaperNavigationMobile.astro';
 import { PaperMenu } from './preview/PaperNavigationClient';
-import { listIcon, svgMarkup } from './preview/PaperNavigationData';
 import './preview/PaperNavigation.css';
 
 interface Props { preview?: boolean }
@@ -16,8 +15,6 @@ const menu = renderToString(createElement(PaperMenu, { preview, path }));
 <header class="paper-header">
   <Brand class="paper-wordmark" href={home} current={path === home} />
   <div class="paper-nav-mount" data-paper-menu-client data-preview={String(preview)} data-path={path} set:html={menu}></div>
-  <button class="paper-menu-button" type="button" data-liquid="icon" data-tone="lantern" data-mobile-menu-open
-    aria-haspopup="dialog" aria-controls="night-menu" aria-label="Открыть меню"><Fragment set:html={svgMarkup(listIcon, 22)} /></button>
 </header>
 <PaperNavigationMobile preview={preview} path={path} />
 

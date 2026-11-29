@@ -11,12 +11,6 @@ const helpId = `paper-camera-help-${variant}`;
 // The day/night button switches the theme of the whole site, not just the scene.
 const siteDark = 'Включить тёмную тему сайта';
 const siteLight = 'Включить светлую тему сайта';
-const directions = [
-  { name: 'left', label: copy.turnLeft, icon: 'arrow-left' },
-  { name: 'up', label: copy.turnUp, icon: 'arrow-up' },
-  { name: 'down', label: copy.turnDown, icon: 'arrow-down' },
-  { name: 'right', label: copy.turnRight, icon: 'arrow-right' },
-] as const;
 ---
 <section id="panorama" class="paper-scene atrani-hero model-stage" data-paper-scene={variant} style={getScenePosterStyles()} aria-label={home ? undefined : 'Панорама Атрани'} aria-labelledby={home ? 'panorama-heading' : undefined}>
   <div class="paper-crop">
@@ -55,6 +49,16 @@ const directions = [
   <div class="paper-scene-edge">
     {home && <div class="paper-scene-caption">
       <h1 id="panorama-heading">Атрани</h1>
+      <svg class="paper-word-filter" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="paper-word-outline" x="-2%" y="-6%" width="104%" height="112%" color-interpolation-filters="sRGB">
+          <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inside" />
+          <feComposite in="SourceGraphic" in2="inside" operator="out" />
+        </filter>
+        <filter id="paper-word-outline-thin" x="-2%" y="-6%" width="104%" height="112%" color-interpolation-filters="sRGB">
+          <feMorphology in="SourceAlpha" operator="erode" radius="1.25" result="inside" />
+          <feComposite in="SourceGraphic" in2="inside" operator="out" />
+        </filter>
+      </svg>
       <p class="paper-location paper-visually-hidden">Амальфитанское побережье, Италия</p>
     </div>}
     {!home && <button data-liquid="icon" type="button" class="paper-panel-toggle" aria-label="Управление панорамой" title="Управление панорамой" aria-controls="paper-dock-about" aria-expanded="false">
@@ -62,14 +66,6 @@ const directions = [
       <Fragment set:html={homeIcon('x', 20, 'data-panel-glyph="close"')} />
     </button>}
     <div id={`paper-dock-${variant}`} class="paper-dock" role="group" aria-label="Управление панорамой">
-      <div class="paper-dock-row">
-        <div class="paper-dock-group" role="group" aria-label={copy.cameraTurn}>
-          {directions.map(({ name, label, icon }) => <button data-liquid="icon" type="button" data-turn={name} aria-label={label} title={label} disabled>
-            <Fragment set:html={homeIcon(icon, 20)} />
-          </button>)}
-          <button data-liquid="icon" type="button" data-reset aria-label={copy.reset} title={copy.reset} disabled><Fragment set:html={homeIcon('compass', 20)} /></button>
-        </div>
-      </div>
       <div class="paper-dock-row">
         <div class="paper-dock-group" role="group" aria-label={copy.zoom}>
           <button data-liquid="icon" type="button" data-zoom="out" title={copy.zoomOut} aria-label={copy.zoomOut} aria-disabled="true" disabled><Fragment set:html={homeIcon('minus', 20)} /></button>

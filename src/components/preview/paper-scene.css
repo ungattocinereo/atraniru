@@ -1,7 +1,7 @@
 /* The live 3D panorama of Atrani: the home hero and the strip on /about.
    Home: full-bleed scene, the single word «АТРАНИ» bottom left, the control cluster bottom right
-   (on phones above the word, clear of the bottom dock). Controls are two rows of navy glass:
-   turn and reset; zoom, the festival smoke or fireworks, the camera travel and day/night. */
+   (on phones above the word, clear of the bottom dock). Controls are one row of navy glass:
+   zoom, the festival smoke or fireworks, the camera travel and day/night. */
 .paper-scene {
   --blender-night: 0;
   --panorama-edge: var(--gutter, clamp(16px, 5.56vw, 80px));
@@ -110,6 +110,15 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
   text-transform: uppercase;
   white-space: nowrap;
   text-wrap: nowrap;
+  opacity: .8;
+}
+/* Night: the word is an outline, so the lit town shows through it. A text stroke would also draw
+   the overlapping contours inside the variable font's letters, so an SVG filter in PaperScene
+   cuts the eroded shape out of the filled word instead. */
+:root[data-theme='dark'] .paper-scene-caption h1 { filter: url(#paper-word-outline); }
+.paper-word-filter { position: absolute; }
+@media (max-width: 899px) {
+  :root[data-theme='dark'] .paper-scene-caption h1 { filter: url(#paper-word-outline-thin); }
 }
 
 /* The control cluster. */

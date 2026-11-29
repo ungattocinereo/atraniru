@@ -232,7 +232,9 @@ import '../styles/guides.css';
     gap: 10px;
     margin-top: 16px;
   }
-  .analytics-choice button { cursor: pointer; }
+  /* coastal.css resets every button to `font: inherit` with a stronger selector than .n-btn;
+     white type on the lantern face must stay bold (owner rule), so the button font comes back here. */
+  .analytics-choice button { cursor: pointer; font: 700 16px/1.2 var(--font-text); }
   .analytics-status { min-height: 1.75em; margin-top: 12px; color: var(--text); font-weight: 600; }
   .analytics-status:empty { margin-top: 0; }
 </style>

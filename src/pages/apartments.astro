@@ -3,6 +3,8 @@ import PaperLayout from '../layouts/PaperLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ApartmentHero from '../components/ApartmentHero.astro';
 import AvailabilityCalendar from '../components/AvailabilityCalendar.astro';
+import DirectBooking from '../components/DirectBooking.astro';
+import { getDirectUnit } from '../data/direct-units.mjs';
 import { apartments } from '../data/apartments.mjs';
 import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY, whatsappUrl } from '../data/site.mjs';
 
@@ -29,6 +31,7 @@ import listSvg from '@phosphor-icons/core/assets/regular/list.svg?raw';
 import houseSvg from '@phosphor-icons/core/assets/regular/house.svg?raw';
 import sunSvg from '@phosphor-icons/core/assets/regular/sun.svg?raw';
 import chatSvg from '@phosphor-icons/core/assets/regular/chat-circle.svg?raw';
+import calendarCheckSvg from '@phosphor-icons/core/assets/regular/calendar-check.svg?raw';
 
 const SITE = SITE_URL;
 const requestDatesFor = (title: string) => `/contacts?service=apartments&apartment=${encodeURIComponent(title)}#contact-form`;
@@ -75,11 +78,17 @@ const apartmentsListSchema = {
         "numberOfRooms": apt.beds,
         "occupancy": {
           "@type": "QuantitativeValue",
-          "maxValue": apt.guests,
+          "maxValue": getDirectUnit(apt.id)?.maxGuests ?? apt.guests,
           "unitCode": "C62"
         },
         "accommodationCategory": accommodationType,
-        ...(apt.inquiryOnly ? {} : { "priceRange": "€€" })
+        ...(apt.inquiryOnly ? {} : { "priceRange": "€€" }),
+        ...(getDirectUnit(apt.id) ? {
+          "potentialAction": {
+            "@type": "ReserveAction",
+            "target": { "@type": "EntryPoint", "urlTemplate": `${SITE}/book/${apt.id}` }
+          }
+        } : {})
       }
     };
   })
@@ -105,6 +114,9 @@ const rooms = apartments.map(apt => {
     kind,
     place: /Ravello/.test(apt.title) ? 'Равелло' : 'Атрани',
     iconSvg: apartmentIcons[apt.icon] ?? bedSvg,
+    direct: Boolean(getDirectUnit(apt.id)),
+    // The Hostex registry is the source of truth for direct units (awesome-view: 2, apartments.mjs says 4).
+    guests: getDirectUnit(apt.id)?.maxGuests ?? apt.guests,
     shots: [
       { src: apt.image, width: apt.imageSize[0], height: apt.imageSize[1], alt: apt.title },
       ...apt.stack.map(shot => ({ ...shot, alt: '' })),
@@ -160,6 +172,8 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
       </div>
     </div>
 
+    <DirectBooking />
+
     <div class="apts-filter" role="group" aria-label="Тип жилья" data-apts-filter hidden>
       {filters.map(filter => (
         <button type="button" class="n-chip apts-chip" data-filter={filter.kind} aria-pressed={filter.kind === 'all' ? 'true' : 'false'}>
@@ -204,10 +218,21 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
                 <p>Уточним свободные даты и&nbsp;условия в&nbsp;переписке.</p>
               </div>
             ) : <AvailabilityCalendar id={room.id} title={room.title} open={index === 0} />}
+            {room.direct ? (
+              <div class="apts-request apts-request--direct">
+                <div class="apts-direct">
+                  <a href={`/book/${room.id}`} class="n-btn n-btn--lantern apts-request-button" data-liquid="lantern" data-direct-book={room.id}><Fragment set:html={svg(calendarCheckSvg, 20)} />Забронировать напрямую<span class="apts-sr"> {room.title}</span></a>
+                  <span class="apts-from" data-direct-from={room.id} hidden></span>
+                </div>
+                <a href={requestDatesFor(room.title)} class="apts-messenger"><Fragment set:html={svg(envelopeSvg, 20)} />Запросить даты<span class="apts-sr"> в {room.title}</span></a>
+                <a href={whatsappFor(room.title)} class="apts-messenger" target="_blank" rel="noopener"><Fragment set:html={svg(whatsappSvg, 20)} />Написать в WhatsApp<span class="apts-sr"> о {room.title}</span></a>
+              </div>
+            ) : (
             <div class="apts-request">
               <a href={requestDatesFor(room.title)} class="n-btn n-btn--lantern apts-request-button" data-liquid="lantern"><Fragment set:html={svg(envelopeSvg, 20)} />Запросить даты<span class="apts-sr"> в {room.title}</span></a>
               <a href={whatsappFor(room.title)} class="apts-messenger" target="_blank" rel="noopener"><Fragment set:html={svg(whatsappSvg, 20)} />Написать в WhatsApp<span class="apts-sr"> о {room.title}</span></a>
             </div>
+            )}
           </div>
         </article>
       ))}
@@ -456,6 +481,10 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     font-weight: 700;
     text-decoration: none;
   }
+  .apts-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; flex-basis: 100%; }
+  .apts-from { color: var(--text-soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .apts-from[hidden] { display: none; }
+  .apts-from :global(strong) { color: var(--text); font: 700 18px/1 var(--font-heading); letter-spacing: -.01em; }
   .apts-messenger:hover { text-decoration: underline; text-underline-offset: .3em; }
   .apts-messenger :global(svg) { flex: none; }
 
@@ -564,6 +593,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     .apts-inquiry p { font-size: 15px; }
     .apts-request { display: grid; gap: 4px; margin-top: 12px; }
     .apts-request-button { width: 100%; }
+    .apts-direct { display: grid; justify-items: center; gap: 8px; }
     .apts-messenger { justify-content: center; min-height: 48px; }
     .apts { padding-bottom: 8px; }
     .apts-cta-card { padding: 32px 24px; }

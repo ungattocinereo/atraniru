@@ -1,0 +1,600 @@
+---
+// «Забронировать напрямую»: dates + guests → state and price of the six direct apartments.
+// One GET /api/booking/calendar per page load; the same data also fills the «от N € за ночь» lines and the
+// «Забронировать напрямую» links in the apartment entries below ([data-direct-from], [data-direct-book]).
+// Static first paint (no JS, before the calendar loads, or when it fails): plain links to /book/<id>.
+import { apartments } from '../data/apartments.mjs';
+import { DIRECT_APARTMENT_IDS, getDirectUnit } from '../data/direct-units.mjs';
+
+import calendarSvg from '@phosphor-icons/core/assets/regular/calendar-check.svg?raw';
+
+// Short guest-facing line under each name. Guest counts come from the booking registry, not apartments.mjs.
+const KIND: Record<string, string> = {
+  'orange-room': 'Двухместная комната с балконом',
+  'vintage-room': 'Двухместная комната с балконом',
+  'bunkbed-room': 'Комната с двухъярусной кроватью',
+  'solo-room': 'Одноместная комната с балконом',
+  'central-room': 'Двухместная комната в центре',
+  'awesome-view': 'Апартаменты у моря',
+};
+const guestsLine = (n: number) => (n === 1 ? '1 гость' : `до ${n} гостей`);
+const svg = (raw: string, size: number) =>
+  raw.replace('<svg', `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
+
+const units = DIRECT_APARTMENT_IDS.map((id) => {
+  const apt = apartments.find((a) => a.id === id)!;
+  const unit = getDirectUnit(id)!;
+  return { id, title: apt.title, image: apt.image, meta: `${KIND[id]} · ${guestsLine(unit.maxGuests)}` };
+});
+---
+
+<div id="direct" class="db" data-direct-booking>
+  <div class="db-head">
+    <span class="n-badge db-badge" aria-hidden="true"><Fragment set:html={svg(calendarSvg, 26)} /></span>
+    <div>
+      <h3 class="db-title">Забронировать напрямую</h3>
+      <p class="db-sub">Шесть комнат и&nbsp;апартаментов в&nbsp;Атрани без посредников: свободные даты и&nbsp;цена из&nbsp;нашего календаря.<span class="db-discount" data-discount hidden></span></p>
+    </div>
+  </div>
+
+  <form class="db-search" method="get" action="/apartments#direct" data-search>
+    <label class="db-field">
+      <span class="db-label">Заезд</span>
+      <input type="date" name="from" data-from />
+    </label>
+    <label class="db-field">
+      <span class="db-label">Выезд</span>
+      <input type="date" name="to" data-to />
+    </label>
+    <label class="db-field">
+      <span class="db-label">Гости</span>
+      <select name="guests" data-guests>
+        <option value="1">1 гость</option>
+        <option value="2" selected>2 гостя</option>
+      </select>
+    </label>
+    <button class="n-btn n-btn--lantern db-go" type="submit" data-liquid="lantern">Показать цены</button>
+  </form>
+
+  <div class="db-status" aria-live="polite" data-status></div>
+
+  <ul class="db-grid" data-grid>
+    {units.map((u) => (
+      <li class="db-card" data-unit={u.id}>
+        <img class="db-photo" src={u.image} alt="" width="96" height="96" loading="lazy" decoding="async" />
+        <div class="db-body">
+          <span class="db-pill" data-pill hidden></span>
+          <h4 class="db-name"><a href={`#apt-${u.id}`} translate="no">{u.title}</a></h4>
+          <p class="db-meta">{u.meta}</p>
+          <div class="db-price" data-price hidden></div>
+          <p class="db-note" data-note hidden></p>
+          <div class="db-cta" data-cta>
+            <a class="n-btn n-btn--lantern n-btn--sm" href={`/book/${u.id}`} aria-label={`Забронировать ${u.title}`}>Забронировать</a>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import {
+    unitState,
+    unitsByApartment,
+    startingRateCents,
+    openWindows,
+    selectableDates,
+    bookUrl,
+    queryString,
+    sortByState,
+    parseQuery,
+    formatEuro,
+    formatEuroTotal,
+    formatRange,
+    formatDate,
+    addDaysIso,
+    nightsBetween,
+    cityTaxCents,
+    minStayOnly,
+    pluralRu,
+    stayTooLong,
+  } from '../scripts/direct-booking-client.mjs';
+
+  type Night = { d: string; b: number; p: number | null; m: number; a?: 1; x?: 1 };
+  type Unit = { maxGuests: number; nights: Night[] };
+  type Calendar = { today: string; horizon: string; discountPct: number; units: Record<string, Unit> };
+  type Params = { from?: string; to?: string; guests?: number };
+  type State = { state: string; minStay?: number; totalCents?: number; fullCents?: number; nights?: number; fromCents?: number; nextWindow?: { from: string; to: string } };
+
+  const NIGHTS = ['ночь', 'ночи', 'ночей'];
+  const nightsText = (n: number) => `${n} ${pluralRu(n, NIGHTS)}`;
+  // Genitive after «от»: «от 2 ночей», «от 21 ночи».
+  const nightsGen = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ночи' : 'ночей'}`;
+  const guestsGen = (n: number) => (n === 1 ? '1 гостя' : `${n} гостей`);
+  // Any non-200 answer or network error: one message, no automatic retry (the endpoint allows 20 requests a minute).
+  const ERROR_TEXT = 'Сейчас не получается показать цены и свободные даты. Откройте страницу нужного жилья или напишите нам.';
+  const BUSY_TEXT = 'Слишком много запросов. Обновите страницу через минуту или откройте страницу нужного жилья.';
+
+  const root = document.querySelector<HTMLElement>('[data-direct-booking]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const form = root.querySelector<HTMLFormElement>('[data-search]')!;
+    const fromInput = root.querySelector<HTMLInputElement>('[data-from]')!;
+    const toInput = root.querySelector<HTMLInputElement>('[data-to]')!;
+    const guestsSelect = root.querySelector<HTMLSelectElement>('[data-guests]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const discount = root.querySelector<HTMLElement>('[data-discount]')!;
+    const grid = root.querySelector<HTMLElement>('[data-grid]')!;
+    const cards = new Map(
+      Array.from(grid.querySelectorAll<HTMLElement>('[data-unit]')).map((el) => [el.dataset.unit!, el]),
+    );
+    const ids = Array.from(cards.keys());
+    // Buttons and «от» lines in the apartment entries below share this data.
+    const entryLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-direct-book]'));
+    const entryFrom = Array.from(document.querySelectorAll<HTMLElement>('[data-direct-from]'));
+    let data: Calendar | null = null;
+    let units: Record<string, Unit> = {};
+    let params: Params = parseQuery(location.search);
+    // Set once the guest edits a field: the calendar arriving later must not overwrite their input.
+    let touched = false;
+
+    const localToday = () => {
+      const now = new Date();
+      const pad = (n: number) => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    };
+
+    function setBounds(today: string, horizon?: string) {
+      fromInput.min = today;
+      toInput.min = fromInput.value ? addDaysIso(fromInput.value, 1) : addDaysIso(today, 1);
+      if (horizon) {
+        fromInput.max = horizon;
+        toInput.max = horizon;
+      }
+    }
+
+    function fillInputs(p: Params) {
+      fromInput.value = p.from ?? '';
+      toInput.value = p.to ?? '';
+      guestsSelect.value = String(p.guests ?? 2);
+      if (p.from) toInput.min = addDaysIso(p.from, 1);
+    }
+
+    const hasDates = (p: Params) => Boolean(p.from && p.to);
+    const linkParams = (p: Params) => (hasDates(p) ? { from: p.from, to: p.to, guests: p.guests ?? 2 } : {});
+
+    function el(tag: string, text?: string, attrs: Record<string, string> = {}) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      return node;
+    }
+    const setStatus = (...parts: Array<string | Node>) => {
+      const line = el('p', undefined, { class: 'db-hint' });
+      line.append(...parts);
+      status.replaceChildren(line);
+      return line;
+    };
+
+    function bookLink(id: string, p: Params) {
+      const name = cards.get(id)?.querySelector('.db-name')?.textContent ?? '';
+      return el('a', 'Забронировать', { class: 'n-btn n-btn--lantern n-btn--sm', href: bookUrl(id, linkParams(p)), 'aria-label': `Забронировать ${name}` });
+    }
+
+    // Links follow the chosen dates even without calendar data.
+    function updateLinks(p: Params) {
+      for (const [id, card] of cards) {
+        const link = card.querySelector<HTMLAnchorElement>('[data-cta] a');
+        if (link) link.href = bookUrl(id, linkParams(p));
+      }
+      for (const link of entryLinks) link.href = bookUrl(link.dataset.directBook!, linkParams(p));
+    }
+
+    // «от N € за ночь» in the apartment entries: the cheapest open night after the direct discount.
+    function fillEntryPrices(cal: Calendar) {
+      for (const node of entryFrom) {
+        const unit = units[node.dataset.directFrom!];
+        const cents = unit ? startingRateCents(unit.nights, cal.discountPct) : undefined;
+        if (cents === undefined) continue;
+        node.replaceChildren('от ', el('strong', formatEuro(cents)), ' за ночь');
+        node.hidden = false;
+      }
+    }
+
+    function renderCard(id: string, card: HTMLElement, unit: Unit, p: Params): State {
+      const pill = card.querySelector<HTMLElement>('[data-pill]')!;
+      const price = card.querySelector<HTMLElement>('[data-price]')!;
+      const note = card.querySelector<HTMLElement>('[data-note]')!;
+      const cta = card.querySelector<HTMLElement>('[data-cta]')!;
+      const guests = p.guests ?? 2;
+      const s = unitState(unit, { ...p, guests, discountPct: data!.discountPct }) as State;
+
+      card.dataset.state = s.state;
+      pill.hidden = s.state === 'idle';
+      pill.classList.toggle('is-off', s.state !== 'available');
+      price.hidden = true;
+      price.replaceChildren();
+      note.hidden = true;
+      card.classList.toggle('is-off', s.state === 'unavailable' || s.state === 'min_stay');
+
+      const showNote = (text: string) => {
+        note.textContent = text;
+        note.hidden = false;
+      };
+      const showTotals = (suffix: string) => {
+        price.append(
+          el('span', formatEuroTotal(s.totalCents!), { class: 'n-tag n-tag--sm' }),
+          el('s', formatEuro(s.fullCents!)),
+          el('small', `за ${nightsText(s.nights!)}${suffix}`),
+        );
+        price.hidden = false;
+      };
+      const offText = () => el('span', 'Бронирование недоступно', { class: 'db-off' });
+      const nextOpening = () => {
+        const w = openWindows(unit.nights).find((x) => x.to >= (p.from ?? ''));
+        return w ? `Ближайшие свободные даты: ${formatRange(w.from, w.to)}` : 'Свободные даты скоро появятся';
+      };
+
+      switch (s.state) {
+        case 'idle': {
+          if (s.fromCents !== undefined) {
+            price.append(el('span', `от ${formatEuro(s.fromCents)}`, { class: 'n-tag n-tag--sm' }), el('small', 'за ночь'));
+            price.hidden = false;
+          }
+          if (s.nextWindow) {
+            showNote(`Свободно: ${formatRange(s.nextWindow.from, s.nextWindow.to)}`);
+            cta.replaceChildren(bookLink(id, p));
+          } else {
+            showNote('Свободные даты скоро появятся');
+            cta.replaceChildren(el('span', 'Пока нет свободных дат', { class: 'db-off' }));
+          }
+          break;
+        }
+        case 'available': {
+          pill.textContent = 'Свободно';
+          showTotals('');
+          showNote(`+ ${formatEuro(cityTaxCents(guests, s.nights!))} туристический налог, оплата на месте`);
+          cta.replaceChildren(bookLink(id, p));
+          break;
+        }
+        case 'guests': {
+          const max = unit.maxGuests;
+          pill.textContent = max === 1 ? 'Только для 1 гостя' : `До ${max} гостей`;
+          if (s.totalCents !== undefined) showTotals(`, ${max === 1 ? '1 гость' : `${max} гостя`}`);
+          showNote(max === 1 ? 'Чтобы забронировать, укажите 1 гостя' : `Чтобы забронировать, укажите не больше ${max} гостей`);
+          const button = el('button', `Искать для ${guestsGen(max)}`, { type: 'button', class: 'db-line' });
+          button.addEventListener('click', () => {
+            guestsSelect.value = String(max);
+            apply({ ...p, guests: max });
+            // The card re-rendered and the button is gone: keep focus in the form.
+            guestsSelect.focus();
+          });
+          cta.replaceChildren(button);
+          break;
+        }
+        case 'min_stay': {
+          pill.textContent = `Минимум ${nightsText(s.minStay!)}`;
+          showNote(`Здесь можно остановиться от ${nightsGen(s.minStay!)}`);
+          cta.replaceChildren(offText());
+          break;
+        }
+        case 'unavailable': {
+          pill.textContent = 'Занято на эти даты';
+          showNote(nextOpening());
+          cta.replaceChildren(offText());
+          break;
+        }
+      }
+      return s;
+    }
+
+    function renderStatus(p: Params, states: Record<string, State>) {
+      const cal = data!;
+      if (!hasDates(p)) {
+        const windows = ids
+          .map((id) => units[id] && openWindows(units[id].nights)[0])
+          .filter(Boolean)
+          .sort((a, b) => (a.from < b.from ? -1 : 1));
+        const line = setStatus('Выберите даты, чтобы увидеть, что свободно, и итоговую цену.');
+        if (windows[0]) line.append(' Ближайшие свободные даты: ', el('b', formatRange(windows[0].from, windows[0].to)), '.');
+        return;
+      }
+
+      const nights = nightsBetween(p.from!, p.to!);
+      const range = formatRange(p.from!, p.to!);
+      const free = ids.filter((id) => states[id]?.state === 'available').length;
+      // Rooms that only refuse the guest count do not hide a minimum-stay answer.
+      const minStay =
+        minStayOnly(states) ??
+        (free === 0 ? minStayOnly(Object.fromEntries(Object.entries(states).filter(([, s]) => s.state !== 'guests'))) : null);
+      if (minStay !== null) {
+        setStatus(`Минимальный срок — ${nightsText(minStay)}. Выберите даты подольше.`);
+      } else if (free > 0) {
+        const line = setStatus(el('b', `${free} из ${ids.length}`), ` свободно на ${nightsText(nights)}, ${range}.`);
+        const minStays = ids
+          .map((id) => units[id]?.nights.find((n) => n.d === p.from)?.m)
+          .filter((m): m is number => typeof m === 'number');
+        if (minStays.length) line.append(` Минимальный срок — ${nightsText(Math.min(...minStays))}.`);
+      } else {
+        const open = selectableDates(units);
+        const closed: string[] = [];
+        for (let i = 0; i < nights; i++) {
+          const d = addDaysIso(p.from!, i);
+          if (!open.has(d)) closed.push(d);
+        }
+        const line = setStatus(`На ${nightsText(nights)}, ${range}, всё занято.`);
+        if (closed.length) {
+          line.append(
+            closed.length === 1
+              ? ` ${formatDate(closed[0])} не свободно ни одно жильё.`
+              : ` ${closed.length} ${pluralRu(closed.length, ['ночь', 'ночи', 'ночей'])} из выбранных ${closed.length === 1 ? 'занята' : 'заняты'} во всех вариантах.`,
+          );
+        }
+        line.append(' Попробуйте другие даты или ', el('a', 'напишите нам', { href: '/contacts?service=apartments#contact-form' }), '.');
+      }
+    }
+
+    function render(p: Params) {
+      if (hasDates(p) && stayTooLong(p.from!, p.to!)) {
+        renderTooLong(p);
+        return;
+      }
+      const states: Record<string, State> = {};
+      for (const id of ids) {
+        const unit = units[id];
+        if (unit) states[id] = renderCard(id, cards.get(id)!, unit, p);
+      }
+      const plain = Object.fromEntries(Object.entries(states).map(([id, s]) => [id, s.state]));
+      const order = hasDates(p) ? sortByState(ids, plain) : ids;
+      grid.append(...order.map((id) => cards.get(id)!));
+      renderStatus(p, states);
+    }
+
+    // Over 30 nights: no totals on the cards, only an invitation to write to us.
+    function renderTooLong(p: Params) {
+      for (const id of ids) {
+        const unit = units[id];
+        if (unit) renderCard(id, cards.get(id)!, unit, {});
+      }
+      grid.append(...ids.map((id) => cards.get(id)!));
+      setStatus(
+        `${nightsText(nightsBetween(p.from!, p.to!))} — дольше 30 ночей онлайн не бронируется. Для долгого проживания `,
+        el('a', 'напишите нам', { href: '/contacts#contact-form' }),
+        ' — подберём жильё и цену.',
+      );
+    }
+
+    function apply(next: Params) {
+      const from = next.from;
+      const to = next.to && from && next.to > from ? next.to : undefined;
+      params = { from, to, guests: next.guests };
+      history.replaceState(history.state, '', `${location.pathname}${queryString(params)}${location.hash}`);
+      updateLinks(params);
+      if (!data) return;
+      render(params);
+      if (from && !to) setStatus('Выберите дату выезда позже даты заезда, чтобы увидеть цены.');
+      else if (!from && next.to) setStatus('Выберите дату заезда, чтобы увидеть цены.');
+    }
+
+    for (const field of [fromInput, toInput, guestsSelect]) {
+      for (const type of ['input', 'change']) field.addEventListener(type, () => { touched = true; });
+    }
+    fromInput.addEventListener('change', () => {
+      if (!fromInput.value) return;
+      toInput.min = addDaysIso(fromInput.value, 1);
+      if (toInput.value && toInput.value <= fromInput.value) toInput.value = '';
+    });
+    // A complete range searches at once.
+    toInput.addEventListener('change', () => {
+      if (fromInput.value && toInput.value) form.requestSubmit();
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      apply({
+        from: fromInput.value || undefined,
+        to: toInput.value || undefined,
+        guests: Number(guestsSelect.value) === 1 ? 1 : 2,
+      });
+    });
+
+    setBounds(localToday());
+    fillInputs(params);
+    updateLinks(params);
+    setStatus('Загружаем свободные даты и цены…');
+
+    fetch('/api/booking/calendar', { headers: { accept: 'application/json' } })
+      .then((res) => {
+        if (res.status === 429) throw new Error('busy');
+        if (!res.ok) throw new Error(`calendar ${res.status}`);
+        return res.json();
+      })
+      .then((json: Calendar) => {
+        if (!json || typeof json.units !== 'object' || typeof json.discountPct !== 'number') throw new Error('calendar shape');
+        data = json;
+        units = unitsByApartment(json.units);
+        if (touched) {
+          // Keep what the guest typed; only the bounds change.
+          params = {
+            from: fromInput.value || undefined,
+            to: toInput.value && fromInput.value && toInput.value > fromInput.value ? toInput.value : undefined,
+            guests: Number(guestsSelect.value) === 1 ? 1 : 2,
+          };
+        } else {
+          params = parseQuery(location.search, { today: json.today, horizon: json.horizon });
+          fillInputs(params);
+        }
+        setBounds(json.today, json.horizon);
+        updateLinks(params);
+        if (json.discountPct > 0) {
+          discount.textContent = ` При прямом бронировании — скидка ${json.discountPct}% к цене на площадках.`;
+          discount.hidden = false;
+        }
+        fillEntryPrices(json);
+        render(params);
+      })
+      .catch((error: Error) => {
+        setStatus(error.message === 'busy' ? BUSY_TEXT : ERROR_TEXT).classList.add('db-hint--error');
+      });
+  }
+</script>
+
+<style>
+  .db {
+    margin-top: 56px;
+    padding: clamp(24px, 3vw, 40px);
+    border-radius: var(--radius-panel);
+    background: var(--panel);
+    scroll-margin-top: 112px;
+  }
+  .db-head { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 24px; }
+  .db-badge { flex: none; width: 56px; height: 56px; }
+  .db-title { margin: 4px 0 8px; font: 700 clamp(22px, 2vw, 28px)/1.15 var(--font-heading); letter-spacing: -.025em; text-wrap: balance; }
+  .db-sub { max-width: 64ch; margin: 0; color: var(--text-soft); }
+  .db-discount { color: var(--text); font-weight: 700; }
+  .db-discount[hidden] { display: none; }
+
+  .db-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 170px) auto;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .db-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 10px 16px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-input);
+    background: var(--ground);
+    cursor: pointer;
+  }
+  .db-field:focus-within {
+    border-color: var(--field-focus);
+    outline: 2px solid var(--field-focus);
+    outline-offset: 2px;
+  }
+  .db-label { color: var(--text-soft); font-size: 13px; font-weight: 700; }
+  .db-field input, .db-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: 600 16px/1.3 var(--font-text);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .db-field input:focus-visible, .db-field select:focus-visible { outline: none; }
+  .db-field select option { background: var(--panel); color: var(--text); }
+  .db-go { align-self: center; }
+
+  .db-status { min-height: 24px; margin: 16px 0 20px; }
+  .db-status :global(.db-hint) { margin: 0; color: var(--text-soft); font-size: 15px; }
+  .db-status :global(.db-hint--error) { color: var(--text-accent); font-weight: 600; }
+  .db-status :global(b) { color: var(--text); font-variant-numeric: tabular-nums; }
+  .db-status :global(a) { color: inherit; font-weight: 700; text-underline-offset: .2em; }
+
+  .db-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .db-card {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    background: var(--panel);
+  }
+  .db-photo {
+    width: 88px;
+    height: 88px;
+    border-radius: 14px;
+    object-fit: cover;
+    background: var(--photo-ground);
+    transition: filter .25s var(--ease-out), opacity .25s var(--ease-out);
+  }
+  .db-card.is-off .db-photo { filter: grayscale(1); opacity: .55; }
+  .db-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+  .db-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lantern) 14%, transparent);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .db-pill.is-off { background: var(--tint); color: var(--text-soft); }
+  .db-pill[hidden], .db-price[hidden], .db-note[hidden] { display: none; }
+  .db-name { margin: 0; font: 700 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .db-name a { color: inherit; text-decoration: none; }
+  .db-name a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .db-meta, .db-note { margin: 0; color: var(--text-soft); font-size: 14px; line-height: 1.4; }
+  .db-note { font-size: 13px; }
+  .db-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 6px 0 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .db-price :global(s) { color: var(--text-soft); font-size: 14px; }
+  .db-price :global(small) { color: var(--text-soft); font-size: 13px; }
+  .db-cta { margin-top: 6px; }
+  .db-cta :global(.db-off) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--text-soft);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .db-cta :global(.db-line) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: 700 14px var(--font-text);
+    cursor: pointer;
+    transition: border-color .2s var(--ease-out);
+  }
+  .db-cta :global(.db-line:hover) { border-color: var(--lantern); }
+
+  @media (max-width: 1239px) {
+    .db-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 899px) {
+    .db { margin: 32px 0 28px; padding: 20px 16px; border-radius: 20px; scroll-margin-top: 84px; }
+    .db-head { gap: 12px; margin-bottom: 18px; }
+    .db-badge { width: 44px; height: 44px; }
+    .db-badge :global(svg) { width: 22px; height: 22px; }
+    .db-title { margin-top: 0; font-size: 22px; }
+    .db-sub { font-size: 15px; }
+    .db-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .db-field:nth-child(3), .db-go { grid-column: 1 / -1; }
+    .db-go { width: 100%; }
+    .db-grid { grid-template-columns: minmax(0, 1fr); }
+    .db-card { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px; }
+    .db-photo { width: 72px; height: 72px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .db-photo, .db-cta :global(.db-line) { transition: none; }
+  }
+</style>

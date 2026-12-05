@@ -24,6 +24,8 @@ export default defineConfig({
       proxy: {
         '/hooks': 'http://127.0.0.1:40003',
         '/webhook': 'http://127.0.0.1:40003',
+        // Direct booking: read-only GETs against the shared booking API (amalfi.day) for real prices in dev.
+        '/api/booking': { target: process.env.BOOKING_API_ORIGIN || 'https://amalfi.day', changeOrigin: true },
       },
     },
   },

@@ -1,0 +1,313 @@
+---
+import PaperLayout from '../../layouts/PaperLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BookingPanel from '../../components/BookingPanel.astro';
+import { apartments } from '../../data/apartments.mjs';
+import { DIRECT_APARTMENT_IDS, getDirectUnit } from '../../data/direct-units.mjs';
+import { SITE_URL, TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE } from '../../data/site.mjs';
+
+import arrowLeftSvg from '@phosphor-icons/core/assets/regular/arrow-left.svg?raw';
+import caretLeftSvg from '@phosphor-icons/core/assets/regular/caret-left.svg?raw';
+import caretRightSvg from '@phosphor-icons/core/assets/regular/caret-right.svg?raw';
+import usersSvg from '@phosphor-icons/core/assets/regular/users.svg?raw';
+import bedSvg from '@phosphor-icons/core/assets/regular/bed.svg?raw';
+import pinSvg from '@phosphor-icons/core/assets/regular/map-pin.svg?raw';
+import envelopeSvg from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
+import telegramSvg from '@phosphor-icons/core/assets/regular/telegram-logo.svg?raw';
+
+// One page per apartment with direct booking (each has its own Hostex calendar).
+export function getStaticPaths() {
+  return DIRECT_APARTMENT_IDS.map((id) => {
+    const apartment = apartments.find((apt) => apt.id === id);
+    if (!apartment) throw new Error(`book/[id]: no apartment "${id}" in apartments.mjs`);
+    return { params: { id }, props: { apartment } };
+  });
+}
+
+const { apartment } = Astro.props;
+const unit = getDirectUnit(apartment.id)!;
+// Capacity comes from the booking registry: Hostex limits some listings below apartments.mjs.
+const maxGuests = unit.maxGuests;
+const guestsText = maxGuests === 1 ? '1 гость' : `до ${maxGuests} гостей`;
+const bedsText = `${apartment.beds} ${apartment.beds === 1 ? 'кровать' : 'кровати'}`;
+const isRoom = apartment.number.startsWith('RM');
+
+const svg = (raw: string, size: number) =>
+  raw.replace('<svg', `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
+
+// Only photos of this apartment: stack entries with `stand` show the town or another house.
+const photos = [
+  { src: apartment.image, width: apartment.imageSize[0], height: apartment.imageSize[1] },
+  ...apartment.stack.filter((shot) => !shot.stand),
+];
+
+const requestDatesUrl = `/contacts?service=apartments&apartment=${encodeURIComponent(apartment.title)}#contact-form`;
+const pagePath = `/book/${apartment.id}`;
+const pageUrl = `${SITE_URL}${pagePath}`;
+const pageTitle = `${apartment.title}: прямое бронирование в Атрани | Atrani.ru`;
+const pageDescription = `Забронируйте ${apartment.title} в Атрани напрямую у хозяев: цены онлайн, скидка за прямое бронирование и понятные условия отмены. ${isRoom ? 'Комната' : 'Апартаменты'} для ${maxGuests === 1 ? 'одного гостя' : `${maxGuests} гостей`}.`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': isRoom ? 'HotelRoom' : 'Apartment',
+  '@id': `${SITE_URL}/apartments#${apartment.id}`,
+  name: apartment.title,
+  description: apartment.description,
+  url: pageUrl,
+  image: photos.map((p) => new URL(p.src, SITE_URL).href),
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Atrani',
+    addressRegion: 'Campania',
+    postalCode: '84010',
+    addressCountry: 'IT',
+  },
+  occupancy: { '@type': 'QuantitativeValue', maxValue: maxGuests, unitCode: 'C62' },
+  potentialAction: {
+    '@type': 'ReserveAction',
+    target: { '@type': 'EntryPoint', urlTemplate: pageUrl, inLanguage: 'ru' },
+  },
+};
+---
+
+<PaperLayout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage={apartment.image}
+  ogImageAlt={`${apartment.title} в Атрани`}
+  section="apartments"
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
+  <Breadcrumbs
+    items={[
+      { name: 'Главная', url: '/' },
+      { name: 'Апартаменты', url: '/apartments' },
+      { name: apartment.title, url: pagePath },
+    ]}
+    hideVisually={true}
+  />
+
+  <section class="book" aria-labelledby="book-title">
+    <a class="book-back n-link" href={`/apartments#apt-${apartment.id}`}>
+      <Fragment set:html={svg(arrowLeftSvg, 20)} />Все апартаменты
+    </a>
+
+    <header class="book-head">
+      <h1 id="book-title" class="book-title" translate="no">{apartment.title}</h1>
+      <ul class="book-facts" aria-label="Коротко">
+        <li><Fragment set:html={svg(pinSvg, 20)} />Атрани, Амальфитанское побережье</li>
+        <li><Fragment set:html={svg(usersSvg, 20)} />{guestsText}</li>
+        <li><Fragment set:html={svg(bedSvg, 20)} />{bedsText}</li>
+      </ul>
+    </header>
+
+    <div class="book-grid">
+      <div class="book-main">
+        <div class="book-media" data-book-gallery>
+          {photos.map((photo, idx) => (
+            <img
+              class:list={['book-image', idx === 0 && 'is-active']}
+              src={photo.src}
+              width={photo.width}
+              height={photo.height}
+              alt={`${apartment.title} — фото ${idx + 1}`}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              data-gallery-image
+            />
+          ))}
+          {photos.length > 1 && (
+            <>
+              <button class="book-ctrl book-ctrl--prev" type="button" data-gallery-prev aria-label="Предыдущее фото">
+                <Fragment set:html={svg(caretLeftSvg, 22)} />
+              </button>
+              <button class="book-ctrl book-ctrl--next" type="button" data-gallery-next aria-label="Следующее фото">
+                <Fragment set:html={svg(caretRightSvg, 22)} />
+              </button>
+              <p class="book-count" aria-hidden="true"><span data-gallery-index>1</span> / {photos.length}</p>
+            </>
+          )}
+        </div>
+
+        <p class="book-desc">{apartment.description}</p>
+
+        <div class="book-contact">
+          <h2 class="book-contact-title">Остались вопросы?</h2>
+          <p class="book-contact-text">Напишите нам: подскажем по&nbsp;датам, заезду и&nbsp;дороге до&nbsp;Атрани.</p>
+          <div class="book-contact-actions">
+            <a href={requestDatesUrl} class="n-btn n-btn--outline book-contact-button" data-liquid>
+              <Fragment set:html={svg(envelopeSvg, 20)} />Запросить даты<span class="book-sr"> в <span translate="no">{apartment.title}</span></span>
+            </a>
+            <a href={TELEGRAM_CONTACT_URL} class="book-messenger" target="_blank" rel="noopener">
+              <Fragment set:html={svg(telegramSvg, 20)} /><span>Написать в&nbsp;<span translate="no">Telegram</span> <span translate="no">{TELEGRAM_CONTACT_HANDLE}</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="book-side" aria-label="Бронирование">
+        <BookingPanel apartmentId={apartment.id} apartmentTitle={apartment.title} requestDatesUrl={requestDatesUrl} />
+      </aside>
+    </div>
+  </section>
+</PaperLayout>
+
+<script>
+  // Photo cycle: buttons, tap on the photo, swipe.
+  document.querySelectorAll<HTMLElement>('[data-book-gallery]').forEach((gallery) => {
+    const images = Array.from(gallery.querySelectorAll<HTMLElement>('[data-gallery-image]'));
+    const counter = gallery.querySelector<HTMLElement>('[data-gallery-index]');
+    if (images.length <= 1) return;
+    let index = 0;
+    const show = (next: number) => {
+      index = (next + images.length) % images.length;
+      images.forEach((img, i) => img.classList.toggle('is-active', i === index));
+      if (counter) counter.textContent = String(index + 1);
+    };
+    gallery.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('[data-gallery-prev]')) show(index - 1);
+      else if (target.closest('[data-gallery-next]') || target.closest('[data-gallery-image]')) show(index + 1);
+    });
+    let startX = 0;
+    gallery.addEventListener('touchstart', (event) => { startX = event.touches[0]?.clientX ?? 0; }, { passive: true });
+    gallery.addEventListener('touchend', (event) => {
+      const diff = (event.changedTouches[0]?.clientX ?? 0) - startX;
+      if (Math.abs(diff) < 35) return;
+      show(diff < 0 ? index + 1 : index - 1);
+    });
+  });
+</script>
+
+<style>
+  .book {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 132px var(--gutter) clamp(64px, 7.8vw, 112px);
+  }
+  .book-back { margin-bottom: 12px; color: var(--text-soft); }
+  .book-back:hover { color: var(--text); }
+  .book-back :global(svg) { flex: none; }
+
+  .book-head { display: grid; gap: 16px; margin-bottom: clamp(24px, 3vw, 40px); }
+  .book-title {
+    font: 800 clamp(34px, 5.6vw, 80px)/.98 var(--font-heading);
+    letter-spacing: -.04em;
+    overflow-wrap: break-word;
+  }
+  .book-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0; list-style: none; color: var(--text-soft); font-weight: 600; }
+  .book-facts li { display: inline-flex; align-items: center; gap: 8px; }
+  .book-facts :global(svg) { flex: none; color: var(--text-accent); }
+
+  .book-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+    gap: clamp(24px, 3.5vw, 56px);
+    align-items: start;
+  }
+  .book-main { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+  .book-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--photo-ground);
+  }
+  .book-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity .4s var(--ease-out);
+  }
+  .book-image.is-active { opacity: 1; }
+  .book-ctrl {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--glass-night);
+    color: var(--white);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+    transform: translateY(-50%);
+    cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  .book-ctrl:hover { background: var(--night); }
+  .book-ctrl--prev { left: 14px; }
+  .book-ctrl--next { right: 14px; }
+  .book-count {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 2;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--glass-night);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .book-desc { max-width: 680px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; }
+
+  .book-contact {
+    padding: clamp(24px, 3vw, 36px);
+    border-radius: var(--radius-card);
+    background: var(--panel);
+  }
+  .book-contact-title { margin-bottom: 8px; font: 700 clamp(22px, 2vw, 28px)/1.15 var(--font-heading); letter-spacing: -.025em; }
+  .book-contact-text { margin-bottom: 20px; color: var(--text-soft); }
+  .book-contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .book-contact-button { --n-btn-height: 52px; --liquid-pad: 0 24px; padding-inline: 24px; }
+  .book-messenger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .book-messenger:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .book-messenger :global(svg) { flex: none; }
+  .book-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .book-side { position: sticky; top: 112px; min-width: 0; }
+
+  @media (max-width: 999px) {
+    .book-grid { grid-template-columns: minmax(0, 1fr); }
+    .book-side { position: static; order: -1; }
+    .book-main { display: contents; }
+    .book-media { order: -2; }
+  }
+  @media (max-width: 899px) {
+    .book { padding-top: 104px; }
+    .book-media { border-radius: 20px; }
+    .book-contact-actions { display: grid; gap: 4px; }
+    .book-contact-button { width: 100%; }
+    .book-messenger { justify-content: center; min-height: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .book-image { transition: none; }
+  }
+</style>

@@ -1,0 +1,594 @@
+---
+// Direct booking panel of /book/<id>: dates + guests → GET /api/booking/quote → price lines, terms,
+// and the button to Hostex checkout. Ported from amalfi.day's BookingPanel.
+import { getDirectUnit } from '../data/direct-units.mjs';
+import { BOOKING_MODE } from '../data/booking-mode.mjs';
+import { TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE } from '../data/site.mjs';
+import lockSvg from '@phosphor-icons/core/assets/regular/lock-simple.svg?raw';
+import envelopeSvg from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
+import telegramSvg from '@phosphor-icons/core/assets/regular/telegram-logo.svg?raw';
+
+export interface Props {
+  apartmentId: string;
+  apartmentTitle: string;
+  requestDatesUrl: string;
+}
+
+const { apartmentId, apartmentTitle, requestDatesUrl } = Astro.props;
+const unit = getDirectUnit(apartmentId)!;
+const maxGuests = unit.maxGuests;
+const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1);
+const guestWord = (n: number) => (n === 1 ? 'гость' : n < 5 ? 'гостя' : 'гостей');
+const nightsWord = (n: number) => (n === 1 ? 'ночь' : n < 5 ? 'ночи' : 'ночей');
+const isRequest = BOOKING_MODE === 'request';
+const svg = (raw: string, size: number) =>
+  raw.replace('<svg', `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
+---
+
+<!--
+  Static first paint and no-JS state: [data-fallback] (contact links).
+  The script swaps in [data-live] and returns to the fallback only when the calendar fails;
+  a failed quote keeps the inputs and offers «Повторить».
+  Every number in [data-price] comes from GET /api/booking/quote.
+-->
+<section
+  class="bp"
+  aria-labelledby="bp-title"
+  data-booking-panel
+  data-apartment={apartmentId}
+  data-unit={unit.unitId}
+  data-max-guests={maxGuests}
+  data-mode={BOOKING_MODE}
+  data-title={apartmentTitle}
+>
+  <h2 class="bp-title" id="bp-title">Бронирование</h2>
+  <!-- The cancellation claim hides once a quote is shown: the policy block then states the real terms. -->
+  <p class="bp-muted">Минимум {unit.minNights} {nightsWord(unit.minNights)}<span data-static-cancel> · бесплатная отмена не&nbsp;позднее чем за&nbsp;7&nbsp;дней до&nbsp;заезда</span>.</p>
+
+  <div class="bp-fallback" data-fallback>
+    <p class="bp-notice">Цены онлайн сейчас недоступны.</p>
+    <p class="bp-muted">Напишите нам, и&nbsp;мы пришлём свободные даты и&nbsp;цену <span translate="no">{apartmentTitle}</span>.</p>
+    <div class="bp-links">
+      <a class="n-btn n-btn--lantern n-btn--block bp-cta" href={requestDatesUrl} data-liquid="lantern">
+        <Fragment set:html={svg(envelopeSvg, 20)} />Запросить даты
+      </a>
+      <a class="bp-messenger" href={TELEGRAM_CONTACT_URL} target="_blank" rel="noopener">
+        <Fragment set:html={svg(telegramSvg, 20)} /><span><span translate="no">Telegram</span> <span translate="no">{TELEGRAM_CONTACT_HANDLE}</span></span>
+      </a>
+    </div>
+  </div>
+
+  <div class="bp-live" data-live hidden>
+    <form class="bp-form" data-form>
+      <label class="bp-field">
+        <span class="bp-label">Заезд</span>
+        <input type="date" name="from" data-from />
+      </label>
+      <label class="bp-field">
+        <span class="bp-label">Выезд</span>
+        <input type="date" name="to" data-to />
+      </label>
+      <label class="bp-field bp-field--wide">
+        <span class="bp-label">Гости</span>
+        <select name="guests" data-guests>
+          {guestOptions.map((n) => (
+            <option value={n} selected={n === Math.min(2, maxGuests)}>{n} {guestWord(n)}</option>
+          ))}
+        </select>
+      </label>
+    </form>
+
+    <div class="bp-status" aria-live="polite" data-status></div>
+
+    <div class="bp-price" data-price hidden>
+      <p class="bp-stay" data-stay></p>
+      <div class="bp-rows" data-rows></div>
+      <div class="bp-total" data-total></div>
+      <div class="bp-row bp-row--tax" data-tax></div>
+      <p class="bp-policy" data-policy></p>
+    </div>
+
+    <button class="n-btn n-btn--lantern n-btn--block bp-cta" type="button" data-action data-liquid="lantern" disabled>
+      {isRequest
+        ? <Fragment><Fragment set:html={svg(envelopeSvg, 20)} />Отправить запрос</Fragment>
+        : <Fragment><Fragment set:html={svg(lockSvg, 20)} />Перейти к&nbsp;оплате</Fragment>}
+    </button>
+    {isRequest
+      ? <p class="bp-helper">Мы проверим даты и&nbsp;подтвердим бронирование, оплата — после подтверждения. Туристический налог 2,50&nbsp;€ с&nbsp;гостя за&nbsp;ночь оплачивается на&nbsp;месте.</p>
+      : <p class="bp-helper">Оплата в&nbsp;евро через защищённую страницу <span translate="no">Hostex</span>. Туристический налог 2,50&nbsp;€ с&nbsp;гостя за&nbsp;ночь оплачивается на&nbsp;месте.</p>}
+  </div>
+</section>
+
+<script>
+  import {
+    parseQuery,
+    addDaysIso,
+    unitState,
+    formatRange,
+    stayLine,
+    priceLines,
+    policyText,
+    quoteMessage,
+    quoteSummary,
+    clampGuests,
+    stayTooLong,
+    requestUrl,
+  } from '../scripts/direct-booking-client.mjs';
+  import { checkoutUrl } from '../data/direct-units.mjs';
+
+  type Night = { d: string; b: number; p: number | null; m: number; a?: 1; x?: 1 };
+  type Calendar = {
+    today: string;
+    horizon: string;
+    discountPct: number;
+    units: Record<string, { maxGuests: number; nights: Night[] }>;
+  };
+  type Quote = {
+    ok: boolean;
+    reason?: string;
+    minStay?: number;
+    checkIn: string;
+    checkOut: string;
+    guests: number;
+    nights: number;
+    perNight: Array<{ date: string; priceCents: number }>;
+    subtotalCents: number;
+    discountCents: number;
+    totalCents: number;
+    cityTaxCents: number;
+    freeCancellationUntil: string;
+    chargeDate: string;
+    payNow: boolean;
+    refundable: boolean;
+    discountPct?: number;
+  };
+  type Params = { from?: string; to?: string; guests?: number };
+
+  const DEBOUNCE_MS = 300;
+
+  class Unavailable extends Error {}
+  class RateLimited extends Error {
+    constructor(message: string, readonly retryAfter: number) {
+      super(message);
+    }
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-booking-panel]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const apartmentId = root.dataset.apartment!;
+    const unitId = root.dataset.unit!;
+    const maxGuests = Number(root.dataset.maxGuests) || 2;
+    const mode = root.dataset.mode || 'instant';
+    const apartmentName = root.dataset.title || '';
+    const staticCancel = root.querySelector<HTMLElement>('[data-static-cancel]');
+
+    const fallback = root.querySelector<HTMLElement>('[data-fallback]')!;
+    const live = root.querySelector<HTMLElement>('[data-live]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const fromInput = root.querySelector<HTMLInputElement>('[data-from]')!;
+    const toInput = root.querySelector<HTMLInputElement>('[data-to]')!;
+    const guestsSelect = root.querySelector<HTMLSelectElement>('[data-guests]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const price = root.querySelector<HTMLElement>('[data-price]')!;
+    const stay = root.querySelector<HTMLElement>('[data-stay]')!;
+    const rows = root.querySelector<HTMLElement>('[data-rows]')!;
+    const total = root.querySelector<HTMLElement>('[data-total]')!;
+    const tax = root.querySelector<HTMLElement>('[data-tax]')!;
+    const policy = root.querySelector<HTMLElement>('[data-policy]')!;
+    const actionButton = root.querySelector<HTMLButtonElement>('[data-action]')!;
+    const contactHref = root.querySelector<HTMLAnchorElement>('[data-fallback] a')?.getAttribute('href') ?? '/contacts';
+
+    let calendar: Calendar | null = null;
+    let open: Set<string> | null = null;
+    let current: Quote | null = null;
+    let latest = 0;
+    let timer: number | undefined;
+    let touched = false;
+    let failed = false;
+
+    const el = (tag: string, text?: string, className?: string) => {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    };
+
+    const localToday = () => {
+      const now = new Date();
+      const pad = (n: number) => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    };
+
+    const readParams = (): Params => ({
+      from: fromInput.value || undefined,
+      to: toInput.value || undefined,
+      guests: clampGuests(Number(guestsSelect.value) || 1, maxGuests),
+    });
+
+    function fillInputs(p: Params) {
+      fromInput.value = p.from ?? '';
+      toInput.value = p.to ?? '';
+      guestsSelect.value = String(clampGuests(p.guests, maxGuests) ?? Math.min(2, maxGuests));
+      if (p.from) toInput.min = addDaysIso(p.from, 1);
+    }
+
+    function setBounds(today: string, horizon?: string) {
+      fromInput.min = today;
+      toInput.min = fromInput.value ? addDaysIso(fromInput.value, 1) : addDaysIso(today, 1);
+      if (horizon) {
+        fromInput.max = horizon;
+        toInput.max = horizon;
+      }
+    }
+
+    // Keeps ?check_in&check_out&adults in the address bar, so the page can be shared or reloaded.
+    function syncUrl(p: Params) {
+      const params = new URLSearchParams();
+      if (p.from && p.to) {
+        params.set('check_in', p.from);
+        params.set('check_out', p.to);
+      }
+      if (p.guests) params.set('adults', String(p.guests));
+      const qs = params.toString();
+      history.replaceState(history.state, '', `${location.pathname}${qs ? '?' + qs : ''}`);
+    }
+
+    // The live region stays rendered; only its content changes.
+    function setStatus(text: string, tone: 'hint' | 'error' | 'sr' = 'hint') {
+      const cls = tone === 'sr' ? 'bp-sr' : `bp-hint${tone === 'error' ? ' bp-hint--error' : ''}`;
+      if (!text) status.replaceChildren();
+      else status.replaceChildren(el('p', text, cls));
+    }
+
+    // A failed quote (503, 429, network, bad body): keep the inputs, offer one retry per click.
+    // After a 429 the button stays disabled for Retry-After seconds.
+    function showQuoteError(retryAfter: number | null) {
+      const rateLimited = retryAfter !== null;
+      price.hidden = true;
+      setBookable(null);
+      const retry = el('button', 'Повторить', 'bp-retry') as HTMLButtonElement;
+      retry.type = 'button';
+      if (rateLimited) {
+        retry.disabled = true;
+        window.setTimeout(() => { retry.disabled = false; }, retryAfter * 1000);
+      }
+      retry.addEventListener('click', () => {
+        retry.disabled = true;
+        update();
+      }, { once: true });
+      const text = rateLimited
+        ? `Слишком много запросов подряд. Повторить можно через ${retryAfter} с. `
+        : 'Не получилось узнать цену. ';
+      const line = el('p', text, 'bp-hint bp-hint--error');
+      line.append(retry);
+      status.replaceChildren(line);
+    }
+
+    function showTooLong() {
+      const line = el('p', 'Для проживания дольше 30 ночей ', 'bp-hint bp-hint--error');
+      const link = el('a', 'напишите нам', 'bp-link');
+      link.setAttribute('href', contactHref);
+      line.append(link, '.');
+      status.replaceChildren(line);
+    }
+
+    function setBookable(quote: Quote | null) {
+      current = quote;
+      actionButton.disabled = !quote;
+      if (staticCancel) staticCancel.hidden = Boolean(quote);
+    }
+
+    function showUnavailable() {
+      failed = true;
+      window.clearTimeout(timer);
+      latest += 1;
+      setBookable(null);
+      live.hidden = true;
+      fallback.hidden = false;
+    }
+
+    function row(label: string, amount: string, className = 'bp-row') {
+      const node = el('div', undefined, className);
+      node.append(el('span', label), el('span', amount, 'bp-amount'));
+      return node;
+    }
+
+    function renderQuote(quote: Quote) {
+      const lines = priceLines(quote);
+      stay.textContent = stayLine(quote);
+      rows.replaceChildren(
+        ...lines.runs.map((r: { label: string; amount: string }) => row(r.label, r.amount)),
+        ...(lines.discount ? [row(lines.discount.label, lines.discount.amount, 'bp-row bp-row--discount')] : []),
+      );
+      total.replaceChildren(el('span', lines.total.label, 'bp-total-label'), el('span', lines.total.amount, 'n-tag bp-total-tag'));
+      tax.replaceChildren(el('span', lines.cityTax.label), el('span', lines.cityTax.amount, 'bp-amount'));
+      policy.textContent = policyText(quote, mode);
+      price.hidden = false;
+      setStatus(quoteSummary(quote), 'sr');
+      setBookable(quote);
+    }
+
+    // Before a quote is asked for: a hint, using the calendar when it is loaded.
+    function hintWithoutDates(p: Params) {
+      if (p.from && !p.to) return 'Выберите дату выезда, чтобы увидеть цену.';
+      if (!p.from && p.to) return 'Выберите дату заезда, чтобы увидеть цену.';
+      const unit = calendar?.units[unitId];
+      if (unit) {
+        const s = unitState(unit, { guests: p.guests ?? 2, discountPct: calendar!.discountPct });
+        if (!s.nextWindow) return 'В календаре сейчас нет свободных дат.';
+        return `Выберите даты, чтобы увидеть цену. Ближайшие свободные: ${formatRange(s.nextWindow.from, s.nextWindow.to)}.`;
+      }
+      return 'Выберите даты, чтобы увидеть цену.';
+    }
+
+    // Native date inputs cannot grey out single days: mark a closed check-in day right away.
+    function closedArrival(from?: string) {
+      return Boolean(open && from && from >= calendar!.today && !open.has(from));
+    }
+
+    async function fetchQuote(p: Params): Promise<Quote> {
+      const qs = new URLSearchParams({ unit: unitId, from: p.from!, to: p.to!, guests: String(p.guests) });
+      const res = await fetch(`/api/booking/quote?${qs}`, { headers: { accept: 'application/json' } });
+      if (res.status === 400 || res.status === 404) {
+        return { ok: false, reason: 'invalid_dates' } as Quote;
+      }
+      if (res.status === 429) {
+        const seconds = Number(res.headers.get('retry-after'));
+        throw new RateLimited('quote 429', Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 60);
+      }
+      if (!res.ok) throw new Unavailable(`quote ${res.status}`);
+      const json = await res.json();
+      if (!json || typeof json.ok !== 'boolean') throw new Unavailable('quote shape');
+      if (json.ok && (!Array.isArray(json.perNight) || typeof json.totalCents !== 'number')) {
+        throw new Unavailable('quote shape');
+      }
+      return json as Quote;
+    }
+
+    async function update() {
+      if (failed) return;
+      const p = readParams();
+      syncUrl(p);
+      const id = ++latest;
+      if (!(p.from && p.to && p.from < p.to)) {
+        price.hidden = true;
+        setBookable(null);
+        setStatus(closedArrival(p.from) ? 'Этот день занят. Выберите другую дату заезда.' : hintWithoutDates(p),
+          closedArrival(p.from) ? 'error' : 'hint');
+        return;
+      }
+      price.hidden = true;
+      setBookable(null);
+      // Decided here from the dates; the endpoint answers 400 for these.
+      if (stayTooLong(p.from, p.to)) {
+        showTooLong();
+        return;
+      }
+      setStatus('Считаем цену…');
+      try {
+        const quote = await fetchQuote(p);
+        if (id !== latest) return;
+        if (quote.ok) renderQuote(quote);
+        else setStatus(quoteMessage(quote, maxGuests) ?? 'Выберите корректные даты.', 'error');
+      } catch (error) {
+        if (id !== latest) return;
+        showQuoteError(error instanceof RateLimited ? error.retryAfter : null);
+      }
+    }
+
+    function schedule() {
+      touched = true;
+      window.clearTimeout(timer);
+      latest += 1;
+      // Drop the old price at once so it is never on screen next to new inputs.
+      price.hidden = true;
+      setBookable(null);
+      const p = readParams();
+      // Complete pair: show the wait state; incomplete: drop the old message now, not after the debounce.
+      if (p.from && p.to && p.from < p.to && !stayTooLong(p.from, p.to)) setStatus('Считаем цену…');
+      else setStatus('');
+      timer = window.setTimeout(update, DEBOUNCE_MS);
+    }
+
+    const onFromChange = () => {
+      if (fromInput.value) {
+        toInput.min = addDaysIso(fromInput.value, 1);
+        if (toInput.value && toInput.value <= fromInput.value) toInput.value = '';
+      }
+      schedule();
+    };
+    for (const type of ['input', 'change']) {
+      fromInput.addEventListener(type, onFromChange);
+      toInput.addEventListener(type, schedule);
+      guestsSelect.addEventListener(type, schedule);
+    }
+    form.addEventListener('submit', (event) => event.preventDefault());
+
+    actionButton.addEventListener('click', () => {
+      if (!current || actionButton.disabled) return;
+      if (mode === 'request') {
+        location.assign(requestUrl(apartmentName, current));
+        return;
+      }
+      const href = checkoutUrl({
+        apartmentId,
+        checkIn: current.checkIn,
+        checkOut: current.checkOut,
+        guests: current.guests,
+        origin: location.href,
+      });
+      if (href) location.assign(href);
+    });
+
+    fallback.hidden = true;
+    live.hidden = false;
+    setBounds(localToday());
+    fillInputs(parseQuery(location.search));
+    update();
+
+    // No query string: the endpoint answers 400 to any.
+    fetch('/api/booking/calendar', { headers: { accept: 'application/json' } })
+      .then((res) => {
+        if (!res.ok) throw new Unavailable(`calendar ${res.status}`);
+        return res.json();
+      })
+      .then((json: Calendar) => {
+        if (!json || typeof json.units !== 'object' || typeof json.today !== 'string') {
+          throw new Unavailable('calendar shape');
+        }
+        if (failed) return;
+        calendar = json;
+        open = new Set((json.units[unitId]?.nights ?? []).filter((n) => n.b === 1).map((n) => n.d));
+        setBounds(json.today, json.horizon);
+        if (!touched) {
+          const bounded = parseQuery(location.search, { today: json.today, horizon: json.horizon });
+          const before = readParams();
+          fillInputs(bounded);
+          const after = readParams();
+          const changed = before.from !== after.from || before.to !== after.to;
+          // Re-quote only if bounds dropped a date; otherwise refresh the hint when no dates are set.
+          if (changed || !(after.from && after.to)) update();
+        }
+      })
+      .catch(() => showUnavailable());
+  }
+
+</script>
+
+<style>
+  .bp {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: clamp(22px, 2.4vw, 32px);
+    border-radius: var(--radius-card);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: var(--shadow-card);
+  }
+  .bp [hidden] { display: none; }
+  .bp-title { font: 700 clamp(24px, 2.2vw, 30px)/1.1 var(--font-heading); letter-spacing: -.025em; }
+
+  .bp-fallback, .bp-live { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .bp-notice { font-weight: 700; }
+  .bp-muted, .bp-helper { color: var(--text-soft); font-size: 15px; line-height: 1.5; }
+  .bp-helper { font-size: 14px; }
+  .bp-links { display: grid; gap: 4px; }
+  .bp-messenger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .bp-messenger:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .bp-messenger :global(svg) { flex: none; }
+
+  .bp-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    overflow: hidden;
+    border: 1.5px solid var(--field-edge);
+    border-radius: var(--field-radius);
+    background: var(--field-surface);
+  }
+  .bp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 12px 16px;
+    cursor: pointer;
+  }
+  .bp-field:first-child { border-right: 1.5px solid var(--field-edge); }
+  .bp-field--wide { grid-column: 1 / -1; border-top: 1.5px solid var(--field-edge); }
+  .bp-field:focus-within { background: var(--panel-tint); }
+  .bp-label { color: var(--text-soft); font-size: 13px; font-weight: 700; }
+  .bp-field input, .bp-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--field-ink);
+    font: 600 16px/1.3 var(--font-text);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .bp-field input:focus-visible, .bp-field select:focus-visible {
+    outline: 2px solid var(--field-focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .bp-field select option { background: var(--field-surface); color: var(--field-ink); }
+  :global(:root[data-theme='dark']) .bp-field input,
+  :global(:root[data-theme='dark']) .bp-field select { color-scheme: dark; }
+
+  /* Always rendered (live region). With no visible text it takes no space: cancel the flex gap. */
+  .bp-status:empty, .bp-status:has(> :global(.bp-sr)) { margin-top: -14px; }
+  .bp-status :global(.bp-hint) { color: var(--text-soft); font-size: 15px; line-height: 1.5; }
+  .bp-status :global(.bp-hint--error) { color: var(--text-accent); font-weight: 600; }
+  .bp-status :global(.bp-sr) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .bp-status :global(.bp-retry) {
+    min-height: 36px;
+    margin-left: 4px;
+    padding: 0 14px;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: 700 14px/1 var(--font-text);
+    cursor: pointer;
+  }
+  .bp-status :global(.bp-retry:hover) { border-color: var(--lantern); }
+  .bp-status :global(.bp-link) { color: inherit; text-underline-offset: .2em; }
+
+  .bp-price { display: flex; flex-direction: column; gap: 10px; font-variant-numeric: tabular-nums; }
+  .bp-stay { color: var(--text-accent); font-size: 14px; font-weight: 700; }
+  .bp-rows { display: flex; flex-direction: column; gap: 6px; }
+  .bp-rows :global(.bp-row), .bp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    font-size: 15px;
+  }
+  .bp :global(.bp-amount) { flex-shrink: 0; text-align: right; }
+  .bp-rows :global(.bp-row--discount) { color: var(--text-accent); font-weight: 600; }
+  .bp-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+  .bp-total:empty { display: none; }
+  .bp-total :global(.bp-total-label) { font: 700 20px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .bp-total :global(.bp-total-tag) { margin-right: 4px; }
+  .bp-row--tax { color: var(--text-soft); font-size: 13px; }
+  .bp-policy {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--panel-tint);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .bp-cta { --n-btn-height: 56px; }
+  .bp-cta:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+</style>

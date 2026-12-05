@@ -72,7 +72,7 @@ atrani.ru {
     header @discovery Cache-Control "public, max-age=3600"
 
     @documents {
-        not path /_astro/* /fonts/* /robots.txt /llms.txt /sitemap-index.xml /sitemap-*.xml /blog/content/* /ghost* /blog/ghost* /blog/r/* /blog/members/* /webhook/* /hooks/*
+        not path /_astro/* /fonts/* /robots.txt /llms.txt /sitemap-index.xml /sitemap-*.xml /blog/content/* /ghost* /blog/ghost* /blog/r/* /blog/members/* /webhook/* /hooks/* /api/*
         not path_regexp media \.(avif|webp|jpe?g|png|gif|svg|ico|mp4|webm|pdf)$
     }
     header @documents Cache-Control "public, max-age=0, must-revalidate"
@@ -80,6 +80,11 @@ atrani.ru {
     @ghost path /blog/ghost /blog/ghost/* /blog/content/* /blog/members/* /blog/r/* /blog/rss /blog/rss/
     handle @ghost {
         reverse_proxy 127.0.0.1:40002
+    }
+
+    # Direct booking API: shared with amalfi.day (amalfi-contact.service).
+    handle /api/booking/* {
+        reverse_proxy 127.0.0.1:8787
     }
 
     handle /webhook/* {

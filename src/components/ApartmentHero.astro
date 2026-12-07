@@ -63,7 +63,8 @@ const slides = [
     color: var(--white);
     touch-action: pan-y pinch-zoom;
   }
-  .apt-hero-slides { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
+  /* Own stacking context: the entering slide (z-index 1) must stay under the scrim during the wipe. */
+  .apt-hero-slides { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: var(--night); }
   .apartment-slide { position: absolute; inset: 0; visibility: hidden; }
   .apartment-slide:global(.is-current), .apartment-slide:global(.is-entering) { visibility: visible; }
   .apartment-slide img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }

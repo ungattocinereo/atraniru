@@ -11,6 +11,7 @@ import caretLeftSvg from '@phosphor-icons/core/assets/regular/caret-left.svg?raw
 import caretRightSvg from '@phosphor-icons/core/assets/regular/caret-right.svg?raw';
 import usersSvg from '@phosphor-icons/core/assets/regular/users.svg?raw';
 import bedSvg from '@phosphor-icons/core/assets/regular/bed.svg?raw';
+import potSvg from '@phosphor-icons/core/assets/regular/cooking-pot.svg?raw';
 import pinSvg from '@phosphor-icons/core/assets/regular/map-pin.svg?raw';
 import envelopeSvg from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
 import telegramSvg from '@phosphor-icons/core/assets/regular/telegram-logo.svg?raw';
@@ -35,7 +36,7 @@ const isRoom = apartment.number.startsWith('RM');
 const svg = (raw: string, size: number) =>
   raw.replace('<svg', `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
 
-// Only photos of this apartment: stack entries with `stand` show the town or another house.
+// Photos of this apartment and of its house: stack entries with `stand` show the town or another house.
 const photos = [
   { src: apartment.image, width: apartment.imageSize[0], height: apartment.imageSize[1] },
   ...apartment.stack.filter((shot) => !shot.stand),
@@ -98,6 +99,7 @@ const schema = {
         <li><Fragment set:html={svg(pinSvg, 20)} />Атрани, Амальфитанское побережье</li>
         <li><Fragment set:html={svg(usersSvg, 20)} />{guestsText}</li>
         <li><Fragment set:html={svg(bedSvg, 20)} />{bedsText}</li>
+        {apartment.kitchen && <li><Fragment set:html={svg(potSvg, 20)} />{apartment.kitchen === 'floor' ? 'Кухня на этаже' : 'Кухня'}</li>}
       </ul>
     </header>
 

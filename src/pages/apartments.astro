@@ -72,7 +72,7 @@ const apartmentsListSchema = {
         },
         "amenityFeature": [
           { "@type": "LocationFeatureSpecification", "name": "Wi-Fi", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Кухня", "value": !isRoom }
+          { "@type": "LocationFeatureSpecification", "name": "Кухня", "value": apt.kitchen === true }
         ],
         "petsAllowed": false,
         "numberOfRooms": apt.beds,
@@ -104,7 +104,7 @@ type Kind = 'apt' | 'room' | 'villa';
 const kindOf = (apt: { id: string; number: string }): Kind =>
   apt.id.startsWith('villa') ? 'villa' : apt.number.startsWith('RM') ? 'room' : 'apt';
 const kindLabel: Record<Kind, string> = { apt: 'Апартаменты', room: 'Комната', villa: 'Вилла' };
-const guestsLabel = (n: number) => `${n} ${n === 1 ? 'гость' : n < 5 ? 'гостя' : 'гостей'}`;
+const guestsLabel = (n: number) => (n === 1 ? '1 гость' : `до ${n} гостей`);
 const bedsLabel = (n: number) => `${n} ${n === 1 ? 'кровать' : 'кровати'}`;
 
 const rooms = apartments.map(apt => {
@@ -206,7 +206,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
               <li><Fragment set:html={svg(usersSvg, 18)} />{guestsLabel(room.guests)}</li>
               <li><Fragment set:html={svg(bedSvg, 18)} />{bedsLabel(room.beds)}</li>
               <li><Fragment set:html={svg(wifiSvg, 18)} /><span translate="no">Wi-Fi</span></li>
-              {room.kind !== 'room' && <li><Fragment set:html={svg(potSvg, 18)} />Кухня</li>}
+              {room.kitchen && <li><Fragment set:html={svg(potSvg, 18)} />{room.kitchen === 'floor' ? 'Кухня на этаже' : 'Кухня'}</li>}
             </ul>
           </div>
 

@@ -2,6 +2,7 @@
 //   imageSize  width and height of `image`;
 //   icon       Phosphor Regular icon of the apartment, from the owner's booking manager
 //              (its colour is --apt-<id> in night-tokens.css);
+//   kitchen    true: own kitchen; 'floor': shared kitchen on the floor (rooms); false: none;
 //   stack      the second and third photos of the shuffle stack under `image`. An entry with
 //              `stand` is not a photo of this apartment: 'city' is a view of Atrani, 'facade' a
 //              house front, 'detail' a zoomed part of the apartment's own photo (`position`, `zoom`).
@@ -10,15 +11,16 @@ export const apartments = [
     id: 'casa-carina',
     number: 'APT—01',
     title: 'Casa Carina',
-    description: 'Светлые апартаменты в самом центре с панорамным видом на море. Просторная гостиная, полностью оборудованная кухня и терраса.',
+    description: 'Светлые апартаменты в самом центре с панорамным видом на море. Просторная гостиная и терраса.',
     guests: 4,
+    kitchen: false,
     beds: 2,
     image: '/apartments/casa-carina.jpeg.avif',
     imageSize: [1440, 960],
     icon: 'heart',
     stack: [
       { src: '/apartments/atrani-ru-casa-carina3.jpg', width: 2000, height: 1333 },
-      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+      { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
     ],
   },
   {
@@ -27,6 +29,7 @@ export const apartments = [
     title: 'Apartments with an awesome view',
     description: 'Панорамный вид на побережье из каждого окна. Современный интерьер с уютной атмосферой средиземноморского дома.',
     guests: 4,
+    kitchen: true,
     beds: 2,
     image: '/apartments/3-view-from-cristall-Pont.jpg',
     imageSize: [1768, 1450],
@@ -42,13 +45,14 @@ export const apartments = [
     title: 'Harmony Suite',
     description: 'Элегантный люкс для пар. Продуманный дизайн, комфортная кровать и романтичная атмосфера в сердце Атрани.',
     guests: 2,
+    kitchen: false,
     beds: 1,
     image: '/apartments/harmony.jpg.avif',
     imageSize: [1440, 960],
     icon: 'music-notes',
     stack: [
       { src: '/apartments/dragone-2.webp', width: 1000, height: 1500, stand: 'facade' },
-      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+      { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
     ],
   },
   {
@@ -57,6 +61,7 @@ export const apartments = [
     title: 'Royal Suite',
     description: 'Премиальные апартаменты с захватывающим видом. Просторная планировка, стильный интерьер и полное оснащение.',
     guests: 4,
+    kitchen: true,
     beds: 2,
     image: '/apartments/royal.jpeg.avif',
     imageSize: [1440, 960],
@@ -72,13 +77,14 @@ export const apartments = [
     title: 'Vintage Room',
     description: 'Комната в историческом стиле с подлинными деталями интерьера. Идеально для ценителей аутентичности.',
     guests: 2,
+    kitchen: 'floor',
     beds: 1,
     image: '/apartments/room-in-atrani-vintage.webp',
     imageSize: [1500, 1000],
     icon: 'wine',
     stack: [
       { src: '/images/vintage-interior-room-with-a-balcony.webp', width: 1000, height: 667 },
-      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+      { src: '/apartments/rooms-house-exterior.webp', width: 2000, height: 1590 },
     ],
   },
   {
@@ -87,13 +93,14 @@ export const apartments = [
     title: 'Central Room',
     description: 'Комфортная комната в самом центре, рядом с мишленовским рестораном и пляжем.',
     guests: 2,
+    kitchen: 'floor',
     beds: 1,
     image: '/apartments/2room-in-atrani-in-center.webp',
     imageSize: [2500, 1666],
     icon: 'door-open',
     stack: [
       { src: '/images/DSC0053.webp', width: 2400, height: 1599 },
-      { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
+      { src: '/apartments/rooms-house-exterior.webp', width: 2000, height: 1590 },
     ],
     inquiryOnly: true,
   },
@@ -103,13 +110,14 @@ export const apartments = [
     title: 'Orange Room',
     description: 'Яркая комната с солнечным настроением. Продуманный минимализм и всё необходимое для комфорта.',
     guests: 2,
+    kitchen: 'floor',
     beds: 1,
     image: '/apartments/orange-room.jpg',
     imageSize: [1024, 683],
     icon: 'orange',
     stack: [
-      { src: '/apartments/dragone-2.webp', width: 1000, height: 1500, stand: 'facade' },
-      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+      { src: '/apartments/rooms-house-exterior.webp', width: 2000, height: 1590 },
+      { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
     ],
   },
   {
@@ -118,13 +126,14 @@ export const apartments = [
     title: 'Solo Room',
     description: 'Идеально для соло-путешественников — продуманный минимализм и уютная атмосфера.',
     guests: 1,
+    kitchen: 'floor',
     beds: 1,
     image: '/apartments/romfor-1-person.jpg.webp',
     imageSize: [1200, 800],
     icon: 'user',
     stack: [
+      { src: '/apartments/rooms-house-exterior.webp', width: 2000, height: 1590 },
       { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
-      { src: '/apartments/dragone-2.webp', width: 1000, height: 1500, stand: 'facade' },
     ],
   },
   {
@@ -133,12 +142,13 @@ export const apartments = [
     title: 'Bunkbed Room',
     description: 'Двухъярусная кровать и компактное пространство — отличный вариант для друзей или бюджетного отдыха.',
     guests: 2,
+    kitchen: 'floor',
     beds: 2,
     image: '/apartments/casa-bunkbed-room.jpg',
     imageSize: [1000, 667],
     icon: 'lightning',
     stack: [
-      { src: '/apartments/awesomeapts.jpg.avif', width: 1200, height: 810, stand: 'city' },
+      { src: '/apartments/rooms-house-exterior.webp', width: 2000, height: 1590 },
       { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', width: 1280, height: 800, stand: 'city' },
     ],
   },
@@ -148,6 +158,7 @@ export const apartments = [
     title: 'Villa in Ravello',
     description: 'Роскошная вилла в Равелло с потрясающим видом на горы и море. Идеальное уединение для особого отдыха.',
     guests: 6,
+    kitchen: true,
     beds: 3,
     image: '/apartments/villa-ravello-amalfiday-rent-1500x770.webp',
     imageSize: [1500, 770],

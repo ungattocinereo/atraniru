@@ -68,10 +68,10 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
           <p class="db-meta">{u.meta}</p>
           <div class="db-price" data-price hidden></div>
           <p class="db-note" data-note hidden></p>
-          <div class="db-cta" data-cta>
-            <a class="n-btn n-btn--lantern n-btn--sm" href={`/book/${u.id}`} aria-label={`Забронировать ${u.title}`}>Забронировать</a>
-          </div>
+          <div class="db-cta" data-cta></div>
         </div>
+        <!-- Shown on hover or keyboard focus; on touch screens a tap on the card shows it. -->
+        <a class="n-btn n-btn--lantern n-btn--sm db-book" href={`/book/${u.id}`} aria-label={`Забронировать ${u.title}`} data-book>Забронировать</a>
       </li>
     ))}
   </ul>
@@ -138,6 +138,8 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
     let params: Params = parseQuery(location.search);
     // Set once the guest edits a field: the calendar arriving later must not overwrite their input.
     let touched = false;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let thinking: ReturnType<typeof setTimeout> | undefined;
 
     const localToday = () => {
       const now = new Date();
@@ -177,15 +179,18 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
       return line;
     };
 
-    function bookLink(id: string, p: Params) {
-      const name = cards.get(id)?.querySelector('.db-name')?.textContent ?? '';
-      return el('a', 'Забронировать', { class: 'n-btn n-btn--lantern n-btn--sm', href: bookUrl(id, linkParams(p)), 'aria-label': `Забронировать ${name}` });
+    // The «Забронировать» button of a card: present only when the stay can be booked.
+    function setBook(card: HTMLElement, cta: HTMLElement, on: boolean) {
+      card.querySelector<HTMLElement>('[data-book]')!.hidden = !on;
+      card.classList.toggle('can-book', on);
+      if (on) cta.replaceChildren();
+      else card.classList.remove('is-open');
     }
 
     // Links follow the chosen dates even without calendar data.
     function updateLinks(p: Params) {
       for (const [id, card] of cards) {
-        const link = card.querySelector<HTMLAnchorElement>('[data-cta] a');
+        const link = card.querySelector<HTMLAnchorElement>('[data-book]');
         if (link) link.href = bookUrl(id, linkParams(p));
       }
       for (const link of entryLinks) link.href = bookUrl(link.dataset.directBook!, linkParams(p));
@@ -217,6 +222,7 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
       price.replaceChildren();
       note.hidden = true;
       card.classList.toggle('is-off', s.state === 'unavailable' || s.state === 'min_stay');
+      setBook(card, cta, s.state === 'available' || (s.state === 'idle' && Boolean(s.nextWindow)));
 
       const showNote = (text: string) => {
         note.textContent = text;
@@ -244,7 +250,6 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
           }
           if (s.nextWindow) {
             showNote(`Свободно: ${formatRange(s.nextWindow.from, s.nextWindow.to)}`);
-            cta.replaceChildren(bookLink(id, p));
           } else {
             showNote('Свободные даты скоро появятся');
             cta.replaceChildren(el('span', 'Пока нет свободных дат', { class: 'db-off' }));
@@ -255,7 +260,6 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
           pill.textContent = 'Свободно';
           showTotals('');
           showNote(`+ ${formatEuro(cityTaxCents(guests, s.nights!))} туристический налог, оплата на месте`);
-          cta.replaceChildren(bookLink(id, p));
           break;
         }
         case 'guests': {
@@ -372,10 +376,48 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
       history.replaceState(history.state, '', `${location.pathname}${queryString(params)}${location.hash}`);
       updateLinks(params);
       if (!data) return;
-      render(params);
-      if (from && !to) setStatus('Выберите дату выезда позже даты заезда, чтобы увидеть цены.');
-      else if (!from && next.to) setStatus('Выберите дату заезда, чтобы увидеть цены.');
+      const show = () => {
+        root.classList.remove('is-thinking');
+        render(params);
+        if (from && !to) setStatus('Выберите дату выезда позже даты заезда, чтобы увидеть цены.');
+        else if (!from && next.to) setStatus('Выберите дату заезда, чтобы увидеть цены.');
+      };
+      clearTimeout(thinking);
+      if (still.matches) {
+        show();
+        return;
+      }
+      // The answer is already in memory; a short pause and a staggered entrance make the change visible.
+      root.classList.add('is-thinking');
+      setStatus('Проверяем свободные даты…');
+      thinking = setTimeout(() => {
+        show();
+        dealIn();
+      }, 700);
     }
+
+    // Cards enter one after another, in their new order.
+    function dealIn() {
+      Array.from(grid.children).forEach((card, index) => {
+        const node = card as HTMLElement;
+        node.style.setProperty('--db-i', String(index));
+        node.classList.remove('is-in');
+        void node.offsetWidth;
+        node.classList.add('is-in');
+      });
+    }
+    grid.addEventListener('animationend', (event) => {
+      const card = event.target as HTMLElement;
+      if (event.animationName.startsWith('db-in')) card.classList.remove('is-in');
+    });
+
+    // Touch screens have no hover: a tap on a card shows its «Забронировать» button.
+    grid.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('a, button')) return;
+      const card = target.closest<HTMLElement>('[data-unit]');
+      for (const other of cards.values()) other.classList.toggle('is-open', other === card && card.classList.contains('can-book') && !card.classList.contains('is-open'));
+    });
 
     for (const field of [fromInput, toInput, guestsSelect]) {
       for (const type of ['input', 'change']) field.addEventListener(type, () => { touched = true; });
@@ -508,12 +550,14 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
     list-style: none;
   }
   .db-card {
+    position: relative;
+    overflow: hidden;
     display: grid;
     grid-template-columns: 88px minmax(0, 1fr);
     gap: 16px;
     align-items: start;
     min-width: 0;
-    padding: 16px;
+    padding: 16px 16px 20px;
     border: 1px solid var(--rule);
     border-radius: 20px;
     background: var(--panel);
@@ -554,6 +598,51 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
   .db-price :global(s) { color: var(--text-soft); font-size: 14px; }
   .db-price :global(small) { color: var(--text-soft); font-size: 13px; }
   .db-cta { margin-top: 6px; }
+  .db-cta:empty { display: none; }
+  /* No button at rest: it takes the place of the note line on hover, focus or tap. */
+  .db-note { transition: opacity .2s var(--ease-out); }
+  .db-book {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+    --n-btn-height: 40px;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity .22s var(--ease-out), transform .22s var(--ease-out);
+  }
+  .db-book[hidden] { display: none; }
+  /* Before the calendar answers (or without it) the card is short: keep room for the button. */
+  .db-card:not([data-state]) { padding-bottom: 60px; }
+  .db-card:focus-within .db-book, .db-card.is-open .db-book { opacity: 1; transform: none; pointer-events: auto; }
+  .db-card.can-book:focus-within .db-note, .db-card.can-book.is-open .db-note { opacity: 0; }
+  @media (hover: hover) {
+    .db-card:hover .db-book { opacity: 1; transform: none; pointer-events: auto; }
+    .db-card.can-book:hover .db-note { opacity: 0; }
+  }
+  @media (hover: none) {
+    .db-card.can-book { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  }
+
+  /* A new search: the cards pause under a moving sheen, then enter one after another. */
+  .db-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--lantern) 16%, var(--panel)) 50%, transparent 70%) 150% 0 / 250% 100% no-repeat;
+  }
+  .db.is-thinking .db-card { pointer-events: none; }
+  .db.is-thinking .db-card > :not(.db-book) { opacity: .32; transition: opacity .2s var(--ease-out); }
+  .db.is-thinking .db-card::after { opacity: 1; animation: db-sheen .7s linear infinite; }
+  .db-card.is-in { animation: db-in .5s var(--ease-out) both; animation-delay: calc(var(--db-i, 0) * 70ms); }
+  @keyframes db-sheen { to { background-position: -50% 0; } }
+  @keyframes db-in {
+    from { opacity: 0; transform: translateY(14px) scale(.97); }
+    to { opacity: 1; transform: none; }
+  }
   .db-cta :global(.db-off) {
     display: inline-flex;
     align-items: center;
@@ -591,10 +680,12 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
     .db-field:nth-child(3), .db-go { grid-column: 1 / -1; }
     .db-go { width: 100%; }
     .db-grid { grid-template-columns: minmax(0, 1fr); }
-    .db-card { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px; }
+    .db-card { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px 12px 24px; }
+    .db-book { --n-btn-height: 44px; }
     .db-photo { width: 72px; height: 72px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .db-photo, .db-cta :global(.db-line) { transition: none; }
+    .db-photo, .db-cta :global(.db-line), .db-book, .db-note { transition: none; }
+    .db-card.is-in, .db.is-thinking .db-card::after { animation: none; }
   }
 </style>

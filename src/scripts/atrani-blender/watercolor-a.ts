@@ -225,7 +225,9 @@ const HINT_PAINT = /* glsl */ `
         float feet = smoothstep(11.4, 12.6, map.y + nFbm(place, 7.0) * 0.5);
         float sand = (1.0 - smoothstep(4.0, 6.0, vWorld.y)) * (1.0 - smoothstep(44.0, 47.0, away + nFbm(place, 30.0) * 4.0))
           * (1.0 - smoothstep(84.0, 100.0, vWorld.x));
-        float keep = max(feet, sand);
+        // The hamlet up the road is not painted, nor is the ground it stands on: it would hang behind the page title.
+        float off = smoothstep(78.0, 90.0, vWorld.x) * smoothstep(100.0, 114.0, -vWorld.z);
+        float keep = max(feet, sand) * (1.0 - off);
         if (tree && away > 16.0) discard;
         // The ground between the houses loses the blue of the mountain: pale stone with a little green.
         float shade = 1.0 - dot(v, vec3(0.333));
@@ -237,7 +239,7 @@ const HINT_PAINT = /* glsl */ `
           // Loose greens: touches of the brush that get rarer away from the houses.
           float far = away / 26.0;
           float touch = nOne(place / vec2(1.8, 1.0), 1.5) * 0.8 + nFbm(place, 8.0) * 0.5;
-          float dab = smoothstep(0.0, 0.25, touch + 0.75 - 2.9 * far) * step(far, 1.0);
+          float dab = smoothstep(0.0, 0.25, touch + 0.75 - 2.9 * far) * step(far, 1.0) * (1.0 - off);
           vec3 green = mix(vec3(0.60, 0.73, 0.50), vec3(0.76, 0.84, 0.62), smoothstep(-0.8, 0.8, nOne(place, 2.6)));
           green = mix(green, vec3(0.50, 0.66, 0.53), smoothstep(0.7, 1.1, nFbm2(place, 9.0)));
           hint = mix(vec3(1.0), green, dab * (0.95 - 0.5 * far) * smoothstep(7.0, 11.0, vWorld.y));
@@ -283,6 +285,7 @@ const FAR_PAINT = /* glsl */ `
 
 const GLASS_PAINT = /* glsl */ `
       // A dab of the brush: cool grey-blue, every window a little different.
+      if (vWorld.x > 91.0 && vWorld.z < -115.5) discard;   // their house is not painted, see NEAR_PAINT
       vec3 v = mix(vec3(0.42, 0.51, 0.59), vec3(0.64, 0.71, 0.74), smoothstep(0.1, 0.9, fract(vPhase * 7.31)));
       if (vWorld.y < 14.0) v *= 0.62;              // under the arches of the road
       colour = v * v;`;
@@ -734,9 +737,10 @@ export const PAINTED_VIEW = {
   distance: 735, width: 100,                   // metres; a phone steps back until it sees `width`
   phoneDrop: 14,                               // and lifts the town off the foot of the screen
   tabletWidth: 123, tabletDrop: 2,
-  towerX: 0.285,                               // and on a wide screen it stands here, as a share of the width: the bay opens on the right
+  towerX: 0.4,                                 // and on a wide screen it stands here, as a share of the width: the bay opens on the right
+  wideStep: 1.3, wideRise: 22,                 // there the camera steps back as well, so a laptop shows the rocks and the water in front
   deskRise: 19,                                // a wide screen looks higher, so the bell tower stands under the page title
-  travel: { dq: 0, dazDeg: 26, dpolDeg: 3, polEndDeg: 0 },
+  travel: { dq: 0, dazDeg: 18, dpolDeg: 3, polEndDeg: 0 },
 };
 
 export type WatercolorA = Watercolor & {

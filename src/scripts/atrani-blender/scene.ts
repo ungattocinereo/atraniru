@@ -167,7 +167,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   const wideHome = !!viewport.closest('[data-paper-scene="home"]');
   let shift = 0;
   function shiftFrame(k: number) {
-    const to = wideHome ? (0.56 - PAINTED_VIEW.towerX) * k * THREE.MathUtils.smoothstep(camera.aspect, 1.15, 1.5) : 0;
+    const to = (0.56 - PAINTED_VIEW.towerX) * k;
     if (to === shift) return;
     shift = to;
     const wide = camera.aspect * 1000;          // setViewOffset sets the aspect from these numbers
@@ -186,11 +186,12 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       const mix = THREE.MathUtils.lerp, off = pathOffset(PAINTED_VIEW.q), lift = ZOOM_LIFT * (near - 1) / (zoomMax - 1);
       const [px, py, pz] = PAINTED_VIEW.pivot;
       const tablet = THREE.MathUtils.smoothstep(camera.aspect, 0.5, 0.7); // a shorter portrait frame: the tower must clear the title
-      const close = Math.max(PAINTED_VIEW.distance, mix(PAINTED_VIEW.width, PAINTED_VIEW.tabletWidth, tablet) / (2 * Math.tan(baseFov * DEG / 2) * camera.aspect));
-      pivot0 = [mix(pivot0[0], px - off[0], k), mix(pivot0[1], py - lift - (camera.aspect < 1 ? mix(PAINTED_VIEW.phoneDrop, PAINTED_VIEW.tabletDrop, tablet) : -PAINTED_VIEW.deskRise), k), mix(pivot0[2], pz - off[2], k)];
+      const wide = wideHome ? THREE.MathUtils.smoothstep(camera.aspect, 1.15, 1.5) : 0;
+      const close = Math.max(PAINTED_VIEW.distance, mix(PAINTED_VIEW.width, PAINTED_VIEW.tabletWidth, tablet) / (2 * Math.tan(baseFov * DEG / 2) * camera.aspect)) * mix(1, PAINTED_VIEW.wideStep, wide);
+      pivot0 = [mix(pivot0[0], px - off[0], k), mix(pivot0[1], py - lift - (camera.aspect < 1 ? mix(PAINTED_VIEW.phoneDrop, PAINTED_VIEW.tabletDrop, tablet) : -mix(PAINTED_VIEW.deskRise, PAINTED_VIEW.wideRise, wide)), k), mix(pivot0[2], pz - off[2], k)];
       distance0 = mix(distance0, close * near, k);
       q = mix(START_VIEW.startQ, q, k);
-      shiftFrame(k);
+      shiftFrame(k * wide);
     }
     const { pivot, distance, azimuth, eye } = rigPlacement({
       pivot0, distance0, baseAzimuth: rig.baseAzimuth, q, az: orbit.azimuth, pol: orbit.polar, zoom: z, zoomMax,

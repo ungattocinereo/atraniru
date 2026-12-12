@@ -52,7 +52,8 @@ bell tower, one majolica dome and a dark grey beach. Compare each result with re
 
 ## Hero
 
-- On a desktop the bell tower stands at about 28.5 % of the width (`PAINTED_VIEW.towerX`, `shiftFrame` in `scene.ts`).
+- On a desktop the bell tower stands at about 40 % of the width and the whole town, the beach and the sea fit a MacBook
+  screen (`towerX`, `wideStep`, `wideRise` in `PAINTED_VIEW`). Check 1280x665, 1440x765 and 1512x830.
 - The mountain wash lies on a sheet behind the town (`backdropAt` in `watercolor-a.ts`), so it moves with the scene.
   Do not tie paint or grain to screen pixels: it jerks while the camera turns.
 - After a change of the scene, capture the posters in `public/images/atrani-blender/poster-*.avif` again.

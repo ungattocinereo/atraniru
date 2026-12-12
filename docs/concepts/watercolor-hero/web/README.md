@@ -37,3 +37,19 @@ Apple M4 Pro, Chromium, scene and all passes: 8 ms at 2385 × 1341, 3.4 ms at 78
 - Not measured on a real phone or a weak laptop. Not checked in Safari or Firefox.
 
 Pictures and film: `node scripts/atrani-blender/watercolor_capture.mjs <origin> <folder>` with a dev server running.
+
+## The hinted mountain (`&mt=`)
+
+Greg, 12 December 2026: the green mountain mass with its blotches and the left side read as dirt; show that the mountain is there
+without putting it there. Three options next to the unchanged `?wc=a`, pictures in `mountain/`, all side by side in
+`mountain/mt-sheet.webp`:
+
+- `?wc=a&mt=paper` (M1): bare paper, loose green dabs within 26 m of the houses.
+- `?wc=a&mt=wash` (M2): one flat blue-grey to sage wash with a drawn ridge, lighter towards the top, running down to the sea.
+- `?wc=a&mt=line` (M3): the ridge and four terrace lines with the tip of the brush.
+
+The ridge is drawn on an upright sheet behind the town, so it moves calmly with the camera and ignores the steps of the relief.
+All three share a calm border without islands, tide marks, drops or yellow sky, pale stone ground between the houses instead of the
+mountain blue, and no mule track behind the tower. Night is the same as without `mt`.
+
+Pictures: `watercolor_capture.mjs <origin> <folder> mountain`, `MT=wash` for one option.

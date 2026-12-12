@@ -15,7 +15,7 @@ import { createSurface, type Surface } from './surface';
 import { createTrafficLayer } from './traffic';
 import { createSeaTrafficLayer } from './seatraffic';
 import { createWatercolor, watercolorRequested, type Watercolor } from './watercolor';
-import { createWatercolorA, PAINTED_VIEW } from './watercolor-a';
+import { createWatercolorA, PAINTED_VIEW, type Mountain } from './watercolor-a';
 
 export type Layer = {
   update(dt: number, time: number): void;
@@ -114,7 +114,9 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   // Watercolour proof of concept (?wc, ?wc=paper): a post-processing pass over the same render.
   const wcParam = new URLSearchParams(location.search).get('wc');
   // ?wc=a is the painted look with its own atlases (watercolor-a.ts).
-  const painted = wcParam === 'a' ? createWatercolorA(renderer) : undefined;
+  // &mt=paper|wash|line only hints at the mountain.
+  const mountain = new URLSearchParams(location.search).get('mt') as Mountain | null ?? undefined;
+  const painted = wcParam === 'a' ? createWatercolorA(renderer, mountain) : undefined;
   const watercolor: Watercolor | undefined = painted ?? (watercolorRequested() ? createWatercolor(renderer, { paper: wcParam === 'paper', ink: wcParam === 'ink' }) : undefined);
   if (watercolor) (window as unknown as { __atraniWatercolor?: Watercolor }).__atraniWatercolor = watercolor;
   const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Атрани — главная, акварель</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Prata&amp;family=Forum&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.serif{font-family:var(--serif),Georgia,serif;font-weight:500;letter-spacing:-.015em;line-height:1.02;margin:0;text-wrap:balance}
+.it{font-family:var(--serif),Georgia,serif;font-style:italic;font-weight:400}
+.wc-text{background:radial-gradient(38% 90% at 12% 45%,#E58A9A,transparent 72%),radial-gradient(40% 90% at 48% 60%,#4E8FC4,transparent 72%),radial-gradient(36% 90% at 88% 40%,#6DB39A,transparent 72%),#3F77A8;-webkit-background-clip:text;background-clip:text;color:transparent}
+.navi{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.cap{font:500 14px/1.5 Manrope,sans-serif;color:var(--muted);margin:0}
+.wrap{position:relative;max-width:1320px;margin:0 auto;padding-left:clamp(16px,4vw,64px);padding-right:clamp(16px,4vw,64px)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:40px}
+.h2{font-size:clamp(42px,5vw,76px)}
+.more{display:inline-flex;align-items:center;gap:8px;font:600 14px Manrope;border-bottom:1px solid currentColor;padding-bottom:3px}
+.wash{position:absolute;pointer-events:none;border-radius:50%;filter:blur(30px)}
+/* путешественнику */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.tcard{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.tcard:hover{transform:translateY(-4px);box-shadow:0 22px 40px -28px rgba(15,25,40,.45)}
+.tpic{position:relative;aspect-ratio:16/9;margin:8px 8px 0;overflow:hidden}
+.tpic span{position:absolute;left:8px;top:8px;font:700 10px Manrope;letter-spacing:.02em;padding:3px 7px;background:rgba(255,255,255,.82);color:#1B2433}
+.tbody{padding:16px 18px 58px;display:flex;flex-direction:column;gap:6px}
+.quart{position:absolute;right:0;bottom:0;width:64px;height:64px;border-radius:64px 0 0 0;background:var(--accent);color:var(--on-accent);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 13px 13px 0;box-sizing:border-box;transition:width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),border-radius .45s}
+.tcard:hover .quart{width:78px;height:78px;border-radius:78px 0 0 0}
+.w1{background:radial-gradient(45% 70% at 30% 45%,#A9CDE6,transparent 75%),radial-gradient(40% 60% at 75% 60%,#BFE0D2,transparent 75%),#F2F6F8}
+.w2{background:radial-gradient(50% 70% at 35% 55%,#9EC3E0,transparent 75%),radial-gradient(35% 50% at 75% 35%,#F4C7CF,transparent 75%),#EEF4F8}
+.w3{background:radial-gradient(45% 70% at 40% 45%,#F6E3A1,transparent 75%),radial-gradient(40% 60% at 75% 65%,#B9DCC8,transparent 75%),#FAF8EE}
+.w4{background:radial-gradient(45% 70% at 30% 55%,#C9D7EE,transparent 75%),radial-gradient(40% 60% at 70% 40%,#C6E3D6,transparent 75%),#F3F5F9}
+.w5{background:radial-gradient(45% 70% at 60% 40%,#F7D7A8,transparent 75%),radial-gradient(45% 60% at 30% 70%,#9FCBE3,transparent 75%),#F7F6F1}
+/* впечатления */
+.xgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.xcard{display:flex;flex-direction:column;background:var(--card);padding:8px;border-radius:24px;box-shadow:0 1px 0 var(--rule),0 24px 40px -30px rgba(15,25,40,.5);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.xcard:hover{transform:translateY(-5px)}
+.xphoto{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#DDE3EA}
+.xphoto i{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.xcard:hover .xphoto i{transform:scale(1.04)}
+.notch{position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 15px 9px;background:var(--card);border-radius:0 0 18px 18px;font:600 12px/1 Manrope;letter-spacing:.01em;white-space:nowrap;color:var(--ink)}
+.notch::before,.notch::after{content:"";position:absolute;top:0;width:16px;height:16px}
+.notch::before{left:-16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--card) 16px)}
+.notch::after{right:-16px;background:radial-gradient(circle at 100% 100%,transparent 15.5px,var(--card) 16px)}
+.xbody{padding:14px 10px 8px;display:flex;flex-direction:column;gap:10px;flex:1}
+.price{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font:700 14px Manrope;font-variant-numeric:tabular-nums}
+/* апартаменты */
+.deck{position:absolute;left:0;top:0;width:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .7s}
+.rbtn{width:52px;height:52px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .3s,color .3s}
+.rbtn:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:15px 24px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 15px Manrope;white-space:nowrap}
+/* журнал */
+.paper-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr) minmax(0,.85fr);border-top:1px solid var(--ink)}
+.col{padding:28px 28px 8px}
+.col+.col{border-left:1px solid var(--rule)}
+.kick{font:700 12px Manrope;letter-spacing:.02em;color:var(--accent)}
+.story{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.story:first-child{padding-top:0}
+.story i{aspect-ratio:1;background-size:cover;background-position:center}
+.pick{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.pick:hover .serif{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.lead i{display:block;aspect-ratio:16/10;background-size:cover;background-position:center;transition:transform .6s}
+.lead:hover i{transform:scale(1.02)}
+/* подвал */
+.flink{display:flex;align-items:center;gap:10px;padding:5px 0;color:#C9D2DF}
+.flink:hover{color:#fff}
+.post{background:#fff;padding:7px 7px 22px;box-shadow:0 18px 30px -18px rgba(0,0,0,.7)}
+.post i{display:block;aspect-ratio:1;background-size:cover;background-position:center}
+@media (max-width:980px){.paper-grid{grid-template-columns:1fr}.col+.col{border-left:0;border-top:1px solid var(--rule)}}
+@media (prefers-reduced-motion:reduce){.deck,.xcard,.tcard,.quart,.xphoto i{transition:none}}
+</style>
+</helmet>
+<div style="--serif: {{serif}}; --paper: {{paper}}; --ink: {{ink}}; --muted: {{muted}}; --rule: {{rule}}; --card: {{card}}; --accent: {{accent}}; --on-accent: {{onAccent}}; background: var(--paper); color: var(--ink); font: 400 16px/1.6 Manrope, sans-serif; overflow-x: clip; position: relative; transition: background .6s, color .6s">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .55 0 0 0 0 .6 0 0 0 .07 0"></feColorMatrix></filter></svg>
+<div aria-hidden="true" style="position: absolute; inset: 0; filter: url(#paper); pointer-events: none; z-index: 1"></div>
+
+<!-- 1. ШАПКА + 3D-ГОРОД -->
+<section style="position: relative; min-height: 100vh; display: flex; flex-direction: column">
+<div class="wash" aria-hidden="true" style="width: 46vw; height: 36vw; left: -10vw; top: 18vh; background: {{wash1}}"></div>
+<div class="wash" aria-hidden="true" style="width: 40vw; height: 30vw; right: -8vw; top: 8vh; background: {{wash2}}"></div>
+<header style="position: relative; z-index: 3; display: flex; flex-wrap: nowrap; gap: 24px; align-items: center; justify-content: space-between; padding: 20px clamp(16px, 4vw, 64px)">
+<a href="#" aria-label="atrani.ru — на главную" style="display: flex; align-items: center; gap: 12px; flex: none"><span style="width: 54px; height: 48px; background: #fff; display: grid; place-items: center; box-shadow: 0 8px 20px -14px rgba(15,25,40,.5)"><img src="/_blob/559cf3e1d14f1c336da77703aa8d58a2" alt="" width="864" height="734" style="width: 50px; height: auto; mix-blend-mode: multiply"></span><span class="serif wc-text" translate="no" style="font-size: 32px; font-weight: 600; letter-spacing: -.02em">atrani.ru</span></a>
+<nav aria-label="Основные разделы" style="display: flex; flex-wrap: nowrap; align-items: center; gap: clamp(14px, 1.8vw, 26px); font: 600 14px Manrope, sans-serif">
+<a class="navi" href="#useful">@@map-trifold:18@@Путешественнику</a><a class="navi" href="#experience">@@sailboat:18@@Впечатления</a><a class="navi" href="#stay">@@bed:18@@Жильё</a><a class="navi" href="#journal">@@newspaper:18@@Журнал</a>
+<button type="button" onClick="{{toggleNight}}" aria-label="Сменить тему" style="width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); color: inherit; cursor: pointer; display: grid; place-items: center"><sc-if value="{{day}}" hint-placeholder-val="{{ true }}">@@moon:18@@</sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}">@@sun:18@@</sc-if></button>
+<a class="btn" href="#footer" style="padding: 12px 20px; font-size: 14px">@@telegram-logo:18@@Написать нам</a>
+</nav>
+</header>
+<div style="position: relative; z-index: 2; text-align: center; padding: 4vh 16px 0">
+<h1 class="serif" style="font-size: clamp(64px, 10.5vw, 168px); font-weight: 400; color: var(--ink); letter-spacing: -.03em">Атрани</h1>
+<p class="it" style="margin: 12px 0 0; font-size: clamp(20px, 2vw, 28px); line-height: 1.3; color: var(--muted)">самый маленький город Италии</p>
+</div>
+<sc-if value="{{day}}" hint-placeholder-val="{{ true }}"><img src="/_blob/a108f08631fe3ddf1c34d95c4553f79f" alt="3D-модель Атрани: дома над аркадой, купол, пляж" width="1060" height="530" style="position: relative; z-index: 2; display: block; width: min(1500px, 112%); margin: -2vh auto 0; height: auto; mix-blend-mode: multiply"></sc-if>
+<sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><img src="/_blob/8a0b09c93a7befae80c93280a306996f" alt="3D-модель Атрани вечером" width="1060" height="530" style="position: relative; z-index: 2; display: block; width: min(1500px, 112%); margin: -2vh auto 0; height: auto; -webkit-mask-image: radial-gradient(60% 62% at 50% 52%, #000 55%, transparent 100%); mask-image: radial-gradient(60% 62% at 50% 52%, #000 55%, transparent 100%)"></sc-if>
+</section>
+
+<!-- 2. ПУТЕШЕСТВЕННИКУ: 16:9 картинка, заголовок, описание, иконка в углу -->
+<section id="useful" class="wrap" style="padding-top: 110px; padding-bottom: 50px; z-index: 2">
+<div class="head"><h2 class="serif h2">Путешественнику</h2><p class="cap" style="max-width: 340px">Всё, что нужно в&nbsp;первый день на&nbsp;побережье.</p></div>
+<div class="tgrid">
+<a href="#" class="tcard"><div class="tpic w2"><span>NB-U01</span></div><div class="tbody"><span class="serif" style="font-size: 26px">Автобусы</span><span class="cap">Расписание SITA по&nbsp;побережью и&nbsp;где купить билет</span></div><span class="quart">@@bus:22@@</span></a>
+<a href="#" class="tcard"><div class="tpic w1"><span>NB-U02</span></div><div class="tbody"><span class="serif" style="font-size: 26px">Паромы</span><span class="cap">Амальфи, Позитано, Капри, Салерно</span></div><span class="quart">@@boat:22@@</span></a>
+<a href="https://guide.amalfi.day/ru" class="tcard"><div class="tpic w3"><span>NB-U03</span></div><div class="tbody"><span class="serif" style="font-size: 26px">Гришин гид</span><span class="cap">Путеводитель по&nbsp;побережью на&nbsp;русском</span></div><span class="quart">@@book-open-text:22@@</span></a>
+<a href="#" class="tcard"><div class="tpic w4"><span>NB-U04</span></div><div class="tbody"><span class="serif" style="font-size: 26px">Из Неаполя</span><span class="cap">Поезд, автобус, паром или трансфер</span></div><span class="quart">@@train-simple:22@@</span></a>
+<a href="#" class="tcard"><div class="tpic w5"><span>NB-U05</span></div><div class="tbody"><span class="serif" style="font-size: 26px">Погода и&nbsp;пляжи</span><span class="cap">Море, ветер и&nbsp;где купаться сегодня</span></div><span class="quart">@@sun-horizon:22@@</span></a>
+</div>
+</section>
+
+<!-- 3. ВПЕЧАТЛЕНИЯ: карточки с вырезом-«островком» -->
+<section id="experience" class="wrap" style="padding-top: 80px; padding-bottom: 40px; z-index: 2">
+<div class="wash" aria-hidden="true" style="width: 50vw; height: 30vw; right: -12vw; top: 10%; background: {{wash3}}"></div>
+<div class="head" style="position: relative"><h2 class="serif h2">Впечатления</h2><a class="more" href="#">Все впечатления @@arrow-right:14@@</a></div>
+<div class="xgrid" style="position: relative">
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@sailboat:14@@По морю</span><i style="background-image: url(/_blob/d3f8b1ec443078385c762e26f78fc09e)"></i></div><div class="xbody"><span class="cap" style="color: var(--ink); font-size: 15px">Гроты, бухты и&nbsp;купание прямо с&nbsp;лодки</span><span class="price"><span>по&nbsp;запросу</span>@@arrow-up-right:18@@</span></div></a>
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@car-profile:14@@На машине</span><i style="background-image: url(/_blob/d2a98b1161bed37f264992b5e2a5b4e5)"></i></div><div class="xbody"><span class="cap" style="color: var(--ink); font-size: 15px">Горные деревни и&nbsp;панорамы побережья</span><span class="price"><span>от&nbsp;€400</span>@@arrow-up-right:18@@</span></div></a>
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@motorcycle:14@@Мото</span><i style="background-image: url(/_blob/98b1eea4899756993298b071b7ad7a7f)"></i></div><div class="xbody"><span class="cap" style="color: var(--ink); font-size: 15px">Серпантин на&nbsp;двух колёсах</span><span class="price"><span>от&nbsp;€350</span>@@arrow-up-right:18@@</span></div></a>
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@fork-knife:14@@Гастрономия</span><i style="background-image: url(/_blob/39f811291b859c474fb836c1f9875310)"></i></div><div class="xbody"><span class="cap" style="color: var(--ink); font-size: 15px">Вино и&nbsp;моцарелла в&nbsp;долине Трамонти</span><span class="price"><span>от&nbsp;€450</span>@@arrow-up-right:18@@</span></div></a>
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@camera:14@@Фотопрогулки</span><i style="background-image: url(/_blob/b7aa0b84b46dde94d336d4355a28841a)"></i></div><div class="xbody"><span class="cap" style="color: var(--ink); font-size: 15px">Атрани, Равелло, Позитано</span><span class="price"><span>от&nbsp;€200</span>@@arrow-up-right:18@@</span></div></a>
+</div>
+</section>
+
+<!-- 4. АПАРТАМЕНТЫ: колода, листается прокруткой -->
+<section id="stay" style="position: relative; z-index: 2; height: {{stayH}}; margin-top: 60px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3"><div aria-hidden="true" id="{{s.id}}" style="{{s.style}}"></div></sc-for>
+<div style="position: sticky; top: 0; height: 100vh; display: flex; align-items: center">
+<div class="wrap" style="flex: 1">
+<div class="head" style="margin-bottom: 28px"><h2 class="serif h2">Где остановиться</h2><a class="more" href="#">Все апартаменты @@arrow-right:14@@</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: center">
+<div style="position: relative; flex: 1 1 460px; max-width: 560px; aspect-ratio: 3 / 2.2">
+<sc-for list="{{apts}}" as="a" hint-placeholder-count="3">
+<div class="deck" style="{{a.style}}">
+<div style="background: #fff; padding: 14px 14px 46px; box-shadow: 0 2px 0 rgba(15,25,40,.06), 0 30px 50px -30px rgba(15,25,40,.6)">
+<div style="aspect-ratio: 3 / 2; background-size: cover; background-position: center; background-image: {{a.bg}}"></div>
+</div>
+<div style="{{a.stamp}}"><span style="font: 700 10px Manrope; color: #3A4556">{{a.code}}</span><span class="serif" translate="no" style="font-size: 17px; color: #141A24; text-align: center; padding: 0 8px">{{a.title}}</span></div>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1 1 320px; max-width: 460px; display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font: 600 14px Manrope; color: var(--muted); font-variant-numeric: tabular-nums">{{counter}}</p>
+<h3 class="serif" style="font-size: clamp(38px, 3.8vw, 58px)" translate="no">{{curTitle}}</h3>
+<p style="margin: 0; display: flex; gap: 18px; font: 600 14px Manrope; color: var(--muted)"><span class="navi">@@users:18@@{{curGuests}}</span><span class="navi">@@map-pin:18@@{{curPlace}}</span></p>
+<p style="margin: 0; font-size: 17px; min-height: 3.2em">{{curDesc}}</p>
+<div style="display: flex; gap: 6px; align-items: center"><sc-for list="{{dots}}" as="d" hint-placeholder-count="10"><span style="{{d.style}}"></span></sc-for></div>
+<div style="display: flex; gap: 12px; align-items: center; margin-top: 6px">
+<button type="button" class="rbtn" aria-label="Предыдущие апартаменты" onClick="{{prev}}">@@arrow-left:20@@</button>
+<button type="button" class="rbtn" aria-label="Следующие апартаменты" onClick="{{next}}">@@arrow-right:20@@</button>
+<a class="btn" href="#" style="margin-left: 10px">@@calendar-check:18@@Выбрать даты</a>
+</div>
+<p class="cap" style="font-size: 13px">Листайте страницу, апартаменты сменяются сами.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 5. КАНАЛ «МЕЖ ДВУХ ЛИМОНОВ» -->
+<section class="wrap" style="z-index: 2; padding-top: 120px; padding-bottom: 120px">
+<a href="https://t.me/amalfinovosti" style="position: relative; display: block; background: radial-gradient(55% 90% at 20% 30%, #FFF3B0, transparent 75%), radial-gradient(45% 80% at 70% 80%, #FBE27A, transparent 75%), #F8E58C; color: #10151F; min-height: 300px">
+<div style="position: relative; z-index: 2; padding: 56px clamp(24px, 4vw, 64px); max-width: 560px">
+<span class="navi" style="font: 700 13px Manrope">@@telegram-logo:18@@Telegram-канал</span>
+<h2 class="serif" style="font-size: clamp(44px, 5vw, 72px); margin-top: 14px">Меж двух лимонов</h2>
+<p style="margin: 14px 0 26px; font-size: 18px">Море, дороги и&nbsp;события глазами местных.</p>
+<span class="navi" style="padding: 15px 24px; border-radius: 999px; background: #10151F; color: #fff; font: 700 15px Manrope">Читать в&nbsp;Telegram @@arrow-up-right:16@@</span>
+</div>
+<div aria-hidden="true" style="position: absolute; right: 0; top: -90px; bottom: -90px; width: 52%; overflow: hidden; pointer-events: none"><img src="/_blob/2c5e626b86a8251a80577a489d763211" alt="" width="1180" height="1180" style="position: absolute; right: -60px; top: 50%; transform: translateY(-50%) rotate(-8deg); height: 560px; width: auto; filter: drop-shadow(0 30px 30px rgba(60,50,0,.25))"></div>
+</a>
+</section>
+
+<!-- 6. ЖУРНАЛ: газетная вёрстка -->
+<section id="journal" class="wrap" style="z-index: 2; padding-bottom: 120px">
+<div style="text-align: center; border-top: 3px double var(--ink); padding-top: 18px">
+<h2 class="serif" style="font-size: clamp(56px, 8vw, 120px); letter-spacing: -.03em">Журнал Атрани</h2>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 10px 0; border-top: 1px solid var(--rule); font: 600 13px Manrope; color: var(--muted)"><span>Выпуск: декабрь 2026</span><span class="it" style="font-size: 17px">Истории, места, еда и&nbsp;море</span><a class="navi" href="#">Все статьи @@arrow-right:14@@</a></div>
+</div>
+<div class="paper-grid">
+<a href="#" class="col lead" style="padding-left: 0">
+<div style="overflow: hidden"><i style="background-image: url(/_blob/7a4b3120191631342f9ce454e09a30fe)"></i></div>
+<p class="kick" style="margin: 18px 0 8px">Новое · Жизнь города</p>
+<h3 class="serif" style="font-size: clamp(36px, 3.6vw, 54px)">Атрани зимой: город, который остаётся себе</h3>
+<p style="margin: 14px 0 0; font-size: 18px; color: var(--muted)">Когда уезжают последние туристы, на&nbsp;пьяцце снова слышно соседей, а&nbsp;море шумит громче колоколов.</p>
+<p class="cap" style="margin-top: 14px; font-size: 13px">Гриша · 8 минут чтения</p>
+</a>
+<div class="col">
+<p class="kick" style="margin: 0 0 14px; color: var(--muted)">Недавние</p>
+<a href="#" class="story"><i style="background-image: url(/_blob/aad4b585b2126c00cc4cf08064a3e079)"></i><span><span class="kick" style="display: block; margin-bottom: 4px">Тропы</span><span class="serif" style="font-size: 20px; line-height: 1.15">Лестница в&nbsp;Равелло: тысяча ступеней</span></span></a>
+<a href="#" class="story"><i style="background-image: url(/_blob/70bedb9658b9544b17d0120352e26b1f)"></i><span><span class="kick" style="display: block; margin-bottom: 4px">Праздники</span><span class="serif" style="font-size: 20px; line-height: 1.15">Фонари над пьяццей в&nbsp;праздник Маддалены</span></span></a>
+<a href="#" class="story"><i style="background-image: url(/_blob/facd37f44c8e6f2fc9294400c9f348b2)"></i><span><span class="kick" style="display: block; margin-bottom: 4px">Транспорт</span><span class="serif" style="font-size: 20px; line-height: 1.15">Как не&nbsp;опоздать на&nbsp;последний паром</span></span></a>
+<a href="#" class="story" style="border-bottom: 0"><i style="background-image: url(/_blob/d3157b8e14703319ac66f5ff6d5c194a)"></i><span><span class="kick" style="display: block; margin-bottom: 4px">Места</span><span class="serif" style="font-size: 20px; line-height: 1.15">Пляж под аркадой: где купаться в&nbsp;Атрани</span></span></a>
+</div>
+<div class="col" style="padding-right: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px"><p class="kick" style="margin: 0; color: var(--muted)">Наугад из&nbsp;архива</p><button type="button" onClick="{{shuffle}}" aria-label="Показать другие статьи" style="width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center">@@shuffle:16@@</button></div>
+<sc-for list="{{picks}}" as="p" hint-placeholder-count="6"><a href="#" class="pick"><span class="it" style="font-size: 22px; line-height: 1; color: var(--accent)">{{p.n}}</span><span><span class="serif" style="display: block; font-size: 18px; line-height: 1.2">{{p.t}}</span><span class="cap" style="font-size: 12px">{{p.k}}</span></span></a></sc-for>
+</div>
+</div>
+</section>
+
+<!-- 7. ПОДВАЛ (по образцу atrani.ru) -->
+<footer id="footer" style="position: relative; z-index: 2">
+<div style="position: relative; background: #FAFAF7; color: #10151F; overflow: hidden">
+<img src="/_blob/7ad31a39944b79fde898e69cf3d7b9e7" alt="Акварель: Атрани с моря" style="display: block; width: 100%; height: clamp(320px, 38vw, 560px); object-fit: cover; object-position: center 60%; mix-blend-mode: multiply">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, #FAFAF7 0%, rgba(250,250,247,0) 38%)"></div>
+<div style="position: absolute; left: 0; right: 0; top: 54px; text-align: center; padding: 0 16px">
+<h2 class="serif" style="font-size: clamp(46px, 6vw, 92px)">Увидимся в&nbsp;Атрани?</h2>
+<p style="margin: 14px auto 24px; max-width: 520px; font-size: 18px; color: #3D4757">Расскажите, когда приезжаете и&nbsp;сколько вас. Поможем выбрать жильё и&nbsp;спланировать дни у&nbsp;моря.</p>
+<div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px"><a class="navi" href="#" style="padding: 15px 24px; border-radius: 999px; background: #10151F; color: #fff; font: 700 15px Manrope">@@envelope-simple:18@@Написать нам</a><a class="navi" href="https://t.me/cinereo" style="padding: 15px 24px; border-radius: 999px; background: #fff; border: 1px solid rgba(16,21,31,.2); font: 700 15px Manrope">@@telegram-logo:18@@@cinereo</a></div>
+</div>
+</div>
+<div style="background: {{footBg}}; color: #E8ECF2; padding: 72px clamp(16px, 4vw, 64px) 28px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px 32px; max-width: 1320px; margin: 0 auto">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<a href="#" style="display: flex; align-items: center; gap: 12px"><span style="width: 64px; height: 56px; background: #FAFAF7; display: grid; place-items: center"><img src="/_blob/559cf3e1d14f1c336da77703aa8d58a2" alt="" width="864" height="734" style="width: 60px; height: auto; mix-blend-mode: multiply"></span><span class="serif wc-text" translate="no" style="font-size: 30px; font-weight: 600">atrani.ru</span></a>
+<p style="margin: 0; color: #AEB8C7">На&nbsp;Амальфитанском побережье с&nbsp;2006 года.</p>
+<div style="display: flex; gap: 10px"><a href="#" aria-label="Telegram" style="width: 42px; height: 42px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); display: grid; place-items: center">@@telegram-logo:18@@</a><a href="#" aria-label="Instagram" style="width: 42px; height: 42px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); display: grid; place-items: center">@@instagram-logo:18@@</a><a href="#" aria-label="Facebook" style="width: 42px; height: 42px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); display: grid; place-items: center">@@facebook-logo:18@@</a></div>
+</div>
+<div><p class="serif" style="font-size: 24px; margin-bottom: 14px; color: #fff">Открыть побережье</p>
+<a class="flink" href="#">@@compass:18@@Впечатления</a><a class="flink" href="#">@@sailboat:18@@По морю</a><a class="flink" href="#">@@car-profile:18@@На машине</a><a class="flink" href="#">@@motorcycle:18@@Мото</a><a class="flink" href="#">@@fork-knife:18@@Гастрономия</a><a class="flink" href="#">@@camera:18@@Фотопрогулки</a></div>
+<div><p class="serif" style="font-size: 24px; margin-bottom: 14px; color: #fff">Планировать поездку</p>
+<a class="flink" href="#">@@bed:18@@Апартаменты</a><a class="flink" href="#">@@map-trifold:18@@Как добраться</a><a class="flink" href="#">@@car:18@@Парковки</a><a class="flink" href="https://cnr.pw/shuttle">@@van:18@@Шаттл в&nbsp;аэропорт</a><a class="flink" href="https://guide.amalfi.day/ru">@@book-open-text:18@@Гришин гид</a></div>
+<div><p class="serif" style="font-size: 24px; margin-bottom: 14px; color: #fff">Быть ближе</p>
+<a class="flink" href="#">@@newspaper:18@@Бложенька</a><a class="flink" href="#">@@coin:18@@«Орёл и&nbsp;решка»</a><a class="flink" href="https://t.me/amalfinovosti">@@megaphone-simple:18@@Меж двух лимонов</a><a class="flink" href="#">@@heart:18@@О&nbsp;нас</a><a class="flink" href="#">@@address-book:18@@Контакты</a><a class="flink" href="#">@@envelope-simple:18@@hello@atrani.ru</a></div>
+</div>
+<div aria-hidden="true" style="display: flex; justify-content: center; gap: clamp(10px, 2vw, 28px); max-width: 1320px; margin: 64px auto 56px">
+<div class="post" style="width: 150px; transform: rotate(-5deg)"><i style="background-image: url(/_blob/afa82224792c29b130dc79cbb543bb8d)"></i></div>
+<div class="post" style="width: 150px; transform: rotate(3deg) translateY(10px)"><i style="background-image: url(/_blob/d3f8b1ec443078385c762e26f78fc09e)"></i></div>
+<div class="post" style="width: 150px; transform: rotate(-2deg)"><i style="background-image: url(/_blob/70bedb9658b9544b17d0120352e26b1f)"></i></div>
+<div class="post" style="width: 150px; transform: rotate(5deg) translateY(6px)"><i style="background-image: url(/_blob/39f811291b859c474fb836c1f9875310)"></i></div>
+<div class="post" style="width: 150px; transform: rotate(-4deg)"><i style="background-image: url(/_blob/b50332cdef77270fff0081e8153334a4)"></i></div>
+<div class="post" style="width: 150px; transform: rotate(2deg) translateY(12px)"><i style="background-image: url(/_blob/facd37f44c8e6f2fc9294400c9f348b2)"></i></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; max-width: 1320px; margin: 0 auto; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.14); font: 500 13px Manrope; color: #8E99AA">
+<span>© 2006–2026 CristallPont S.R.L.</span>
+<span style="display: flex; gap: 22px; align-items: center"><a href="#">Конфиденциальность</a><a href="#">Разработка <span translate="no">Cinereo</span></a><button type="button" onClick="{{toggleNight}}" aria-label="Сменить тему" style="width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center"><sc-if value="{{day}}" hint-placeholder-val="{{ true }}">@@moon:16@@</sc-if><sc-if value="{{night}}" hint-placeholder-val="{{ false }}">@@sun:16@@</sc-if></button><a href="#" aria-label="Наверх" style="width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); display: grid; place-items: center">@@arrow-up:16@@</a></span>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"night":{"editor":"boolean","default":false},"serif":{"editor":"enum","options":["Playfair Display","Prata","Forum","Lora","Literata","EB Garamond"],"default":"Playfair Display"},"$preview":{"width":1440,"height":5000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { night: null, cur: 0, seed: 0 }; this.onScroll = this.onScroll.bind(this); }
+  componentDidMount() { document.addEventListener('scroll', this.onScroll, true); window.addEventListener('resize', this.onScroll); this.onScroll(); }
+  componentWillUnmount() { document.removeEventListener('scroll', this.onScroll, true); window.removeEventListener('resize', this.onScroll); }
+  onScroll() {
+    const s = document.getElementById('stay'); if (!s) return;
+    const r = s.getBoundingClientRect(), vh = window.innerHeight, total = r.height - vh;
+    if (total <= 0) return;
+    const p = Math.min(Math.max(-r.top / total, 0), 0.9999);
+    const i = Math.floor(p * __N__);
+    if (i !== this.state.cur) this.setState({ cur: i });
+  }
+  go(i) {
+    this.setState({ cur: i });
+    const m = document.getElementById('apt-step-' + i);
+    if (m && m.scrollIntoView) m.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  renderVals() {
+    const night = this.state.night ?? (this.props.night ?? false);
+    const serif = "'" + (this.props.serif || 'Playfair Display') + "'";
+    const A = __APTS__;
+    const n = A.length, cur = this.state.cur, STEP = 34;
+    const g = (k) => k === 1 ? '1 гость' : k === 2 ? '2 гостя' : 'до ' + k + ' гостей';
+    const apts = A.map((a, i) => {
+      const o = (i - cur + n) % n;
+      let tr, op, z;
+      if (o === 0) { tr = 'translate(0,0) rotate(-3deg)'; op = 1; z = 5; }
+      else if (o === 1) { tr = 'translate(34px,10px) rotate(4deg) scale(.95)'; op = 1; z = 4; }
+      else if (o === 2) { tr = 'translate(-20px,18px) rotate(-8deg) scale(.91)'; op = 1; z = 3; }
+      else if (o === n - 1) { tr = 'translate(-70%,-6%) rotate(-16deg) scale(.9)'; op = 0; z = 6; }
+      else { tr = 'translate(0,24px) rotate(0deg) scale(.88)'; op = 0; z = 1; }
+      return { title: a.t, code: 'NB-A' + String(i + 1).padStart(2, '0'), bg: 'url(' + a.img + ')',
+        style: { transform: tr, opacity: op, zIndex: z },
+        stamp: { position: 'absolute', right: '-26px', bottom: '-34px', width: '150px', height: '150px', background: '#fff', boxShadow: '0 16px 30px -20px rgba(15,25,40,.7)', transform: 'rotate(6deg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', backgroundImage: 'radial-gradient(55% 55% at 45% 40%,' + a.tint + ',#fff 85%)', opacity: o === 0 ? 1 : 0, transition: 'opacity .5s .35s' } };
+    });
+    const steps = A.map((a, i) => ({ id: 'apt-step-' + i, style: { position: 'absolute', left: 0, width: '1px', height: '1px', top: 'calc(' + (i * STEP + 2) + 'vh)' } }));
+    const c = A[cur];
+    const t = night
+      ? { paper: '#0B0E14', ink: '#EEF1F6', muted: '#9AA4B4', rule: 'rgba(238,241,246,.14)', card: '#151A23', accent: '#8EC3EA', onAccent: '#0B0E14', footBg: '#05070B',
+          wash1: 'rgba(70,120,190,.22)', wash2: 'rgba(200,90,120,.14)', wash3: 'rgba(70,160,140,.14)' }
+      : { paper: '#FBFBF8', ink: '#12161D', muted: '#5D6676', rule: 'rgba(18,22,29,.13)', card: '#FFFFFF', accent: '#1E5D8C', onAccent: '#FFFFFF', footBg: '#0E131B',
+          wash1: 'rgba(140,190,225,.28)', wash2: 'rgba(240,180,195,.22)', wash3: 'rgba(160,215,195,.25)' };
+    const dots = A.map((a, i) => ({ style: { width: i === cur ? '22px' : '6px', height: '6px', borderRadius: '6px', background: i === cur ? t.accent : t.rule, transition: 'width .4s, background .4s' } }));
+    const P = __PICKS__;
+    const picks = Array.from({ length: 6 }, (_, k) => { const x = P[(this.state.seed * 6 + k) % P.length]; return { n: String(k + 1), t: x[0], k: x[1] }; });
+    return { ...t, serif, night, day: !night, toggleNight: () => this.setState({ night: !night }),
+      apts, steps, dots, stayH: "calc(100vh + " + (n * STEP) + "vh)", counter: String(cur + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'),
+      curTitle: c.t, curGuests: g(c.g), curPlace: c.p, curDesc: c.d,
+      next: () => this.go((cur + 1) % n), prev: () => this.go((cur - 1 + n) % n),
+      picks, shuffle: () => this.setState({ seed: this.state.seed + 1 }) };
+  }
+}
+</script>
+</body>
+</html>

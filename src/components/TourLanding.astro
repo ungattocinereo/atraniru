@@ -84,8 +84,8 @@ const whatsappUrl = WHATSAPP_URL;
 // The hero title is big: a no-break space stays only after a short word («в\u00A0долине»), so a long
 // accent such as «в долине Трамонти» can still wrap on a phone instead of pushing the page sideways.
 const looseTitle = (value: string) => value.replace(/([^\s\u00A0]{3,})\u00A0/g, '$1 ');
-// Fact rows carry an icon when their label is one the tour pages use; the price row shows a tag instead.
-const factIcons: Record<string, PhosphorIconName> = { 'Старт': 'map-pin', 'Длительность': 'clock', 'Формат': 'users' };
+// Fact rows carry an icon when their label is one the tour pages use.
+const factIcons: Record<string, PhosphorIconName> = { 'Старт': 'map-pin', 'Длительность': 'clock', 'Формат': 'users', 'Цена': 'tag' };
 const isPriceFact = (fact: Fact) => fact.label === 'Цена';
 
 const canonicalUrl = `${SITE_URL}${Astro.url.pathname}`;

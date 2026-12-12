@@ -382,7 +382,7 @@ import Icon from '../components/Icon.astro';
 
         <a href="/photosessions/loreana" class="ps-gallery-item reveal">
           <div class="ps-gallery-frame">
-            <img src="/images/photosessions/loreana-main.webp" width="2400" height="1600" alt="Фотосессия в Равелло, Лореана" decoding="async" loading="lazy" class="ps-img-main">
+            <img src="/images/photosessions/loreana-main.webp" width="2400" height="1600" alt="Фотосессия в Равелло, Лореана" decoding="async" loading="lazy" class="ps-img-main ps-img-top">
             <img src="/images/photosessions/loreana-hover.webp" width="1666" height="2499" alt="" decoding="async" loading="lazy" class="ps-img-hover" aria-hidden="true">
           </div>
           <div class="ps-gallery-overlay">
@@ -786,9 +786,10 @@ import Icon from '../components/Icon.astro';
   }
   .manifesto-lead {
     margin: 0;
-    font-size: clamp(24px, 2.5vw, 34px);
-    font-weight: 700;
-    line-height: 1.3;
+    font-family: var(--font-title);
+    font-size: clamp(26px, 2.8vw, 40px);
+    font-weight: 400;
+    line-height: 1.2;
     letter-spacing: -.01em;
     text-wrap: balance;
   }
@@ -848,16 +849,15 @@ import Icon from '../components/Icon.astro';
     gap: 4px;
     padding: 4px;
     border-radius: 999px;
-    background: var(--glass-night);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
+    background: var(--panel);
+    color: var(--text);
   }
   .showcase-dot, .showcase-pause { --liquid-min-height: 44px; --liquid-pad: 0 18px; font-size: 15px; font-weight: 700; }
   /* Resting chips are clear inside the glass capsule; the pressed one turns lantern (liquid-buttons.css). */
-  .showcase-dot:not([aria-pressed='true']) { --liquid-edge: transparent; }
+  .showcase-dot:not([aria-pressed='true']) { --liquid-edge: transparent; --liquid-type: var(--text); }
   /* The liquid layer sets display on every control, so the hidden attribute needs restating. */
   .showcase-pause[hidden] { display: none; }
-  .showcase-pause:not([aria-pressed='true']) { --liquid-face: var(--glass-night); --liquid-edge: var(--glass-night); --liquid-min-height: 52px; --liquid-pad: 0 22px; }
+  .showcase-pause:not([aria-pressed='true']) { --liquid-face: var(--panel); --liquid-edge: var(--panel); --liquid-type: var(--text); --liquid-min-height: 52px; --liquid-pad: 0 22px; }
 
   /* ===== PACKAGES ===== */
   .ph-packages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -1001,6 +1001,7 @@ import Icon from '../components/Icon.astro';
     border-radius: 0;
     transition: opacity .35s var(--ease-out), transform .5s var(--ease-out);
   }
+  .ps-img-top, .ps-gallery-wide :is(.ps-img-main, .ps-img-hover) { object-position: 50% 0; }
   .ps-img-hover { opacity: 0; }
   .ps-gallery-item:is(:hover, :focus-visible) .ps-img-hover { opacity: 1; }
   .ps-gallery-item:hover :is(.ps-img-main, .ps-img-hover) { transform: scale(1.03); }

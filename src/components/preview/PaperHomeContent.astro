@@ -1,5 +1,6 @@
 ---
 import { apartments } from '../../data/apartments.mjs';
+import { getDirectUnit } from '../../data/direct-units.mjs';
 import { TELEGRAM_CHANNEL_URL } from '../../data/site.mjs';
 import { homeIcon, type HomeIconName } from './night-home-icons';
 import '../../styles/tickets.css';
@@ -26,7 +27,7 @@ const guestsLabel = (n: number) => (n === 1 ? '1 гость' : n < 5 ? `${n} г�
 const stays = apartments.map(apartment => ({
   id: apartment.id, title: apartment.title, description: apartment.description, image: apartment.image,
   place: apartment.id === 'villa-ravello' ? 'Равелло' : 'Атрани',
-  guests: guestsLabel(apartment.guests),
+  guests: guestsLabel(getDirectUnit(apartment.id)?.maxGuests ?? apartment.guests),
   href: '/apartments#apt-' + apartment.id,
 }));
 const two = (n: number) => String(n).padStart(2, '0');

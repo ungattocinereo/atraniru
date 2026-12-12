@@ -129,8 +129,8 @@
 }
 .paper-guide .guide-price {
   color: var(--text-accent);
-  font-family: var(--font-heading);
-  font-weight: 300;
+  font-family: var(--font-title);
+  font-weight: 500;
   letter-spacing: -.01em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -306,6 +306,7 @@
 .paper-guide .guide-cta-content > :not(.guide-cta-actions) { grid-column: 1; max-width: 40ch; }
 .paper-guide .guide-cta-content > .guide-title { max-width: 18ch; }
 .paper-guide .guide-cta-content p {
+  text-wrap: pretty;
   margin: 0;
   color: var(--text-soft);
   font-size: clamp(17px, 1.4vw, 20px);

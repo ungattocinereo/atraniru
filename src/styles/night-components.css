@@ -201,3 +201,6 @@
   .n-btn, .n-chip, .n-card .n-photo > img, .n-card > img { transition: none; }
   .n-btn:not([data-liquid]):hover, .n-card:hover .n-photo > img, .n-card:hover > img { transform: none; }
 }
+
+/* Painted day pictures on the dark ground: a little dimmer, so they do not glare beside light text. */
+:root[data-theme='dark'] :is(.wh-tpic, .guide-hero__media--art) img { filter: brightness(.93); }

@@ -45,6 +45,8 @@
   box-shadow: 0 1px 0 var(--rule);
   animation: paper-header-dock .38s var(--ease-out, cubic-bezier(.16, 1, .3, 1)) both;
 }
+.coastal-site .paper-header { transition: background-color .25s, box-shadow .25s; }
+.coastal-site .paper-header[data-docked] { animation: none; }
 @keyframes paper-header-dock {
   from { opacity: 0; transform: translateY(-100%); }
 }
@@ -366,7 +368,7 @@ html.paper-edition [id] { scroll-margin-top: 96px; }
 }
 :root[data-theme='dark'] .paper-menu-channel { background-image: url('/images/wc/lemon-sea-night.webp'); color: var(--white); }
 .paper-menu-channel:hover { transform: translateY(-2px); }
-.paper-menu-channel img { align-self: flex-start; width: 96px; height: 112px; object-fit: cover; object-position: 50% 0; margin: -16px 0 6px; }
+.paper-menu-channel img { align-self: flex-start; width: 128px; height: 150px; object-fit: cover; object-position: 0 0; margin: -16px 0 6px -16px; border-radius: 3px 0 0; }
 .paper-menu-channel strong { font: 500 16px/1.15 var(--font-title); letter-spacing: -.01em; }
 .paper-menu-channel > span { margin: 4px 0 10px; }
 .paper-menu-channel > .paper-menu-channel-action { display: inline-flex; align-items: center; gap: 8px; margin: auto 0 0; font-size: 15px; font-weight: 700; }

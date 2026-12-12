@@ -34,6 +34,7 @@ import letterCircleP from '@phosphor-icons/core/assets/fill/letter-circle-p-fill
 import list from '@phosphor-icons/core/assets/bold/list-bold.svg?raw';
 import magnifyingGlassPlus from '@phosphor-icons/core/assets/bold/magnifying-glass-plus-bold.svg?raw';
 import mapPin from '@phosphor-icons/core/assets/fill/map-pin-fill.svg?raw';
+import priceTag from '@phosphor-icons/core/assets/fill/tag-fill.svg?raw';
 import mapTrifold from '@phosphor-icons/core/assets/fill/map-trifold-fill.svg?raw';
 import minus from '@phosphor-icons/core/assets/bold/minus-bold.svg?raw';
 import moon from '@phosphor-icons/core/assets/fill/moon-fill.svg?raw';
@@ -108,6 +109,7 @@ export const phosphorIcons = {
   'list': list,
   'magnifying-glass-plus': magnifyingGlassPlus,
   'map-pin': mapPin,
+  tag: priceTag,
   'map-trifold': mapTrifold,
   'minus': minus,
   'moon': moon,

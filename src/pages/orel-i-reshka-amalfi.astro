@@ -70,7 +70,7 @@ import CldImage from '../components/CldImage.astro';
   <section class="guide-section">
     <div class="guide-split">
       <figure class="guide-figure reveal">
-        <CldImage src="/images/orel-reshka-positano-beach3.webp" alt="Пляж Позитано" width={1500} height={1000} sizes="(max-width: 1024px) 100vw, 50vw" />
+        <CldImage src="/images/orel-reshka-positano-beach.webp" alt="Пляж Позитано" width={1140} height={855} sizes="(max-width: 1024px) 100vw, 50vw" />
         <figcaption class="guide-caption">Позитано, август 2018</figcaption>
       </figure>
 
@@ -111,7 +111,7 @@ import CldImage from '../components/CldImage.astro';
       </li>
       <li class="reveal">
         <figure class="guide-figure">
-          <div class="guide-zoom"><CldImage src="/images/orel-reshka-positano-beach3.webp" alt="Пляж Позитано" width={1500} height={1000} sizes="(max-width: 768px) 100vw, 33vw" /></div>
+          <div class="guide-zoom"><CldImage src="/images/orel-reshka-positano-beach-close.webp" alt="Съёмка на пляже Позитано" width={840} height={630} sizes="(max-width: 768px) 100vw, 33vw" /></div>
           <figcaption>
             <h3>Позитано</h3>
             <p>Съёмки на знаменитом пляже</p>
@@ -339,7 +339,16 @@ import CldImage from '../components/CldImage.astro';
     border-radius: 0;
   }
 
-  .gallery-grid figcaption { padding-top: 16px; }
+  .gallery-grid .guide-zoom {
+    border: clamp(6px, .7vw, 10px) solid var(--print);
+    border-bottom-width: clamp(20px, 2vw, 30px);
+    border-radius: 2px;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--shade) 6%, transparent), 0 30px 50px -34px color-mix(in srgb, var(--shade) 60%, transparent);
+    rotate: -.8deg;
+  }
+  .gallery-grid > :nth-child(even) .guide-zoom { rotate: .9deg; }
+
+  .gallery-grid figcaption { padding-top: 20px; }
 
   .paper-guide .gallery-grid h3 {
     margin-bottom: 4px;
@@ -378,6 +387,7 @@ import CldImage from '../components/CldImage.astro';
   }
 
   @media (max-width: 600px) {
+    .quote-card { overflow: clip; overflow-clip-margin: 0; }
     .gallery-grid { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

@@ -529,7 +529,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     .apts-facts dd { font-size: 20px; }
     .apts-facts dt { margin-top: 2px; font-size: 14px; }
 
-    /* The filter becomes a dark glass rail that stays at the top while the list scrolls. */
+    /* The filter becomes a paper rail that stays at the top while the list scrolls. */
     .apts-filter {
       position: sticky;
       top: 10px;
@@ -542,7 +542,8 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
       overscroll-behavior-x: contain;
       scrollbar-width: none;
       border-radius: 999px;
-      background: var(--glass-dock);
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      box-shadow: 0 0 0 1px var(--rule), var(--shadow-card);
       -webkit-backdrop-filter: blur(16px);
       backdrop-filter: blur(16px);
     }
@@ -551,15 +552,15 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
       flex: none;
       gap: 6px;
       min-height: 44px;
-      padding: 0 14px;
+      padding: 0 10px;
       border: 0;
       background: transparent;
-      color: var(--white);
-      font-size: 14px;
+      color: var(--text);
+      font-size: 13px;
       font-weight: 700;
     }
     .apts-chip :global(svg) { display: none; }
-    .apts-chip:hover { background: var(--rule-dark); color: var(--white); }
+    .apts-chip:hover { background: var(--panel-tint); color: var(--text); }
     .apts-chip[aria-pressed='true'] { background: var(--lantern-gradient); color: var(--on-lantern); text-shadow: var(--on-lantern-shadow); }
     .apts-chip-count { min-width: 0; height: auto; padding: 0; background: none; opacity: .75; }
     .apts-list { margin-top: 0; scroll-margin-top: 84px; }

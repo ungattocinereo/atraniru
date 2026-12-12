@@ -659,7 +659,7 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     .legend-yellow .legend-bar { background: var(--lemon); }
 
     /* Towns */
-    .towns-grid { --ruled-min: 340px; }
+    .towns-grid { --ruled-min: 300px; }
 
     .paper-guide .town-card { gap: 4px; }
 
@@ -735,14 +735,14 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
 
     .paper-guide .alert-head {
         margin-bottom: 12px;
-        color: var(--white);
+        color: var(--text);
         font: 500 clamp(24px, 2.4vw, 34px)/1.1 var(--font-title);
         letter-spacing: -.01em;
     }
 
-    .paper-guide .ztl-alert p { max-width: 62ch; color: var(--ink-muted-dark-3); line-height: 1.6; }
+    .paper-guide .ztl-alert p { max-width: 62ch; color: var(--text); line-height: 1.6; }
     .paper-guide .ztl-alert p + p { margin-top: 10px; }
-    .paper-guide .ztl-alert .guide-meta { color: var(--ink-muted-dark); font-size: 15px; font-weight: 500; }
+    .paper-guide .ztl-alert .guide-meta { color: var(--text-soft); font-size: 15px; font-weight: 500; }
 
     /* Tips, scenarios, warnings */
     .strategies-grid, .warnings-grid { --ruled-min: 260px; }
@@ -753,13 +753,12 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
         font-weight: 700;
     }
 
-    .routes-grid { --ruled-min: 300px; }
+    .routes-grid { --ruled-min: 380px; }
 
     .paper-guide .route-scenario .guide-chip { align-self: flex-start; }
 
     .paper-guide .route-base { color: var(--text-soft); }
-    .paper-guide .route-scenario.guide-card--night .route-base { color: var(--ink-muted-dark-2); }
-    .paper-guide .route-scenario.guide-card--night .route-base strong { color: var(--white); }
+    .paper-guide .route-scenario.guide-card--night .route-base { color: var(--text); }
 
     .paper-guide .route-benefits { margin-top: 4px; }
 
@@ -770,10 +769,10 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
         color: var(--text-soft);
         font-size: 15px;
     }
-    .paper-guide .route-scenario.guide-card--night .route-benefits li { color: var(--ink-muted-dark-3); }
+    .paper-guide .route-scenario.guide-card--night .route-benefits li { color: var(--text); }
 
     .route-benefits :global(.benefit-mark) { flex: none; align-self: center; color: var(--text-accent); }
-    .route-scenario.guide-card--night :global(.benefit-mark) { color: var(--lantern-soft); }
+    .route-scenario.guide-card--night :global(.benefit-mark) { color: var(--text-accent); }
 
     .warnings-grid :global(.warning-mark) { color: var(--text-accent); }
 
@@ -842,7 +841,7 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
         .tool-link:hover :global(.tool-arrow) { transform: translate(2px, -2px); }
     }
 
-    .paper-guide .contacts-card .tools-subtitle { color: var(--white); }
+    .paper-guide .contacts-card .tools-subtitle { color: var(--text); }
     .paper-guide .contacts-list > li:first-child { border-top: 0; }
     .paper-guide .contacts-list > li:last-child { border-bottom: 0; }
 
@@ -851,12 +850,12 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
         flex-direction: column;
         gap: 4px;
         min-height: 44px;
-        color: var(--white);
+        color: var(--text);
         text-decoration: none;
     }
 
-    .contact-name { color: var(--ink-muted-dark-2); font-size: 15px; }
-    .contact-phone { font: 500 clamp(18px, 1.6vw, 22px)/1.25 var(--font-title); letter-spacing: -.01em; color: var(--lantern-soft); font-variant-numeric: tabular-nums; }
+    .contact-name { color: var(--text-soft); font-size: 15px; }
+    .contact-phone { font: 500 clamp(18px, 1.6vw, 22px)/1.25 var(--font-title); letter-spacing: -.01em; color: var(--lantern); font-variant-numeric: tabular-nums; }
     .contact-item:hover .contact-phone { text-decoration: underline; text-underline-offset: .2em; }
 
     @media (max-width: 1024px) {

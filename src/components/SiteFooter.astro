@@ -6,6 +6,8 @@ import { TELEGRAM_CHANNEL_URL, INSTAGRAM_URL, FACEBOOK_URL, EMAIL, EMAIL_URL } f
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 const home = preview ? '/preview' : '/';
+// Pages that already end with their own call to action keep only the painted panorama here.
+const ownCta = /^\/(experience|tours-[a-z]+|apartments|photos|transport|parking|weather|orel-i-reshka-amalfi)\/?$/.test(Astro.url.pathname);
 
 // Phosphor Fill, the same icons as the header panels.
 import mapTrifold from '@phosphor-icons/core/assets/fill/map-trifold-fill.svg?raw';
@@ -52,19 +54,19 @@ const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atr
 ---
 
 <footer class="night-footer" id="site-directory">
-  <section class="footer-cta" aria-labelledby="footer-cta-title">
+  <section class:list={['footer-cta', { 'footer-cta--quiet': ownCta }]} aria-labelledby={ownCta ? undefined : 'footer-cta-title'}>
     <div class="footer-sea" aria-hidden="true">
       <img class="footer-sea-day" src="/images/wc/panorama-day.webp" alt="" width="2000" height="833" loading="lazy" decoding="async" />
       <img class="footer-sea-night" src="/images/wc/panorama-night.webp" alt="" width="2000" height="833" loading="lazy" decoding="async" />
     </div>
-    <div class="footer-cta-text">
+    {!ownCta && <div class="footer-cta-text">
       <h2 id="footer-cta-title">Увидимся в&nbsp;Атрани?</h2>
       <p>Расскажите, когда приезжаете и&nbsp;сколько вас. Поможем выбрать жильё и&nbsp;спланировать дни у&nbsp;моря.</p>
       <div class="footer-cta-actions">
         <a class="n-btn footer-write" data-liquid href="/contacts#contact-form"><Fragment set:html={icon('envelope-simple', 18)} />Написать нам</a>
         <a class="n-btn footer-chat" data-liquid href={telegramChat.href}><Fragment set:html={icon('telegram-logo', 18)} /><span translate="no">{telegramChat.handle}</span></a>
       </div>
-    </div>
+    </div>}
   </section>
 
   <div class="footer-dark"><div class="footer-inner">
@@ -111,6 +113,7 @@ const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atr
   .footer-cta .footer-write { --liquid-face: var(--text); --liquid-edge: var(--text); --liquid-type: var(--ground); --liquid-ink: var(--lantern); --liquid-active-text: var(--on-lantern); }
   .footer-cta .footer-chat { --liquid-face: var(--panel); --liquid-edge: var(--rule); --liquid-type: var(--text); --liquid-ink: var(--text); --liquid-active-text: var(--ground); }
   .footer-sea { width: min(100%, 1560px); margin: clamp(-90px, -5vw, -20px) auto clamp(12px, 2vw, 32px); }
+  .footer-cta--quiet .footer-sea { margin-top: 0; }
   .footer-sea img { display: block; width: 100%; height: auto; }
   .footer-sea-night { mask: linear-gradient(0deg, transparent 2%, #000 12%), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
   :root:not([data-theme='dark']) .footer-sea-night, :root[data-theme='dark'] .footer-sea-day { display: none; }
@@ -151,9 +154,10 @@ const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atr
   @media (max-width: 899px) {
     .footer-inner { padding-bottom: 104px; }
     .footer-group li a { min-height: 44px; }
-    .footer-bottom { column-gap: 14px; }
+    .footer-bottom { column-gap: 10px; font-size: 12px; }
     .footer-bottom small { order: 10; flex-basis: 100%; padding-top: 8px; }
     .footer-bottom :global(.footer-theme-button) { margin-left: auto; }
+    .back-top { margin-left: 0; }
   }
   @media (max-width: 560px) {
     .footer-grid { gap: 32px 18px; }
@@ -164,6 +168,8 @@ const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atr
     .footer-prints { margin-block: 44px 40px; }
     .footer-prints span { flex-basis: 33%; padding: 5px 5px 16px; }
     .footer-prints span:nth-child(n + 4) { display: none; }
+    .footer-bottom { column-gap: 8px; }
+    .footer-bottom > a:not(.back-top) { letter-spacing: -.02em; }
     .footer-sea { width: 150%; margin: -6px 0 16px -34%; }
   }
 </style>

@@ -128,7 +128,7 @@ function LinksPanel({ section, link: Link }: { section: PaperMenuSection; link: 
       </div>
       <aside className="paper-menu-aside">
         {section.channel && <Link href={section.channel.href} className="paper-menu-channel">
-          <img src={section.channel.image} alt="" width="760" height="1194" decoding="async" />
+          <img src={section.channel.image} alt="" width="240" height="377" decoding="async" />
           <strong>{section.channel.label}</strong>
           <span>{section.channel.note}</span>
           <span className="paper-menu-channel-action"><Glyph svg={telegramIcon} />{section.channel.action}</span>

@@ -6,7 +6,7 @@ import type { Layer, SceneContext } from './scene';
 import { createTheme, setTarget, stepTheme } from './theme';
 
 const IDLE_NIGHT_LOAD_MS = 2000;
-const DURATION = 2.5;
+const DURATION = 1.1; // close to the colour change of the page, so the title never stands on the other theme's sky for long
 const NIGHT_RETRY_MS = 1500;
 
 // Day and night: follows the site theme (data-theme on <html>), cross-fades the two baked

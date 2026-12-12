@@ -22,7 +22,7 @@ function rows(section: (typeof sections)[number]): Row[] {
   // The channel is a card in the desktop panel and an ordinary row here, after the blog.
   if (section.channel) {
     const blog = links.findIndex(link => link.href === '/blog');
-    links.splice(blog + 1, 0, { href: section.channel.href, label: channel.label, icon: channelIcon });
+    links.splice(blog + 1, 0, { href: section.channel.href, label: channel.label, note: 'Телеграм-канал о побережье', icon: channelIcon });
   }
   if (section.all) links.push({ href: section.all.href, label: section.all.label, note: section.all.note, icon: arrowRightIcon, all: true });
   return links;

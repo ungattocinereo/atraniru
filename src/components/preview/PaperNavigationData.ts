@@ -37,6 +37,7 @@ import ferryIcon from '@phosphor-icons/core/assets/fill/boat-fill.svg?raw';
 import weatherIcon from '@phosphor-icons/core/assets/fill/sun-horizon-fill.svg?raw';
 import newsIcon from '@phosphor-icons/core/assets/fill/newspaper-fill.svg?raw';
 import { apartments } from '../../data/apartments.mjs';
+import { getDirectUnit } from '../../data/direct-units.mjs';
 import { WHATSAPP_URL, WHATSAPP_DISPLAY, TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE, TELEGRAM_CHANNEL_URL } from '../../data/site.mjs';
 
 export { default as arrowIcon } from '@phosphor-icons/core/assets/bold/arrow-up-right-bold.svg?raw';
@@ -107,17 +108,19 @@ export const bedsLabel = (n: number) => n === 1 ? '1 кровать' : n + ' к�
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
 const apartmentLinks: MenuLink[] = apartments.map(room => {
+  const direct = getDirectUnit(room.id);
+  const guests = direct?.maxGuests ?? room.guests; // the booking registry is the source of truth, as on /apartments
   const place = /Ravello/.test(room.title) ? 'Равелло' : 'Атрани';
   return {
     href: '/apartments#apt-' + room.id,
     // Latin names keep sentence case in Russian copy: «Villa in Ravello».
     label: room.title.replace(/ In /g, ' in '),
     icon: apartmentIcons[room.id] ?? bedIcon,
-    note: place + ', ' + guestsLabel(room.guests),
+    note: place + ', ' + guestsLabel(guests),
     description: firstSentence(room.description),
     image: room.image,
     latin: true,
-    apartment: { id: room.id, kind: apartmentKind(room), guests: room.guests, beds: room.beds, place, inquiryOnly: Boolean(room.inquiryOnly) },
+    apartment: { id: room.id, kind: apartmentKind(room), guests, beds: room.beds, place, inquiryOnly: Boolean(room.inquiryOnly && !direct) },
   };
 });
 const apartmentGroup = (kind: ApartmentKind, title: string, icon: string) =>
@@ -169,7 +172,7 @@ export function getMenuSections(preview: boolean): PaperMenuSection[] {
     },
     {
       id: 'journal', label: 'Журнал', shortLabel: 'Журнал', href: '/blog', icon: newsIcon,
-      channel: { href: TELEGRAM_CHANNEL_URL, label: channel.label, note: 'Море, дороги и события глазами местных.', action: 'Читать канал', image: '/images/wc/lemons-left.webp' },
+      channel: { href: TELEGRAM_CHANNEL_URL, label: channel.label, note: 'Море, дороги и события глазами местных.', action: 'Читать канал', image: '/images/wc/lemons-menu.webp' },
       groups: [
         { title: 'Читать', icon: bookIcon, links: [
           { href: '/blog', label: 'Бложенька', note: 'Истории и советы', icon: bookIcon },

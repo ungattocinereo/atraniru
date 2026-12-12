@@ -133,8 +133,8 @@ const beaches = [
     loadCoastWeather().then(({ now, sea, days }) => {
       put('air', `${round(now.temperature)}°`);
       put('sky', `${skyText(now.code)}, ощущается как ${round(now.feels)}°`);
-      put('wind', `${round(now.wind)} м/с`);
-      put('wind-note', `${windSide(now.windFrom)}, порывы до ${round(now.gusts)} м/с`);
+      put('wind', `${round(now.wind)}\u00A0м/с`);
+      put('wind-note', `${windSide(now.windFrom)}, порывы до ${round(now.gusts)}\u00A0м/с`);
       if (sea) {
         put('sea', `${round(sea.temperature)}°`);
         put('sea-note', sea.temperature >= 24 ? 'тёплое' : sea.temperature >= 20 ? 'освежает' : sea.temperature >= 17 ? 'прохладное' : 'холодное');

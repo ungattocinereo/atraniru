@@ -22,6 +22,7 @@ export { RADIUS_FRAC, RADIUS_FRAC_WATER } from './fireworks-placement';
 const RISE = 1.0;
 const CAPACITY = 2400;
 const STATIC_SECONDS = 1.5;
+const BLOOM_SECONDS = 4.2;
 
 export type Mode = 'day' | 'night';
 export type View = { heightPx: number; fovDeg: number };
@@ -29,6 +30,8 @@ export type FireworksOptions = {
   manifest: Manifest;
   water: { flash(c: THREE.Color, s: number, x: number, z: number): void };
   reducedMotion: boolean;
+  // Pigment for the watercolour sheet (`?wc=a`) instead of light: see paintedFragment.
+  painted?: boolean;
   // Drawing-buffer height and vertical field of view: particle sizes follow them.
   view?: () => { heightPx: number; fovDeg: number };
   // Maps two 0..1 fractions to a burst centre in the sky and its radius in metres, from the current camera.
@@ -54,7 +57,7 @@ export type Fireworks = Layer & {
   readonly object: THREE.Object3D;
 };
 
-const KIND = { trail: 0, head: 1, ember: 2, flash: 3, smoke: 4 } as const;
+const KIND = { trail: 0, head: 1, ember: 2, flash: 3, smoke: 4, bloom: 5 } as const;
 
 const vertex = /* glsl */ `
   attribute vec2 corner;
@@ -82,7 +85,7 @@ const vertex = /* glsl */ `
     float slide = k > 0.001 ? (1.0 - exp(-k * age)) / k : age;
     vec3 pos = aA.xyz + aB.xyz * slide;
     pos.y -= aD.w * (k > 0.001 ? (age / k - (1.0 - exp(-k * age)) / (k * k)) : 0.5 * age * age);
-    if (kind > 3.5) pos += uWind * age;
+    if (kind > 3.5) pos += uWind * age * (kind > 4.5 ? 0.35 : 1.0);
 
     float size = aC.w;
     float alpha = 1.0;
@@ -93,6 +96,7 @@ const vertex = /* glsl */ `
       alpha = pow(1.0 - u, 1.35) * (0.78 + 0.22 * sin(age * 24.0 + seed * 40.0)) * smoothstep(0.0, 0.04, u);
     }
     else if (kind < 3.5) { size *= 0.35 + 1.65 * sqrt(u); alpha = pow(1.0 - u, 2.0); }
+    else if (kind > 4.5) { alpha = 1.0; }
     else { size *= 0.5 + 1.3 * sqrt(u); alpha = smoothstep(0.0, 0.07, u) * pow(1.0 - u, 1.25); }
 
     vec4 mv = viewMatrix * vec4(pos, 1.0);
@@ -168,6 +172,69 @@ const fragment = /* glsl */ `
   }
 `;
 
+// The same particles as wet paint. They are drawn into a layer of their own (watercolor-a.ts): rgb = colour x amount,
+// a = amount, all added up, so neighbouring touches run together; the sheet turns the sum into pigment with a dried line.
+// A burst is one bloom: the drop opens, its colour is pushed outwards into a ring, pales, breaks up along the grain of
+// the paper and is gone. The sparks are drops flicked off the brush round it.
+const paintedFragment = /* glsl */ `
+  uniform sampler2D uNoise, tDepth, tScene;
+  uniform vec2 uWetTexel;
+  varying vec2 vUv;
+  varying vec2 vUv0;
+  varying vec4 vColor;
+  varying float vKind;
+  varying float vSeed;
+  varying float vU;
+  float soft(vec2 p, float cell) { return (texture2D(uNoise, p / (cell * 16.0)).g - 0.5) * 8.0; }
+  float fine(vec2 p, float cell) { return (texture2D(uNoise, p / (cell * 256.0)).a - 0.5) * 8.0; }
+  void main() {
+    // Behind the houses and the water, but not behind a hill that is only hinted.
+    vec2 here = gl_FragCoord.xy * uWetTexel;
+    float kind = texture2D(tScene, here).a;
+    if (gl_FragCoord.z > texture2D(tDepth, here).x && (kind > 0.55 || (kind > 0.2 && kind < 0.45))) discard;
+    vec3 col = vColor.rgb;
+    float r = length(vUv), amount;
+    vec2 own = vec2(vSeed * 71.0, vSeed * 37.0), grain = gl_FragCoord.xy;
+    if (vKind > 4.5) {
+      vec2 dir = vUv / max(r, 1e-3);
+      // the paper leads the water farther in some directions
+      float rr = r * (1.0 + 0.085 * soft(dir * 1.2 + own, 1.0) + 0.05 * soft(vUv * 2.0 + own, 0.5));
+      float front = 0.86 * (1.0 - exp(-5.2 * vU)) + 0.04;
+      float ray = smoothstep(-0.7, 1.0, 0.8 * soft(dir * 3.4 + own + 9.0, 0.45) + 0.45 * soft(dir * 2.0 + own, 1.2) + 0.25 * soft(vUv * 3.0 + own, 0.6));
+      float open = smoothstep(0.06, 0.42, vU);
+      float inside = smoothstep(front + 0.02, front - 0.16, rr);
+      float hollow = mix(1.0, pow(clamp(rr / front, 0.0, 1.0), 2.2), open);
+      float tide = exp(-pow((rr - front + 0.03) / (0.026 + 0.03 * vU), 2.0));
+      amount = inside * hollow * mix(0.95, 0.08 + 0.95 * ray, open) + tide * (0.55 + 0.5 * ray) * smoothstep(0.02, 0.12, vU);
+      // It pales, then only grains are left.
+      amount *= 1.0 - 0.55 * smoothstep(0.25, 0.8, vU);
+      float gone = smoothstep(0.30, 1.0, vU) * 2.6 - 1.3;
+      float tooth = 0.55 * fine(grain, 3.0) + 0.45 * soft(vUv * 2.5 + own, 0.35) - 0.5 * ray + 0.25;
+      amount *= smoothstep(gone - 0.35, gone + 0.35, tooth + 0.25) * (1.0 - smoothstep(0.88, 1.0, vU));
+      col = mix(col, vec3(1.0, 0.93, 0.74), (1.0 - smoothstep(0.0, 0.20, vU)) * (1.0 - smoothstep(0.0, 0.5, rr)) * 0.8);
+      col = mix(col, col * col, 0.35 * tide);
+      amount *= 1.0 - smoothstep(0.93, 1.0, r);
+    } else if (vKind > 3.5) {
+      float rr = r * (1.0 + 0.16 * soft(vUv * 1.3 + own, 1.0)) + 0.06 * soft(vUv * 3.0 + own, 0.6);
+      float gone = vU * 2.2 - 1.2;
+      amount = pow(1.0 - smoothstep(0.0, 0.98, rr), 1.4) * 0.62 * smoothstep(0.0, 0.07, vU) * (1.0 - 0.6 * vU);
+      amount *= smoothstep(gone - 0.6, gone + 0.6, 0.5 * soft(vUv * 1.7 + own, 0.7) + 0.35 * fine(grain, 4.0)) * (1.0 - smoothstep(0.8, 1.0, vU));
+      amount *= 1.0 - smoothstep(0.85, 1.0, r);
+    } else {
+      // A drop: round, with its colour at the rim, whole until it dries up.
+      float rr = r * (1.0 + 0.14 * soft(vUv * 0.9 + own, 1.0));
+      float blot = 1.0 - smoothstep(0.50, 0.78, rr);
+      float rim = exp(-pow((rr - 0.52) / 0.14, 2.0));
+      float dry = vKind > 1.5 && vKind < 2.5 ? smoothstep(0.35, 1.0, vU) * 2.4 - 1.3 : -2.0;
+      amount = vKind > 2.5 ? exp(-r * r * 3.0) * (1.0 - smoothstep(0.8, 1.0, r)) * vColor.a * 0.7
+        : (0.42 * blot + 0.38 * rim) * smoothstep(dry - 0.5, dry + 0.5, 0.8 * fine(grain, 3.0) + 0.2) * (vKind < 0.5 ? vColor.a : 1.0 - smoothstep(0.85, 1.0, vU));
+    }
+    gl_FragColor = vec4(mix(col, vec3(1.0, 0.95, 0.86), 0.10) * amount, amount);
+  }
+`;
+// Pigments of the daytime smoke on paper; the cream of the plain scene would not be seen there.
+const PAINTED_SMOKE = ['#6fb57c', '#e9b660', '#e07d9d', '#6f9fd8', '#a58cc9'];
+
 // Four irregular, soft puffs in a 2x2 atlas: many faint overlapping blobs, no hard rim.
 function makeSmokeTexture(): THREE.Texture {
   const size = 512, cell = size / 2;
@@ -202,7 +269,7 @@ function makeSmokeTexture(): THREE.Texture {
 type ShotRecord = { launchAt: number; burstAt: number; endAt: number; trail: number; count: number };
 
 export function createFireworks(opts: FireworksOptions): Fireworks {
-  const { water } = opts;
+  const { water, painted = false } = opts;
   let { reducedMotion } = opts;
   const quad = new THREE.InstancedBufferGeometry();
   quad.setAttribute('corner', new THREE.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2));
@@ -228,12 +295,12 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
     uSmoke: { value: smoke },
   };
   const material = new THREE.ShaderMaterial({
-    uniforms, vertexShader: vertex, fragmentShader: fragment,
-    transparent: true, depthWrite: false, depthTest: true,
+    uniforms, vertexShader: vertex, fragmentShader: painted ? paintedFragment : fragment,
+    transparent: true, depthWrite: false, depthTest: !painted,
     // Premultiplied "over": the shader writes colour x alpha, so glow (alpha below colour) is partly additive.
     blending: THREE.CustomBlending,
-    blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    blendSrc: THREE.OneFactor, blendDst: painted ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.OneFactor, blendDstAlpha: painted ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor,
   });
   const mesh = new THREE.Mesh(quad, material);
   mesh.name = 'fireworks';
@@ -271,7 +338,7 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
 
   const tmp = new THREE.Color();
   const WHITE = new THREE.Color(1, 1, 1);
-  const pigments = SMOKE_PIGMENTS.map(c => new THREE.Color(c));
+  const pigments = (painted ? PAINTED_SMOKE : SMOKE_PIGMENTS).map(c => new THREE.Color(c));
 
   function writeSmokeTrail(index: number, seed: number, shot: ReturnType<typeof planVolleyPure>[number], still: boolean) {
     const rnd = mulberry32(seed + index * 977);
@@ -288,9 +355,9 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
       const x = origin.x + tilt * t * t + bend * Math.sin(5.2 * t + lane) * t + 0.7 * (rnd() - 0.5);
       const y = origin.y + height * t;
       const z = origin.z + 3.8 * Math.sin(t * 5 + lane) * t;
-      const birth = start + rise * t, life = 2.9 + rnd() * 0.8;
+      const birth = start + rise * t, life = (2.9 + rnd() * 0.8) * (painted ? 1.7 : 1);
       put(x, y, z, birth, 0.8 * Math.sin(t * 7 + lane), 1.0 + rnd(), 0, life,
-        colour, (6.5 + 2.8 * Math.sin(t * Math.PI)) * (0.78 + rnd() * 0.42), KIND.smoke, rnd(), 0.4, 0);
+        colour, (6.5 + 2.8 * Math.sin(t * Math.PI)) * (0.78 + rnd() * 0.42) * (painted ? 1.25 : 1), KIND.smoke, rnd(), 0.4, 0);
       endAt = Math.max(endAt, birth + life);
       if (i === count - 1) bursts.push({ x, y, z });
     }
@@ -386,21 +453,24 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
 
     const age0 = still ? 0.55 : 0;
     const bt = still ? t0 - age0 : burstAt;
-    const n = Math.min(shot.count, emberCap);
+    // On paper the bloom carries the burst; a few drops are enough.
+    const n = Math.min(painted ? Math.round(shot.count * 0.28) : shot.count, emberCap);
+    if (painted) put(x, y, z, bt, 0, 0, 0, BLOOM_SECONDS, color, R * 2.5, KIND.bloom, rnd(), 0, 0);
     const second = new THREE.Color().copy(color).lerp(WHITE, 0.5);
     const life0 = 1.3 + rnd() * 0.3;
     const kk = 2.2;
     for (let j = 0; j < n; j++) {
       direction(j, n, false, 0, rnd, dir);
-      const life = life0 * (0.85 + 0.3 * rnd());
+      const life = life0 * (0.85 + 0.3 * rnd()) * (painted ? 1.5 : 1);
       // Final reach about R: fast ones travel the full radius, slower ones fill the sphere.
-      const sp = ((0.55 + 0.45 * rnd()) * R * kk) / (1 - Math.exp(-kk * life));
+      // Painted drops fly out of the bloom instead of filling it.
+      const sp = ((painted ? 0.85 + 0.5 * rnd() : 0.55 + 0.45 * rnd()) * R * kk) / (1 - Math.exp(-kk * life));
       const c = rnd() < 0.25 ? second : color;
-      put(x, y, z, bt, dir.x * sp, dir.y * sp, dir.z * sp, life, c, (2.2 + rnd() * 1.8) * sc, KIND.ember, rnd(), kk, 10);
+      put(x, y, z, bt, dir.x * sp, dir.y * sp, dir.z * sp, life, c, (2.2 + rnd() * 1.8) * sc * (painted ? 0.35 + 0.45 * rnd() : 1), KIND.ember, rnd(), kk, 10);
     }
     count = n;
     // A few shots get a second, slower "crackle" ring of white-gold sparks.
-    if (index % 3 === 0) {
+    if (index % 3 === 0 && !painted) {
       const tilt = rnd() * 1.2, m = 44;
       for (let j = 0; j < m; j++) {
         direction(j, m, true, tilt, rnd, dir);
@@ -411,6 +481,7 @@ export function createFireworks(opts: FireworksOptions): Fireworks {
       count += m;
       endAt = burstAt + 2.2;
     } else endAt = burstAt + 2.0;
+    if (painted) endAt = burstAt + BLOOM_SECONDS;
     if (!still) {
       put(x, y, z, burstAt, 0, 0, 0, 0.5, tmp.copy(color).lerp(WHITE, 0.5), R * 1.7, KIND.flash, rnd(), 0, 0);
       count++;
@@ -581,7 +652,7 @@ export function createFireworksLayer(ctx: SceneContext): Fireworks {
   const scope: ParentNode = ctx.viewport.closest('.model-stage') ?? document;
   const layer = createFireworks({
     ...createFireworksPlacement(ctx, barge),
-    manifest: ctx.manifest, water: flash, reducedMotion: reduced, wake: ctx.wake,
+    manifest: ctx.manifest, painted: ctx.painted, water: flash, reducedMotion: reduced, wake: ctx.wake,
     sites: {
       // The barge deck (tubes) and the beach spot by groyne E, on whatever ground the model has there.
       barge: { x: barge.x, y: ctx.manifest.seaLevel + 2.6, z: barge.z },

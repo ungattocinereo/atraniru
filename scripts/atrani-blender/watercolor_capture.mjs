@@ -11,8 +11,8 @@ const want = job => !jobs.length || jobs.includes(job);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 
-async function open(query, { width = 1600, height = 900, scale = 1, dark = false, pixels } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, isMobile: width < 600, hasTouch: width < 600 });
+async function open(query, { width = 1600, height = 900, scale = 1, dark = false, pixels, calm = false } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, isMobile: width < 600, hasTouch: width < 600, reducedMotion: calm ? 'reduce' : 'no-preference' });
   const page = await context.newPage();
   page.problems = [];
   page.on('console', m => { if (m.type() === 'error' || /WebGL/.test(m.text())) page.problems.push(m.text().slice(0, 300)); });
@@ -120,6 +120,23 @@ if (want('mountain')) {
   }
 }
 // Every zoom step at the limits of the orbit and of the pan path, small: for a contact sheet. SURVEY=night for the dark theme.
+if (jobs.includes('where')) {
+  const page = await open('?wc=a', { width: 960, height: 540 });
+  await handTime(page);
+  for (const [pol, az, u, v] of [[12, -40, 0.985, 0.3], [20, -40, 0.97, 0.1], [12, 55, 0.02, 0.05]]) {
+    await still(page, 'rest', { az, pol, zoom: 0, q: 0, seconds: 0.7 });
+    console.log(pol, az, JSON.stringify(await page.evaluate(([u, v]) => {
+      const c = document.querySelector('canvas[data-blender-canvas]'), w = c.clientWidth, h = c.clientHeight;
+      let best = [1e9], one;
+      for (let x = -900; x < 900; x += 10) for (let z = -900; z < 500; z += 10) {
+        const p = one = window.__atraniBlender.project(x, 0, z), d = Math.hypot(p[0] - u, p[1] - v);
+        if (d < best[0]) best = [d, x, z];
+      }
+      return [best, one, w, h];
+    }, [u, v])));
+  }
+  await done(page);
+}
 if (jobs.includes('survey')) {
   const dark = process.env.SURVEY === 'night', page = await open('?wc=a', { width: 960, height: 540, dark });
   await handTime(page);
@@ -138,6 +155,23 @@ if (jobs.includes('clean')) {
   console.log(await page.evaluate(() => { const c = document.querySelector('canvas[data-blender-canvas]'); return `${c.width}x${c.height}`; }));
   await done(page);
 }
+// The whole scene: day and night, near and wide, fireworks as they open and dry.
+if (jobs.includes('full')) {
+  for (const dark of [false, true]) {
+    const page = await open('?wc=a', { dark }), tag = dark ? 'night' : 'day';
+    await handTime(page);
+    await still(page, `full-${tag}-close`, { seconds: 4 });
+    await still(page, `full-${tag}-wide`, { zoom: 0 });
+    for (const zoom of [1, 0]) {
+      await still(page, 'rest', { zoom, seconds: 1 });
+      await page.evaluate(mode => window.__atraniBlender.fireworks.launch(mode), tag);
+      let last = 0;
+      for (const at of [1.6, 2.6, 3.8, 5.2]) { await still(page, `full-${tag}-fire-z${zoom}-${at}`, { zoom, seconds: at - last }); last = at; }
+      await still(page, 'rest', { zoom, seconds: 8 });
+    }
+    await done(page);
+  }
+}
 if (want('film')) {
   const page = await open('?wc=a', { width: 1280, height: 720 }), frames = join(out, 'frames'), seconds = 18, rate = 30;
   rmSync(frames, { recursive: true, force: true });
@@ -154,5 +188,62 @@ if (want('film')) {
     '-preset', 'slow', '-b:v', '3900k', '-maxrate', '6000k', '-bufsize', '9000k', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(out, 'web-orbit.mp4')]);
   console.log('film');
   await done(page);
+}
+// Three short recordings of the whole scene: a turn by day, a turn by night, fireworks by night.
+if (jobs.includes('films')) {
+  const rate = 30;
+  for (const [name, seconds, dark] of [['orbit-day', 16, false], ['orbit-night', 16, true], ['fireworks-night', 14, true], ['smoke-day', 10, false]]) {
+    const page = await open('?wc=a', { width: 1280, height: 720, dark }), frames = join(out, `frames-${name}`), orbit = name.startsWith('orbit');
+    rmSync(frames, { recursive: true, force: true });
+    mkdirSync(frames);
+    await handTime(page);
+    await page.evaluate(() => window.__atraniBlender.cam.setZoom(1));
+    for (let i = 0; i < 30; i++) await page.evaluate(() => { window.__step(33); window.__atraniBlender.setView(0, 20); });
+    for (let i = 0; i < seconds * rate; i++) {
+      const t = (i / (seconds * rate)) * Math.PI * 2, az = orbit ? 2.5 * (1 - Math.cos(t)) / 2 + 27.5 * Math.sin(t) : 0;
+      const fire = !orbit && [15, 165, 285].includes(i);
+      const data = await page.evaluate(([az, ms, fire]) => {
+        if (fire) window.__atraniBlender.fireworks.launch(fire);
+        window.__atraniBlender.setView(az, 20); window.__step(ms); return window.__still('image/jpeg', 0.96);
+      }, [az, 1000 / rate, fire && (dark ? 'night' : 'day')]);
+      writeFileSync(join(frames, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(data, 'base64'));
+    }
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(rate), '-i', join(frames, '%04d.jpg'), '-vf', 'scale=1280:-2:flags=lanczos', '-c:v', 'libx264',
+      '-preset', 'slow', '-b:v', '3900k', '-maxrate', '6000k', '-bufsize', '9000k', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(out, `${name}.mp4`)]);
+    console.log(name);
+    await done(page);
+  }
+}
+// The page itself: desktop and phone, day and night, with a volley, and with reduced motion.
+if (jobs.includes('pages')) {
+  for (const [size, o] of [['desktop', { width: 1440, height: 810 }], ['phone', { width: 390, height: 844, scale: 3 }]]) for (const dark of [false, true]) for (const calm of [false, true]) {
+    const page = await open('?wc=a', { ...o, dark, calm }), tag = `full-page-${size}-${dark ? 'night' : 'day'}${calm ? '-calm' : ''}`;
+    await page.screenshot({ path: join(out, `${tag}.png`) });
+    await page.evaluate(mode => window.__atraniBlender.fireworks.launch(mode), dark ? 'night' : 'day');
+    await page.waitForTimeout(calm ? 600 : 3000);
+    await page.screenshot({ path: join(out, `${tag}-fire.png`) });
+    console.log(tag);
+    await done(page);
+  }
+}
+// Cost of a frame: forty frames one after another, the GPU has to finish before the clock is read.
+if (jobs.includes('speed')) {
+  for (const [size, o] of [['desktop 2x', { width: 1440, height: 810, scale: 2 }], ['phone 3x', { width: 390, height: 844, scale: 3 }]]) for (const query of ['', '?wc=a']) for (const mode of ['day', 'night']) {
+    const page = await open(query, { ...o, dark: mode === 'night' });
+    const live = await page.evaluate(() => new Promise(end => { let n = 0, t0; const f = t => { t0 ??= t; if (t - t0 > 3000) end(n / (t - t0) * 1000); else { n++; requestAnimationFrame(f); } }; requestAnimationFrame(f); }));
+    await handTime(page);
+    const cost = fire => page.evaluate(async fire => {
+      const c = document.querySelector('canvas[data-blender-canvas]'), gl = c.getContext('webgl2'), px = new Uint8Array(4);
+      if (fire) { window.__atraniBlender.fireworks.launch(fire); for (let i = 0; i < 80; i++) window.__step(33); }
+      const real = Date.now;
+      window.__step(33); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      const t = real();
+      for (let i = 0; i < 40; i++) { window.__atraniBlender.setView(i * 0.2, 20); window.__step(16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+      return [(real() - t) / 40, c.width, c.height];
+    }, fire);
+    const [plain, w, h] = await cost(), [fire] = await cost(mode);
+    console.log(`${size} ${w}x${h} ${query || 'site'} ${mode}: ${plain.toFixed(1)} ms, with ${mode === 'day' ? 'smoke' : 'fireworks'} ${fire.toFixed(1)} ms, live ${live.toFixed(0)} fps`);
+    await done(page);
+  }
 }
 await browser.close();

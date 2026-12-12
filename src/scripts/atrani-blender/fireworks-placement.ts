@@ -21,6 +21,17 @@ export function createFireworksPlacement(ctx: SceneContext, barge: Pick<Site, 'x
     const w = ctx.canvas.clientWidth || 1, h = ctx.canvas.clientHeight || 1;
     // Depth of the burst: 80 % of the way from the camera to what it looks at (the pivot follows the travel and the zoom).
     const dist = (ctx.view.distance || cam.position.distanceTo(focus)) * 0.8;
+    if (ctx.painted) {
+      // On the watercolour sheet the open wash beside the bell tower is the place for a burst. Where the tower stands too
+      // far to the right for that, the bursts open over the roofs. They are beyond the town, so the houses stay in front.
+      const beyond = dist * 1.5, aspect = w / h;
+      corner.set(85.6, 60, -35.4).project(cam);
+      const beside = (corner.x + 1) / 2 + 0.1, wide = aspect > 1 && 0.92 - beside > 0.16;
+      const size = wide ? 0.13 : 0.1 * Math.min(1, Math.max(0.62, aspect));
+      const u = wide ? beside + 0.02 + a * (0.92 - beside - 0.02) : 0.24 + a * 0.52, v = wide ? 0.17 + b * 0.27 : 0.14 + b * 0.12;
+      ray.set(u * 2 - 1, 1 - 2 * v, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(beyond).add(cam.position);
+      return { x: ray.x, y: ray.y, z: ray.z, R: size * 2 * Math.tan((cam.fov * Math.PI) / 360) * beyond };
+    }
     // Skyline first: the smallest v of the town box corners (v grows downward).
     let sky = 1;
     for (const x of [TOWN_MIN[0], TOWN_MAX[0]]) for (const y of [TOWN_MIN[1], TOWN_MAX[1]]) for (const z of [TOWN_MIN[2], TOWN_MAX[2]]) {

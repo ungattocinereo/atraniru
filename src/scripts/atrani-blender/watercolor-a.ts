@@ -16,10 +16,23 @@ import type { Watercolor } from './watercolor';
 // pigment are looked up by world position; only the paper, its grain and the border of the wash belong to the screen.
 //
 // The scene target holds v * v (v = display colour) and in alpha what was painted: 1 town, 0.6 hills and beach, 0.3 sea,
-// 0 bare paper. By night the materials hand over to the existing night look (uMix) on dark paper.
+// 0 bare paper (0.5 where the mountain is only hinted).
+//
+// Night is painted, not switched off: every material keeps its daytime pigment, gets a glaze of indigo over it, and where
+// the festival night of the site has light the glaze was never laid, so the paper shines through in the colour of the lamp.
+// The sky and the mountain are one wet wash of the sheet, and the lamps bleed into it (GLOW).
+// Fireworks and smoke are a wet layer of their own (tWet, fireworks.ts): the sheet turns their thickness into pigment.
 
 const TOWN = '1.0', LAND = '0.6', SEA = '0.3';
-const DAY_PAPER = new THREE.Color(1, 1, 1), NIGHT_PAPER = new THREE.Color(0.0012, 0.0033, 0.0185);
+// The scene target is cleared to clean paper by day and to a plain night wash, as density, by night: a contour mixes with
+// what lies behind it, so it must not be white. The sheet takes this wash off again and lays its own.
+const NIGHT_GROUND = [2.0, 1.6, 0.9];
+// three.js multiplies the clear colour by its alpha, so nothing but black could be cleared with alpha 0. This much is still
+// far below every mask value.
+const CLEAR_ALPHA = 1 / 64;
+const GROUND_GLSL = `vec3(${NIGHT_GROUND.map(v => v.toFixed(2)).join(', ')})`;
+// The glaze of the night over a wall, as density: ultramarine with a little violet.
+const NIGHT_GLAZE = 'vec3(1.50, 1.18, 0.66)';
 // Sun of the drafts (watercolor_v4.py SUN) in scene coordinates.
 const sunDirection = (azimuth: number, elevation: number) => {
   const a = THREE.MathUtils.degToRad(azimuth), e = THREE.MathUtils.degToRad(elevation);
@@ -79,38 +92,48 @@ const NOISE_GLSL = /* glsl */ `
 
 type Shader = Pick<THREE.ShaderMaterial, 'fragmentShader' | 'vertexShader' | 'uniforms' | 'needsUpdate'>;
 
-// Keeps the authored shader as baseMain() for the night and adds the daytime paint in front of it.
-// `paint` sets `vec3 colour`; `mask` says what the fragment is for the sheet passes.
-function overpaint(material: Shader, o: { head: string; paint: string; mask: string; uniforms: Record<string, THREE.IUniform>; fades?: boolean; flash?: [string, string, string] }) {
+// Keeps the authored shader as baseMain(), which says where the night has light, and puts the paint in front of it.
+// `paint` sets `vec3 colour`; `mask` says what the fragment is for the sheet passes. `wcPaint` is the share of real paint:
+// 0 where the hill is only hinted and the night belongs to the sheet.
+function overpaint(material: Shader, o: { head: string; paint: string; mask: string; uniforms: Record<string, THREE.IUniform>; night?: string; flash?: [string, string, string] }) {
   const [flash, place, strength] = o.flash ?? ['uFlashColor', 'uFlashPos', 'uFlashStrength'];
   // surf.ts adds the wet sand at these two lines, so they must exist once, in the new main().
   const base = material.fragmentShader
     .replace('  void main() {', '  void baseMain () {')
-    .replace('    gl_FragColor = vec4(colour, alpha);', '    gl_FragColor = vec4( colour, alpha );');
+    .replace('    gl_FragColor = vec4(colour, alpha);', '    gl_FragColor = vec4( colour, alpha );')
+    // The old night ended in a soft edge; the sheet is larger than that.
+    .replace('if (alpha < 0.002) discard;', 'if (alpha < 0.002) { gl_FragColor = vec4(0.0); return; }');
   material.fragmentShader = /* glsl */ `${base}
-  uniform vec3 uNightPaper;
   ${o.head}
   void main() {
     vec3 colour = vec3(1.0);
-    float alpha = ${o.mask};
-    if (uMix < 0.999) {
-      ${o.paint}
-      if (${strength} > 0.001) {
-        vec3 fq = (vWorld - ${place}.xyz) / ${place}.w;
-        colour += ${flash} * ${strength} * colour * exp(-dot(fq, fq));
-      }
+    float alpha = ${o.mask}, wcPaint = 1.0;
+    ${o.paint}
+    if (uMix < 0.999 && ${strength} > 0.001) {
+      vec3 fq = (vWorld - ${place}.xyz) / ${place}.w;
+      colour += ${flash} * ${strength} * (1.0 - uMix) * colour * exp(-dot(fq, fq));
     }
     if (uMix > 0.001) {
+      vec3 day = -0.5 * log(clamp(colour, 0.001, 1.0));
       baseMain ();
-      vec3 night = ${o.fades ? 'mix(uNightPaper, gl_FragColor.rgb, gl_FragColor.a)' : 'gl_FragColor.rgb'};
-      colour = mix(colour, night, smoothstep(0.0, 0.85, uMix));
+      vec3 lamp = gl_FragColor.rgb * gl_FragColor.a;
+      ${o.night ?? NIGHT_PAINT}
+      colour = exp(-2.0 * mix(day, mix(day * 0.8 + ${GROUND_GLSL}, night, wcPaint), smoothstep(0.0, 0.85, uMix)));
     }
     gl_FragColor = vec4(colour, alpha);
   }
 `;
-  Object.assign(material.uniforms, o.uniforms, { uNightPaper: { value: NIGHT_PAPER } });
+  Object.assign(material.uniforms, o.uniforms);
   material.needsUpdate = true;
 }
+
+const NIGHT_PAINT = /* glsl */ `
+      vec3 shine = pow(max(lamp, vec3(0.0)), vec3(0.4545));
+      float top = max(shine.r, max(shine.g, shine.b));
+      float lit = smoothstep(0.20, 0.72, top);
+      // Festival floods are pigments here, not neon: let down with water.
+      vec3 hue = mix(vec3(1.0), shine / max(top, 0.01), 0.62);
+      vec3 night = day * mix(0.62, 0.40, lit) + ${NIGHT_GLAZE} * (1.0 - lit) - log(max(hue, 0.05)) * lit;`;
 
 const PIGMENT_GLSL = /* glsl */ `
   uniform vec3 uWcSun;
@@ -240,6 +263,7 @@ const HINT_PAINT = /* glsl */ `
           }
         }
         v = mix(hint, v, keep);
+        wcPaint = keep;
         // The one wash has its own outline and is not cut by the border of the sheet.
         // Likewise the soft tone, which must not tint the ground between the houses.
         if ((uHill > 1.5 && uHill < 2.5) || uHill > 3.5) alpha = keep > 0.02 ? alpha : 0.5;
@@ -287,7 +311,31 @@ const SEA_PAINT = /* glsl */ `
       float wash = smoothstep(reach - 1.2, reach + 2.2, signedD);
       float brim = exp(-pow((signedD - reach - 0.4) / 0.75, 2.0));
       D *= (1.0 - dry) * (0.40 + 0.60 * wash) * (1.0 + 0.30 * brim);
+      // Beyond the shoulder of the mountain the water is not seen any more: the wash runs out.
+      float run = nFbm(p, 90.0) * 10.0;
+      float gone = max(smoothstep(165.0, 235.0, -p.y + run), smoothstep(560.0, 700.0, -p.x + run));
+      D *= 1.0 - gone;
+      if (gone > 0.5) alpha = 0.5;
+      wcPaint = 1.0 - gone;
       colour = exp(-2.0 * D);`;
+
+// The night sea: the same strokes in indigo. Lamps and the moon are touches of paper that the brush went round.
+const SEA_NIGHT = /* glsl */ `
+      vec3 shine = pow(max(lamp - vec3(0.013, 0.044, 0.082), vec3(0.0)), vec3(0.4545));
+      float top = max(shine.r, max(shine.g, shine.b));
+      float broken = smoothstep(-0.9, 0.9, w.y + 0.6 * w.z);
+      float lit = smoothstep(0.10, 0.62, top) * mix(0.15, 1.0, broken) * 0.62;
+      vec3 hue = mix(vec3(1.0), shine / max(top, 0.01), 0.7);
+      vec3 toEye = normalize(cameraPosition - vWorld);
+      vec3 back = reflect(-toEye, vec3(0.0, 1.0, 0.0));
+      vec2 rh = normalize(back.xz), mh = normalize(uMoonDir.xz);
+      float across = (rh.x * mh.y - rh.y * mh.x) / 0.075 + 0.35 * w.x;
+      float up = (asin(clamp(back.y, -1.0, 1.0)) - asin(clamp(uMoonDir.y, -1.0, 1.0))) / 0.26;
+      float path = exp(-across * across - up * up);
+      float moon = smoothstep(0.35, 1.05, path * 1.15 + 0.30 * w.y + 0.25 * w.z) * smoothstep(0.03, 0.2, path);
+      vec3 night = D * 0.95 + vec3(1.72, 1.22, 0.62) * (1.0 - 0.45 * dry) * clamp(1.0 + 0.10 * w.x + 0.07 * w.y, 0.6, 1.4);
+      night = mix(night, vec3(0.30, 0.20, 0.05), 0.80 * moon);
+      night = mix(night, -log(max(hue, 0.05)) + 0.10, lit);`;
 
 const SEA_HEAD = /* glsl */ `
   ${NOISE_GLSL}
@@ -347,7 +395,7 @@ const VIEW_GLSL = /* glsl */ `
 // Kuwahara filter with eight petals, weighted by how calm they are: flat touches with clean edges.
 const STROKES = /* glsl */ `
   ${VIEW_GLSL}
-  uniform float uNight, uNear;
+  uniform float uNear;
   const vec2 DIRS[8] = vec2[8](vec2(1.0, 0.0), vec2(0.7071, 0.7071), vec2(0.0, 1.0), vec2(-0.7071, 0.7071),
     vec2(-1.0, 0.0), vec2(-0.7071, -0.7071), vec2(0.0, -1.0), vec2(0.7071, -0.7071));
   void main() {
@@ -357,7 +405,7 @@ const STROKES = /* glsl */ `
     vec4 c0 = texture2D(tScene, uv);
     float town = smoothstep(0.7, 0.9, c0.a);
     // Sea and mountain are painted broadly already, and paper needs no brush: only the town pays for the filter.
-    if (c0.a < 0.65 && uNight < 0.001) {
+    if (c0.a < 0.65) {
       gl_FragColor = vec4(sqrt(clamp(c0.rgb, 0.0, 4.0)), c0.a);
       return;
     }
@@ -366,7 +414,7 @@ const STROKES = /* glsl */ `
     float r = mix(mix(4.2, 3.4, town), 1.9, near * town);
     // Farther away the things are smaller, and so is the brush.
     if (depth < 1.0) r *= clamp(574.0 * (1.0 - depth) / uNear, 0.6, 1.2);
-    r = mix(r, 1.6, sea) * uK * mix(1.0, 0.55, uNight);
+    r = mix(r, 1.6, sea) * uK;
     vec4 m[8]; vec3 s[8];
     for (int k = 0; k < 8; k++) { m[k] = vec4(0.0); s[k] = vec3(0.0); }
     float total[8];
@@ -421,11 +469,32 @@ const SOFTEN = /* glsl */ `
   }
 `;
 
+// What bleeds at night: lit paint and fresh fireworks, at a quarter of the size, then blurred twice with SOFTEN.
+const GLOW = /* glsl */ `
+  uniform sampler2D tPaint, tWet;
+  uniform vec2 uStep;
+  uniform float uWet;
+  varying vec2 vUv;
+  vec3 at(vec2 o) {
+    vec4 c = texture2D(tPaint, vUv + o * uStep);
+    float painted = smoothstep(0.2, 0.3, c.a) * (1.0 - smoothstep(0.42, 0.48, c.a) * (1.0 - smoothstep(0.54, 0.6, c.a)));
+    vec3 e = max(c.rgb - 0.42, vec3(0.0)) / 0.58;
+    e *= e * painted;
+    if (uWet > 0.5) e += 0.8 * texture2D(tWet, vUv + o * uStep).rgb;
+    return min(e, vec3(1.5));
+  }
+  void main() {
+    gl_FragColor = vec4((at(vec2(-0.25)) + at(vec2(0.25)) + at(vec2(0.25, -0.25)) + at(vec2(-0.25, 0.25))) * 0.25, 1.0);
+  }
+`;
+
 const SHEET = /* glsl */ `
   ${VIEW_GLSL}
   uniform sampler2D tPaint, tSoft, tMid, tWide, tPaper;
   uniform vec2 uSize;
-  uniform float uNight, uNear, uLines, uHold, uHill, uTex;
+  uniform sampler2D tWet, tGlow1, tGlow2, tGlow3;
+  uniform float uNight, uNear, uLines, uHold, uHill, uTex, uWet, uClock;
+  uniform vec2 uTower;                        // tower on the sheet, pixels of the draft
   uniform vec3 uSoft;                         // strength, end of the fade (1 = right edge), tower on the sheet (0 to 1)
   const vec3 INK = vec3(0.557, 0.357, 0.235), SKY = vec3(0.973, 0.886, 0.706);
   float curve(vec2 uv, vec2 o) {
@@ -489,6 +558,18 @@ const SHEET = /* glsl */ `
     // The beach and the quay go on to the lower edge together with the water.
     float low = smoothstep(0.66, 0.84, xy.y + n1 * 0.02) * (1.0 - smoothstep(0.92, 1.10, a.x + n1 * 0.05)) * max(1.0 - smoothstep(9.0, 26.0, w.y), town);
     float area = max(max(amount, sea), low);
+    if (uHill > 0.5 && town > 0.5 && mid.a < 0.97) {
+      // A shoulder of the hill in front of the houses: it has no edge, its wash rises over them.
+      float over = 0.0;
+      for (int i = 0; i < 12; i++) {
+        float t = float(i) * 2.399963, far = 8.0 + 62.0 * sqrt((float(i) + 0.5) / 12.0);
+        vec2 at = vUv + vec2(cos(t), sin(t)) * far * (1.0 + 0.25 * n1) * uK * uTexel;
+        float kind = texture2D(tPaint, at).a;
+        float z1 = 1.0 - depthAt(at), z0 = 1.0 - depth;
+        over += smoothstep(0.42, 0.48, kind) * (1.0 - smoothstep(0.52, 0.58, kind)) * smoothstep(1.02, 1.05, z1 / max(z0, 1e-7));
+      }
+      area *= 1.0 - smoothstep(0.0, 5.0, over + 0.4 * nFbm2(px, 40.0) * step(0.5, over));
+    }
 
     // Paper: tooth, granulation in its valleys.
     vec2 sheetUv = px / 1024.0;
@@ -497,9 +578,19 @@ const SHEET = /* glsl */ `
     float tooth = clamp(1.0 + 0.42 * grain * (1.0 - 0.3 * church), 0.3, 1.8);
     float fleck = nFine(px, 2.6) * 0.28 + nOne(px, 8.0) * 0.28 + grain * 0.42;
     float dark = smoothstep(0.25, 0.9, tone);
-    D *= clamp(1.0 + fleck * mix(0.11, 0.24, dark), 0.3, 1.9);
-    D *= tooth * mix(area, 1.0, bare * (1.0 - smoothstep(0.03, 0.10, tone)));        // a dark pixel without a mask is a crack in the model
+    float dusk = smoothstep(0.0, 0.85, uNight);
+    D *= mix(clamp(1.0 + fleck * mix(0.11, 0.24, dark), 0.3, 1.9) * tooth, clamp(1.0 + fleck * 0.10 + grain * 0.05, 0.5, 1.5), dusk);
+    D *= mix(mix(area, 1.0, bare * (1.0 - smoothstep(0.03, 0.10, tone))), 1.0, dusk);        // a dark pixel without a mask is a crack in the model
+    float hillTone = 0.0;
 
+    // Where houses, ground and water are, the wash of the sheet is not.
+    float solid = max(town, (1.0 - bare) * smoothstep(0.52, 0.58, c.a)) * smoothstep(0.0, 0.7, area);
+    // Clouds: the wash was lifted with a wet brush while it was fresh, and drifts along the coast. Under them a little blue.
+    vec2 sky = (px - uTower) + vec2(-uClock * 2.2, 0.0);
+    float heap = nFbm(sky * vec2(0.42, 1.0) + 2100.0, 130.0) + 0.45 * nFbm2(sky * vec2(0.5, 1.0) - 600.0, 48.0);
+    float below = nFbm(sky * vec2(0.42, 1.0) + vec2(2100.0, 2072.0), 130.0) + 0.45 * nFbm2(sky * vec2(0.5, 1.0) - vec2(600.0, 628.0), 48.0);
+    float aloft = (1.0 - smoothstep(0.04, 0.42, xy.y + 0.03 * n1)) * (1.0 - 0.8 * exp(-pow((px.x - uTower.x) / 170.0, 2.0))) * (1.0 - solid) * (1.0 - sea) * step(3.5, uHill);
+    float cloud1 = smoothstep(0.1, 1.9, heap) * aloft, shade1 = smoothstep(0.35, 1.7, below) * (1.0 - smoothstep(0.1, 1.2, heap)) * aloft;
     if (uHill > 3.5) {
       // The mountain is there without an outline: one sage tone over the whole height, deepest behind the tower, that
       // thins out to the right until only a tint of the paper is left. It belongs to the sheet, so it never ends abruptly.
@@ -536,7 +627,44 @@ const SHEET = /* glsl */ `
       // Houses cover it, and where they dissolve they dissolve into it. The road behind the tower runs dry.
       float cover = max(town, (1.0 - bare) * smoothstep(0.52, 0.58, c.a)) * smoothstep(0.0, 0.7, area) * (1.0 - 0.92 * smoothstep(86.0, 90.0, w.x) * smoothstep(90.0, 112.0, -w.z));
       float ink = dot(D, vec3(0.3333));
-      D += sage * uSoft.x * body * (1.0 - cover) * (1.0 - sea) * exp(-5.0 * ink) * (1.0 + tooth2);
+      hillTone = body;
+      body *= 1.0 - 0.55 * cloud1;
+      D += sage * uSoft.x * body * (1.0 - cover) * (1.0 - sea) * exp(-5.0 * ink) * (1.0 + tooth2) * (1.0 - dusk);
+      D += vec3(0.075, 0.046, 0.022) * shade1 * (1.0 + tooth2) * (1.0 - dusk);
+    }
+    if (dusk > 0.0) {
+      // The night sky is one wash of ultramarine, deep above, thin over the horizon. The mountain stands in it as a
+      // blue-green tone of the same value and fades to the right like by day.
+      float low2 = smoothstep(0.05, 0.75, xy.y + 0.25 * smoothstep(0.5, 1.0, xy.x) + 0.03 * n1);
+      vec3 air = mix(vec3(2.30, 1.84, 1.02), vec3(1.42, 1.06, 0.50), low2);
+      vec3 hill = mix(vec3(2.22, 1.56, 1.10), vec3(1.98, 1.30, 1.04), smoothstep(0.1, 0.7, xy.y));
+      vec3 wash = mix(air, hill, clamp(hillTone, 0.0, 1.0) * 0.82) * (0.86 + 0.14 * clamp(hillTone, 0.0, 1.4));
+      wash *= 1.0 + 0.07 * nFbm2(px, 300.0) + 0.05 * nFbm(px * vec2(0.6, 1.0), 110.0) + 0.085 * clamp(grain, -1.4, 1.4) + 0.03 * nFine(px, 3.0);
+      wash *= 1.0 - 0.22 * cloud1 + 0.05 * shade1;
+      vec3 open = wash + max(D - ${GROUND_GLSL}, vec3(0.0)) * 0.6;          // the loose greens stay, darker than the wash
+      D = mix(D, mix(open, D, max(solid, sea)), dusk);
+      // Lamps bleed into the wet paint: the wash withdraws from them in uneven blooms.
+      vec2 creep = vec2(nFbm(px, 70.0), nFbm2(px, 70.0)) * 9.0 * uK * uTexel;
+      vec3 glow = texture2D(tGlow1, vUv + creep * 0.4).rgb * 0.25 + texture2D(tGlow2, vUv + creep).rgb * 0.75 + texture2D(tGlow3, vUv + creep * 2.0).rgb * 0.75;
+      float g = max(glow.r, max(glow.g, glow.b));
+      vec3 tint = mix(vec3(1.0, 0.90, 0.66), glow / max(g, 1e-3), 0.65);
+      float lift = (1.0 - exp(-2.1 * g)) * (1.0 + 0.16 * clamp(grain, -1.0, 1.0)) * mix(1.0, 0.55, sea);
+      D = mix(D, D * 0.30 - log(max(tint, 0.08)) * 0.55, clamp(lift, 0.0, 0.78) * dusk);
+    }
+    if (uWet > 0.5) {
+      // Fireworks and smoke: how much wet colour lies here. Thin paint separates into grains, a pool dries with a line.
+      vec2 crawl = vec2(nFbm(px, 34.0), nFbm2(px, 34.0)) * 3.5 * uK * uTexel;
+      vec4 wet = texture2D(tWet, vUv + crawl);
+      float load = wet.a * clamp(1.0 + 0.22 * fleck + 0.30 * grain * (1.0 - smoothstep(0.2, 0.9, wet.a)), 0.1, 2.0);
+      if (load > 0.004) {
+        vec3 hue = pow(clamp(wet.rgb / wet.a, 0.002, 1.0), vec3(0.4545));
+        float body = 1.0 - exp(-1.7 * load);
+        float line = exp(-pow((wet.a - 0.17) / 0.055, 2.0));
+        vec3 pigment = -log(hue);
+        vec3 byDay = D * (1.0 - 0.55 * body) + pigment * (0.95 * body + 0.20 * line);
+        vec3 byNight = mix(D, pigment * 0.85, clamp(body * 1.12, 0.0, 0.94)) + pigment * 0.30 * line;
+        D = mix(byDay, byNight, dusk);
+      }
     }
 
     // Loose drops outside the wash.
@@ -561,7 +689,7 @@ const SHEET = /* glsl */ `
       float press2 = smoothstep(0.15, 1.05, nFbm2(place + 80.0, 7.0) + 0.5 * church);
       float brush = clamp(0.82 + 0.25 * nOne(px, 7.0), 0.3, 1.0);
       float line = max(step2 * press2 * 0.55, step1 * press1 * 0.50 * max(max(church, front), 0.45));
-      line *= brush * (1.0 - 0.45 * dark) * smoothstep(0.1, 0.6, area) * smoothstep(0.8, 0.95, texture2D(tScene, uv).a) * uLines;
+      line *= brush * (1.0 - 0.45 * dark) * (1.0 - 0.5 * dusk) * smoothstep(0.1, 0.6, area) * smoothstep(0.8, 0.95, texture2D(tScene, uv).a) * uLines;
       if (uHill > 0.5) line *= smoothstep(8.0, 60.0, min(rimPx.x, rimPx.y));
       col *= 1.0 - line * (1.0 - INK);
     }
@@ -569,11 +697,6 @@ const SHEET = /* glsl */ `
     col *= pow(SKY, vec3(0.30 * above * (1.0 - clamp(area * 1.3, 0.0, 1.0))));
     col *= paper;
 
-    // Night: the same strokes and grain on dark paper; the light stays light.
-    if (uNight > 0.001) {
-      vec3 n = c.rgb * (1.0 + 0.10 * clamp(fleck, -1.5, 1.5));
-      col = mix(col, n, smoothstep(0.0, 0.85, uNight));
-    }
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -639,13 +762,17 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
   const noise = createNoise();
   // strength, end of the fade
   const uSoft = { value: new THREE.Vector3(...([[0.80, 1.00], [1.10, 1.14], [1.45, 1.30]][Math.min(3, Math.max(1, fade)) - 1] as [number, number]), 0.6) };
-  const tower = new THREE.Vector3();
+  const tower = new THREE.Vector3(), uTower = { value: new THREE.Vector2() }, uWet = { value: 0 }, sun = { value: new THREE.Vector3(0, 1, 0) };
+  let uClock: THREE.IUniform<number> = { value: 0 }, sparks: THREE.Mesh | undefined;
   const uHill = { value: MOUNTAINS.indexOf(MOUNTAINS.includes(mountain) ? mountain : 'soft') }, uTownMap: { value: THREE.Texture | null } = { value: null };
   const half = { type: THREE.HalfFloatType, depthBuffer: false } as const;
   const sceneRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: true, samples: 4 });
   sceneRT.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType);
   const paintRT = new THREE.WebGLRenderTarget(1, 1, half);
   const softRT = new THREE.WebGLRenderTarget(1, 1, half), midRT = new THREE.WebGLRenderTarget(1, 1, half), wideRT = new THREE.WebGLRenderTarget(1, 1, half);
+  // The wet layer of the fireworks at half size, and the light that bleeds at night.
+  const wetRT = new THREE.WebGLRenderTarget(1, 1, half), glowRTs = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(1, 1, half));
+  const uWetTexel = { value: new THREE.Vector2(1, 1) };
   const turn = new THREE.Vector2(0, 0);
   const blank = new THREE.DataTexture(new Uint8Array([255, 253, 249, 255]), 1, 1);
   blank.needsUpdate = true;
@@ -661,7 +788,9 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
   const sheet = pass(SHEET, {
     ...shared, tPaint: { value: paintRT.texture }, tSoft: { value: softRT.texture }, tMid: { value: midRT.texture }, tWide: { value: wideRT.texture }, tPaper: { value: blank },
     uSize: { value: new THREE.Vector2(1, 1) }, uLines: { value: 1 }, uHill, uSoft, uTex: { value: [0, 1, 2][texture] ?? 1 }, uHold: { value: 0.30 },
+    tWet: { value: wetRT.texture }, uWet, uTower, uClock, tGlow1: { value: glowRTs[0].texture }, tGlow2: { value: glowRTs[1].texture }, tGlow3: { value: glowRTs[2].texture },
   });
+  const glow = pass(GLOW, { tPaint: { value: paintRT.texture }, tWet: { value: wetRT.texture }, uStep: { value: new THREE.Vector2() }, uWet });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), strokes);
   quad.frustumCulled = false;
   const post = new THREE.Scene();
@@ -673,20 +802,36 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
   let clouds: THREE.Object3D | undefined;
   let atlas: WatercolorAtlas | undefined;
 
-  // Transparent layers (wakes, glows, fireworks) may colour the sheet but must not change what it says in alpha.
+  // Cars, boats, ships and gulls: one touch of wet colour each, pale where the light falls, pooled at the foot.
+  function paintToy(shader: THREE.ShaderMaterial) {
+    const place = /gl_Position = projectionMatrix \* viewMatrix \* modelMatrix \* instanceMatrix \* vec4\((\w+), 1\.0\);/;
+    shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vWcAt, vWcWorld;\n  void main() {')
+      .replace(place, '$&\n    vWcAt = $1; vWcWorld = (modelMatrix * instanceMatrix * vec4($1, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', `uniform float uWcMix;
+  varying vec3 vWcAt, vWcWorld;
+  ${NOISE_GLSL}
+  ${PIGMENT_GLSL}
+  void main() {`).replace('gl_FragColor = vec4(vCol, 1.0);', `
+    vec3 n = normalize(cross(dFdx(vWcWorld), dFdy(vWcWorld)));
+    vec3 D = -log(clamp(wcDisplay(vCol), 0.05, 1.0));
+    float pool = nFbm(vWcAt.zy + vWcAt.xx * 0.7, 1.6);
+    vec3 wet = D * 0.74 * mix(1.12, 0.58, smoothstep(0.35, 0.9, abs(n.y))) * clamp(1.0 + 0.30 * pool - 0.10 * (vWcAt.y - 1.0), 0.45, 1.5);
+    wet -= log(wcGlaze(wcForm(vWcWorld) * 0.8, 0.0, 0.0));
+    vec3 dim = min(D, vec3(1.95, 1.55, 0.92)) * clamp(1.0 + 0.10 * pool, 0.7, 1.3);
+    gl_FragColor = vec4(exp(-2.0 * mix(wet, dim, smoothstep(0.0, 0.85, uWcMix))), 1.0);`);
+    shader.uniforms.uWcMix = shared.uNight;
+    shader.uniforms.uNoise = shared.uNoise;
+    shader.uniforms.uWcSun = sun;
+    shader.needsUpdate = true;
+  }
+  // Transparent layers (wakes, glows) may colour the sheet but must not change what it says in alpha.
   function keepMask(scene: THREE.Scene) {
     scene.traverse(o => {
       const material = (o as THREE.Mesh).material as THREE.Material | undefined;
       if (!material || Array.isArray(material) || seen.has(material)) return;
       seen.add(material);
       const shader = material as THREE.ShaderMaterial;
-      if (shader.fragmentShader?.includes('gl_FragColor = vec4(vCol, 1.0);')) {
-        shader.fragmentShader = shader.fragmentShader.replace('gl_FragColor = vec4(vCol, 1.0);', `
-    vec3 wet = exp(log(clamp(pow(max(vCol, vec3(0.0)), vec3(0.4545)), 0.05, 1.0)) * 0.62);
-    gl_FragColor = vec4(mix(wet * wet, vCol, smoothstep(0.0, 0.85, uWcMix)), 1.0);`).replace('void main() {', 'uniform float uWcMix;\n  void main() {');
-        shader.uniforms.uWcMix = shared.uNight;
-        shader.needsUpdate = true;
-      }
+      if (shader.fragmentShader?.includes('gl_FragColor = vec4(vCol, 1.0);')) paintToy(shader);
       if (!material.transparent) return;
       if (material.blending === THREE.NormalBlending || material.blending === THREE.AdditiveBlending) {
         material.blendSrc = material.premultipliedAlpha ? THREE.OneFactor : THREE.SrcAlphaFactor;
@@ -710,7 +855,7 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     draw(soften, to);
   }
 
-  const clear = new THREE.Color();
+  const clear = new THREE.Color(), ground = new THREE.Color();
   return {
     uniforms: { ...sheet.uniforms, ...strokes.uniforms },
     async load(small, signal, manifest) {
@@ -719,18 +864,18 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
       return atlas;
     },
     paintTown(materials, a) {
-      const sun = { uWcSun: { value: sunDirection(a.sun[0], a.sun[1]) } };
+      sun.value.copy(sunDirection(a.sun[0], a.sun[1]));
       const flash = { uFlashColor: materials.shared.uFlashColor, uFlashPos: materials.shared.uFlashPos, uFlashStrength: materials.shared.uFlashStrength };
       overpaint(materials.near, {
         head: `${PIGMENT_GLSL}\n  uniform sampler2D uWcNear, uWcShade;\n  uniform float uHill;`, paint: NEAR_PAINT, mask: TOWN,
-        uniforms: { ...sun, uHill, uWcNear: { value: a.near }, uWcShade: { value: a.shade } },
+        uniforms: { uWcSun: sun, uHill, uWcNear: { value: a.near }, uWcShade: { value: a.shade } },
       });
       // The authored terrain reads its light per vertex; the painted one needs the coordinate itself.
       materials.far.vertexShader = materials.far.vertexShader
         .replace('  void main() {', '  varying vec2 vWcUv;\n  void main() {\n    vWcUv = uv;');
       overpaint(materials.far, {
-        head: `${PIGMENT_GLSL}\n  uniform sampler2D uWcFar;\n  varying vec2 vWcUv;\n${HINT_HEAD}`, paint: FAR_PAINT, mask: LAND, fades: true,
-        uniforms: { ...sun, uHill, uTownMap, uNoise: { value: noise }, uWcFar: { value: a.far } },
+        head: `${PIGMENT_GLSL}\n  uniform sampler2D uWcFar;\n  varying vec2 vWcUv;\n${HINT_HEAD}`, paint: FAR_PAINT, mask: LAND,
+        uniforms: { uWcSun: sun, uHill, uTownMap, uNoise: { value: noise }, uWcFar: { value: a.far } },
       });
       materials.far.transparent = false;
       overpaint(materials.glass, {
@@ -748,7 +893,7 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
       if (water) {
         const material = water.material as THREE.ShaderMaterial;
         overpaint(material, {
-          head: SEA_HEAD, paint: SEA_PAINT, mask: SEA, fades: true,
+          head: SEA_HEAD, paint: SEA_PAINT, mask: SEA, night: SEA_NIGHT,
           flash: ['uBurstColour', 'uBurstWorld', 'uBurstStrength'],
           uniforms: { uNoise: { value: noise }, uWcTurn: { value: turn } },
         });
@@ -760,13 +905,25 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
         water.geometry.dispose();
         water.geometry = seaGeometry as typeof water.geometry;
       }
+      // The clouds of the sheet keep the time of the water, which stands still with reduced motion.
+      const time = (water?.material as THREE.ShaderMaterial | undefined)?.uniforms.uTime;
+      if (time) sheet.uniforms.uClock = uClock = time;
+      sparks = ctx.scene.getObjectByName('fireworks') as THREE.Mesh | undefined;
+      if (sparks) {
+        const material = sparks.material as THREE.ShaderMaterial;
+        Object.assign(material.uniforms, { uNoise: { value: noise }, tDepth: shared.tDepth, tScene: shared.tScene, uWetTexel });
+        sparks.layers.set(1);
+        seen.add(material);
+      }
       clouds = ctx.scene.getObjectByName('clouds');
-      if (clouds) clouds.visible = false;       // the sky is bare paper
+      if (clouds) clouds.visible = false;       // painted on the sheet instead
     },
     render(scene, camera) {
       const cam = camera as THREE.PerspectiveCamera;
       keepMask(scene);
-      uSoft.value.z = tower.set(85.6, 45, -35.4).project(cam).x * 0.5 + 0.5;
+      tower.set(85.6, 45, -35.4).project(cam);
+      uSoft.value.z = tower.x * 0.5 + 0.5;
+      uTower.value.set(uSoft.value.z, 0.5 - tower.y * 0.5).multiply(sheet.uniforms.uSize.value).divideScalar(shared.uK.value);
       const e = cam.matrixWorld.elements;
       const azimuth = Math.atan2(e[8], e[10]) / 0.2617994;
       turn.set(Math.floor(azimuth), azimuth - Math.floor(azimuth));
@@ -775,16 +932,33 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
       shared.uNear.value = cam.near;
       const previous = renderer.getRenderTarget(), alpha = renderer.getClearAlpha();
       renderer.getClearColor(clear);
-      const ground = DAY_PAPER.clone().lerp(NIGHT_PAPER, THREE.MathUtils.smoothstep(shared.uNight.value, 0, 0.85));
       renderer.setRenderTarget(sceneRT);
-      renderer.setClearColor(ground, 0);
+      const dusk = THREE.MathUtils.smoothstep(shared.uNight.value, 0, 0.85);
+      ground.setRGB(...(NIGHT_GROUND.map(v => Math.exp(-2 * v * dusk) / CLEAR_ALPHA) as [number, number, number]));
+      renderer.setClearColor(ground, CLEAR_ALPHA);
       renderer.clear();
       renderer.render(scene, camera);
+      uWet.value = sparks && (sparks.geometry as THREE.InstancedBufferGeometry).instanceCount > 0 ? 1 : 0;
+      if (uWet.value && sparks) {
+        renderer.setRenderTarget(wetRT);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        const mask = cam.layers.mask;
+        cam.layers.set(1);
+        renderer.render(sparks, cam);
+        cam.layers.mask = mask;
+      }
       renderer.setClearColor(clear, alpha);
       draw(strokes, paintRT);
       blur(paintRT, softRT, true);
       blur(softRT, midRT, false);
       blur(midRT, wideRT, false);
+      if (shared.uNight.value > 0.001) {
+        glow.uniforms.uStep.value.set(1 / glowRTs[0].width, 1 / glowRTs[0].height);
+        draw(glow, glowRTs[0]);
+        blur(glowRTs[0], glowRTs[1], false);
+        blur(glowRTs[1], glowRTs[2], false);
+      }
       draw(sheet, previous);
     },
     setSize(w, h) {
@@ -793,6 +967,9 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
       softRT.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
       midRT.setSize(Math.ceil(w / 12), Math.ceil(h / 12));
       wideRT.setSize(Math.ceil(w / 36), Math.ceil(h / 36));
+      wetRT.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
+      uWetTexel.value.set(1 / wetRT.width, 1 / wetRT.height);
+      glowRTs.forEach((t, i) => t.setSize(Math.ceil(w / [4, 12, 36][i]), Math.ceil(h / [4, 12, 36][i])));
       shared.uTexel.value.set(1 / w, 1 / h);
       sheet.uniforms.uSize.value.set(w, h);
       // The drafts are 1440 px high; a phone is measured by its width so the brush does not get too broad.
@@ -800,8 +977,8 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     },
     setNight(n) { shared.uNight.value = n; },
     dispose() {
-      for (const t of [sceneRT, paintRT, softRT, midRT, wideRT, noise, blank]) t.dispose();
-      for (const m of [strokes, soften, sheet]) m.dispose();
+      for (const t of [sceneRT, paintRT, softRT, midRT, wideRT, wetRT, ...glowRTs, noise, blank]) t.dispose();
+      for (const m of [strokes, soften, glow, sheet]) m.dispose();
       uTownMap.value?.dispose();
       atlas?.near.dispose(); atlas?.far.dispose(); atlas?.shade.dispose(); atlas?.paper.dispose();
       quad.geometry.dispose();

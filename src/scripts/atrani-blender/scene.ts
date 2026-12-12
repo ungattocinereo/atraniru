@@ -38,6 +38,8 @@ export type SceneContext = {
   materials: TownMaterials;
   small: boolean;
   motion: { reduced: boolean };
+  // `?wc=a`: the layers are drawn on a watercolour sheet.
+  painted?: boolean;
   signal: AbortSignal;
   // Camera rig: azimuth 0 of the orbit is the start view (framing.ts START_VIEW), so the real azimuth about +Z is
   // baseAzimuth + orbit.azimuth; polar is the real elevation above the horizon.
@@ -423,7 +425,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     applyTownMaterials(town, materials);
     scene.add(town);
     const surface = createSurface(town);
-    const ctx: SceneContext = { surface, viewport, canvas, renderer, scene, camera, town, manifest, materials, small, motion, signal, orbit, limits, baseAzimuth, cam, view, nightAtlas, wake };
+    const ctx: SceneContext = { surface, viewport, canvas, renderer, scene, camera, town, manifest, materials, small, motion, painted: !!painted, signal, orbit, limits, baseAzimuth, cam, view, nightAtlas, wake };
     // Check scripts read the scene graph and the shore map from here.
     Object.assign(debug, { scene, town, camera, surface });
     for (const make of layerFactories) {

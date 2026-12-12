@@ -27,16 +27,41 @@ camera turns. Paper, grain and the border of the wash belong to the screen.
 The camera starts in the frame of v8-30 and swings 26 degrees round the bell tower. One zoom step back is the site's own frame with
 the whole town, one step in goes along the streets.
 
+Pictures and film: `node scripts/atrani-blender/watercolor_capture.mjs <origin> <folder>` with a dev server running; `full`, `pages`,
+`films`, `speed` and `survey` (`SURVEY=night`) as a third argument for the whole scene.
+
+
+## The whole scene (`full/`)
+
+Greg, 12 December 2026: this variant is good, make the whole 3D design in this style.
+
+- **Every angle.** 63 views at the limits of zoom, travel and orbit were looked at by day and by night. Where the hill in front cuts
+  the houses the edge is now soft, and the sea ends behind the mountain instead of showing up again in a corner.
+- **Moving life.** Boats, ferry, cars, bus and gulls get uneven pigment, a light and a shadow side and brown accents (`paintToy`).
+  Clouds are lifted out of the wash on the sheet and drift; the old cloud sprites are hidden in this mode.
+- **Night.** The day pigment stays and gets an indigo glaze where no lamp shines. Sky and mountain are one wash, ultramarine to
+  dusky blue-green, with the same fade as by day. Lamps bleed into the wet paint as warm blooms. The moon path is paper the brush
+  went round. The festival lighting of the houses and arches is the site's own.
+- **Fireworks and smoke.** The particles are drawn into their own half-size layer as wet colour (`paintedFragment` in
+  `fireworks.ts`), still one draw call. A burst opens into a ring with a dried line, pales and breaks up along the paper grain. On a
+  wide screen the bursts open over the bay beside the bell tower, on a phone above the roofs.
+
+Files: `full/*.webp` stills, `orbit-day.mp4`, `orbit-night.mp4`, `fireworks-night.mp4`, `smoke-day.mp4`.
+
 ## Frame cost
 
-Apple M4 Pro, Chromium, scene and all passes: 8 ms at 2385 × 1341, 3.4 ms at 780 × 1520 (the canvas size of a phone, not a real phone).
+Apple M4 Pro, Chromium, scene and all passes, every frame finished on the GPU before the next one starts:
 
-## Not done yet
+| Canvas | Site, day / night | `?wc=a`, day / night | with smoke / fireworks |
+|---|---|---|---|
+| 2385 × 1341 | 4.2 / 6.0 ms | 10.1 / 10.9 ms | 10.6 / 9.8 ms |
+| 780 × 1688 (canvas size of a phone, not a phone) | 3.7 / 4.2 ms | 5.7 / 6.2 ms | 3.5 / 4.1 ms |
 
-- Night is the existing festival night with brush and grain over it, not a painted night. Fireworks and smoke keep their old shapes.
-- Not measured on a real phone or a weak laptop. Not checked in Safari or Firefox.
+The live page ran at 58 to 60 frames per second in all of these.
 
-Pictures and film: `node scripts/atrani-blender/watercolor_capture.mjs <origin> <folder>` with a dev server running.
+## Not checked
+
+A real phone, a weak laptop, Safari and Firefox.
 
 ## The hinted mountain (`&mt=`)
 
@@ -70,7 +95,7 @@ Pictures: `mountain/mt-soft-{1,2,3}-*.webp`, next to M1 in `mountain/mt-soft-she
 ### Texture in the green (`&tex=0|1|2`)
 
 Greg, 12 December 2026: take `fade=2` and give the green a little texture so that it is not boring. `mt=soft&fade=2` is now what
-plain `?wc=a` shows, with `tex=1`. The mountain of v8-30, the former default described above, is `?wc=a&mt=full`.
+plain `?wc=a` shows, with `tex=2` (approved, see `../APPROVED.md`). The mountain of v8-30, the former default described above, is `?wc=a&mt=full`.
 
 The texture only changes the tone of the wash, so it has no edges of its own: broad strokes along the fall of the hill to the sea,
 soft pools, a slight shift between warm and cool green, more paper grain, and a trace of level terraces beside the town. Beside the

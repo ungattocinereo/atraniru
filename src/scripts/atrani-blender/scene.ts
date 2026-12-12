@@ -112,7 +112,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   const scene = new THREE.Scene();
   // Watercolour proof of concept (?wc, ?wc=paper): a post-processing pass over the same render.
   const wcParam = new URLSearchParams(location.search).get('wc');
-  const watercolor: Watercolor | undefined = watercolorRequested() ? createWatercolor(renderer, { paper: wcParam === 'paper' }) : undefined;
+  const watercolor: Watercolor | undefined = watercolorRequested() ? createWatercolor(renderer, { paper: wcParam === 'paper', ink: wcParam === 'ink' }) : undefined;
   if (watercolor) (window as unknown as { __atraniWatercolor?: Watercolor }).__atraniWatercolor = watercolor;
   const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);
   const clock = createClock();

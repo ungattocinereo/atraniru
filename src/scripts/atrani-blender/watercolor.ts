@@ -74,9 +74,15 @@ const PAINT_FRAGMENT = /* glsl */ `
   uniform sampler2D tPaint;
   uniform vec2 uTexel;
   uniform float uEdge, uGrain, uPaper, uBleed, uWarm, uNight, uBoil, uSat, uStroke, uWash;
-  uniform vec3 uPaperColor;
+  uniform vec3 uPaperColor, uInkColor;
+  uniform sampler2D tDepth;
+  uniform float uInk, uNear, uFar, uWobble;
   varying vec2 vUv;
   ${NOISE_GLSL}
+  float viewZ(vec2 uv) {
+    float d = texture2D(tDepth, uv).x;
+    return uNear * uFar / (uFar - d * (uFar - uNear));
+  }
   float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
   void main() {
     vec2 px = vUv / uTexel;
@@ -118,6 +124,26 @@ const PAINT_FRAGMENT = /* glsl */ `
     float paper = fbm(px / 22.0);
     float gran = (grainHi - 0.5) * uGrain * (0.4 + (1.0 - l) * 0.9) + (paper - 0.5) * uGrain * 0.6;
     col *= 1.0 + gran;
+    // Ink: pen lines from depth (silhouettes, steps) and from its curvature (creases, corners),
+    // wobbly like a hand sketch, thicker and darker near the camera, broken here and there.
+    if (uInk > 0.0) {
+      vec2 seed = px / 90.0 + uBoil * 3.7;
+      vec2 wuv = vUv + (vec2(fbm(seed), fbm(seed + 31.4)) - 0.5) * uWobble * uTexel
+        + (vec2(vnoise(px / 9.0 + uBoil), vnoise(px / 9.0 + 7.0)) - 0.5) * 1.2 * uTexel;
+      vec2 o = uTexel * 0.9;
+      float zc = viewZ(wuv);
+      float zl = viewZ(wuv - vec2(o.x, 0.0)), zr = viewZ(wuv + vec2(o.x, 0.0));
+      float zd = viewZ(wuv - vec2(0.0, o.y)), zu = viewZ(wuv + vec2(0.0, o.y));
+      float dz = max(abs(zl - zr), abs(zu - zd)) / zc;
+      float crease = max(abs(zl + zr - 2.0 * zc), abs(zu + zd - 2.0 * zc)) / zc;
+      float sil = smoothstep(0.02, 0.045, dz);
+      float cr = smoothstep(0.006, 0.014, crease);
+      float colEdge = smoothstep(0.12, 0.26, edge) * 0.45;
+      float line = max(max(sil, cr * 0.7), colEdge) * 0.8;
+      float broken = smoothstep(0.18, 0.42, vnoise(px / 14.0 + 3.0));
+      float sky = step(zc, uFar * 0.98);
+      col = mix(col, uInkColor * (0.85 + 0.3 * vnoise(px / 3.0)), line * broken * uInk * sky * c.a);
+    }
     // Silhouette: ragged, wet edge with a darker tide line where the wash dried.
     float wet = (fbm(px / 18.0 + uBoil) - 0.5) * 0.55;
     float a = smoothstep(0.30, 0.62, c.a + wet);
@@ -145,9 +171,10 @@ export function watercolorRequested(): boolean {
   return new URLSearchParams(location.search).has('wc');
 }
 
-export function createWatercolor(renderer: THREE.WebGLRenderer, opts: { paper?: boolean } = {}): Watercolor {
+export function createWatercolor(renderer: THREE.WebGLRenderer, opts: { paper?: boolean; ink?: boolean } = {}): Watercolor {
   const rtOpts = { type: THREE.HalfFloatType, depthBuffer: true, samples: 4 } as const;
   const sceneRT = new THREE.WebGLRenderTarget(1, 1, rtOpts);
+  sceneRT.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType);
   const paintRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
   const texel = new THREE.Vector2(1, 1);
   const boil = { value: 0 };
@@ -158,7 +185,7 @@ export function createWatercolor(renderer: THREE.WebGLRenderer, opts: { paper?: 
     uniforms: {
       tScene: { value: sceneRT.texture },
       uTexel: { value: texel },
-      uRadius: { value: 4 },
+      uRadius: { value: opts.ink ? 3 : 4 },
       uWobble: { value: 3.0 },
       uBoil: boil,
     },
@@ -170,17 +197,23 @@ export function createWatercolor(renderer: THREE.WebGLRenderer, opts: { paper?: 
     uniforms: {
       tPaint: { value: paintRT.texture },
       uTexel: { value: texel },
-      uEdge: { value: 0.5 },
+      uEdge: { value: opts.ink ? 0.35 : 0.5 },
       uGrain: { value: 0.22 },
       uPaper: { value: opts.paper ? 1 : 0 },
       uBleed: { value: 2.5 },
       uWarm: { value: 1 },
-      uSat: { value: 1.3 },
+      uSat: { value: opts.ink ? 1.1 : 1.3 },
       uStroke: { value: 0.28 },
-      uWash: { value: 0.55 },
+      uWash: { value: opts.ink ? 0.9 : 0.55 },
       uNight: { value: 0 },
       uBoil: boil,
       uPaperColor: { value: new THREE.Color(0xf6efe2) },
+      uInkColor: { value: new THREE.Color(0x4a3428) },
+      tDepth: { value: null as THREE.Texture | null },
+      uInk: { value: opts.ink ? 1 : 0 },
+      uNear: { value: 1 },
+      uFar: { value: 1000 },
+      uWobble: { value: 3.0 },
     },
     depthTest: false, depthWrite: false, transparent: false,
   });
@@ -205,6 +238,9 @@ export function createWatercolor(renderer: THREE.WebGLRenderer, opts: { paper?: 
       quad.material = kuwahara;
       renderer.setRenderTarget(paintRT);
       renderer.render(post, postCam);
+      paint.uniforms.tDepth.value = sceneRT.depthTexture;
+      const pc = camera as THREE.PerspectiveCamera;
+      paint.uniforms.uNear.value = pc.near; paint.uniforms.uFar.value = pc.far;
       quad.material = paint;
       renderer.setRenderTarget(prevTarget);
       renderer.render(post, postCam);

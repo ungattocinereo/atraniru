@@ -425,7 +425,7 @@ const SHEET = /* glsl */ `
   ${VIEW_GLSL}
   uniform sampler2D tPaint, tSoft, tMid, tWide, tPaper;
   uniform vec2 uSize;
-  uniform float uNight, uNear, uLines, uHold, uHill;
+  uniform float uNight, uNear, uLines, uHold, uHill, uTex;
   uniform vec3 uSoft;                         // strength, end of the fade (1 = right edge), tower on the sheet (0 to 1)
   const vec3 INK = vec3(0.557, 0.357, 0.235), SKY = vec3(0.973, 0.886, 0.706);
   float curve(vec2 uv, vec2 o) {
@@ -510,10 +510,33 @@ const SHEET = /* glsl */ `
       body = mix(0.15, 1.0, max(body, 0.0));
       body *= 1.0 + 0.05 * nFbm(px, 900.0);                                      // the water was not quite even, over half a sheet
       vec3 sage = mix(vec3(0.278, 0.162, 0.190), vec3(0.265, 0.160, 0.232), smoothstep(0.0, 0.6, xy.y));
+      float tooth2 = 0.16 * clamp(grain, -1.0, 1.0);
+      if (uTex > 0.0) {
+        // Worked wash: every change is soft and only varies the tone, so the outline stays open. It moves with the tower.
+        vec2 m = px - vec2(uSoft.z * uSize.x / uK, 0.0);
+        m += vec2(nFbm(m, 340.0), nFbm2(m, 340.0)) * 26.0;
+        vec2 slope = vec2(dot(m, vec2(0.86, 0.51)), dot(m, vec2(-0.51, 0.86)));  // along and across the fall of the hill to the sea
+        float stroke = nFbm(slope / vec2(6.5, 1.0), 62.0) * 0.65 + nFbm2(slope / vec2(9.0, 1.0) + 70.0, 24.0) * 0.35;
+        float cloud = nFbm2(m + 300.0, 260.0);
+        float pool = smoothstep(0.15, 1.5, nFbm(m * vec2(0.75, 1.0) + 800.0, 170.0));
+        // Terraces: a few level bands beside the town, lost with the distance.
+        float level = m.y + nFbm(m * vec2(0.35, 1.0), 120.0) * 16.0 + m.x * 0.05;
+        float terrace = smoothstep(0.1, 0.9, sin(level / 8.6)) * smoothstep(-0.2, 0.9, nFbm2(m * vec2(0.4, 1.0) + 150.0, 80.0))
+          * exp(-pow(max(abs(m.x - 60.0) - 60.0, 0.0) / 190.0, 2.0)) * smoothstep(0.08, 0.3, xy.y);
+        float change = 0.095 * stroke + 0.045 * cloud + 0.15 * pool + 0.17 * terrace;
+        // Beside the tower the tone never gets thinner than the plain wash: it is there for the contrast.
+        float beside = exp(-dot(vec2(m.x, px.y - 0.4 * uSize.y / uK) / vec2(230.0, 260.0), vec2(m.x, px.y - 0.4 * uSize.y / uK) / vec2(230.0, 260.0)));
+        change = mix(change, max(change, 0.0) + 0.04, beside);
+        body *= clamp(1.0 + uTex * change, 0.6, 1.6);
+        // Where the green is warm it leans to olive, where it is cool to the sea, but it stays green or it would read as sky.
+        float warm = clamp(nFbm(m + 1500.0, 300.0) * 0.6 + stroke * 0.25 + 0.15, -0.45, 1.1) * uTex;
+        sage *= 1.0 + warm * vec3(-0.05, -0.035, 0.11);
+        tooth2 = (0.16 + 0.10 * uTex) * clamp(grain, -1.4, 1.4) + 0.035 * uTex * nFine(px, 3.0);
+      }
       // Houses cover it, and where they dissolve they dissolve into it. The road behind the tower runs dry.
       float cover = max(town, (1.0 - bare) * smoothstep(0.52, 0.58, c.a)) * smoothstep(0.0, 0.7, area) * (1.0 - 0.92 * smoothstep(86.0, 90.0, w.x) * smoothstep(90.0, 112.0, -w.z));
       float ink = dot(D, vec3(0.3333));
-      D += sage * uSoft.x * body * (1.0 - cover) * (1.0 - sea) * exp(-5.0 * ink) * (1.0 + 0.16 * clamp(grain, -1.0, 1.0));
+      D += sage * uSoft.x * body * (1.0 - cover) * (1.0 - sea) * exp(-5.0 * ink) * (1.0 + tooth2);
     }
 
     // Loose drops outside the wash.
@@ -612,12 +635,12 @@ function townMap(meshes: THREE.Mesh[]): THREE.DataTexture {
   return texture;
 }
 
-export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mountain = 'full', fade = 2): WatercolorA {
+export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mountain = 'soft', fade = 2, texture = 1): WatercolorA {
   const noise = createNoise();
   // strength, end of the fade
   const uSoft = { value: new THREE.Vector3(...([[0.80, 1.00], [1.10, 1.14], [1.45, 1.30]][Math.min(3, Math.max(1, fade)) - 1] as [number, number]), 0.6) };
   const tower = new THREE.Vector3();
-  const uHill = { value: Math.max(0, MOUNTAINS.indexOf(mountain)) }, uTownMap: { value: THREE.Texture | null } = { value: null };
+  const uHill = { value: MOUNTAINS.indexOf(MOUNTAINS.includes(mountain) ? mountain : 'soft') }, uTownMap: { value: THREE.Texture | null } = { value: null };
   const half = { type: THREE.HalfFloatType, depthBuffer: false } as const;
   const sceneRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: true, samples: 4 });
   sceneRT.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType);
@@ -637,7 +660,7 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
   const soften = pass(SOFTEN, { tFrom: { value: null }, uStep: { value: new THREE.Vector2() }, uFirst: { value: 0 } });
   const sheet = pass(SHEET, {
     ...shared, tPaint: { value: paintRT.texture }, tSoft: { value: softRT.texture }, tMid: { value: midRT.texture }, tWide: { value: wideRT.texture }, tPaper: { value: blank },
-    uSize: { value: new THREE.Vector2(1, 1) }, uLines: { value: 1 }, uHill, uSoft, uHold: { value: 0.30 },
+    uSize: { value: new THREE.Vector2(1, 1) }, uLines: { value: 1 }, uHill, uSoft, uTex: { value: [0, 1, 2][texture] ?? 1 }, uHold: { value: 0.30 },
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), strokes);
   quad.frustumCulled = false;

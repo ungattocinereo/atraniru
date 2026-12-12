@@ -66,3 +66,16 @@ it holds in every angle and on a phone. Houses, the ground between them, beach a
 - `fade=1`: lightest, gone at the right edge. `fade=2` (default): middle. `fade=3`: strongest and widest, still green at the edge.
 
 Pictures: `mountain/mt-soft-{1,2,3}-*.webp`, next to M1 in `mountain/mt-soft-sheet.webp`.
+
+### Texture in the green (`&tex=0|1|2`)
+
+Greg, 12 December 2026: take `fade=2` and give the green a little texture so that it is not boring. `mt=soft&fade=2` is now what
+plain `?wc=a` shows, with `tex=1`. The mountain of v8-30, the former default described above, is `?wc=a&mt=full`.
+
+The texture only changes the tone of the wash, so it has no edges of its own: broad strokes along the fall of the hill to the sea,
+soft pools, a slight shift between warm and cool green, more paper grain, and a trace of level terraces beside the town. Beside the
+bell tower the wash never gets thinner than the plain one. The pattern is tied to the tower and moves with it.
+
+- `tex=0`: the plain wash. `tex=1`: subtle. `tex=2`: the strokes are easy to see.
+
+Pictures: `mountain/mt-soft-2-tex-{1,2}-*.webp`, side by side in `mountain/mt-soft2-tex-sheet.webp`.

@@ -98,7 +98,7 @@ if (want('default')) {
 if (want('mountain')) {
   const only = process.env.MT?.split(',') ?? ['full', 'paper', 'wash', 'line'];
   for (const mt of only) {
-    const query = `?wc=a${mt === 'full' ? '' : `&mt=${mt.replace('soft-', 'soft&fade=')}`}`;      // soft-1 is mt=soft&fade=1
+    const query = `?wc=a&mt=${mt.replace('soft-', 'soft&fade=').replace('-tex-', '&tex=')}`;      // soft-2-tex-1 is mt=soft&fade=2&tex=1
     let page = await open(query, { width: 1440, height: 810 });
     await page.waitForTimeout(3500);                // the consent note leaves
     await page.screenshot({ path: join(out, `mt-${mt}-page.png`) });
@@ -110,7 +110,7 @@ if (want('mountain')) {
     page = await open(query, { dark: true });
     await handTime(page);
     await still(page, `mt-${mt}-night`, { seconds: 4 });
-await done(page);
+    await done(page);
     page = await open(query);
     await handTime(page);
     for (const [name, az] of [['1', 0], ['2', -25], ['3', 30]]) await still(page, `mt-${mt}-close-${name}`, { az });

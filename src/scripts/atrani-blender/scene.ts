@@ -114,9 +114,9 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   // Watercolour proof of concept (?wc, ?wc=paper): a post-processing pass over the same render.
   const wcParam = new URLSearchParams(location.search).get('wc');
   // ?wc=a is the painted look with its own atlases (watercolor-a.ts).
-  // &mt=paper|wash|line|soft only hints at the mountain; &fade=1|2|3 is the strength of soft.
-  const mountain = new URLSearchParams(location.search).get('mt') as Mountain | null ?? undefined;
-  const painted = wcParam === 'a' ? createWatercolorA(renderer, mountain, Number(new URLSearchParams(location.search).get('fade')) || 2) : undefined;
+  // &mt=full|paper|wash|line|soft is the mountain, soft by default; &fade=1|2|3 is the strength of soft, &tex=0|1|2 its texture.
+  const option = (name: string) => new URLSearchParams(location.search).get(name) ?? undefined;
+  const painted = wcParam === 'a' ? createWatercolorA(renderer, option('mt') as Mountain | undefined, Number(option('fade')) || 2, Number(option('tex') ?? 1)) : undefined;
   const watercolor: Watercolor | undefined = painted ?? (watercolorRequested() ? createWatercolor(renderer, { paper: wcParam === 'paper', ink: wcParam === 'ink' }) : undefined);
   if (watercolor) (window as unknown as { __atraniWatercolor?: Watercolor }).__atraniWatercolor = watercolor;
   const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);

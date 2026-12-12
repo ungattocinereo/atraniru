@@ -53,3 +53,16 @@ All three share a calm border without islands, tide marks, drops or yellow sky, 
 mountain blue, and no mule track behind the tower. Night is the same as without `mt`.
 
 Pictures: `watercolor_capture.mjs <origin> <folder> mountain`, `MT=wash` for one option.
+
+### Soft mountain (`&mt=soft&fade=1|2|3`)
+
+Greg, 12 December 2026: M1 is the closest, but the mountain should be there over the whole height, without a blot, its right side
+fading out very softly into a greenish almost-nothing, so that the bell tower gets contrast.
+
+`soft` is `paper` plus one sage tone without an outline behind the houses. It is deepest at the bell tower, calmer on the left,
+and thins out to the right down to 15 % of its strength, never to white. The fade starts at the tower as projected on the sheet, so
+it holds in every angle and on a phone. Houses, the ground between them, beach and sea are not tinted.
+
+- `fade=1`: lightest, gone at the right edge. `fade=2` (default): middle. `fade=3`: strongest and widest, still green at the edge.
+
+Pictures: `mountain/mt-soft-{1,2,3}-*.webp`, next to M1 in `mountain/mt-soft-sheet.webp`.

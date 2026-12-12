@@ -14,9 +14,12 @@ test('the public home places coast news beside the subscription form', () => {
   assert.match(read('src/data/site.mjs'), /TELEGRAM_CHANNEL_URL = 'https:\/\/t\.me\/amalfinovosti'/);
 });
 
-test('the Telegram illustration is a local file with a decorative alt', () => {
-  const image = spread.match(/<img class="wh-lemons"[\s\S]*?\/>/)[0];
-  assert.match(image, /alt=""/);
-  const src = image.match(/src="([^"]+)"/)[1];
-  assert.ok(existsSync(new URL('../public' + src, import.meta.url)), src);
+test('the Telegram illustrations are local files with a decorative alt', () => {
+  const images = spread.match(/<img class="wh-lemons[\s\S]*?\/>/g);
+  assert.equal(images.length, 2);
+  for (const image of images) {
+    assert.match(image, /alt=""/);
+    const src = image.match(/src="([^"]+)"/)[1];
+    assert.ok(existsSync(new URL('../public' + src, import.meta.url)), src);
+  }
 });

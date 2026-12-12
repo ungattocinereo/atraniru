@@ -169,7 +169,7 @@ export function getMenuSections(preview: boolean): PaperMenuSection[] {
     },
     {
       id: 'journal', label: 'Журнал', shortLabel: 'Журнал', href: '/blog', icon: newsIcon,
-      channel: { href: TELEGRAM_CHANNEL_URL, label: channel.label, note: 'Море, дороги и события глазами местных.', action: 'Читать канал', image: '/images/paper-preview/amalfi-lemons-600.webp' },
+      channel: { href: TELEGRAM_CHANNEL_URL, label: channel.label, note: 'Море, дороги и события глазами местных.', action: 'Читать канал', image: '/images/wc/lemons-left.webp' },
       groups: [
         { title: 'Читать', icon: bookIcon, links: [
           { href: '/blog', label: 'Бложенька', note: 'Истории и советы', icon: bookIcon },

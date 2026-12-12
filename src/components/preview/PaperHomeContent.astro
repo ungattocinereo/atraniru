@@ -7,13 +7,13 @@ import './paper-home.css';
 import PaperJournal from './PaperJournal.astro';
 import PaperNewsletter from './PaperNewsletter.astro';
 
-// «Путешественнику»: `wash` is the painted ground under the picture, shown until the picture is there.
-const travel: { name: string; href: string; detail: string; image: string; icon: HomeIconName }[] = [
-  { name: 'Автобусы', href: '/transport#buses', detail: 'Расписание SITA по побережью и где купить билет', image: '/images/wc/travel-bus.webp', icon: 'bus' },
-  { name: 'Паромы', href: '/transport#ferries', detail: 'Амальфи, Позитано, Капри, Салерно', image: '/images/wc/travel-ferry.webp', icon: 'boat' },
-  { name: 'Гришин гид', href: 'https://guide.amalfi.day/ru', detail: 'Путеводитель по побережью на русском', image: '/images/wc/travel-guide.webp', icon: 'book-open-text' },
-  { name: 'Из Неаполя', href: '/transport#transfer', detail: 'Поезд, автобус, паром или трансфер', image: '/images/wc/travel-naples.webp', icon: 'train-simple' },
-  { name: 'Погода и пляжи', href: '/weather', detail: 'Море, ветер и где купаться сегодня', image: '/images/wc/travel-weather.webp', icon: 'sun-horizon' },
+// «Путешественнику»: `art` names the picture (travel-*) and the blot painted with its colours (blot-*).
+const travel: { name: string; href: string; detail: string; art: string; icon: HomeIconName }[] = [
+  { name: 'Автобусы', href: '/transport#buses', detail: 'Расписание SITA по побережью и где купить билет', art: 'bus', icon: 'bus' },
+  { name: 'Паромы', href: '/transport#ferries', detail: 'Амальфи, Позитано, Капри, Салерно', art: 'ferry', icon: 'boat' },
+  { name: 'Гришин гид', href: 'https://guide.amalfi.day/ru', detail: 'Путеводитель по побережью на русском', art: 'guide', icon: 'book-open-text' },
+  { name: 'Из Неаполя', href: '/transport#transfer', detail: 'Поезд, автобус, паром или трансфер', art: 'naples', icon: 'train-simple' },
+  { name: 'Погода и пляжи', href: '/weather', detail: 'Море, ветер и где купаться сегодня', art: 'weather', icon: 'sun-horizon' },
 ];
 const trips: { kind: string; href: string; title: string; detail: string; image: string; position?: string; price: string; icon: HomeIconName; line: string; number: string; motto: string }[] = [
   { kind: 'По морю', href: '/tours-boat', title: 'Гроты и бухты', detail: 'Туда, куда не доплыть с пляжа. Купаемся прямо с лодки.', image: '/images/wc/trip-sea.webp', price: 'по запросу', icon: 'sailboat', line: "Biglietto · Mare · Atrani → Grotte · Valido tutto l'anno", number: '0601', motto: 'Amalfi Coast' },
@@ -40,10 +40,10 @@ const two = (n: number) => String(n).padStart(2, '0');
     </header>
     <div class="wh-tgrid">
       {travel.map((card, i) => <a class="wh-tcard reveal" href={card.href} style={`--reveal-delay:${i * 70}ms`}>
-        <span class="wh-tpic"><img src={card.image} alt="" width="960" height="540" loading="lazy" decoding="async" /></span>
+        <span class="wh-tpic"><img src={`/images/wc/travel-${card.art}.webp`} alt="" width="960" height="540" loading="lazy" decoding="async" /></span>
         <span class="wh-tbody"><h3>{card.name}</h3><span>{card.detail}</span></span>
         <span class="wh-blob" aria-hidden="true">
-          <svg viewBox="0 0 120 120" style={`--turn:${[-20, 35, 110, 200, 280][i]}deg`}><g filter={`url(#fr${i})`}><circle cx="60" cy="60" r="50" fill={`url(#d${i})`}></circle><circle cx="60" cy="60" r="50" fill="url(#bloom)"></circle></g></svg>
+          <img src={`/images/wc/blot-${card.art}.webp`} alt="" width="320" height="320" loading="lazy" decoding="async" style={`--turn:${[-20, 35, 110, 200, 280][i]}deg`} />
           <b><Fragment set:html={homeIcon(card.icon, 24)} /></b>
         </span>
       </a>)}
@@ -84,7 +84,10 @@ const two = (n: number) => String(n).padStart(2, '0');
         <div class="wh-deck" aria-hidden="true">
           {stays.map((stay, i) => <a class="wh-sheet" href={stay.href} tabindex="-1" data-sheet data-pos={i < 3 ? i : 'under'}>
             <span class="wh-sheet-paper"><img src={stay.image} alt="" width="900" height="600" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" /></span>
-            <span class="wh-stamp" style={`--tint:var(--apt-${stay.id}-tint);--mark:var(--apt-${stay.id})`}><b>{two(i + 1)}</b><span translate="no">{stay.title}</span></span>
+            <span class="wh-stamp" style={`--mark:var(--apt-${stay.id})`}>
+              <img src={`/images/wc/stamp-${stay.id}.webp`} alt="" width="300" height="330" loading="lazy" decoding="async" />
+              <span><span translate="no">{stay.title}</span><b>{two(i + 1)}</b></span>
+            </span>
           </a>)}
         </div>
         <div class="wh-deck-text">
@@ -107,15 +110,17 @@ const two = (n: number) => String(n).padStart(2, '0');
     </div></div>
   </section>
 
-  <section class="wh-wrap wh-channel reveal" id="telegram-news" aria-labelledby="telegram-heading">
+  <!-- The channel is called «Меж двух лимонов», so its name stands between two lemon branches over the morning sea. -->
+  <section class="wh-channel" id="telegram-news" aria-labelledby="telegram-heading">
+    <span class="wh-channel-sea" aria-hidden="true"></span>
     <a href={TELEGRAM_CHANNEL_URL} class="wh-channel-card">
-      <span class="wh-channel-paint" aria-hidden="true"></span>
-      <span class="wh-channel-copy">
+      <img class="wh-lemons wh-lemons--left" src="/images/wc/lemons-left.webp" alt="" width="760" height="1194" loading="lazy" decoding="async" />
+      <img class="wh-lemons wh-lemons--right" src="/images/wc/lemons-right.webp" alt="" width="800" height="1200" loading="lazy" decoding="async" />
+      <span class="wh-channel-copy reveal">
         <h2 id="telegram-heading">Новости побережья&nbsp;— вам в&nbsp;Telegram</h2>
         <span class="wh-channel-text">Канал «Меж двух лимонов»: море, дороги, забастовки паромов и&nbsp;праздники глазами местных.</span>
-        <span class="wh-channel-btn"><Fragment set:html={homeIcon('telegram-logo', 18)} />Подписаться</span>
+        <span class="n-btn n-btn--lantern" data-liquid="lantern"><Fragment set:html={homeIcon('telegram-logo', 18)} />Подписаться</span>
       </span>
-      <img class="wh-lemons" src="/images/wc/lemons.webp" alt="" width="1180" height="1180" loading="lazy" decoding="async" />
     </a>
   </section>
 

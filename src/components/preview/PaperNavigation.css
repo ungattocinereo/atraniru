@@ -357,15 +357,16 @@ html.paper-edition [id] { scroll-margin-top: 96px; }
   flex-direction: column;
   padding: 16px 16px 14px;
   border-radius: 3px;
-  background: var(--lemon);
-  color: var(--night);
+  background: var(--panel-tint) url('/images/wc/lemon-sea-day.webp') 0 100% / auto 115% no-repeat;
+  color: var(--ticket-ink);
   font-size: 13px;
   line-height: 1.4;
   text-decoration: none;
   transition: transform .15s var(--ease-out);
 }
+:root[data-theme='dark'] .paper-menu-channel { background-image: url('/images/wc/lemon-sea-night.webp'); color: var(--white); }
 .paper-menu-channel:hover { transform: translateY(-2px); }
-.paper-menu-channel img { align-self: center; width: 104px; height: auto; margin: -4px 0 4px; }
+.paper-menu-channel img { align-self: flex-start; width: 96px; height: 112px; object-fit: cover; object-position: 50% 0; margin: -16px 0 6px; }
 .paper-menu-channel strong { font: 500 16px/1.15 var(--font-title); letter-spacing: -.01em; }
 .paper-menu-channel > span { margin: 4px 0 10px; }
 .paper-menu-channel > .paper-menu-channel-action { display: inline-flex; align-items: center; gap: 8px; margin: auto 0 0; font-size: 15px; font-weight: 700; }

@@ -22,13 +22,14 @@ html.motion-ready .wh-tcard.visible { transition: transform .5s var(--ease-out),
 .wh-tpic { display: block; aspect-ratio: 16 / 9; overflow: hidden; }
 .wh-tpic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
 .wh-tcard:hover .wh-tpic img { transform: scale(1.04); }
-.wh-tbody { display: flex; flex: 1; flex-direction: column; gap: 4px; min-height: 124px; padding: 14px 18px 22px; }
+.wh-tbody { display: flex; flex: 1; flex-direction: column; gap: 4px; min-height: 136px; padding: 14px 18px 22px; }
 .wh-tbody h3 { font-size: 22px; line-height: 1.05; letter-spacing: .02em; text-transform: uppercase; }
-.wh-tbody > span { max-width: calc(100% - 64px); color: var(--text-soft); font-size: 14px; line-height: 1.45; font-weight: 500; }
-.wh-blob { position: absolute; right: -36px; bottom: -36px; width: 124px; height: 124px; pointer-events: none; }
-.wh-blob > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--turn)); transition: transform 1.1s var(--ease-out); }
-.wh-blob b { position: absolute; right: 50px; bottom: 50px; display: grid; color: #fff; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 30%)); transition: transform .6s var(--ease-out); }
-.wh-tcard:hover .wh-blob > svg { transform: rotate(calc(var(--turn) + 40deg)) scale(1.06); }
+.wh-tbody > span { max-width: calc(100% - 72px); color: var(--text-soft); font-size: 14px; line-height: 1.45; font-weight: 500; }
+/* A blot from the painter's palette: the colours of the picture above it. */
+.wh-blob { position: absolute; right: -30px; bottom: -36px; width: 118px; height: 118px; pointer-events: none; }
+.wh-blob > img { display: block; width: 100%; height: 100%; transform: rotate(var(--turn)); transition: transform 1.1s var(--ease-out); }
+.wh-blob b { position: absolute; right: 46px; bottom: 52px; display: grid; color: var(--ticket-ink); transition: transform .6s var(--ease-out); }
+.wh-tcard:hover .wh-blob > img { transform: rotate(calc(var(--turn) + 40deg)) scale(1.06); }
 .wh-tcard:hover .wh-blob b { transform: translate(-2px, -2px); }
 
 /* Впечатления: a row of paper tickets (the ticket itself is in styles/tickets.css) */
@@ -56,10 +57,12 @@ html.motion-ready .wh-tcard.visible { transition: transform .5s var(--ease-out),
 .wh-sheet[data-pos='under'] { z-index: 1; opacity: 0; transform: translateY(24px) scale(.88); pointer-events: none; }
 .wh-sheet-paper { display: block; padding: 14px 14px 46px; background: #fff; box-shadow: 0 2px 0 color-mix(in srgb, var(--shade) 6%, transparent), 0 30px 50px -30px color-mix(in srgb, var(--shade) 60%, transparent); }
 .wh-sheet-paper img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.wh-stamp { position: absolute; right: -26px; bottom: -34px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 138px; height: 138px; padding: 10px; background: radial-gradient(60% 60% at 45% 40%, color-mix(in srgb, var(--mark) 26%, var(--tint)), #fff 88%); box-shadow: 0 16px 30px -20px color-mix(in srgb, var(--shade) 70%, transparent); color: var(--ticket-ink); text-align: center; transform: rotate(6deg); opacity: 0; transition: opacity .5s .3s; }
-.wh-stamp::after { content: ''; position: absolute; inset: 5px; border: 1px dashed color-mix(in srgb, var(--mark) 45%, transparent); }
-.wh-stamp b { color: var(--mark); font-size: 11px; font-variant-numeric: tabular-nums; }
-.wh-stamp span { font: 500 16px/1.1 var(--font-title); }
+/* A postage stamp with its own little painting. The size is a multiple of the 12px perforation step. */
+.wh-stamp { position: absolute; right: -32px; bottom: -44px; display: flex; flex-direction: column; box-sizing: border-box; width: 156px; height: 204px; padding: 13px 13px 0; color: var(--ticket-ink); filter: drop-shadow(0 12px 12px color-mix(in srgb, var(--shade) 32%, transparent)); transform: rotate(5deg); opacity: 0; transition: opacity .5s .3s; }
+.wh-stamp::before { content: ''; position: absolute; z-index: -1; inset: 0; background: #fff; mask: linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat, radial-gradient(circle at center, transparent 3.4px, #000 3.9px) -6px -6px / 12px 12px; }
+.wh-stamp img { display: block; width: 100%; height: 136px; object-fit: cover; }
+.wh-stamp > span { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; font: 500 15px/1.05 var(--font-title); }
+.wh-stamp b { color: var(--mark); font: 600 15px/1 var(--font-title); font-variant-numeric: tabular-nums; }
 .wh-sheet[data-pos='0'] .wh-stamp { opacity: 1; }
 .wh-count { color: var(--text-accent); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .wh-stay-list { display: grid; margin: 12px 0 16px; padding: 0; list-style: none; }
@@ -80,16 +83,17 @@ html.motion-ready .wh-tcard.visible { transition: transform .5s var(--ease-out),
 }
 
 /* Канал «Меж двух лимонов» */
-.wh-channel { z-index: 1; padding-block: clamp(64px, 8vw, 110px) clamp(110px, 11vw, 150px); }
-.wh-channel-card { position: relative; display: block; color: var(--ticket-ink); text-decoration: none; }
-.wh-channel-paint { position: absolute; inset: 0; background: var(--lemon-wash); filter: url(#wash); }
-.wh-channel-copy { position: relative; z-index: 2; display: block; max-width: 620px; padding: clamp(36px, 5vw, 72px) clamp(24px, 5vw, 72px); }
-.wh-channel-copy h2 { font: 400 clamp(36px, 5vw, 72px)/1.02 var(--font-heading); letter-spacing: -.01em; }
-.wh-channel-text { display: block; max-width: 460px; margin: 16px 0 26px; font-size: 18px; }
-.wh-channel-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: var(--ticket-ink); color: #fff; font-size: 15px; font-weight: 700; transition: transform .4s var(--ease-out); }
-.wh-channel-card:hover .wh-channel-btn { transform: translateX(4px); }
-.wh-lemons { position: absolute; z-index: 3; right: clamp(0px, 3vw, 48px); bottom: -96px; width: clamp(240px, 30vw, 420px); height: auto; filter: drop-shadow(0 26px 24px color-mix(in srgb, var(--shade) 28%, transparent)); transform: rotate(10deg); transform-origin: 90% 5%; transition: transform 1.2s var(--ease-out); pointer-events: none; }
-.wh-channel-card:hover .wh-lemons { transform: rotate(6deg); }
+.wh-channel { position: relative; z-index: 0; overflow: clip; margin-top: clamp(40px, 6vw, 90px); }
+.wh-channel-sea { position: absolute; z-index: -1; inset: 0; background: url('/images/wc/lemon-sea-day.webp') 50% 100% / cover no-repeat; mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+:root[data-theme='dark'] .wh-channel-sea { background-image: url('/images/wc/lemon-sea-night.webp'); }
+.wh-channel-card { position: relative; display: grid; place-items: center; box-sizing: border-box; max-width: 1640px; min-height: clamp(580px, 49vw, 820px); margin-inline: auto; padding: 64px var(--gutter) 150px; color: inherit; text-align: center; text-decoration: none; }
+.wh-channel-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: min(100%, 43vw, 700px); }
+.wh-channel-copy h2 { font: 300 clamp(38px, 5vw, 80px)/1.02 var(--font-heading); letter-spacing: -.01em; text-wrap: balance; }
+.wh-channel-text { display: block; max-width: 440px; margin: 20px 0 28px; font-size: 18px; line-height: 1.5; }
+.wh-lemons { position: absolute; top: 0; width: clamp(190px, 24vw, 430px); height: auto; pointer-events: none; animation: wh-sway 9s ease-in-out infinite alternate; }
+.wh-lemons--left { left: 0; transform-origin: 12% 0; }
+.wh-lemons--right { right: 0; transform-origin: 88% 0; animation-duration: 11s; animation-direction: alternate-reverse; }
+@keyframes wh-sway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.3deg); } }
 .wh-letters { padding-bottom: clamp(64px, 8vw, 110px); }
 .wh-letters > * { padding-top: 32px; border-top: 1px solid var(--rule); }
 
@@ -104,8 +108,9 @@ html.motion-ready .wh-tcard.visible { transition: transform .5s var(--ease-out),
   .wh-sheet[data-pos='1'] { transform: translate(18px, 8px) rotate(4deg) scale(.95); }
   .wh-sheet[data-pos='2'] { transform: translate(-8px, 14px) rotate(-7deg) scale(.91); }
   .wh-sheet-paper { padding: 9px 9px 34px; }
-  .wh-stamp { right: -14px; width: 108px; height: 108px; }
-  .wh-stamp span { font-size: 13px; }
+  .wh-stamp { right: -14px; bottom: -40px; width: 120px; height: 156px; padding: 10px 10px 0; }
+  .wh-stamp img { height: 102px; }
+  .wh-stamp > span, .wh-stamp b { font-size: 12px; }
   .wh-ticket-photo { height: 320px; }
 }
 @media (max-width: 640px) {
@@ -114,18 +119,20 @@ html.motion-ready .wh-tcard.visible { transition: transform .5s var(--ease-out),
   .wh-tcard:first-child { grid-column: 1 / -1; }
   .wh-tbody { min-height: 150px; padding: 12px 14px 18px; }
   .wh-tbody h3 { font-size: 19px; }
-  .wh-tbody > span { max-width: none; padding: 0 8px 26px 0; font-size: 13px; }
-  .wh-blob { right: -52px; bottom: -52px; }
-  .wh-blob b { right: 62px; bottom: 62px; }
+  .wh-tbody > span { max-width: none; padding: 0 0 44px; font-size: 13px; }
+  .wh-blob { right: -40px; bottom: -44px; }
+  .wh-blob b { right: 53px; bottom: 57px; }
   .wh-tcard:first-child .wh-tbody { min-height: 110px; }
   .wh-tcard:first-child .wh-tbody > span { max-width: calc(100% - 70px); }
   .wh-tickets { grid-auto-columns: min(300px, 78vw); gap: 18px; }
   .wh-ticket-text { padding-inline: 24px; }
   .wh-ticket-text h3 { font-size: 22px; }
-  .wh-channel { padding-bottom: 190px; }
-  .wh-channel-copy { padding-bottom: 130px; }
-  .wh-lemons { right: -10px; bottom: -130px; width: 250px; }
+  .wh-channel-card { min-height: 0; padding: 74vw var(--gutter) 270px; }
+  .wh-channel-copy { width: 100%; }
+  .wh-channel-sea { background-position: 92% 100%; }
+  .wh-lemons { width: 47vw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wc-home :is(.wh-tcard, .wh-ticket, .wh-lemons):hover { transform: none; }
+  .wc-home :is(.wh-tcard, .wh-ticket):hover { transform: none; }
+  .wh-lemons { animation: none; }
 }

@@ -51,7 +51,31 @@ export async function loadTown(signal: AbortSignal): Promise<THREE.Group> {
   const data = await (await fetchModel('town.glb', signal)).arrayBuffer();
   signal.throwIfAborted();
   const gltf = await loader.parseAsync(data, MODEL_BASE);
+  removeStrayColumn(gltf.scene);
   return gltf.scene;
+}
+
+// The model has a bare 50 m box behind the houses that reads as a second tower. Atrani has one bell tower,
+// so the triangles that lie inside this box (world metres) are left out.
+const STRAY_COLUMN = new THREE.Box3(new THREE.Vector3(16.7, -1, -101.1), new THREE.Vector3(21.2, 50.6, -97.7));
+
+function removeStrayColumn(scene: THREE.Group): void {
+  scene.updateMatrixWorld(true);
+  const point = new THREE.Vector3();
+  scene.traverse(o => {
+    const mesh = o as THREE.Mesh;
+    const index = mesh.isMesh && mesh.name === 'town' ? mesh.geometry.index : null;
+    if (!index) return;
+    const position = mesh.geometry.attributes.position;
+    const inside = (i: number) => STRAY_COLUMN.containsPoint(point.fromBufferAttribute(position, index.getX(i)).applyMatrix4(mesh.matrixWorld));
+    const kept = index.array.slice();
+    let count = 0;
+    for (let i = 0; i < index.count; i += 3) {
+      if (inside(i) && inside(i + 1) && inside(i + 2)) continue;
+      for (let k = 0; k < 3; k++) kept[count++] = index.getX(i + k);
+    }
+    mesh.geometry.setIndex(new THREE.BufferAttribute(kept.subarray(0, count), 1));
+  });
 }
 
 // Light atlases hold raw data (sqrt-encoded), so they are neither colour-managed nor flipped.

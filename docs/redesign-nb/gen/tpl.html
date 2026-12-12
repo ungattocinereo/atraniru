@@ -15,7 +15,7 @@ a{color:inherit;text-decoration:none}
 .serif{font-family:var(--serif),Georgia,serif;font-weight:400;font-stretch:var(--wd);font-variation-settings:'opsz' 144;letter-spacing:-.01em;line-height:1.02;margin:0;text-wrap:balance}
 .h2,h1.serif{font-weight:300}
 .t{font-weight:500;font-stretch:calc(var(--wd) + 12%)}
-.it{font-family:var(--serif),Georgia,serif;font-style:italic;font-weight:400;font-stretch:calc(var(--wd) + 12%)}
+.it{font-family:var(--serif),Georgia,serif;font-style:normal;font-weight:400;font-stretch:calc(var(--wd) + 12%)}
 .wc-text{background:radial-gradient(38% 90% at 12% 45%,#E58A9A,transparent 72%),radial-gradient(40% 90% at 48% 60%,#4E8FC4,transparent 72%),radial-gradient(36% 90% at 88% 40%,#6DB39A,transparent 72%),#3F77A8;-webkit-background-clip:text;background-clip:text;color:transparent}
 .navi{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .cap{font:500 14px/1.5 Manrope,sans-serif;color:var(--muted);margin:0}
@@ -31,12 +31,13 @@ a{color:inherit;text-decoration:none}
 .tpic{position:relative;aspect-ratio:16/9;border-radius:3px 3px 0 0;overflow:hidden}
 .tpic span{position:absolute;left:8px;top:8px;font:700 10px Manrope;letter-spacing:.02em;padding:3px 7px;background:rgba(255,255,255,.82);color:#1B2433}
 .tbody{padding:14px 18px 18px;display:flex;flex-direction:column;gap:4px}
-.tbody .cap{max-width:calc(100% - 46px)}
-.splash{position:absolute;right:-20px;bottom:-22px;width:92px;height:84px;pointer-events:none}
-.splash i{position:absolute;inset:0;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;background:radial-gradient(circle at 32% 38%,#5E9FD6 0 18%,transparent 46%),radial-gradient(circle at 70% 62%,#F08FA6 0 16%,transparent 44%),radial-gradient(circle at 58% 30%,#F5D35E 0 10%,transparent 34%),radial-gradient(circle at 50% 52%,#8FCDB7 0 36%,rgba(143,205,183,.55) 56%,transparent 66%);filter:url(#blot) hue-rotate(var(--hue,0deg));opacity:.92;mix-blend-mode:var(--blend);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.splash b{position:absolute;left:30px;top:26px;color:#10151F;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.tcard:hover .splash i{transform:scale(1.12) rotate(-8deg)}
-.tcard:hover .splash b{transform:translate(-3px,-3px)}
+.tbody .cap{max-width:calc(100% - 64px)}
+.caps{text-transform:uppercase;letter-spacing:.03em}
+.stroke{position:absolute;right:-30px;bottom:-30px;width:108px;height:108px;pointer-events:none}
+.stroke>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;transform-origin:59% 59%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.stroke b{position:absolute;right:31px;bottom:31px;color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tcard:hover .stroke>svg{transform:rotate(-24deg)!important}
+.tcard:hover .stroke b{transform:translate(-2px,-2px)}
 .w1{background:radial-gradient(45% 70% at 30% 45%,#A9CDE6,transparent 75%),radial-gradient(40% 60% at 75% 60%,#BFE0D2,transparent 75%),#F2F6F8}
 .w2{background:radial-gradient(50% 70% at 35% 55%,#9EC3E0,transparent 75%),radial-gradient(35% 50% at 75% 35%,#F4C7CF,transparent 75%),#EEF4F8}
 .w3{background:radial-gradient(45% 70% at 40% 45%,#F6E3A1,transparent 75%),radial-gradient(40% 60% at 75% 65%,#B9DCC8,transparent 75%),#FAF8EE}
@@ -44,17 +45,25 @@ a{color:inherit;text-decoration:none}
 .w5{background:radial-gradient(45% 70% at 60% 40%,#F7D7A8,transparent 75%),radial-gradient(45% 60% at 30% 70%,#9FCBE3,transparent 75%),#F7F6F1}
 /* впечатления */
 .xgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.xcard{display:flex;flex-direction:column;gap:14px}
-.xphoto{position:relative;aspect-ratio:4/5;border-radius:3px;overflow:hidden;background:#DDE3EA;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.xcard:hover .xphoto{transform:translateY(-5px)}
+.xrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,340px);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 26px;scrollbar-width:thin}
+.xcard{scroll-snap-align:start;display:flex;flex-direction:column;background:var(--card);padding:10px;border-radius:3px;box-shadow:0 1px 0 var(--rule),0 24px 40px -30px rgba(15,25,40,.5);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.xcard:hover{transform:translateY(-5px) rotate(-.6deg)}
+.xphoto{position:relative;aspect-ratio:4/4.4;border-radius:2px;overflow:hidden;background:#DDE3EA}
 .xphoto i{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .xcard:hover .xphoto i{transform:scale(1.04)}
-.notch{position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 15px 9px;background:var(--paper);border-radius:0 0 18px 18px;font:600 12px/1 Manrope;letter-spacing:.01em;white-space:nowrap;color:var(--ink);transition:background .6s}
+.notch{position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 16px 9px;background:var(--card);border-radius:0 0 18px 18px;font:600 12px/1 Manrope;letter-spacing:.01em;white-space:nowrap;color:var(--ink)}
 .notch::before,.notch::after{content:"";position:absolute;top:0;width:16px;height:16px}
-.notch::before{left:-16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--paper) 16px)}
-.notch::after{right:-16px;background:radial-gradient(circle at 100% 100%,transparent 15.5px,var(--paper) 16px)}
-.ptag{position:absolute;z-index:2;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#10151F;font:700 13px/1 Manrope;font-variant-numeric:tabular-nums}
-.xcard .lure{font-size:20px;line-height:1.25;margin:0}
+.notch::before{left:-16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--card) 16px)}
+.notch::after{right:-16px;background:radial-gradient(circle at 100% 100%,transparent 15.5px,var(--card) 16px)}
+.notch.bot{top:auto;bottom:0;padding:9px 16px 5px;border-radius:18px 18px 0 0;font:700 13px/1 Manrope;font-variant-numeric:tabular-nums}
+.notch.bot::before,.notch.bot::after{top:auto;bottom:0}
+.notch.bot::before{background:radial-gradient(circle at 0 0,transparent 15.5px,var(--card) 16px)}
+.notch.bot::after{background:radial-gradient(circle at 100% 0,transparent 15.5px,var(--card) 16px)}
+.perf{position:relative;margin:16px -10px 0;border-top:2px dashed var(--rule)}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--paper)}
+.perf::before{left:-10px}.perf::after{right:-10px}
+.xbody{padding:16px 8px 8px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.xbody .serif{font-size:26px;font-weight:500;line-height:1.05}
 /* апартаменты */
 .deck{position:absolute;left:0;top:0;width:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .7s}
 .rbtn{width:52px;height:52px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .3s,color .3s}
@@ -64,7 +73,7 @@ a{color:inherit;text-decoration:none}
 .paper-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr) minmax(0,.85fr);border-top:1px solid var(--ink)}
 .col{padding:28px 28px 8px}
 .col+.col{border-left:1px solid var(--rule)}
-.kick{font:700 12px Manrope;letter-spacing:.02em;color:var(--accent)}
+.kick{font:700 12px Manrope;letter-spacing:.02em;color:var(--muted)}
 .story{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--rule)}
 .story:first-child{padding-top:0}
 .story i{aspect-ratio:1;background-size:cover;background-position:center}
@@ -84,7 +93,7 @@ a{color:inherit;text-decoration:none}
 </style>
 </helmet>
 <div style="--serif: {{serif}}; --paper: {{paper}}; --ink: {{ink}}; --muted: {{muted}}; --rule: {{rule}}; --card: {{card}}; --accent: {{accent}}; --on-accent: {{onAccent}}; --wd: {{wd}}; --blend: {{blend}}; background: var(--paper); color: var(--ink); font: 400 16px/1.6 Manrope, sans-serif; overflow-x: clip; position: relative; transition: background .6s, color .6s">
-<svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="blot" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="24" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap><feGaussianBlur stdDeviation=".5"></feGaussianBlur></filter><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .55 0 0 0 0 .6 0 0 0 .07 0"></feColorMatrix></filter></svg>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><linearGradient id="g0" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#173F6B"></stop><stop offset=".55" stop-color="#2A6F8F"></stop><stop offset="1" stop-color="#5B2C6F"></stop></linearGradient><linearGradient id="g1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1D5C4F"></stop><stop offset=".55" stop-color="#2E5E8C"></stop><stop offset="1" stop-color="#173F6B"></stop></linearGradient><linearGradient id="g2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8A2F55"></stop><stop offset=".55" stop-color="#4B3A8C"></stop><stop offset="1" stop-color="#1F4E79"></stop></linearGradient><linearGradient id="g3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22566B"></stop><stop offset=".55" stop-color="#1E7A6A"></stop><stop offset="1" stop-color="#3D4F9A"></stop></linearGradient><linearGradient id="g4" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2B3F8C"></stop><stop offset=".55" stop-color="#6A3E8E"></stop><stop offset="1" stop-color="#B04A6A"></stop></linearGradient><filter id="br0" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="3" result="w"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="w" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="9" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.55 1.12" result="ga"></feColorMatrix><feComposite in="d" in2="ga" operator="in" result="t"></feComposite><feMorphology in="d" operator="erode" radius="2" result="e"></feMorphology><feComposite in="d" in2="e" operator="out" result="edge"></feComposite><feMerge><feMergeNode in="t"></feMergeNode><feMergeNode in="edge"></feMergeNode></feMerge></filter><filter id="br1" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="10" result="w"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="w" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="10" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.55 1.12" result="ga"></feColorMatrix><feComposite in="d" in2="ga" operator="in" result="t"></feComposite><feMorphology in="d" operator="erode" radius="2" result="e"></feMorphology><feComposite in="d" in2="e" operator="out" result="edge"></feComposite><feMerge><feMergeNode in="t"></feMergeNode><feMergeNode in="edge"></feMergeNode></feMerge></filter><filter id="br2" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="17" result="w"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="w" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="11" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.55 1.12" result="ga"></feColorMatrix><feComposite in="d" in2="ga" operator="in" result="t"></feComposite><feMorphology in="d" operator="erode" radius="2" result="e"></feMorphology><feComposite in="d" in2="e" operator="out" result="edge"></feComposite><feMerge><feMergeNode in="t"></feMergeNode><feMergeNode in="edge"></feMergeNode></feMerge></filter><filter id="br3" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="24" result="w"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="w" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="12" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.55 1.12" result="ga"></feColorMatrix><feComposite in="d" in2="ga" operator="in" result="t"></feComposite><feMorphology in="d" operator="erode" radius="2" result="e"></feMorphology><feComposite in="d" in2="e" operator="out" result="edge"></feComposite><feMerge><feMergeNode in="t"></feMergeNode><feMergeNode in="edge"></feMergeNode></feMerge></filter><filter id="br4" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="31" result="w"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="w" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="13" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.55 1.12" result="ga"></feColorMatrix><feComposite in="d" in2="ga" operator="in" result="t"></feComposite><feMorphology in="d" operator="erode" radius="2" result="e"></feMorphology><feComposite in="d" in2="e" operator="out" result="edge"></feComposite><feMerge><feMergeNode in="t"></feMergeNode><feMergeNode in="edge"></feMergeNode></feMerge></filter><filter id="wash" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".007" numOctaves="2" seed="5" result="w"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="w" scale="60" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="2" result="g"></feTurbulence><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.4 1.08" result="ga"></feColorMatrix><feComposite in="d" in2="ga" operator="in" result="t"></feComposite><feMorphology in="d" operator="erode" radius="5" result="e"></feMorphology><feComposite in="d" in2="e" operator="out" result="edge0"></feComposite><feGaussianBlur in="edge0" stdDeviation="2" result="edge"></feGaussianBlur><feColorMatrix in="edge" type="matrix" values=".85 0 0 0 0 0 .8 0 0 0 0 0 .5 0 0 0 0 0 .55 0" result="edge2"></feColorMatrix><feMerge><feMergeNode in="t"></feMergeNode><feMergeNode in="edge2"></feMergeNode></feMerge></filter></defs><filter id="blot" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="24" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap><feGaussianBlur stdDeviation=".5"></feGaussianBlur></filter><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .55 0 0 0 0 .6 0 0 0 .07 0"></feColorMatrix></filter></svg>
 <div aria-hidden="true" style="position: absolute; inset: 0; filter: url(#paper); pointer-events: none; z-index: 1"></div>
 
 <!-- 1. ШАПКА + 3D-ГОРОД -->
@@ -111,11 +120,11 @@ a{color:inherit;text-decoration:none}
 <section id="useful" class="wrap" style="padding-top: 110px; padding-bottom: 50px; z-index: 2">
 <div class="head"><h2 class="serif h2">Путешественнику</h2><p class="cap" style="max-width: 340px">Всё, что нужно в&nbsp;первый день на&nbsp;побережье.</p></div>
 <div class="tgrid">
-<a href="#" class="tcard"><div class="tpic w2"><span>NB-U01</span></div><div class="tbody"><span class="serif t" style="font-size: 27px">Автобусы</span><span class="cap">Расписание SITA по&nbsp;побережью и&nbsp;где купить билет</span></div><span class="splash" style="--hue: 0deg"><i></i><b>@@bus:24@@</b></span></a>
-<a href="#" class="tcard"><div class="tpic w1"><span>NB-U02</span></div><div class="tbody"><span class="serif t" style="font-size: 27px">Паромы</span><span class="cap">Амальфи, Позитано, Капри, Салерно</span></div><span class="splash" style="--hue: 70deg"><i></i><b>@@boat:24@@</b></span></a>
-<a href="https://guide.amalfi.day/ru" class="tcard"><div class="tpic w3"><span>NB-U03</span></div><div class="tbody"><span class="serif t" style="font-size: 27px">Гришин гид</span><span class="cap">Путеводитель по&nbsp;побережью на&nbsp;русском</span></div><span class="splash" style="--hue: 150deg"><i></i><b>@@book-open-text:24@@</b></span></a>
-<a href="#" class="tcard"><div class="tpic w4"><span>NB-U04</span></div><div class="tbody"><span class="serif t" style="font-size: 27px">Из Неаполя</span><span class="cap">Поезд, автобус, паром или трансфер</span></div><span class="splash" style="--hue: 215deg"><i></i><b>@@train-simple:24@@</b></span></a>
-<a href="#" class="tcard"><div class="tpic w5"><span>NB-U05</span></div><div class="tbody"><span class="serif t" style="font-size: 27px">Погода и&nbsp;пляжи</span><span class="cap">Море, ветер и&nbsp;где купаться сегодня</span></div><span class="splash" style="--hue: 290deg"><i></i><b>@@sun-horizon:24@@</b></span></a>
+<a href="#" class="tcard"><div class="tpic w2"><span>NB-U01</span></div><div class="tbody"><span class="serif t caps" style="font-size: 25px">Автобусы</span><span class="cap">Расписание SITA по&nbsp;побережью и&nbsp;где купить билет</span></div><span class="stroke"><svg viewBox="0 0 120 120" aria-hidden="true" style="transform: rotate(-3deg)"><path d="M 6 100 A 100 100 0 0 0 100 6" fill="none" stroke="url(#g0)" stroke-width="40" stroke-linecap="round" filter="url(#br0)"></path><path d="M 30 102 A 104 104 0 0 0 102 30" fill="none" stroke="url(#g0)" stroke-width="22" stroke-linecap="round" opacity=".55" filter="url(#br0)"></path></svg><b>@@bus:26@@</b></span></a>
+<a href="#" class="tcard"><div class="tpic w1"><span>NB-U02</span></div><div class="tbody"><span class="serif t caps" style="font-size: 25px">Паромы</span><span class="cap">Амальфи, Позитано, Капри, Салерно</span></div><span class="stroke"><svg viewBox="0 0 120 120" aria-hidden="true" style="transform: rotate(4deg)"><path d="M 6 100 A 100 100 0 0 0 100 6" fill="none" stroke="url(#g1)" stroke-width="40" stroke-linecap="round" filter="url(#br1)"></path><path d="M 30 102 A 104 104 0 0 0 102 30" fill="none" stroke="url(#g1)" stroke-width="22" stroke-linecap="round" opacity=".55" filter="url(#br1)"></path></svg><b>@@boat:26@@</b></span></a>
+<a href="https://guide.amalfi.day/ru" class="tcard"><div class="tpic w3"><span>NB-U03</span></div><div class="tbody"><span class="serif t caps" style="font-size: 25px">Гришин гид</span><span class="cap">Путеводитель по&nbsp;побережью на&nbsp;русском</span></div><span class="stroke"><svg viewBox="0 0 120 120" aria-hidden="true" style="transform: rotate(-6deg)"><path d="M 6 100 A 100 100 0 0 0 100 6" fill="none" stroke="url(#g2)" stroke-width="40" stroke-linecap="round" filter="url(#br2)"></path><path d="M 30 102 A 104 104 0 0 0 102 30" fill="none" stroke="url(#g2)" stroke-width="22" stroke-linecap="round" opacity=".55" filter="url(#br2)"></path></svg><b>@@book-open-text:26@@</b></span></a>
+<a href="#" class="tcard"><div class="tpic w4"><span>NB-U04</span></div><div class="tbody"><span class="serif t caps" style="font-size: 25px">Из Неаполя</span><span class="cap">Поезд, автобус, паром или трансфер</span></div><span class="stroke"><svg viewBox="0 0 120 120" aria-hidden="true" style="transform: rotate(2deg)"><path d="M 6 100 A 100 100 0 0 0 100 6" fill="none" stroke="url(#g3)" stroke-width="40" stroke-linecap="round" filter="url(#br3)"></path><path d="M 30 102 A 104 104 0 0 0 102 30" fill="none" stroke="url(#g3)" stroke-width="22" stroke-linecap="round" opacity=".55" filter="url(#br3)"></path></svg><b>@@train-simple:26@@</b></span></a>
+<a href="#" class="tcard"><div class="tpic w5"><span>NB-U05</span></div><div class="tbody"><span class="serif t caps" style="font-size: 25px">Погода и&nbsp;пляжи</span><span class="cap">Море, ветер и&nbsp;где купаться сегодня</span></div><span class="stroke"><svg viewBox="0 0 120 120" aria-hidden="true" style="transform: rotate(-8deg)"><path d="M 6 100 A 100 100 0 0 0 100 6" fill="none" stroke="url(#g4)" stroke-width="40" stroke-linecap="round" filter="url(#br4)"></path><path d="M 30 102 A 104 104 0 0 0 102 30" fill="none" stroke="url(#g4)" stroke-width="22" stroke-linecap="round" opacity=".55" filter="url(#br4)"></path></svg><b>@@sun-horizon:26@@</b></span></a>
 </div>
 </section>
 
@@ -123,12 +132,12 @@ a{color:inherit;text-decoration:none}
 <section id="experience" class="wrap" style="padding-top: 80px; padding-bottom: 40px; z-index: 2">
 <div class="wash" aria-hidden="true" style="width: 50vw; height: 30vw; right: -12vw; top: 10%; background: {{wash3}}"></div>
 <div class="head" style="position: relative"><h2 class="serif h2">Впечатления</h2><a class="more" href="#">Все впечатления @@arrow-right:14@@</a></div>
-<div class="xgrid" style="position: relative">
-<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@sailboat:14@@По морю</span><i style="background-image: url(/_blob/d3f8b1ec443078385c762e26f78fc09e)"></i><span class="ptag">по&nbsp;запросу @@arrow-up-right:14@@</span></div><p class="serif t lure">Гроты и&nbsp;бухты, куда не&nbsp;доплыть с&nbsp;пляжа</p></a>
-<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@car-profile:14@@На машине</span><i style="background-image: url(/_blob/d2a98b1161bed37f264992b5e2a5b4e5)"></i><span class="ptag">от&nbsp;€400 @@arrow-up-right:14@@</span></div><p class="serif t lure">Деревни в&nbsp;горах и&nbsp;виды без&nbsp;автобусной давки</p></a>
-<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@motorcycle:14@@Мото</span><i style="background-image: url(/_blob/98b1eea4899756993298b071b7ad7a7f)"></i><span class="ptag">от&nbsp;€350 @@arrow-up-right:14@@</span></div><p class="serif t lure">Серпантин над морем, ветер и&nbsp;полная свобода</p></a>
-<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@fork-knife:14@@Гастрономия</span><i style="background-image: url(/_blob/39f811291b859c474fb836c1f9875310)"></i><span class="ptag">от&nbsp;€450 @@arrow-up-right:14@@</span></div><p class="serif t lure">Моцарелла из&nbsp;сыроварни и&nbsp;вино у&nbsp;самих виноделов</p></a>
-<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@camera:14@@Фотопрогулки</span><i style="background-image: url(/_blob/b7aa0b84b46dde94d336d4355a28841a)"></i><span class="ptag">от&nbsp;€200 @@arrow-up-right:14@@</span></div><p class="serif t lure">Вы&nbsp;просто гуляете, а&nbsp;мы ловим лучший свет</p></a>
+<div class="xrow" style="position: relative">
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@sailboat:14@@По морю</span><i style="background-image: url(/_blob/d3f8b1ec443078385c762e26f78fc09e)"></i><span class="notch bot">по&nbsp;запросу</span></div><div class="perf" aria-hidden="true"></div><div class="xbody"><p class="serif caps" style="margin: 0">Гроты и бухты</p><p class="cap" style="margin: 0">Туда, куда не&nbsp;доплыть с&nbsp;пляжа. Купаемся прямо с&nbsp;лодки.</p></div></a>
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@car-profile:14@@На машине</span><i style="background-image: url(/_blob/d2a98b1161bed37f264992b5e2a5b4e5)"></i><span class="notch bot">от&nbsp;€400</span></div><div class="perf" aria-hidden="true"></div><div class="xbody"><p class="serif caps" style="margin: 0">Горные деревни</p><p class="cap" style="margin: 0">Панорамы без автобусной давки и&nbsp;остановки там, где захотите.</p></div></a>
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@motorcycle:14@@Мото</span><i style="background-image: url(/_blob/98b1eea4899756993298b071b7ad7a7f)"></i><span class="notch bot">от&nbsp;€350</span></div><div class="perf" aria-hidden="true"></div><div class="xbody"><p class="serif caps" style="margin: 0">Серпантин над морем</p><p class="cap" style="margin: 0">Ветер, повороты и&nbsp;полная свобода на&nbsp;двух колёсах.</p></div></a>
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@fork-knife:14@@Гастрономия</span><i style="background-image: url(/_blob/39f811291b859c474fb836c1f9875310)"></i><span class="notch bot">от&nbsp;€450</span></div><div class="perf" aria-hidden="true"></div><div class="xbody"><p class="serif caps" style="margin: 0">Моцарелла и вино</p><p class="cap" style="margin: 0">Утром сыроварня, днём винодельня, обед у&nbsp;местных.</p></div></a>
+<a href="#" class="xcard"><div class="xphoto"><span class="notch">@@camera:14@@Фотопрогулки</span><i style="background-image: url(/_blob/b7aa0b84b46dde94d336d4355a28841a)"></i><span class="notch bot">от&nbsp;€200</span></div><div class="perf" aria-hidden="true"></div><div class="xbody"><p class="serif caps" style="margin: 0">Ваш лучший свет</p><p class="cap" style="margin: 0">Вы просто гуляете по&nbsp;Атрани, а&nbsp;мы ловим кадры.</p></div></a>
 </div>
 </section>
 
@@ -167,25 +176,24 @@ a{color:inherit;text-decoration:none}
 </div>
 </section>
 
-<!-- 5. КАНАЛ «Атранский вестник» -->
-<section class="wrap" style="z-index: 2; padding-top: 110px; padding-bottom: 110px">
-<a href="https://t.me/amalfinovosti" style="position: relative; display: flex; flex-wrap: wrap; border-radius: 3px; overflow: hidden; background: radial-gradient(55% 90% at 20% 30%, #FFF3B0, transparent 75%), radial-gradient(45% 80% at 70% 80%, #FBE27A, transparent 75%), #F8E58C; color: #10151F">
-<div style="position: relative; z-index: 2; flex: 1 1 380px; padding: clamp(28px, 4vw, 56px) clamp(22px, 4vw, 64px); display: flex; flex-direction: column; gap: 16px; justify-content: center">
-<div style="border-top: 2px solid #10151F; border-bottom: 1px solid #10151F; padding: 8px 0 10px; text-align: center">
-<h2 class="serif" style="font-size: clamp(34px, 4.4vw, 64px); font-weight: 700; font-stretch: 62.5%; letter-spacing: -.01em; white-space: nowrap">Атранский вестник</h2>
+<!-- 5. КАНАЛ: акварельный баннер, лимоны свисают снизу -->
+<section class="wrap" style="z-index: 2; padding-top: 110px; padding-bottom: 230px">
+<a href="https://t.me/amalfinovosti" style="position: relative; display: block; color: #10151F">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(40% 70% at 18% 35%, #FFF1A6, transparent 72%), radial-gradient(35% 60% at 62% 70%, #F6D64F, transparent 72%), radial-gradient(30% 55% at 90% 25%, #CFE7A6, transparent 70%), #F9E37E; filter: url(#wash)"></div>
+<div aria-hidden="true" style="position: absolute; left: 4%; top: 12%; width: 26%; height: 70%; border-radius: 50%; background: rgba(255,255,255,.35); filter: url(#blot) blur(6px)"></div>
+<div style="position: relative; z-index: 2; padding: clamp(36px, 5vw, 72px) clamp(24px, 5vw, 72px); max-width: 620px">
+<h2 class="serif" style="font-size: clamp(40px, 5vw, 72px); font-weight: 400">Новости побережья&nbsp;— вам в&nbsp;Telegram</h2>
+<p style="margin: 16px 0 26px; font-size: 18px; max-width: 460px">Канал «Меж двух лимонов»: море, дороги, забастовки паромов и&nbsp;праздники глазами местных.</p>
+<span class="navi" style="padding: 15px 24px; border-radius: 999px; background: #10151F; color: #fff; font: 700 15px Manrope">@@telegram-logo:18@@Подписаться</span>
 </div>
-<div style="display: flex; justify-content: space-between; gap: 10px; font: 600 12px Manrope; border-bottom: 1px solid rgba(16,21,31,.35); padding-bottom: 8px"><span>Выходит, когда есть новости</span><span>Цена: бесплатно</span></div>
-<p class="serif t" style="font-size: clamp(22px, 2vw, 28px); line-height: 1.2">Новости побережья Амальфи от&nbsp;местных жителей. Свежие, как улов в&nbsp;шесть утра.</p>
-<span class="navi" style="align-self: flex-start; padding: 15px 24px; border-radius: 999px; background: #10151F; color: #fff; font: 700 15px Manrope">@@telegram-logo:18@@Читать в&nbsp;Telegram</span>
-</div>
-<div aria-hidden="true" style="position: relative; flex: 1 1 320px; min-height: 340px; pointer-events: none"><img src="/_blob/2c5e626b86a8251a80577a489d763211" alt="" width="1180" height="1180" style="position: absolute; right: 0; top: 0; height: 118%; max-height: 640px; width: auto; transform: translateX(12%); filter: drop-shadow(0 30px 30px rgba(60,50,0,.25))"></div>
+<img src="/_blob/2c5e626b86a8251a80577a489d763211" alt="" aria-hidden="true" width="1180" height="1180" style="position: absolute; z-index: 3; right: clamp(-20px, 4vw, 70px); bottom: -200px; width: clamp(260px, 32vw, 440px); height: auto; transform: rotate(10deg); filter: drop-shadow(0 26px 24px rgba(60,50,0,.28)); pointer-events: none">
 </a>
 </section>
 
 <!-- 6. ЖУРНАЛ: газетная вёрстка -->
 <section id="journal" class="wrap" style="z-index: 2; padding-bottom: 120px">
 <div style="text-align: center; border-top: 3px double var(--ink); padding-top: 18px">
-<h2 class="serif" style="font-size: clamp(56px, 8vw, 120px); letter-spacing: -.03em">Журнал Атрани</h2>
+<h2 class="serif" style="font-size: clamp(56px, 8vw, 120px); letter-spacing: -.02em">Атранский вестник</h2>
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 10px 0; border-top: 1px solid var(--rule); font: 600 13px Manrope; color: var(--muted)"><span>Выпуск: декабрь 2026</span><span class="it" style="font-size: 17px">Истории, места, еда и&nbsp;море</span><a class="navi" href="#">Все статьи @@arrow-right:14@@</a></div>
 </div>
 <div class="paper-grid">
@@ -205,7 +213,7 @@ a{color:inherit;text-decoration:none}
 </div>
 <div class="col" style="padding-right: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px"><p class="kick" style="margin: 0; color: var(--muted)">Из&nbsp;старых подшивок</p><button type="button" onClick="{{shuffle}}" aria-label="Вытянуть другие статьи" title="Вытянуть другие" style="width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center">@@shuffle:16@@</button></div>
-<sc-for list="{{picks}}" as="p" hint-placeholder-count="6"><a href="#" class="pick"><span class="it" style="font-size: 22px; line-height: 1; color: var(--accent)">{{p.n}}</span><span><span class="serif" style="display: block; font-size: 18px; line-height: 1.2">{{p.t}}</span><span class="cap" style="font-size: 12px">{{p.k}}</span></span></a></sc-for>
+<sc-for list="{{picks}}" as="p" hint-placeholder-count="6"><a href="#" class="pick"><span class="serif" style="font-size: 24px; line-height: 1; font-weight: 500">{{p.n}}</span><span><span class="serif" style="display: block; font-size: 18px; line-height: 1.2">{{p.t}}</span><span class="cap" style="font-size: 12px">{{p.k}}</span></span></a></sc-for>
 </div>
 </div>
 </section>

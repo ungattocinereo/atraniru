@@ -737,7 +737,7 @@ export const PAINTED_VIEW = {
   distance: 735, width: 100,                   // metres; a phone steps back until it sees `width`
   phoneDrop: 14,                               // and lifts the town off the foot of the screen
   tabletWidth: 123, tabletDrop: 2,
-  towerX: 0.87,                                // and on a wide screen it stands here, as a share of the width: the title has the left side
+  towerX: 0.903,                               // and on a wide screen it stands here, as a share of the width: the title has the left side
   wideStep: 1.5, wideRise: 22,                 // there the camera steps back as well, so a laptop shows the rocks and the water in front
   deskRise: 19,                                // a wide screen looks higher, so the bell tower stands under the page title
   travel: { dq: 0, dazDeg: 18, dpolDeg: 3, polEndDeg: 0 },

@@ -8,11 +8,22 @@ const tickets = document.querySelector<HTMLElement>('[data-tickets]');
 const clip = tickets?.querySelector<HTMLElement>('[data-ticket-clip]');
 const row = tickets?.querySelector<HTMLElement>('[data-ticket-row]');
 let travel = 0, shown = 0, gliding = 0;
+// The row does not follow the scroll one to one: it stands for half a screen, moves on a little, stands again and only
+// then runs to the end. Each stop is [pixels scrolled inside the section, pixels the row has moved].
+let stops: [number, number][] = [[0, 0]];
+function between(v: number, from: 0 | 1, to: 0 | 1) {
+  const i = stops.findIndex(s => s[from] >= v);
+  if (i < 1) return stops[i < 0 ? stops.length - 1 : 0][to];
+  const a = stops[i - 1], b = stops[i];
+  return a[to] + ((v - a[from]) / (b[from] - a[from])) * (b[to] - a[to]);
+}
 
 function measure() {
   if (!tickets || !row) return;
   travel = pinned.matches ? Math.max(0, row.scrollWidth - document.documentElement.clientWidth) : 0;
-  tickets.style.height = travel ? `calc(100vh + ${travel}px)` : '';
+  const first = Math.min(travel, 190), hold = innerHeight * .5, again = hold + first + innerHeight * .35;
+  stops = [[0, 0], [hold, 0], [hold + first, first], [again, first], [again + travel - first, travel], [again + travel - first + innerHeight * .2, travel]];
+  tickets.style.height = travel ? `calc(100vh + ${Math.ceil(stops[5][0])}px)` : '';
   tickets.toggleAttribute('data-pinned', travel > 0);
   if (!travel) row.style.transform = '';
   shown = target();
@@ -20,8 +31,7 @@ function measure() {
 }
 function target() {
   if (!tickets || !travel) return 0;
-  const box = tickets.getBoundingClientRect();
-  return clamp(-box.top / (box.height - innerHeight), 0, 1) * travel;
+  return between(Math.max(0, -tickets.getBoundingClientRect().top), 0, 1);
 }
 function paint() { if (row && travel) row.style.transform = `translate3d(${-shown}px,0,0)`; }
 // The row follows the wheel with a little inertia, so a stepped mouse wheel still looks smooth.
@@ -86,7 +96,7 @@ row?.addEventListener('focusin', e => {
   if (!travel || !tickets || !(e.target instanceof HTMLElement) || !e.target.matches(':focus-visible')) return;
   if (clip) clip.scrollLeft = 0;
   const x = clamp(e.target.offsetLeft - 80, 0, travel), box = tickets.getBoundingClientRect();
-  scrollTo({ top: scrollY + box.top + (x / travel) * (box.height - innerHeight) });
+  scrollTo({ top: scrollY + box.top + between(x, 1, 0) });
 });
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', measure);

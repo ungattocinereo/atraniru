@@ -56,8 +56,8 @@ const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atr
 <footer class="night-footer" id="site-directory">
   <section class:list={['footer-cta', { 'footer-cta--quiet': ownCta }]} aria-labelledby={ownCta ? undefined : 'footer-cta-title'}>
     <div class="footer-sea" aria-hidden="true">
-      <img class="footer-sea-day" src="/images/wc/panorama-day.webp" alt="" width="2000" height="833" loading="lazy" decoding="async" />
-      <img class="footer-sea-night" src="/images/wc/panorama-night.webp" alt="" width="2000" height="833" loading="lazy" decoding="async" />
+      <img class="footer-sea-day" src="/images/wc/panorama-day.webp" alt="" width="2418" height="1160" loading="lazy" decoding="async" />
+      <img class="footer-sea-night" src="/images/wc/panorama-night.webp" alt="" width="2418" height="1160" loading="lazy" decoding="async" />
     </div>
     {!ownCta && <div class="footer-cta-text">
       <h2 id="footer-cta-title">Увидимся в&nbsp;Атрани?</h2>
@@ -89,7 +89,7 @@ const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atr
     </div>
     <div class="footer-prints" aria-hidden="true">{prints.map(name => <span><img src={`/images/wc/${name}.webp`} alt="" width="300" height="300" loading="lazy" decoding="async" /></span>)}</div>
     <div class="footer-bottom">
-      <small>© 2006–{new Date().getFullYear()} <span translate="no">CristallPont S.R.L.</span></small>
+      <small>© 2006–{new Date().getFullYear()} <span translate="no">CristallPont S.R.L.</span> <span class="footer-legal" translate="no" lang="it"><span>P.IVA / C.F. 05863730650</span> <span>Sede legale: Traversa Dragone, 2</span> <span>Cap. Soc. €10.000</span></span></small>
       <a href="/privacy-policy">Конфиденциальность</a>
       <a href="https://cinereo.it"><span>Разработка <span translate="no">Cinereo</span></span></a>
       <ThemeToggle class="footer-theme-button" size={16} tone="on-dark" />
@@ -112,10 +112,10 @@ const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atr
   .footer-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
   .footer-cta .footer-write { --liquid-face: var(--text); --liquid-edge: var(--text); --liquid-type: var(--ground); --liquid-ink: var(--lantern); --liquid-active-text: var(--on-lantern); }
   .footer-cta .footer-chat { --liquid-face: var(--panel); --liquid-edge: var(--rule); --liquid-type: var(--text); --liquid-ink: var(--text); --liquid-active-text: var(--ground); }
-  .footer-sea { width: min(100%, 1560px); margin: clamp(-90px, -5vw, -20px) auto clamp(12px, 2vw, 32px); }
+  /* Cut straight at the sides and at the foot, where the dark footer begins; only the sky is open. */
+  .footer-sea { margin-top: clamp(-150px, -5vw, -20px); }
   .footer-cta--quiet .footer-sea { margin-top: 0; }
   .footer-sea img { display: block; width: 100%; height: auto; }
-  .footer-sea-night { mask: linear-gradient(0deg, transparent 2%, #000 12%), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
   :root:not([data-theme='dark']) .footer-sea-night, :root[data-theme='dark'] .footer-sea-day { display: none; }
 
   .footer-dark { background: var(--foot); color: var(--ink-muted-dark-3); }
@@ -143,8 +143,9 @@ const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atr
   .footer-prints span:nth-child(6) { --r: 2deg; --y: 12px; }
   .footer-prints img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; filter: saturate(.88) contrast(1.04); }
 
-  .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 14%); color: var(--ink-muted-dark); font-size: 13px; font-weight: 500; }
+  .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 14%); color: var(--ink-muted-dark); font: 400 13px/1.6 var(--font-mono); }
   .footer-bottom small { margin-right: auto; font-size: inherit; }
+  .footer-legal { display: flex; flex-wrap: wrap; column-gap: 22px; }
   .footer-bottom > a:not(.back-top) { display: inline-flex; align-items: center; min-height: 44px; }
   .footer-bottom > a:not(.back-top):hover { color: #fff; }
   .footer-bottom :global(.footer-theme-button), .back-top { --liquid-face: transparent; --liquid-edge: rgb(255 255 255 / 20%); --liquid-type: var(--ink-muted-dark-3); }
@@ -169,7 +170,7 @@ const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atr
     .footer-prints span { flex-basis: 33%; padding: 5px 5px 16px; }
     .footer-prints span:nth-child(n + 4) { display: none; }
     .footer-bottom { column-gap: 8px; }
-    .footer-bottom > a:not(.back-top) { letter-spacing: -.02em; }
-    .footer-sea { width: 150%; margin: -6px 0 16px -34%; }
+    .footer-bottom > a:not(.back-top) { letter-spacing: -.04em; }
+    .footer-sea { width: 170%; margin: -6px 0 0 -62%; }
   }
 </style>

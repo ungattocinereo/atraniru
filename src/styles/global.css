@@ -14,7 +14,6 @@
      --font-display stays on the text face until each page is redesigned, so old headings keep their width. */
   --font-display: var(--font-body);
   --font-body: var(--font-text);
-  --font-mono: var(--font-body);
 
   /* --ease-out lives in motion.css, which both layouts load. */
 }

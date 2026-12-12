@@ -61,7 +61,7 @@ const slides = [
   .apartment-slide img { height: 100% !important; aspect-ratio: auto !important; }
 
   /* The white edge of the print: what is in the photo, and the buttons that change it. */
-  .apt-hero-edge { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; color: var(--ticket-ink); }
+  .apt-hero-edge { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; color: var(--print-ink); }
   .apt-hero-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
   .apt-hero-name { font: 500 18px/1.2 var(--font-title); }
   .apt-hero-place { display: inline-flex; align-items: center; gap: 5px; opacity: .74; }
@@ -70,7 +70,7 @@ const slides = [
   .apt-hero-controls { display: flex; flex: none; }
   .apt-hero-controls[hidden] { display: none; }
   .apt-hero-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; transition: background-color .2s var(--ease-out), color .2s var(--ease-out); }
-  .apt-hero-controls button:hover { background: var(--ticket-ink); color: var(--print); }
+  .apt-hero-controls button:hover { background: var(--print-ink); color: var(--print); }
   .apt-hero :global(.slider-play) { display: none; }
   .apt-hero:global([data-paused='true']) :global(.slider-play) { display: block; }
   .apt-hero:global([data-paused='true']) :global(.slider-pause) { display: none; }

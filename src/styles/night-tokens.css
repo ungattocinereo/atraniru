@@ -33,6 +33,13 @@
 
   --shade: #0F1928;
   --print: #FFFFFF;
+  --print-ink: #12161D;
+  --print-night: #111D33;
+  --brush-bus: #A8762F;
+  --brush-ferry: #2F8088;
+  --brush-guide: #94801F;
+  --brush-naples: #3F7F5A;
+  --brush-weather: #C4624B;
   --ticket: #F9E37E;
   --ticket-ink: #12161D;
   --drop: radial-gradient(55% 55% at 30% 28%, #6FB7DA, transparent 78%), radial-gradient(60% 60% at 76% 74%, #35715F, transparent 80%), #2F7FA6;
@@ -76,6 +83,7 @@
   --font-heading: 'Atrani Display', 'Noto Serif Display', Georgia, serif;
   --font-title: 'Atrani Title', 'Noto Serif Display', Georgia, serif;
   --font-text: 'Manrope', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
   /* Shape and layout: paper sheets, barely rounded. Buttons and chips stay capsules. */
   --radius-photo: 2px;
@@ -125,11 +133,15 @@
   --text-accent: #E58A72;
   --rule: var(--rule-dark);
   --photo-ground: #1E2530;
+  --print: var(--print-night);
+  --print-ink: #DCE4F0;
   --foot: var(--night-deep);
 }
 
 /* Dark blocks on a light page (photo first screens, the footer, the phone menu) need the pale accent. */
 :is(.n-on-dark, .night-footer, .n-card--dark) {
+  --print: var(--print-night);
+  --print-ink: #DCE4F0;
   --lantern: #8EC3EA;
   --lantern-light: #B4D9F4;
   --on-lantern: #0B0E14;

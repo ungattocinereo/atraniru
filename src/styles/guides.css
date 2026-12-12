@@ -155,7 +155,7 @@
   rotate: -1.2deg;
 }
 .paper-guide .guide-split .guide-figure:nth-child(even) { rotate: 1.2deg; }
-.paper-guide .guide-split .guide-figure figcaption { color: var(--ticket-ink); }
+.paper-guide .guide-split .guide-figure figcaption { color: var(--print-ink); }
 .paper-guide .guide-figure img {
   display: block;
   width: 100%;

@@ -9,7 +9,7 @@ const spread = read('src/components/preview/PaperHomeContent.astro');
 test('the public home places coast news beside the subscription form', () => {
   assert.match(home, /<PaperHomeContent\s*\/>/);
   assert.match(spread, /id="telegram-news"[\s\S]*?<PaperNewsletter\s*\/>/);
-  assert.match(spread, /<h2 id="telegram-heading">Новости побережья[\s\S]*?Telegram<\/h2>[\s\S]*?Меж двух лимонов/);
+  assert.match(spread, /<h2 id="telegram-heading">Между двух лимонов<\/h2>[\s\S]*?Новости побережья вам/);
   assert.match(spread, /href=\{TELEGRAM_CHANNEL_URL\}/);
   assert.match(read('src/data/site.mjs'), /TELEGRAM_CHANNEL_URL = 'https:\/\/t\.me\/amalfinovosti'/);
 });

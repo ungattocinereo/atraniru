@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { createChristmasLights } from './christmas';
 import type { Manifest } from './load';
 import { loadWatercolor, type WatercolorAtlas } from './load';
 import type { SceneContext } from './scene';
-import type { TownMaterials } from './materials';
+import { MAX_ARCHES, type TownMaterials } from './materials';
 import { FAR_RANGE, SIGNED_MIN, SIGNED_RANGE } from './shore-map';
 import type { Watercolor } from './watercolor';
 
@@ -33,7 +34,7 @@ const NIGHT_GROUND = [2.0, 1.6, 0.9];
 const CLEAR_ALPHA = 1 / 64;
 const GROUND_GLSL = `vec3(${NIGHT_GROUND.map(v => v.toFixed(2)).join(', ')})`;
 // The glaze of the night over a wall, as density: ultramarine with a little violet.
-const NIGHT_GLAZE = 'vec3(1.50, 1.18, 0.66)';
+const NIGHT_GLAZE = 'vec3(1.78, 1.42, 0.74)';
 // Sun of the drafts (watercolor_v4.py SUN) in scene coordinates.
 const sunDirection = (azimuth: number, elevation: number) => {
   const a = THREE.MathUtils.degToRad(azimuth), e = THREE.MathUtils.degToRad(elevation);
@@ -132,9 +133,33 @@ const NIGHT_PAINT = /* glsl */ `
       vec3 shine = pow(max(lamp, vec3(0.0)), vec3(0.4545));
       float top = max(shine.r, max(shine.g, shine.b));
       float lit = smoothstep(0.20, 0.72, top);
-      // Festival floods are pigments here, not neon: let down with water.
-      vec3 hue = mix(vec3(1.0), shine / max(top, 0.01), 0.62);
-      vec3 night = day * mix(0.62, 0.40, lit) + ${NIGHT_GLAZE} * (1.0 - lit) - log(max(hue, 0.05)) * lit;`;
+      // Festival floods: full pigment, the paper shines through where the lamp is nearest.
+      vec3 hue = mix(vec3(1.0), pow(shine / max(top, 0.01), vec3(1.55)), 0.94 - 0.30 * smoothstep(0.72, 1.0, top));
+      vec3 night = day * mix(0.62, 0.34, lit) + ${NIGHT_GLAZE} * (1.0 - lit) - log(max(hue, 0.05)) * lit;`;
+
+// The projectors on the church: blue light over the long wall, with gold stars in it.
+const CHURCH_HEAD = /* glsl */ `
+  float wcStar(vec2 p, float radius) {
+    float a = atan(p.x, p.y), sector = 1.2566371;
+    a = abs(mod(a + sector * 0.5, sector) - sector * 0.5);
+    vec2 q = length(p) * vec2(sin(a), cos(a));
+    // from the tip of a ray to the notch between two rays
+    vec2 tip = vec2(0.0, radius), notch = 0.42 * radius * vec2(0.5878, 0.8090), e = notch - tip, d = q - tip;
+    return (e.x * d.y - e.y * d.x) / length(e);
+  }`;
+const CHURCH_NIGHT = `${NIGHT_PAINT}
+      float nave = step(51.5, vWorld.x) * step(vWorld.x, 85.0) * step(vWorld.z, -17.4) * step(-47.0, vWorld.z) * smoothstep(22.0, 25.0, vWorld.y) * step(vWorld.y, 45.2);
+      if (nave > 0.0) {
+        vec3 wn = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+        float wall = nave * (1.0 - smoothstep(0.45, 0.7, abs(wn.y)));
+        vec2 at = vec2(abs(wn.x) > abs(wn.z) ? vWorld.z : vWorld.x, vWorld.y) / 4.4, cell = floor(at);
+        float dice = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+        vec2 off = fract(at) - 0.5 - (vec2(fract(dice * 17.0), fract(dice * 41.0)) - 0.5) * 0.34;
+        float turn = (dice - 0.5) * 0.9, star = wcStar(mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * off, 0.25 + 0.13 * dice);
+        vec3 light = mix(vec3(0.13, 0.34, 0.96), vec3(0.24, 0.62, 1.0), smoothstep(24.0, 42.0, vWorld.y));
+        light = mix(vec3(1.0, 0.83, 0.34), light, smoothstep(-0.012, 0.03, star));
+        night = mix(night, day * 0.45 - log(light), 0.92 * wall);
+      }`;
 
 const PIGMENT_GLSL = /* glsl */ `
   uniform vec3 uWcSun;
@@ -347,7 +372,28 @@ const SEA_NIGHT = /* glsl */ `
       float moon = smoothstep(0.35, 1.05, path * 1.15 + 0.30 * w.y + 0.25 * w.z) * smoothstep(0.03, 0.2, path);
       vec3 night = D * 0.95 + vec3(1.72, 1.22, 0.62) * (1.0 - 0.45 * dry) * clamp(1.0 + 0.10 * w.x + 0.07 * w.y, 0.6, 1.4);
       night = mix(night, vec3(0.30, 0.20, 0.05), 0.80 * moon);
-      night = mix(night, -log(max(hue, 0.05)) + 0.10, lit);`;
+      night = mix(night, -log(max(hue, 0.05)) + 0.10, lit);
+      // The illumination stands in the bay: every arch, the apse and the houses above draw a long stripe towards the eye,
+      // and the strokes of the swell cut it into touches.
+      vec3 fest = vec3(0.0);
+      for (int i = 0; i < ${MAX_ARCHES}; i++) {
+        if (float(i) >= uArchCount) break;
+        vec2 c = 0.5 * (uArch[i].xy + uArch[i].zw), to = normalize(cameraPosition.xz - c), rel = p - c;
+        float off = dot(rel, vec2(-to.y, to.x)) + w.x * 1.6, far = dot(rel, to);
+        fest += uArchCol[i] * exp(-off * off / 16.0) * step(0.0, far) * exp(-far / 150.0);
+      }
+      vec2 toA = normalize(cameraPosition.xz - uApsePos), relA = p - uApsePos;
+      float offA = dot(relA, vec2(-toA.y, toA.x)) + w.x * 2.5;
+      fest += (uApseCol + vec3(0.25, 0.12, 0.0)) * exp(-offA * offA / 120.0) * exp(-max(dot(relA, toA), 0.0) / 120.0) * 0.62;
+      vec2 relT = p - vec2(88.0, -38.0);
+      float offT = dot(relT, vec2(-toA.y, toA.x)) + w.x * 2.0;
+      fest += vec3(1.0, 0.66, 0.26) * exp(-offT * offT / 30.0) * exp(-max(dot(relT, toA), 0.0) / 260.0);
+      vec2 relH = p - vec2(-5.0, -40.0);
+      float offH = dot(relH, vec2(-toA.y, toA.x));
+      fest += vec3(0.62, 0.26, 0.95) * exp(-offH * offH / 3600.0) * exp(-max(dot(relH, toA), 0.0) / 210.0) * 0.55;
+      float bright = max(fest.r, max(fest.g, fest.b));
+      float cut = smoothstep(-0.55, 1.15, w.y + 0.8 * w.z);
+      night = mix(night, -log(clamp(fest / max(bright, 0.01), 0.06, 1.0)) * 0.85 + 0.04, uFloodOn * clamp((1.0 - exp(-1.5 * bright)) * mix(0.12, 1.0, cut), 0.0, 0.88));`;
 
 const SEA_HEAD = /* glsl */ `
   ${NOISE_GLSL}
@@ -459,8 +505,7 @@ const STROKES = /* glsl */ `
       sum += mean * w8; weight += w8;
     }
     sum /= weight;
-    // Dry detail on top of the wash: tiles, mortar, glazing bars.
-    gl_FragColor = vec4(mix(sum.rgb, sqrt(clamp(c0.rgb, 0.0, 4.0)), mix(0.30, 0.45, near) * town), sum.a);
+    gl_FragColor = sum;
   }
 `;
 
@@ -481,9 +526,51 @@ const SOFTEN = /* glsl */ `
   }
 `;
 
+// Where the model has an edge: r the fine ones, g the deep ones, b the share of town. SHEET draws the touches from it.
+const EDGES = /* glsl */ `
+  uniform sampler2D tScene, tDepth;
+  uniform vec2 uTexel;
+  uniform float uK, uNear;
+  varying vec2 vUv;
+  float depthAt(vec2 uv) { return texture2D(tDepth, uv).x; }
+  void main() {
+    float c = depthAt(vUv);
+    if (c >= 1.0) { gl_FragColor = vec4(0.0); return; }
+    // 1 / z is linear on a plane of the picture, so its second difference only answers to edges.
+    vec2 o = uTexel * max(1.0, floor(1.5 * uK + 0.5));
+    float h = abs(depthAt(vUv + vec2(o.x, 0.0)) + depthAt(vUv - vec2(o.x, 0.0)) - 2.0 * c);
+    float v = abs(depthAt(vUv + vec2(0.0, o.y)) + depthAt(vUv - vec2(0.0, o.y)) - 2.0 * c);
+    float z = 1.0 / max(1.0 - c, 1e-6), edge = max(h, v) * uNear * z * z;      // in metres
+    gl_FragColor = vec4(smoothstep(0.35, 0.95, edge), smoothstep(1.4, 3.2, edge), smoothstep(0.8, 0.95, texture2D(tScene, vUv).a), 1.0);
+  }
+`;
+
+// Steadies a pass: the result of the last frame is looked up where the same place of the model was then and mixed in, so
+// touches and lines no longer blink while the camera turns. What was not there before is held to its neighbours' range.
+const STEADY = /* glsl */ `
+  uniform sampler2D tNow, tBefore, tDepth;
+  uniform mat4 uInverse, uBefore;             // clip space to world, world to the clip space of the last frame
+  uniform vec2 uNowTexel;
+  uniform float uKeep;
+  varying vec2 vUv;
+  void main() {
+    vec4 now = texture2D(tNow, vUv);
+    float depth = texture2D(tDepth, vUv).x;
+    vec4 w = uInverse * vec4(vec3(vUv, depth) * 2.0 - 1.0, 1.0), q = uBefore * vec4(w.xyz / w.w, 1.0);
+    vec2 uv = q.xy / q.w * 0.5 + 0.5;
+    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+    vec4 a = texture2D(tNow, vUv + vec2(uNowTexel.x, 0.0)), b = texture2D(tNow, vUv - vec2(uNowTexel.x, 0.0));
+    vec4 c = texture2D(tNow, vUv + vec2(0.0, uNowTexel.y)), d = texture2D(tNow, vUv - vec2(0.0, uNowTexel.y));
+    vec4 before = clamp(texture2D(tBefore, uv), min(now, min(min(a, b), min(c, d))), max(now, max(max(a, b), max(c, d))));
+    // only the town: water moves by itself, the hill is soft anyway
+    float town = smoothstep(0.7, 0.9, TOWN_AT);
+    gl_FragColor = mix(now, before, uKeep * inside.x * inside.y * step(depth, 0.9999999) * town);
+  }
+`;
+
 // What bleeds at night: lit paint and fresh fireworks, at a quarter of the size, then blurred twice with SOFTEN.
 const GLOW = /* glsl */ `
-  uniform sampler2D tPaint, tWet;
+  uniform sampler2D tPaint, tWet, tLight;
   uniform vec2 uStep;
   uniform float uWet;
   varying vec2 vUv;
@@ -493,7 +580,8 @@ const GLOW = /* glsl */ `
     vec3 e = max(c.rgb - 0.42, vec3(0.0)) / 0.58;
     e *= e * painted;
     if (uWet > 0.5) e += 0.8 * texture2D(tWet, vUv + o * uStep).rgb;
-    return min(e, vec3(1.5));
+    e += 1.6 * texture2D(tLight, vUv + o * uStep).rgb;
+    return min(e, vec3(2.5));
   }
   void main() {
     gl_FragColor = vec4((at(vec2(-0.25)) + at(vec2(0.25)) + at(vec2(0.25, -0.25)) + at(vec2(-0.25, 0.25))) * 0.25, 1.0);
@@ -502,14 +590,15 @@ const GLOW = /* glsl */ `
 
 // The point the camera turns about in the painted view, see PAINTED_VIEW.
 const PAINTED_PIVOT: [number, number, number] = [74, 42, -20];
+const BRUSH_SCALE = 0.72;                       // the brush pass is the dearest one and its touches are broad anyway
 const BACKDROP = 300, BACKDROP_SCALE = 6.6;    // metres behind it, pixels of the draft per metre
 
 const SHEET = /* glsl */ `
   ${VIEW_GLSL}
-  uniform sampler2D tPaint, tSoft, tMid, tWide, tPaper;
+  uniform sampler2D tPaint, tSoft, tMid, tWide, tPaper, tEdge;
   uniform vec2 uSize;
-  uniform sampler2D tWet, tGlow1, tGlow2, tGlow3;
-  uniform float uNight, uNear, uLines, uHold, uHill, uTex, uWet, uClock;
+  uniform sampler2D tWet, tLight, tGlow1, tGlow2, tGlow3;
+  uniform float uGlow, uNight, uNear, uLines, uHold, uHill, uTex, uWet, uClock;
   uniform vec2 uTower;                        // tower on the sheet, pixels of the draft
   uniform vec4 uLens;                         // half the size of the sheet behind the town, shift of the lens
   uniform vec2 uSlide;
@@ -521,18 +610,23 @@ const SHEET = /* glsl */ `
     vec2 p = uv * 2.0 - 1.0 + uLens.zw;
     return vec2(p.x, -p.y) * uLens.xy + uSlide;
   }
-  float curve(vec2 uv, vec2 o) {
-    // 1 / z is linear on a plane of the picture, so its second difference only answers to edges.
-    float c = depthAt(uv);
-    float h = abs(depthAt(uv + vec2(o.x, 0.0)) + depthAt(uv - vec2(o.x, 0.0)) - 2.0 * c);
-    float v = abs(depthAt(uv + vec2(0.0, o.y)) + depthAt(uv - vec2(0.0, o.y)) - 2.0 * c);
-    return max(h, v);
+  // An edge jumps from pixel to pixel when the camera moves. The touch is a little wider than that, so it glides.
+  vec3 edgeAt(vec2 uv) {
+    vec2 o = uTexel * 1.1;
+    return texture2D(tEdge, uv).rgb * 0.25
+      + (texture2D(tEdge, uv + vec2(o.x, 0.0)).rgb + texture2D(tEdge, uv - vec2(o.x, 0.0)).rgb + texture2D(tEdge, uv + vec2(0.0, o.y)).rgb + texture2D(tEdge, uv - vec2(0.0, o.y)).rgb) * 0.125
+      + (texture2D(tEdge, uv + o).rgb + texture2D(tEdge, uv - o).rgb + texture2D(tEdge, uv + vec2(o.x, -o.y)).rgb + texture2D(tEdge, uv + vec2(-o.x, o.y)).rgb) * 0.0625;
   }
   void main() {
     vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uSize / uK;       // pixels of the draft, from the top left
     float depth = depthAt(vUv);
     vec3 w = worldAt(vUv, depth);
     vec4 c = texture2D(tPaint, vUv);
+    if (c.a > 0.7) {
+      // Dry detail on top of the wash: tiles, mortar, glazing bars. The brush itself works on a smaller sheet.
+      vec4 dry = texture2D(tScene, vUv + (depth < 1.0 ? tremble(w) : vec2(0.0)));
+      c.rgb = mix(c.rgb, sqrt(clamp(dry.rgb, 0.0, 4.0)), mix(0.30, 0.45, max(churchAt(w), 0.5 * frontAt(w))) * smoothstep(0.7, 0.9, dry.a) * smoothstep(0.7, 0.9, c.a));
+    }
     vec3 v = clamp(c.rgb, 0.03, 1.0);
     float town = smoothstep(0.7, 0.9, c.a), sea = (1.0 - smoothstep(0.38, 0.5, c.a)) * smoothstep(0.08, 0.2, c.a);
     float bare = 1.0 - smoothstep(0.02, 0.14, c.a);
@@ -550,6 +644,8 @@ const SHEET = /* glsl */ `
     D = mix(D, soft, clamp(free * 0.27 * lost, 0.0, 0.9));
     vec2 away = vec2(nFbm(place, 3.0), nFbm2(place, 3.0)) * 5.0 * uK * uTexel;
     vec3 run = -log(clamp(texture2D(tPaint, vUv + away).rgb, 0.03, 1.0));
+    vec3 halo = vec3(0.0);
+    float starlight = 0.0;
     D = mix(D, 0.35 * soft + 0.65 * run, clamp(free * 0.34 * smoothstep(0.55, 1.05, nFbm2(place + 9.0, 11.0)), 0.0, 0.9));
     // On the mountain the brush is ten times broader: a path or a single cypress is only a change of tone there.
     vec4 mid = texture2D(tMid, vUv);
@@ -661,12 +757,19 @@ const SHEET = /* glsl */ `
       // The night sky is one wash of ultramarine, deep above, thin over the horizon. The mountain stands in it as a
       // blue-green tone of the same value and fades to the right like by day.
       float low2 = smoothstep(0.05, 0.75, xy.y + 0.25 * smoothstep(0.5, 1.0, xy.x) + 0.03 * n1);
-      vec3 air = mix(vec3(2.30, 1.84, 1.02), vec3(1.42, 1.06, 0.50), low2);
-      vec3 hill = mix(vec3(2.22, 1.56, 1.10), vec3(1.98, 1.30, 1.04), smoothstep(0.1, 0.7, xy.y));
+      vec3 air = mix(vec3(2.62, 2.16, 1.22), vec3(1.86, 1.44, 0.72), low2);
+      vec3 hill = mix(vec3(2.52, 1.90, 1.28), vec3(2.30, 1.66, 1.16), smoothstep(0.1, 0.7, xy.y));
       vec3 wash = mix(air, hill, clamp(hillTone, 0.0, 1.0) * 0.82) * (0.86 + 0.14 * clamp(hillTone, 0.0, 1.4));
       wash *= 1.0 + 0.07 * nFbm2(back, 300.0) + 0.05 * nFbm(back * vec2(0.6, 1.0), 110.0) + 0.085 * clamp(grain, -1.4, 1.4);
       wash *= 1.0 - 0.22 * cloud1 + 0.05 * shade1;
       vec3 open = wash + max(D - ${GROUND_GLSL}, vec3(0.0)) * 0.6;          // the loose greens stay, darker than the wash
+      // A few stars where the sky is bare: the brush left them out, the largest have a tint.
+      vec2 cellS = floor(back / 74.0), inS = fract(back / 74.0) - 0.5;
+      float s1 = texture2D(uNoise, (cellS + 0.5) * 7.0 / 512.0).a, s2 = texture2D(uNoise, (cellS + 5.5) * 13.0 / 512.0).a;
+      vec2 offS = (inS - (vec2(fract(s2 * 53.0), fract(s1 * 37.0)) - 0.5) * 0.8) * 74.0;
+      float sizeS = 0.9 + 1.9 * pow(fract(s1 * 91.0), 5.0), distS = length(offS);
+      starlight = (1.0 - smoothstep(sizeS * 0.5, sizeS * 1.3, distS) + 0.30 * exp(-distS / (sizeS * 2.6))) * step(0.45, fract(s2 * 97.0))
+        * (0.75 + 0.25 * sin(uClock * (0.6 + s1) + s2 * 80.0)) * (1.0 - max(solid, sea)) * (1.0 - smoothstep(0.28, 0.62, xy.y)) * (1.0 - cloud1 * 0.8);
       D = mix(D, mix(open, D, max(solid, sea)), dusk);
       // Lamps bleed into the wet paint: the wash withdraws from them in uneven blooms.
       vec2 creep = vec2(nFbm(px, 70.0), nFbm2(px, 70.0)) * 9.0 * uK * uTexel;
@@ -675,6 +778,16 @@ const SHEET = /* glsl */ `
       vec3 tint = mix(vec3(1.0, 0.90, 0.66), glow / max(g, 1e-3), 0.65);
       float lift = (1.0 - exp(-2.1 * g)) * (1.0 + 0.16 * clamp(grain, -1.0, 1.0)) * mix(1.0, 0.55, sea);
       D = mix(D, D * 0.30 - log(max(tint, 0.08)) * 0.55, clamp(lift, 0.0, 0.78) * dusk);
+      // On the water the lights stand as long broken reflections under the shore.
+      halo = glow;
+      if (sea > 0.01) {
+        vec3 mirror = vec3(0.0);
+        for (int i = 1; i < 8; i++) {
+          float f = float(i);
+          mirror += texture2D(tGlow2, vUv + vec2(creep.x * 1.5, 0.028 * f + 0.004 * f * f)).rgb * (1.0 - f / 9.0);
+        }
+        halo += mirror * 0.34 * sea * smoothstep(0.25, 0.75, dot(c.rgb, vec3(0.333)) * 1.5);
+      }
     }
     if (uWet > 0.5) {
       // Fireworks and smoke: how much wet colour lies here. Thin paint separates into grains, a pool dries with a line.
@@ -705,22 +818,28 @@ const SHEET = /* glsl */ `
 
     // A few brown touches of the brush tip, never a full outline: pressure is fixed to the place.
     if (uLines > 0.0 && depth < 1.0) {
-      // exactly on texels, or a plain slope would look like a row of steps
-      vec2 uv = (floor((vUv + tremble(w)) / uTexel) + 0.5) * uTexel;
-      float z = 1.0 / max(1.0 - depthAt(uv), 1e-6);
-      float edge = curve(uv, uTexel * max(1.0, floor(1.5 * uK + 0.5))) * uNear * z * z;      // in metres
-      float step1 = smoothstep(0.35, 0.95, edge), step2 = smoothstep(1.4, 3.2, edge);
+      vec3 edge = edgeAt(vUv + tremble(w));
+      float step1 = edge.r, step2 = edge.g;
       float press1 = smoothstep(-0.15, 0.75, nFbm(place + 40.0, 7.0) + 0.5 * church);
       float press2 = smoothstep(0.15, 1.05, nFbm2(place + 80.0, 7.0) + 0.5 * church);
       float brush = clamp(0.82 + 0.25 * nOne(place, 1.2), 0.3, 1.0);
       float line = max(step2 * press2 * 0.55, step1 * press1 * 0.50 * max(max(church, front), 0.45));
-      line *= brush * (1.0 - 0.45 * dark) * (1.0 - 0.5 * dusk) * smoothstep(0.1, 0.6, area) * smoothstep(0.8, 0.95, texture2D(tScene, uv).a) * uLines;
+      line *= brush * (1.0 - 0.45 * dark) * (1.0 - 0.5 * dusk) * smoothstep(0.1, 0.6, area) * edge.b * uLines;
       if (uHill > 0.5) line *= smoothstep(8.0, 60.0, min(rimPx.x, rimPx.y));
       col *= 1.0 - line * (1.0 - INK);
     }
     float above = smoothstep(0.6, 1.05, 1.0 - xy.y + nFbm(px, 160.0) * 0.06) * smoothstep(-1.0, 1.8, nFbm2(px * vec2(0.62, 1.0), 190.0)) * step(uHill, 0.5);
     col *= pow(SKY, vec3(0.30 * above * (1.0 - clamp(area * 1.3, 0.0, 1.0))));
     col *= paper;
+    if (dusk > 0.0) {
+      // Light itself: it lies on top of the dry wash, spreads along the tooth of the paper and never turns grey.
+      vec3 shine = halo * uGlow * (1.0 + 0.22 * clamp(grain, -1.4, 1.4)) * dusk;
+      col = 1.0 - (1.0 - col) * exp(-shine);
+      col = mix(col, vec3(1.0, 0.96, 0.86), clamp(starlight, 0.0, 0.95) * dusk);
+      vec3 bulb = texture2D(tLight, vUv).rgb * dusk;
+      float core = max(bulb.r, max(bulb.g, bulb.b));
+      col = mix(col, mix(bulb / max(core, 1e-3), vec3(1.0, 0.97, 0.88), 0.45 * smoothstep(0.5, 1.2, core)), clamp(core * 1.25, 0.0, 1.0));
+    }
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -735,10 +854,10 @@ export const PAINTED_VIEW = {
   q: 0.7,                                      // the east end of the pan path is the tower
   pivot: PAINTED_PIVOT,
   distance: 735, width: 100,                   // metres; a phone steps back until it sees `width`
-  phoneDrop: 14,                               // and lifts the town off the foot of the screen
+  phoneDrop: 7,                                // and lifts the town off the foot of the screen
   tabletWidth: 123, tabletDrop: 2,
-  towerX: 0.903,                               // and on a wide screen it stands here, as a share of the width: the title has the left side
-  wideStep: 1.5, wideRise: 22,                 // there the camera steps back as well, so a laptop shows the rocks and the water in front
+  towerX: 0.83,                                // on a wide screen it stands at four fifths of the width, as on the site before the watercolor
+  wideStep: 1.25, wideRise: -17,               // there the camera steps back and looks lower: the town fills the sheet up to the header, the beach and the water lie under it
   deskRise: 19,                                // a wide screen looks higher, so the bell tower stands under the page title
   travel: { dq: 0, dazDeg: 18, dpolDeg: 3, polEndDeg: 0 },
 };
@@ -797,10 +916,10 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
   const half = { type: THREE.HalfFloatType, depthBuffer: false } as const;
   const sceneRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: true, samples: 4 });
   sceneRT.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType);
-  const paintRT = new THREE.WebGLRenderTarget(1, 1, half);
   const softRT = new THREE.WebGLRenderTarget(1, 1, half), midRT = new THREE.WebGLRenderTarget(1, 1, half), wideRT = new THREE.WebGLRenderTarget(1, 1, half);
   // The wet layer of the fireworks at half size, and the light that bleeds at night.
   const wetRT = new THREE.WebGLRenderTarget(1, 1, half), glowRTs = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(1, 1, half));
+  const lightRT = new THREE.WebGLRenderTarget(1, 1, half), lights = createChristmasLights();
   const uWetTexel = { value: new THREE.Vector2(1, 1) };
   const turn = new THREE.Vector2(0, 0);
   const blank = new THREE.DataTexture(new Uint8Array([255, 253, 249, 255]), 1, 1);
@@ -812,14 +931,36 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
   };
   const pass = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>) =>
     new THREE.ShaderMaterial({ vertexShader: SHEET_VERTEX, fragmentShader, uniforms, depthTest: false, depthWrite: false });
-  const strokes = pass(STROKES, shared);
+  const strokes = pass(STROKES, shared), edges = pass(EDGES, shared);
+  // Both passes keep their last picture, see STEADY.
+  const steadied = (town: string, type: THREE.TextureDataType) => {
+    const raw = new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
+    const kept = [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false }));
+    const material = pass(STEADY.replace('TOWN_AT', town), {
+      tNow: { value: raw.texture }, tBefore: { value: null }, tDepth: shared.tDepth, uInverse: shared.uInverse, uBefore, uKeep, uNowTexel: { value: new THREE.Vector2(1, 1) },
+    });
+    return {
+      raw, all: [raw, ...kept], material,
+      // Mixes the last picture in and returns the new one.
+      settle() {
+        kept.reverse();
+        material.uniforms.tBefore.value = kept[1].texture;
+        draw(material, kept[0]);
+        return kept[0];
+      },
+      setSize(w: number, h: number) { for (const t of [raw, ...kept]) t.setSize(w, h); material.uniforms.uNowTexel.value.set(1 / w, 1 / h); },
+    };
+  };
+  const uBefore = { value: new THREE.Matrix4() }, uKeep = { value: 0 };
+  let fresh = true;                             // nothing to look back to: the first frame, or a new size
+  const edge = steadied('now.b', THREE.UnsignedByteType), paint = steadied('now.a', THREE.HalfFloatType);
   const soften = pass(SOFTEN, { tFrom: { value: null }, uStep: { value: new THREE.Vector2() }, uFirst: { value: 0 } });
   const sheet = pass(SHEET, {
-    ...shared, tPaint: { value: paintRT.texture }, tSoft: { value: softRT.texture }, tMid: { value: midRT.texture }, tWide: { value: wideRT.texture }, tPaper: { value: blank },
+    ...shared, tPaint: { value: null }, tSoft: { value: softRT.texture }, tMid: { value: midRT.texture }, tWide: { value: wideRT.texture }, tPaper: { value: blank }, tEdge: { value: null },
     uSize: { value: new THREE.Vector2(1, 1) }, uLines: { value: 1 }, uHill, uSoft, uTex: { value: [0, 1, 2][texture] ?? 1 }, uHold: { value: 0.30 },
-    tWet: { value: wetRT.texture }, uWet, uTower, uLens, uSlide, uClock, tGlow1: { value: glowRTs[0].texture }, tGlow2: { value: glowRTs[1].texture }, tGlow3: { value: glowRTs[2].texture },
+    tWet: { value: wetRT.texture }, tLight: { value: lightRT.texture }, uGlow: { value: 1.15 }, uWet, uTower, uLens, uSlide, uClock, tGlow1: { value: glowRTs[0].texture }, tGlow2: { value: glowRTs[1].texture }, tGlow3: { value: glowRTs[2].texture },
   });
-  const glow = pass(GLOW, { tPaint: { value: paintRT.texture }, tWet: { value: wetRT.texture }, uStep: { value: new THREE.Vector2() }, uWet });
+  const glow = pass(GLOW, { tPaint: { value: null }, tWet: { value: wetRT.texture }, tLight: { value: lightRT.texture }, uStep: { value: new THREE.Vector2() }, uWet });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), strokes);
   quad.frustumCulled = false;
   const post = new THREE.Scene();
@@ -884,6 +1025,7 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     draw(soften, to);
   }
 
+  let lit = true;
   const clear = new THREE.Color(), ground = new THREE.Color();
   return {
     uniforms: { ...sheet.uniforms, ...strokes.uniforms },
@@ -896,7 +1038,7 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
       sun.value.copy(sunDirection(a.sun[0], a.sun[1]));
       const flash = { uFlashColor: materials.shared.uFlashColor, uFlashPos: materials.shared.uFlashPos, uFlashStrength: materials.shared.uFlashStrength };
       overpaint(materials.near, {
-        head: `${PIGMENT_GLSL}\n  uniform sampler2D uWcNear, uWcShade;\n  uniform float uHill;`, paint: NEAR_PAINT, mask: TOWN,
+        head: `${PIGMENT_GLSL}\n  uniform sampler2D uWcNear, uWcShade;\n  uniform float uHill;\n${CHURCH_HEAD}`, paint: NEAR_PAINT, mask: TOWN, night: CHURCH_NIGHT,
         uniforms: { uWcSun: sun, uHill, uWcNear: { value: a.near }, uWcShade: { value: a.shade } },
       });
       // The authored terrain reads its light per vertex; the painted one needs the coordinate itself.
@@ -912,6 +1054,8 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
       });
     },
     paintScene(ctx) {
+      Object.assign(lights.uniforms, { tDepth: shared.tDepth, uWetTexel });
+      lights.uniforms.uBlink.value = ctx.motion.reduced ? 0 : 1;
       if (uHill.value > 0) {
         const houses: THREE.Mesh[] = [];
         ctx.town.updateMatrixWorld(true);
@@ -981,8 +1125,29 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
         renderer.render(sparks, cam);
         cam.layers.mask = mask;
       }
+      if (shared.uNight.value > 0.3) {
+        lights.uniforms.uTime.value = uClock.value;
+        lights.uniforms.uOn.value = shared.uNight.value;
+        renderer.setRenderTarget(lightRT);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.render(lights.object, cam);
+        lit = true;
+      } else if (lit) {
+        renderer.setRenderTarget(lightRT);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        lit = false;
+      }
       renderer.setClearColor(clear, alpha);
-      draw(strokes, paintRT);
+      uKeep.value = fresh ? 0 : 0.8;
+      fresh = false;
+      draw(strokes, paint.raw);
+      const paintRT = paint.settle();
+      draw(edges, edge.raw);
+      sheet.uniforms.tEdge.value = edge.settle().texture;
+      sheet.uniforms.tPaint.value = glow.uniforms.tPaint.value = paintRT.texture;
+      uBefore.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
       blur(paintRT, softRT, true);
       blur(softRT, midRT, false);
       blur(midRT, wideRT, false);
@@ -996,11 +1161,15 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     },
     setSize(w, h) {
       sceneRT.setSize(w, h);
-      paintRT.setSize(w, h);
+      edge.setSize(w, h);
+      fresh = true;
+      paint.setSize(Math.round(w * BRUSH_SCALE), Math.round(h * BRUSH_SCALE));
       softRT.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
       midRT.setSize(Math.ceil(w / 12), Math.ceil(h / 12));
       wideRT.setSize(Math.ceil(w / 36), Math.ceil(h / 36));
       wetRT.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
+      lightRT.setSize(wetRT.width, wetRT.height);
+      lights.uniforms.uHeight.value = wetRT.height;
       uWetTexel.value.set(1 / wetRT.width, 1 / wetRT.height);
       glowRTs.forEach((t, i) => t.setSize(Math.ceil(w / [4, 12, 36][i]), Math.ceil(h / [4, 12, 36][i])));
       shared.uTexel.value.set(1 / w, 1 / h);
@@ -1010,11 +1179,12 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     },
     setNight(n) { shared.uNight.value = n; },
     dispose() {
-      for (const t of [sceneRT, paintRT, softRT, midRT, wideRT, wetRT, ...glowRTs, noise, blank]) t.dispose();
-      for (const m of [strokes, soften, glow, sheet]) m.dispose();
+      for (const t of [sceneRT, ...paint.all, ...edge.all, softRT, midRT, wideRT, wetRT, lightRT, ...glowRTs, noise, blank]) t.dispose();
+      for (const m of [strokes, edges, paint.material, edge.material, soften, glow, sheet]) m.dispose();
       uTownMap.value?.dispose();
       atlas?.near.dispose(); atlas?.far.dispose(); atlas?.shade.dispose(); atlas?.paper.dispose();
       quad.geometry.dispose();
+      lights.dispose();
     },
   };
 }

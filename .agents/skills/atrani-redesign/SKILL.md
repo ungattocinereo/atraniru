@@ -52,8 +52,14 @@ bell tower, one majolica dome and a dark grey beach. Compare each result with re
 
 ## Hero
 
-- On a desktop the bell tower stands at about 88 % of the width, the title is at the left in line with the logo, and the whole town, the beach and the sea fit a MacBook
-  screen (`towerX`, `wideStep`, `wideRise` in `PAINTED_VIEW`). Check 1280x665, 1440x765 and 1512x830.
+- The frame is the one of the site before the watercolor: on a desktop the bell tower stands at about 81 % of the width, the town runs from about 21 % to 88 %,
+  the arches at 60 % of the height, the sea under them (`towerX`, `wideStep`, `wideRise` in `PAINTED_VIEW`). Check 1280x665, 1440x765 and 1512x830.
+- The title is the logo picture `public/images/wc/atrani-lettering-{day,night}-*`, at the bottom left on wide screens and at the top on upright ones. The h1 keeps the word «Атрани» for readers and search.
+- The night is the Christmas illumination of Atrani 2026-2027: flooded houses in saturated colours, garlands along eaves, road and bell tower (`christmas.ts`), gold stars
+  on the blue wall of the church, the red apse, the sign «La Magia del Natale», coloured stripes in the water. Light is added on top of the paint, it is not only a colour.
+  `christmas-strings.ts` is generated from the edges of the model: do not edit it by hand.
+- Smoothness: the painted canvas has a pixel budget, the brush works on a smaller sheet, `STEADY` mixes in the last frame so that strokes and ink lines do not blink,
+  and `pace.ts` keeps an even 60 fps. After a change measure a camera pass: no late frames.
 - The mountain wash lies on a sheet behind the town (`backdropAt` in `watercolor-a.ts`), so it moves with the scene.
   Do not tie paint or grain to screen pixels: it jerks while the camera turns.
 - After a change of the scene, capture the posters in `public/images/atrani-blender/poster-*.avif` again.

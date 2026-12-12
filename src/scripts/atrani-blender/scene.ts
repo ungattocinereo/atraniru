@@ -5,6 +5,7 @@ import { createControls, type CamState } from './controls';
 import { PAN_LIMITS, PAN_UNIT, ZOOM_LEVELS, createZoom, pathOffset, zoomValue } from './camrig';
 import { createDayNight } from './daynight';
 import { fitStart, rigPlacement, ZOOM_LIFT, START_VIEW, VIEW_LIMITS, type Vec3 } from './framing';
+import { createPace } from './pace';
 import { createOrbit, type Limits, type Orbit } from './orbit';
 import { applyTownMaterials, configureEdges, createTownMaterials, setAtlas, type TownMaterials } from './materials';
 import { createWaterLayer, type ShoreMap, type Water } from './water';
@@ -123,6 +124,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   if (watercolor) (window as unknown as { __atraniWatercolor?: Watercolor }).__atraniWatercolor = watercolor;
   const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);
   const clock = createClock();
+  const pace = createPace();
   let motionTime = 0;
   const layers: Layer[] = [];
   let materials: TownMaterials | undefined;
@@ -187,8 +189,10 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       const [px, py, pz] = PAINTED_VIEW.pivot;
       const tablet = THREE.MathUtils.smoothstep(camera.aspect, 0.5, 0.7); // a shorter portrait frame: the tower must clear the title
       const wide = wideHome ? THREE.MathUtils.smoothstep(camera.aspect, 1.12, 1.2) : 0;
+      // One curve from a portrait screen through a square one to a wide one: a window dragged across never makes the town jump.
+      const rise = mix(mix(-mix(PAINTED_VIEW.phoneDrop, PAINTED_VIEW.tabletDrop, tablet), PAINTED_VIEW.deskRise, THREE.MathUtils.smoothstep(camera.aspect, 0.9, 1)), PAINTED_VIEW.wideRise, wide);
       const close = Math.max(PAINTED_VIEW.distance, mix(PAINTED_VIEW.width, PAINTED_VIEW.tabletWidth, tablet) / (2 * Math.tan(baseFov * DEG / 2) * camera.aspect)) * mix(1, PAINTED_VIEW.wideStep * Math.min(1.5, Math.max(1, 1.8 / camera.aspect)), wide);
-      pivot0 = [mix(pivot0[0], px - off[0], k), mix(pivot0[1], py - lift - (camera.aspect < 1 ? mix(PAINTED_VIEW.phoneDrop, PAINTED_VIEW.tabletDrop, tablet) : -mix(PAINTED_VIEW.deskRise, PAINTED_VIEW.wideRise, wide)), k), mix(pivot0[2], pz - off[2], k)];
+      pivot0 = [mix(pivot0[0], px - off[0], k), mix(pivot0[1], py - lift + rise, k), mix(pivot0[2], pz - off[2], k)];
       distance0 = mix(distance0, close * near, k);
       q = mix(START_VIEW.startQ, q, k);
       shiftFrame(k * wide);
@@ -214,7 +218,8 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     // Round 3: the camera moves by itself now, and thin geometry (railings, mullions) crawls on a 1x screen; a floor of
     // 1.5 (supersampling, still inside the 3.2 Mpx budget) calms it. Retina screens keep their own ratio.
     // The capture script asks for more pixels than a visitor gets.
-    const pixelBudget = (window as unknown as { __atraniPixels?: number }).__atraniPixels ?? 3_200_000;
+    // The painted sheet costs twice a plain frame and has no hard edges: it gets fewer pixels, and fewer still on a slow device.
+    const pixelBudget = (window as unknown as { __atraniPixels?: number }).__atraniPixels ?? (painted ? 2_300_000 * pace.quality : 3_200_000);
     renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, MIN_PIXEL_RATIO), 2, Math.sqrt(pixelBudget / (w * h))));
     renderer.setSize(w, h, false);
     if (watercolor) { const b = renderer.getDrawingBufferSize(new THREE.Vector2()); watercolor.setSize(b.x, b.y); }
@@ -250,8 +255,12 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   function tick(now: number) {
     frame = 0;
     if (!canRender()) return;
-    // Only low-rate layers want frames: keep to about 30 fps.
-    if (lowRate && !dirty && now - lastRender < 30) { frame = requestAnimationFrame(tick); return; }
+    // On a 120 Hz screen every second refresh is drawn: an even 60 fps looks calmer than a rate that swings between the two.
+    // Only low-rate layers want frames: keep to about 30 fps (a painted desktop scene does not slow down, the step would show).
+    pace.refresh(now);
+    const rest = lowRate && !dirty && (small || !painted) ? 30 : painted && pace.fast ? 13 : 0;
+    if (now - lastRender < rest) { frame = requestAnimationFrame(tick); return; }
+    if (painted && pace.drawn(now - lastRender)) resize();
     lastRender = now;
     dirty = false;
     const dt = clock.tick(now);
@@ -425,6 +434,8 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       if (typeof p.polarDeg === 'number' && orbit) { orbit.polar = p.polarDeg * DEG; startPolar = p.polarDeg; }
       refit(); wake();
     };
+    // Check scripts try other numbers of the painted frame without a reload.
+    dbg.painted = PAINTED_VIEW;
     // Check scripts: where a world point lands on the canvas (0..1, origin top-left).
     dbg.project = (x: number, y: number, z: number) => {
       camera.updateMatrixWorld();

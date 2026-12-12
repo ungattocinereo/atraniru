@@ -18,6 +18,14 @@ export const glowVertex = /* glsl */ `
     vColor = color.rgb;
     vPhase = _phase;
     vec4 world = modelMatrix * vec4(position, 1.0);
+    #ifndef GLASS
+    // The sign on the rock keeps clear of the bell tower through the whole turn of the camera.
+    if (_glow.a > 0.35 && _glow.a < 0.45 && world.x > 18.0 && world.x < 46.0 && world.y < 54.0) {
+      // Upright screens have the title right above it, there it hangs lower.
+      float upright = 1.0 - smoothstep(0.75, 1.1, projectionMatrix[1][1] / projectionMatrix[0][0]);
+      world.xyz += mix(vec3(-17.0, 2.5, 11.0), vec3(-12.0, 0.2, 23.0), upright);
+    }
+    #endif
     vHeight = clamp((world.y - uHeightRange.x) / max(uHeightRange.y - uHeightRange.x, 1.0), 0.0, 1.0);
     vec4 mv = viewMatrix * world;
     vWorld = world.xyz;
@@ -80,7 +88,8 @@ const FESTIVAL_GLSL = /* glsl */ `
       #ifdef NO_PROJECTION
       discard;   // the light sign on the cliff would stand right under the hero title
       #endif
-      return c;
+      // The sign on the rock is projected light, cold blue as in Atrani; the star above it is gold.
+      return c.b > c.r * 0.5 ? vec3(0.10, 0.78, 0.95) : c * vec3(2.6, 2.5, 2.2);
     } else if (kind < 5.5) {
       // The lamps sit on a solid wire sculpture. Light the surface from above so
       // the ribs, four feet and bent runners remain readable at close range.

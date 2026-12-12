@@ -561,7 +561,7 @@ export function createGlowMaterial(
     vertexShader: glowVertex,
     fragmentShader: glowFragment(GLINT_GLSL),
     vertexColors: true,
-    defines: kind === 'glass' ? { GLASS: '' } : document.querySelector('[data-paper-scene="home"]') ? { NO_PROJECTION: '' } : {},
+    defines: kind === 'glass' ? { GLASS: '' } : {},
     // festival cards (reindeer, sleigh) and cords are single sheets: seen from both sides
     side: kind === 'lamps' ? THREE.DoubleSide : THREE.FrontSide,
   });

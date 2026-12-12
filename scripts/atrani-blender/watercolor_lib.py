@@ -484,6 +484,68 @@ def freestyle(ink='#5A3F2C', thickness=1.15):
         st.length_min = 5
 
 
+# --- projection ------------------------------------------------------------------------
+
+def components(me):
+    """Connected part per face (label propagation over the edges)."""
+    ev = np.empty(len(me.edges) * 2, np.int64)
+    me.edges.foreach_get('vertices', ev)
+    a, b = ev.reshape(-1, 2).T
+    lab = np.arange(len(me.vertices))
+    while True:
+        new = lab.copy()
+        np.minimum.at(new, a, lab[b])
+        np.minimum.at(new, b, lab[a])
+        new = new[new]
+        if np.array_equal(new, lab):
+            break
+        lab = new
+    lv = np.empty(len(me.loops), np.int64)
+    me.loops.foreach_get('vertex_index', lv)
+    ls = np.empty(len(me.polygons), np.int64)
+    me.polygons.foreach_get('loop_start', ls)
+    return np.unique(lab[lv[ls]], return_inverse=True)[1]
+
+
+def projection(o):
+    """UV layer `wc` in metres (walls: along the wall / height; flat faces: aligned with the house)
+    and the corner attribute `wc_rand` (one random number per connected part)."""
+    me, f = o.data, face_data(o)
+    n = f['normal']
+    part = components(me)
+    count = part.max() + 1
+    vertical = np.abs(n[:, 2]) < 0.4
+    th = np.arctan2(n[:, 1], n[:, 0]) * 4
+    weight = f['area'] * vertical
+    angle = np.arctan2(np.bincount(part, weight * np.sin(th), count),
+                       np.bincount(part, weight * np.cos(th), count)) / 4
+    rng = np.random.default_rng(1837)
+    rand, shift = rng.random(count), rng.random((count, 2)) * 97
+    lv = np.empty(len(me.loops), np.int64)
+    me.loops.foreach_get('vertex_index', lv)
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get('co', co)
+    face = np.repeat(np.arange(len(part)), f['total'])
+    p = co.reshape(-1, 3)[lv]
+    length = np.maximum(np.hypot(n[:, 0], n[:, 1]), 1e-6)
+    tx, ty = (-n[:, 1] / length)[face], (n[:, 0] / length)[face]
+    wall = np.column_stack([p[:, 0] * tx + p[:, 1] * ty, p[:, 2]])
+    c, s = np.cos(angle[part])[face], np.sin(angle[part])[face]
+    roof = np.column_stack([p[:, 0] * c + p[:, 1] * s, -p[:, 0] * s + p[:, 1] * c])
+    uv = np.where((np.abs(n[:, 2]) < 0.6)[face][:, None], wall, roof) + shift[part][face]
+    layer = me.uv_layers.get('wc') or me.uv_layers.new(name='wc', do_init=False)
+    layer.data.foreach_set('uv', uv.astype(np.float32).ravel())
+    a = me.attributes.get('wc_rand') or me.attributes.new('wc_rand', 'FLOAT', 'CORNER')
+    a.data.foreach_set('value', rand[part][face].astype(np.float32))
+
+
+def corner_rand(o):
+    """The per-part random number of projection(), one per corner."""
+    a = np.empty(len(o.data.loops), np.float32)
+    o.data.attributes['wc_rand'].data.foreach_get('value', a)
+    return a
+
+
 # --- atlas filling (same method as bake.py) -----------------------------------------------
 
 def pushpull(c, w):

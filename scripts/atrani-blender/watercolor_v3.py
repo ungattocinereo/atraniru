@@ -96,7 +96,7 @@ ap.add_argument('--textures', type=Path)
 OUT = W.WC_BUILD / 'v3'
 ap.add_argument('--out', type=Path, default=OUT)
 ap.add_argument('--keep', action='store_true')
-args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if __name__ == '__main__' and '--' in sys.argv else [])
 if args.textures is None:
     args.textures = next(d / '3dTextures' for d in (W.ROOT, W.ROOT.parent) if (d / '3dTextures').is_dir())
 for d in (OUT, args.out):
@@ -200,7 +200,8 @@ def axis(n, i):
     return s.outputs[i]
 
 
-def colour(n, o, name):
+def colour(n, o, name, lit=True):
+    """Pigment of a class; `lit` adds the baked light as one wash (watercolor_v4.py brings its own sun)."""
     if is_hill(o, name):
         col = n.vcol('wc_v3')
         if name == 'hills':
@@ -215,10 +216,12 @@ def colour(n, o, name):
         mist = n.m('ADD', n.m('SUBTRACT', n.smooth(z, 46.0, 58.0), n.smooth(z, 58.0, 92.0)),
                    n.m('SUBTRACT', n.smooth(z, 104.0, 120.0), n.smooth(z, 120.0, 165.0)))
         col = n.mix(n.m('ADD', far, n.m('MULTIPLY', mist, 0.22), clamp=True), col, tuple(P['hill_far']))
+        if not lit:
+            return col
         s = n.m('SUBTRACT', 1.0, n.smooth(light_value(n, o), 0.18, 0.6))
         return n.v('MULTIPLY', col, n.mix(s, (1, 1, 1), SHADE_HILLS))
     col = n.vcol('wc_v3')
-    if 'light' in o.data.uv_layers:
+    if lit and 'light' in o.data.uv_layers:
         light = n.m('MULTIPLY', light_value(n, o), n.m('ADD', 1.0, off(n, 0.10, 0.4, 3.0)))
         s = n.m('SUBTRACT', 1.0, n.smooth(light, LIGHT_EDGE[1], LIGHT_EDGE[0]))
         # the wash thins towards the foot of the wall
@@ -481,13 +484,14 @@ def prepare():
 # --- run --------------------------------------------------------------------------------------------------------
 
 green_img = W.image_from('relief-green', relief_green())
-if not args.keep:
-    render_passes()
-t = time.time()
-ps = prepare()
-timed('prepare', t)
-for v in args.variant.split(','):
-    compose(v, {**BASE, **VARIANTS[v]}, ps)
-TIMES['total'] = round(time.time() - T0, 1)
-W.write_json(OUT / 'report.json', {'seconds': TIMES, 'variants': {v: {**BASE, **VARIANTS[v]} for v in args.variant.split(',')}})
-print('[v3] done', TIMES)
+if __name__ == '__main__':
+    if not args.keep:
+        render_passes()
+    t = time.time()
+    ps = prepare()
+    timed('prepare', t)
+    for v in args.variant.split(','):
+        compose(v, {**BASE, **VARIANTS[v]}, ps)
+    TIMES['total'] = round(time.time() - T0, 1)
+    W.write_json(OUT / 'report.json', {'seconds': TIMES, 'variants': {v: {**BASE, **VARIANTS[v]} for v in args.variant.split(',')}})
+    print('[v3] done', TIMES)

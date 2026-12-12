@@ -54,6 +54,10 @@ BASE = {
     'SHADOW_FAR': 1.0,               # the shadow washes away from the focus, as a share of SHADOW
     'RIM': 0.0,                      # pigment gathered on the darker side of a border
     'GRANULES': 0.0,                 # fine uneven pigment inside the washes of the town
+    'POP': 0.0,                      # contrast of the town: darker darks, the paper stays white
+    'POP_SAT': 0.0,                  # chroma of the town on top of VIVID
+    'HILLS_CLEAN': 0.0,              # 1 = the hills keep the first wash of v4 (no lift, rim, granules)
+    'SEA_EDGE': 0.0,                 # 1 = sea and beach run to the edge of the frame instead of washing out
 }
 VARIANTS = {
     'A': {'SHADOW': 0.8, 'LINES': 0.45, 'LINES_SHARE': 0.22},
@@ -233,7 +237,7 @@ def details(name, col, c, ps, hand, m, sea, k):
     near = np.maximum(np.maximum(hand(ps['front']), hand(ps['church'])), hand(ps['focus']))
     patchy = np.clip(0.78 + 0.34 * field(h, w, 110 * k, 25, 2), 0.2, 1.25)[..., None]      # the brush does not repeat every tile
     amount = (c['PAINT'] * (0.55 + 0.45 * near) * m + c['PAINT_HILLS'] * (1 - m)) * patchy * (1 - sea)
-    col = 1 - (1 - col) * (1 - c['PAINT_LIFT'] * (1 - sea))                   # the second layer only darkens: start lighter
+    col = 1 - (1 - col) * (1 - c['PAINT_LIFT'] * (1 - sea) * (1 - c['HILLS_CLEAN'] * (1 - m)))                   # the second layer only darkens: start lighter
     col = np.clip(col * np.clip(paint, 0.2, 1.8) ** amount, 0, 1)
     dab, opening = hand(ps['dab'], 0.7), blur(hand(ps['opening'][..., :1], 0.7), 0.7 * k)
     wet = np.clip(0.85 + 0.25 * field(h, w, 9 * k, 26, 2), 0.35, 1)[..., None]
@@ -277,7 +281,7 @@ def compose(name, c, ps, light):
 
     if c['RIM']:
         lum = col.mean(2)
-        col = col * (1 - c['RIM'] * np.clip((blur(lum, 6 * k)[..., 0] - lum) * 8, 0, 1))[..., None]
+        col = col * (1 - c['RIM'] * np.clip((blur(lum, 6 * k)[..., 0] - lum) * 8, 0, 1) * (1 - c['HILLS_CLEAN'] * (1 - m[..., 0])))[..., None]
     if 'paint' in ps:
         col = details(name, col, c, ps, hand, m, sea, k)
 
@@ -322,7 +326,7 @@ def compose(name, c, ps, light):
     dens = land * (1 - s1) + (streak * 0.5 + swell * 0.7) * c['TURBULENCE'] * 0.8 * s1
     dens = np.minimum(dens, 0.4) * (1 - 0.8 * church[..., 0])
     if c['GRANULES']:
-        dens = dens + c['GRANULES'] * (field(h, w, 30 * k, 23, 3) * 0.6 + field(h, w, 3 * k, 24, 2) * 0.4) * (1 - s1)
+        dens = dens + c['GRANULES'] * (field(h, w, 30 * k, 23, 3) * 0.6 + field(h, w, 3 * k, 24, 2) * 0.4) * (1 - s1) * (1 - c['HILLS_CLEAN'] * (1 - m1))
     glint = step(field(h, w, 5 * k, 15, 1, 16.0) + 0.5 * streak, 1.75, 2.1) * s1 * 0.75
 
     # wash-out
@@ -336,6 +340,12 @@ def compose(name, c, ps, light):
     rim_x = np.minimum(xx, w - 1 - xx)
     frame = step(np.minimum(rim_x, rim_y) + n1 * 14 * k, 4 * k, 50 * k)       # nothing is cut by the frame
     amount = (np.clip(amount * 1.05, 0, 1) * step(rag, 0.10, 0.16) + np.exp(-((rag - 0.16) / 0.03) ** 2) * 0.10) * frame
+    if c['SEA_EDGE']:                                                  # cropped by the frame, like a print with a bleed
+        beach = step(blur((ps['mask'][..., 1] < 0.5) * (ps['position'][..., 2] < 6.0), 3 * k)[..., 0], 0.3, 0.7)
+        side = 1 - step(np.abs(xx - cx) / (RADIUS[0] * w) + n1 * 0.05, 0.94, 1.12)
+        low = np.clip(1 - (yy / h - 0.45) / 0.15, 0, 1)                  # the near beach, not coves below the hill
+        wet = np.clip(1 + 0.10 * field(h, w, 120 * k, 27, 3), 0.75, 1.1)
+        amount = np.maximum(amount, c['SEA_EDGE'] * np.maximum(s1 * wet, beach * low * side))
     amount *= 1 - glint
     drops = splash(h, w, k, c['SPLASH']) * (1 - step(amount, 0.05, 0.4)) * 0.8
 
@@ -347,6 +357,11 @@ def compose(name, c, ps, light):
     out = np.clip(col, 0.02, 1) ** (power * amount)[..., None]
     out = out * np.clip(glaze, 0.02, 1) ** (np.clip(tooth, 0.4, 1.6) * amount)[..., None]
     out = out * np.clip(blur(col, 60 * k), 0.02, 1) ** (drops * 1.1)[..., None]
+
+    if c['POP']:
+        t = (m * np.clip(amount * 1.2, 0, 1)[..., None]) * (0.75 + 0.25 * np.maximum(hand(f), church))
+        grey = out.mean(2, keepdims=True)
+        out = np.clip(grey + (out - grey) * (1 + c['POP_SAT'] * t), 0.02, 1) ** (1 + c['POP'] * t)
 
     edge = hand(ps['edge'])[..., 0]
     line = contours(edge, shade, church[..., 0], c, k, 50) * c['LINES'] * step(amount, 0.1, 0.6)

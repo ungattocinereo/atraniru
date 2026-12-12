@@ -2,7 +2,7 @@
 Never saves the .blend.
 
 Blender -b --factory-startup blender/Atrani-web.blend --python scripts/atrani-blender/watercolor_v5.py -- \
-    [--variant A,A+] [--angle 1,2,3] [--size 2560x1440] [--out DIR] [--keep]
+    [--variant A,A+,v6] [--angle 1,2,3] [--size 2560x1440] [--out DIR] [--keep]
 
 Camera, sun, colours and the sheet come from watercolor_v4.py. New here:
     paint     the paintings of 3dTextures (tiles, masonry, rock, shrubs, plaster) as a second layer over the dry wash
@@ -47,6 +47,9 @@ VARIANTS = {
            'LINES': 0.5, 'LINES_SHARE': 0.30,
            'FINE': {'LINES': 0.5, 'LINES_WIDTH': 1.1, 'LINES_SHARE': 0.55, 'LINES_SIDE': 0.1, 'FAR': 0.45}},
 }
+# v6: the town of A+ with more punch, the hills of A, the sea cropped by the frame
+VARIANTS['v6'] = {**VARIANTS['A+'], 'STROKE_HILLS': 22.0, 'PAINT_HILLS': 0.30, 'HILLS_CLEAN': 1.0, 'SEA_EDGE': 1.0, 'PAINT': 1.0,
+                  'POP': 0.42, 'POP_SAT': 0.42, 'PAINT_LIFT': 0.22}
 FRONT = (14.0, 48.0)                 # metres inland (Blender y) where the small strokes end
 # class: (painting, metres per tile, projection, exponent)
 PAINTINGS = {

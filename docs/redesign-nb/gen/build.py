@@ -22,6 +22,6 @@ A=[{"t":d[0],"g":d[1],"d":d[2],"tint":d[3],"p":"Равелло" if "Ravello" in 
 t=t.replace('__APTS__',json.dumps(A,ensure_ascii=False)).replace('__N__',str(len(A)))
 PK=[["Где оставить машину на побережье","Транспорт"],["Золотой час в Атрани","Фото"],["Да, монетку действительно подкидывают","«Орёл и решка»"],["Как купить билет на автобус","Транспорт"],["Долина Трамонти: вино и моцарелла","Еда и вино"],["Закат на набережной","Места"],["Парковаться здесь реально сложно","Транспорт"],["Локальные хозяйства","Еда и вино"],["Панорама двух городков","Тропы и виды"],["От Сорренто до Равелло за один день","Маршруты"],["Интересные факты об Атрани","Жизнь города"],["Как сэкономить деньги и нервы","Советы"]]
 t=t.replace('__PICKS__',json.dumps(PK,ensure_ascii=False))
-for fn,sf in [('Main.dc.html','Noto Serif Display'),('Main-B.dc.html','Roboto Serif'),('Main-C.dc.html','Spectral')]:
+for fn,sf in [('Main.dc.html','Noto Serif Display')]:
     open('/home/user/nb/project/'+fn,'w').write(t.replace('__SERIF__',sf))
 print(len(t), 'missing' if '@@' in t else 'ok')

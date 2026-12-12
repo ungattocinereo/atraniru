@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Стиль и иконки — Nano Banana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&amp;family=Unbounded:wght@700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sw{display:flex;flex-direction:column;gap:8px;font:600 13px/1.3 Manrope,sans-serif;color:#4A5670}
+.sw div{height:96px;border-radius:6px;border:1px solid #E2D9C6}
+.ic{display:flex;flex-direction:column;align-items:center;gap:10px;font:600 13px/1.2 Manrope,sans-serif;color:#000A27;text-align:center}
+.ic div{width:120px;height:120px;border-radius:6px;background:#FBF8F1;border:1.5px solid #1E4FA3;box-shadow:inset 0 0 0 6px #FBF8F1,inset 0 0 0 7px #1E4FA3;display:grid;place-items:center;font:700 12px Manrope;color:#1E4FA3}
+</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 72px; background: #F7F2E8; color: #000A27; font: 400 16px/1.5 Manrope, sans-serif; display: flex; flex-direction: column; gap: 56px">
+<div>
+<p style="margin: 0 0 8px; font: 700 14px Manrope; color: #B8380F">Стиль иллюстраций</p>
+<h1 style="margin: 0; font: 800 64px/1 Unbounded, sans-serif; letter-spacing: -.04em">Акварель и&nbsp;майолика</h1>
+<p style="margin: 16px 0 0; max-width: 760px; color: #4A5670">Прозрачная акварель на&nbsp;кремовой бумаге и&nbsp;уверенный кобальтовый мазок расписной керамики Виетри. Один эталон (X01) прикладывается референсом ко&nbsp;всем генерациям, поэтому сайт выглядит сшитым в&nbsp;одно целое.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px">
+<div class="sw"><div style="background: #F7F2E8"></div>Штукатурка #F7F2E8 · фон днём</div>
+<div class="sw"><div style="background: #000A27"></div>Ночь #000A27 · фон ночью</div>
+<div class="sw"><div style="background: #FF5722"></div>Фонарь #FF5722 · главное действие</div>
+<div class="sw"><div style="background: #FFD84D"></div>Лимон #FFD84D · метки, футер</div>
+<div class="sw"><div style="background: #1E4FA3"></div>Кобальт #1E4FA3 · новый, контуры и&nbsp;иконки</div>
+<div class="sw"><div style="background: #2F8F83"></div>Морская зелень #2F8F83 · новый, купол</div>
+<div class="sw"><div style="background: #B8380F"></div>Терракота #B8380F · метки на&nbsp;светлом</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 24px; font: 700 32px/1.1 Unbounded, sans-serif; letter-spacing: -.03em">12 иконок разделов: каждая — предмет-персонаж</h2>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px 16px">
+<div class="ic"><div data-picture-slot="contain">I01</div>Город · купол</div>
+<div class="ic"><div data-picture-slot="contain">I02</div>Журнал · книга с&nbsp;лимоном</div>
+<div class="ic"><div data-picture-slot="contain">I03</div>Места · арка с&nbsp;булавкой</div>
+<div class="ic"><div data-picture-slot="contain">I04</div>События · колокол и&nbsp;салют</div>
+<div class="ic"><div data-picture-slot="contain">I05</div>Жильё · ключ с&nbsp;лимоном</div>
+<div class="ic"><div data-picture-slot="contain">I06</div>Впечатления · лодка гоццо</div>
+<div class="ic"><div data-picture-slot="contain">I07</div>Еда и&nbsp;вино · анчоусы</div>
+<div class="ic"><div data-picture-slot="contain">I08</div>Тропы · лестница</div>
+<div class="ic"><div data-picture-slot="contain">I09</div>Море · волна и&nbsp;рыба</div>
+<div class="ic"><div data-picture-slot="contain">I10</div>Праздники · свеча</div>
+<div class="ic"><div data-picture-slot="contain">I11</div>Практика · автобус</div>
+<div class="ic"><div data-picture-slot="contain">I12</div>Связь · конверт</div>
+</div>
+</div>
+
+<div style="display: flex; gap: 48px; align-items: flex-start">
+<div style="width: 360px; flex: none; background: #fff; border: 1px solid #E2D9C6; border-radius: 6px; overflow: hidden">
+<div data-picture-slot style="position: relative; aspect-ratio: 4 / 3; background: #CFE1DA; display: flex; align-items: flex-end; padding: 16px; box-sizing: border-box; font: 700 20px/1.1 Unbounded, sans-serif; color: #000A27">Короткая надпись</div>
+<div style="padding: 18px 20px 22px"><p style="margin: 0 0 6px; font: 700 13px Manrope; color: #B8380F">Метка рубрики</p><p style="margin: 0; color: #4A5670; font-size: 15px">Одна-две строки описания. Без кнопки: вся карточка — ссылка.</p></div>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 700 32px/1.1 Unbounded, sans-serif; letter-spacing: -.03em">Анатомия карточки</h2>
+<p style="margin: 0; color: #4A5670">Верх — иллюстрация 4:3 (места 3:4, события 1:1) с&nbsp;короткой надписью Unbounded поверх. Низ — метка терракотой и&nbsp;описание. Скругление 6&nbsp;px, рамка 1&nbsp;px. При наведении карточка поднимается на&nbsp;4&nbsp;px, картинка увеличивается до&nbsp;1,03, ночью под карточкой появляется оранжевый ореол.</p>
+<p style="margin: 0; color: #4A5670">Hero: картинка на&nbsp;весь экран, слева спокойная зона под заголовок, поверх края — объект без фона (F01–F05). Одна оранжевая линия-росчерк на&nbsp;экран.</p>
+<svg viewBox="0 0 600 60" width="600" height="60" fill="none" stroke="#FF5722" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M0 40 C 90 0, 160 60, 260 30 S 430 0, 520 36 S 590 40, 600 20"></path></svg>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

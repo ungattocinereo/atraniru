@@ -50,7 +50,16 @@ BASE = {
     'SHIFT': (3.0, -2.5),            # the shadow glaze misses the form by so much
     'GRAN': 0.22, 'TOOTH': 0.35,     # granulation, pigment in the valleys of the paper
     'FADE': (0.60, 1.02),
-    'SPLASH': 60, 'LINE': 0.0,
+    'SPLASH': 60,
+    # only watercolor_v8.py moves these, towards v6
+    'TEXTURE_V7': 0.22, 'EVEN': 0.45,    # tiles in the first wash; how finished the outer town is
+    'PAINT_TIP': 2.0, 'PAINT_TONE': 0.6, # brush size and own colour of the second layer
+    'SOFT': 0.0,                         # soft borders of the shadow glazes
+    'APART': 0.0,                        # 1 = form side and cast shadow do not add up
+    'POOLS': 1.0,                        # uneven pigment on the town
+    'LINES_V6': 0.0,                     # share of the brown contours of v6
+    'SAND': 0.0,                         # 1 = the beach keeps its own light sand, the courtyards get lighter
+    'PUNCH': 0.0,                        # share of the contrast and chroma of v6 on the town
 }
 VARIANTS = {
     'W1': {'WHITE': 0.70, 'VIVID': 1.9, 'TREMBLE': 1.15, 'PAINT': 0.45, 'RIMS': 1.1, 'BLOOM': 1.2, 'LOST': 0.9, 'WET': 0.9},
@@ -105,8 +114,10 @@ def local_colour(c, s):
     raw, thing, f = ps['mask'][..., :1], ps['mask'][..., 2:3], ps['focus']
     land = np.clip(1 - raw - ps['mask'][..., 1:2], 0, 1)
     court = land * step(blur(raw, 70 * k), 0.16, 0.42) * (1 - step(ps['position'][..., 2:3], 30.0, 44.0)) * (1 - step(ps['position'][..., :1], 92.0, 104.0))
-    base = ps['colour'] * (1 - 0.8 * court) + srgb(COURT) * 0.8 * court
-    src = base * np.clip(ps['texture'], 0.3, 1.6) ** (0.22 * raw + 0.08 * (1 - raw))
+    court = court * (1 - c['SAND'] * (1 - step(ps['position'][..., 2:3], 4.0, 8.0)))
+    stone = srgb(COURT) * (1 - c['SAND']) + srgb('#EBE0CC') * c['SAND']
+    base = ps['colour'] * (1 - 0.8 * court) + stone * 0.8 * court
+    src = base * np.clip(ps['texture'], 0.3, 1.6) ** (c['TEXTURE_V7'] * raw + 0.08 * (1 - raw))
     cool = np.clip((1 - f) * c['FOCUS_COOL'] * (1 - thing), 0, 1)
     mountain = np.clip(srgb(V3.COOL) * (src.mean(2, keepdims=True) / srgb(V3.COOL).mean()) ** 0.75, 0, 1)
     tint = (src * (1 - cool) + mountain * cool) * (1 + (np.array(V3.YELLOW) - 1) * f * c['FOCUS_WARM'] * (1 - thing))
@@ -124,9 +135,9 @@ def shadow_shapes(name, c, s, hand):
     away = 1 - step(facing, 0.04, 0.42)
     cast = np.clip(1 - sunny / np.maximum(facing, 0.05), 0, 1) * step(facing, 0.02, 0.14)
     buf = np.stack([np.maximum(away, cast), cast, 1 - ps['ao'].mean(2)], 2).astype(np.float32)
-    buf = V3.kuwahara(hand(buf, *c['SHIFT']), 5.0 * k, f'{name}-shadow')
-    edge = s.f(26, 140, 2) * 0.05
-    return (step(blur(buf[..., 0], 1.2 * k)[..., 0] + edge, 0.42, 0.58), step(blur(buf[..., 1], 1.2 * k)[..., 0] + edge, 0.42, 0.56),
+    buf = V3.kuwahara(hand(buf, *c['SHIFT']), (5.0 - c['SOFT']) * k, f'{name}-shadow')
+    edge, a = s.f(26, 140, 2) * 0.05, 0.34 * c['SOFT']
+    return (step(blur(buf[..., 0], 1.2 * k)[..., 0] + edge, 0.42 - a, 0.58 + a), step(blur(buf[..., 1], 1.2 * k)[..., 0] + edge, 0.42 - a, 0.56 + a),
             np.clip((buf[..., 2] - 0.12) * 1.25, 0, 1))
 
 
@@ -222,7 +233,7 @@ def compose(name, kind, c, s):
     # finish: 1 = worked out, 0 = first wash only
     finish = blur(1 - step(reach + s.f(90, 170, 2) * 8, 26.0, 112.0), 10 * k)[..., 0]
     if kind != 'W3':
-        finish = 0.45 + 0.55 * finish
+        finish = c['EVEN'] + (1 - c['EVEN']) * finish
 
     # first wash
     src = hand(local_colour(c, s))
@@ -252,9 +263,9 @@ def compose(name, kind, c, s):
     D = D * (1 + c['RIMS'] * 4.0 * rims[..., None] * (0.4 + 0.6 * m))
 
     # second layer: paintings and windows, only where the painter looked twice
-    paint = V3.kuwahara(hand(np.clip(ps['paint'], 0.3, 1.7)), 2.0 * k, f'{name}-paint', 0.9)
+    paint = V3.kuwahara(hand(np.clip(ps['paint'], 0.3, 1.7)), c['PAINT_TIP'] * k, f'{name}-paint', 0.9)
     grey = paint.mean(2, keepdims=True)
-    paint = grey + (paint - grey) * 0.6 * m
+    paint = grey + (paint - grey) * c['PAINT_TONE'] * m
     skip = np.clip(0.62 + 0.55 * s.f(75, 172, 3), 0, 1.2)
     worked = (c['PAINT'] * m1 * finish * (1 - 0.7 * np.clip(white, 0, 1)) + c['PAINT_HILLS'] * (1 - m1)) * skip * (1 - s1)
     D = np.maximum(D - np.log(np.clip(paint, 0.25, 1.6)) * worked[..., None], 0)
@@ -269,7 +280,7 @@ def compose(name, kind, c, s):
     cloud = s.f(230, 8, 4) * 0.55 + s.f(60, 9, 3) * 0.35
     swell, streak = s.f(75, 14, 3, 7.0), s.f(13, 13, 2, 12.0)
     water = 0.30 * swell + 0.16 * streak + 0.18 * s.f(260, 15, 2, 2.0)
-    pool = cloud * 0.34 * (1 - m1) * (1 - s1) + (s.f(46, 18, 3) * 0.24 + s.f(14, 19, 2) * 0.08) * m1 * (1 - 0.4 * church) + water * s1
+    pool = cloud * 0.34 * (1 - m1) * (1 - s1) + (s.f(46, 18, 3) * 0.24 + s.f(14, 19, 2) * 0.08) * c['POOLS'] * m1 * (1 - 0.4 * church) + water * s1
     D = D * np.clip(1 + pool, 0.2, 1.9)[..., None]
     pale, brim = blooms(s)
     where = c['BLOOM'] * (1 - church) * (1 - 0.45 * m1) * (1 - 0.5 * s1)
@@ -280,7 +291,7 @@ def compose(name, kind, c, s):
     form = form * m1 + hush[..., 0] * (1 - m1)
     cast = cast * m1 + hush[..., 1] * (1 - m1)
     bulk = 0.22 + 0.78 * step(blur(cast, 7 * k)[..., 0], 0.25, 0.65)     # slivers under eaves must not read as ink lines
-    side = form * (1 - 0.65 * s1) * (0.30 + 0.70 * m1)
+    side = form * (1 - c['APART'] * cast) * (1 - 0.65 * s1) * (0.30 + 0.70 * m1)
     dark = cast * bulk * (1 - 0.65 * s1) * (0.35 + 0.65 * m1)
     vary = np.clip(1 + 0.30 * s.f(80, 21, 3) + 0.10 * s.f(13, 22, 2), 0.35, 1.7)
     side = (side * c['SIDE_D'] + dried_rim(side, k) * 0.10) * vary
@@ -359,6 +370,10 @@ def compose(name, kind, c, s):
         D = D + stain * (specks * 1.3 * (1 - church))[..., None]
 
     out = lift(D)
+    if c['PUNCH']:
+        t = c['PUNCH'] * (m * np.clip(area * 1.2, 0, 1)[..., None]) * (0.75 + 0.25 * np.maximum(focus, church))[..., None]
+        grey = out.mean(2, keepdims=True)
+        out = np.clip(grey + (out - grey) * (1 + c['POP_SAT'] * t), 0.02, 1) ** (1 + c['POP'] * t)
     edge, thin = ps['edge'], ps['fine']
     if kind == 'W3':
         lines = graphite(s, edge, 300, 0.85)
@@ -381,6 +396,12 @@ def compose(name, kind, c, s):
     else:                                                # a few touches of the brush tip, sienna, at the church
         line = V4.contours(hand(thin)[..., 0], shade, church, {'LINES_SHARE': 0.30, 'LINES_SIDE': 0.3, 'LINES_WIDTH': 1.0}, k, 60)
         line = line * 0.30 * np.maximum(church, 0.35 * front) * step(area, 0.1, 0.6)
+        out = out * (1 - line[..., None] * (1 - srgb(V4.INK)))
+    if c['LINES_V6']:
+        line = V4.contours(hand(edge)[..., 0], shade, church, c, k, 50) * c['LINES']
+        small = V4.contours(hand(thin)[..., 0], shade, church, {**c, **c['FINE']}, k, 60) * c['FINE']['LINES']
+        small = small * np.maximum(np.maximum(church, front), c['FINE']['FAR'])
+        line = np.maximum(line, small) * (1 - 0.45 * shade) * step(area, 0.1, 0.6) * c['LINES_V6']
         out = out * (1 - line[..., None] * (1 - srgb(V4.INK)))
     above = step(s.yy / s.h + s.f(130, 11, 4, 1.5) * 0.06, 0.6, 1.05) * step(s.f(200, 16, 3, 1.6), -1.0, 1.8)
     out = out * srgb(V3.SKY) ** (0.30 * above * (1 - np.clip(area * 1.3, 0, 1)))[..., None] * s.paper

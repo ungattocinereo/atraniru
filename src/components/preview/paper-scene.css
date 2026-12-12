@@ -243,6 +243,10 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
     --blender-town-share: .67;
     --blender-harbour-bottom: 1.08;
   }
+  /* The town fills the right side of a wide screen, so the word stands on the open wash at the left, in line with the logo. */
+  .paper-scene-caption { inset: clamp(120px, 21vh, 230px) auto auto var(--panorama-right); padding: 0; text-align: left; }
+  .paper-scene-caption h1 { font-size: clamp(64px, min(8.4vw, 18vh), 158px); }
+  .paper-scene-caption p { font-size: clamp(18px, 1.65vw, 28px); }
   .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-day); }
   [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-night); }
 }

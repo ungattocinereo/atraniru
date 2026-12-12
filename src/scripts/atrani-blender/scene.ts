@@ -186,8 +186,8 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       const mix = THREE.MathUtils.lerp, off = pathOffset(PAINTED_VIEW.q), lift = ZOOM_LIFT * (near - 1) / (zoomMax - 1);
       const [px, py, pz] = PAINTED_VIEW.pivot;
       const tablet = THREE.MathUtils.smoothstep(camera.aspect, 0.5, 0.7); // a shorter portrait frame: the tower must clear the title
-      const wide = wideHome ? THREE.MathUtils.smoothstep(camera.aspect, 1.15, 1.5) : 0;
-      const close = Math.max(PAINTED_VIEW.distance, mix(PAINTED_VIEW.width, PAINTED_VIEW.tabletWidth, tablet) / (2 * Math.tan(baseFov * DEG / 2) * camera.aspect)) * mix(1, PAINTED_VIEW.wideStep, wide);
+      const wide = wideHome ? THREE.MathUtils.smoothstep(camera.aspect, 1.12, 1.2) : 0;
+      const close = Math.max(PAINTED_VIEW.distance, mix(PAINTED_VIEW.width, PAINTED_VIEW.tabletWidth, tablet) / (2 * Math.tan(baseFov * DEG / 2) * camera.aspect)) * mix(1, PAINTED_VIEW.wideStep * Math.min(1.5, Math.max(1, 1.8 / camera.aspect)), wide);
       pivot0 = [mix(pivot0[0], px - off[0], k), mix(pivot0[1], py - lift - (camera.aspect < 1 ? mix(PAINTED_VIEW.phoneDrop, PAINTED_VIEW.tabletDrop, tablet) : -mix(PAINTED_VIEW.deskRise, PAINTED_VIEW.wideRise, wide)), k), mix(pivot0[2], pz - off[2], k)];
       distance0 = mix(distance0, close * near, k);
       q = mix(START_VIEW.startQ, q, k);

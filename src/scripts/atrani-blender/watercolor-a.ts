@@ -175,7 +175,7 @@ const NEAR_PAINT = /* glsl */ `
       // The mule track on the mountain behind the tower belongs to the mountain.
       // Without the mountain it would hang in the air, like the last steps west of the town.
       if (uHill > 0.5) {
-        if ((vWorld.x > 91.0 && vWorld.z < -115.5) || (vWorld.x > 12.0 && vWorld.z < -150.0) || (vWorld.x < -164.0 && vWorld.y > 66.0 && vWorld.z > -80.0) || (vWorld.x > 118.0 && vWorld.z < -60.0)) discard;
+        if ((vWorld.x > 91.0 && vWorld.z < -115.5) || (vWorld.x > 12.0 && vWorld.z < -150.0) || (vWorld.x > -60.0 && vWorld.z < -185.0) || (vWorld.x < -164.0 && vWorld.y > 66.0 && vWorld.z > -80.0) || (vWorld.x > 118.0 && vWorld.z < -60.0)) discard;
         // The road leaves the picture as a brush that runs dry.
         v = mix(v, vec3(1.0), smoothstep(86.0, 90.0, vWorld.x) * smoothstep(90.0, 112.0, -vWorld.z) * 0.92);
       }
@@ -226,7 +226,7 @@ const HINT_PAINT = /* glsl */ `
         float sand = (1.0 - smoothstep(4.0, 6.0, vWorld.y)) * (1.0 - smoothstep(44.0, 47.0, away + nFbm(place, 30.0) * 4.0))
           * (1.0 - smoothstep(84.0, 100.0, vWorld.x));
         // The hamlet up the road is not painted, nor is the ground it stands on: it would hang behind the page title.
-        float off = max(smoothstep(78.0, 90.0, vWorld.x) * smoothstep(100.0, 114.0, -vWorld.z), smoothstep(4.0, 14.0, vWorld.x) * smoothstep(138.0, 150.0, -vWorld.z));
+        float off = max(smoothstep(78.0, 90.0, vWorld.x) * smoothstep(100.0, 114.0, -vWorld.z), smoothstep(4.0, 14.0, vWorld.x) * smoothstep(138.0, 150.0, -vWorld.z)); off = max(off, smoothstep(-68.0, -58.0, vWorld.x) * smoothstep(173.0, 185.0, -vWorld.z));
         float keep = max(feet, sand) * (1.0 - off);
         if (tree && away > 16.0) discard;
         // The ground between the houses loses the blue of the mountain: pale stone with a little green.
@@ -737,8 +737,8 @@ export const PAINTED_VIEW = {
   distance: 735, width: 100,                   // metres; a phone steps back until it sees `width`
   phoneDrop: 14,                               // and lifts the town off the foot of the screen
   tabletWidth: 123, tabletDrop: 2,
-  towerX: 0.4,                                 // and on a wide screen it stands here, as a share of the width: the bay opens on the right
-  wideStep: 1.3, wideRise: 22,                 // there the camera steps back as well, so a laptop shows the rocks and the water in front
+  towerX: 0.87,                                // and on a wide screen it stands here, as a share of the width: the title has the left side
+  wideStep: 1.5, wideRise: 22,                 // there the camera steps back as well, so a laptop shows the rocks and the water in front
   deskRise: 19,                                // a wide screen looks higher, so the bell tower stands under the page title
   travel: { dq: 0, dazDeg: 18, dpolDeg: 3, polEndDeg: 0 },
 };

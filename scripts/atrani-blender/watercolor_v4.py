@@ -341,9 +341,9 @@ def compose(name, c, ps, light):
     frame = step(np.minimum(rim_x, rim_y) + n1 * 14 * k, 4 * k, 50 * k)       # nothing is cut by the frame
     amount = (np.clip(amount * 1.05, 0, 1) * step(rag, 0.10, 0.16) + np.exp(-((rag - 0.16) / 0.03) ** 2) * 0.10) * frame
     if c['SEA_EDGE']:                                                  # cropped by the frame, like a print with a bleed
-        beach = step(blur((ps['mask'][..., 1] < 0.5) * (ps['position'][..., 2] < 6.0), 3 * k)[..., 0], 0.3, 0.7)
+        beach = step(blur((ps['mask'][..., 1] < 0.5) * (ps['position'][..., 2] < 6.0), 45 * k)[..., 0], 0.04, 0.5)
         side = 1 - step(np.abs(xx - cx) / (RADIUS[0] * w) + n1 * 0.05, 0.94, 1.12)
-        low = np.clip(1 - (yy / h - 0.45) / 0.15, 0, 1)                  # the near beach, not coves below the hill
+        low = np.clip(1 - (yy / h - 0.28) / 0.14, 0, 1)                  # the near beach, not coves below the hill
         wet = np.clip(1 + 0.10 * field(h, w, 120 * k, 27, 3), 0.75, 1.1)
         amount = np.maximum(amount, c['SEA_EDGE'] * np.maximum(s1 * wet, beach * low * side))
     amount *= 1 - glint

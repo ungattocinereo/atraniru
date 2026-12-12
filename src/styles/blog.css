@@ -4,8 +4,8 @@
    liquid-buttons.ts and theme.css look for it inside Ghost articles.
 
    .blog-page          root of every blog page, scopes the focus ring
-   .blog-shell         content width, 1280px with the shared gutter
-   .blog-hero          navy band with craquelure: --photo (list), --compact (archive pages)
+   .blog-shell         content width, 1320px with the shared gutter
+   (the first screens use the shared .guide-hero from section-hero.css)
    .blog-card          a post: --lead, --row, --card (see BlogCard.astro)
    .blog-grid          card grid; --lead makes the first visible card big
    .blog-pagination    capsule pager
@@ -13,7 +13,6 @@
    .article-content    Ghost HTML: text column up to 72 characters and every kg-* card */
 
 .blog-page {
-    --blog-hero-top: clamp(128px, 13vw, 190px);
     --blog-section: clamp(64px, 8vw, 112px);
     color: var(--text);
     font-family: var(--font-text);
@@ -26,7 +25,7 @@
 }
 
 .blog-shell {
-    width: min(1280px, calc(100% - 2 * var(--gutter)));
+    width: min(1320px, calc(100% - 2 * var(--gutter)));
     margin-inline: auto;
 }
 
@@ -39,103 +38,27 @@
     padding-bottom: var(--blog-section);
 }
 
-/* Hero
+/* Hero: the shared paper hero (section-hero.css); only the page number of the archive is its own.
    ========================================================================== */
-.blog-hero {
-    position: relative;
-    background: var(--night);
-    color: var(--white);
-}
-
-.blog-hero__inner {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 64px;
-    align-items: end;
-    padding-top: var(--blog-hero-top);
-}
-
-.blog-hero__copy {
-    min-width: 0;
-    padding-bottom: clamp(56px, 7vw, 96px);
-}
-
-.blog-hero__title {
-    margin: 0 0 24px;
-    font-family: var(--font-heading);
-    font-size: clamp(40px, 5.6vw, 84px);
-    font-weight: 800;
-    line-height: .9;
-    letter-spacing: -.04em;
-    text-transform: uppercase;
-}
-
-.blog-hero__page {
-    display: block;
+.guide-hero__title > .blog-hero__page {
     margin-top: 16px;
-    color: var(--lantern-soft);
+    color: var(--text-accent);
     font-size: clamp(20px, 2.2vw, 32px);
-    font-weight: 700;
     line-height: 1.1;
-    letter-spacing: -.025em;
-    text-transform: none;
 }
 
-.blog-hero__lead {
-    max-width: 520px;
-    margin: 0 0 36px;
-    color: var(--ink-muted-dark-3);
-    font-size: clamp(18px, 1.6vw, 22px);
-    line-height: 1.4;
-}
-
-.blog-hero__photo {
-    position: relative;
-    z-index: 2;
-    height: clamp(240px, 36vw, 520px);
-    margin-bottom: -72px;
-    overflow: hidden;
-    border-radius: var(--radius-panel);
-    background: var(--night-sea);
-}
-
-.blog-hero__photo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* On the dark ground the band goes one step deeper, so its edge still reads. */
-:root[data-theme='dark'] :is(.blog-hero, .entry-hero) {
-    background: var(--night-deep);
-}
-
-/* The photo hangs 72px below the band; keep that space free. */
-.blog-hero--photo {
-    margin-bottom: 72px;
-}
-
-.blog-hero--compact .blog-hero__inner {
-    grid-template-columns: minmax(0, 1fr);
-}
-
-.blog-hero__back,
 .entry-hero__back {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    color: var(--ink-muted-dark-2);
+    color: var(--text-soft);
     font-weight: 700;
     text-decoration: none;
 }
 
-.blog-hero__back:hover,
 .entry-hero__back:hover {
-    color: var(--white);
+    color: var(--text);
     text-decoration: underline;
     text-underline-offset: .3em;
 }
@@ -277,10 +200,10 @@
 
 .blog-card--lead .blog-card__title,
 .blog-grid--lead > :nth-child(1 of :not([hidden])) .blog-card__title {
-    font-family: var(--font-heading);
+    font-family: var(--font-title);
     font-size: clamp(22px, 2.25vw, 32px);
     line-height: 1.15;
-    letter-spacing: -.025em;
+    letter-spacing: -.01em;
     text-wrap: balance;
 }
 
@@ -475,15 +398,29 @@
 .blog-entry {
     /* About 72 characters of 18px Manrope per line. */
     --measure: 680px;
-    --cover-overlap: clamp(72px, 15vw, 220px);
     container-type: inline-size;
 }
 
 .entry-hero {
     position: relative;
-    padding: var(--blog-hero-top) 0 calc(var(--cover-overlap) + clamp(40px, 5vw, 72px));
-    background: var(--night);
-    color: var(--white);
+    isolation: isolate;
+    overflow-x: clip;
+    padding: clamp(112px, 11vw, 150px) 0 clamp(28px, 3vw, 44px);
+    color: var(--text);
+}
+
+/* The article opens on the same wash as the other pages. */
+.entry-hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 -10% -60%;
+    background:
+        radial-gradient(34% 46% at 84% 30%, var(--pigment-blue), transparent 72%),
+        radial-gradient(28% 38% at 12% 74%, var(--pigment-green), transparent 72%),
+        radial-gradient(22% 30% at 70% 88%, var(--pigment-rose), transparent 72%);
+    filter: blur(14px);
+    pointer-events: none;
 }
 
 .entry-hero__inner {
@@ -499,7 +436,7 @@
     align-items: center;
     gap: 8px 18px;
     margin: clamp(16px, 2.4vw, 32px) 0 clamp(16px, 2vw, 24px);
-    color: var(--ink-muted-dark-2);
+    color: var(--text-soft);
     font-size: 15px;
     font-weight: 700;
     line-height: 1.4;
@@ -507,7 +444,7 @@
 }
 
 .entry-hero__meta time {
-    color: var(--lantern-soft);
+    color: var(--text-accent);
 }
 
 .entry-hero__time {
@@ -521,7 +458,7 @@
     align-items: center;
     min-height: 32px;
     padding: 0 14px;
-    border: 1px solid var(--rule-dark);
+    border: 1px solid var(--rule);
     border-radius: 999px;
 }
 
@@ -530,9 +467,9 @@
     margin: 0;
     font-family: var(--font-heading);
     font-size: clamp(28px, 4.5vw, 64px);
-    font-weight: 700;
+    font-weight: 300;
     line-height: 1.06;
-    letter-spacing: -.03em;
+    letter-spacing: -.01em;
     overflow-wrap: break-word;
     text-wrap: balance;
 }
@@ -540,7 +477,7 @@
 .entry-hero__lead {
     max-width: 40em;
     margin: clamp(16px, 2vw, 24px) 0 0;
-    color: var(--ink-muted-dark-3);
+    color: var(--text-soft);
     font-size: clamp(17px, 1.5vw, 20px);
     line-height: 1.5;
 }
@@ -553,15 +490,18 @@
     position: relative;
     z-index: 1;
     width: min(1120px, calc(100% - 2 * var(--gutter)));
-    margin: calc(-1 * var(--cover-overlap)) auto 0;
+    margin: 0 auto;
 }
 
 .entry-cover__frame {
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: var(--radius-panel);
+    border: clamp(8px, 1vw, 14px) solid var(--print);
+    border-bottom-width: clamp(30px, 3.4vw, 48px);
+    border-radius: 2px;
     background: var(--photo-ground);
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--shade) 6%, transparent), 0 34px 60px -34px color-mix(in srgb, var(--shade) 60%, transparent);
+    rotate: -.6deg;
 }
 
 .entry-cover__frame img {
@@ -662,20 +602,20 @@
 
 .article-content h2 {
     margin: 2em 0 .65em;
-    font-family: var(--font-heading);
+    font-family: var(--font-title);
     font-size: clamp(23px, 2.2vw, 32px);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.18;
-    letter-spacing: -.025em;
+    letter-spacing: -.01em;
 }
 
 .article-content h3 {
     margin: 1.8em 0 .5em;
-    font-family: var(--font-heading);
+    font-family: var(--font-title);
     font-size: clamp(19px, 1.6vw, 22px);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.25;
-    letter-spacing: -.02em;
+    letter-spacing: -.01em;
 }
 
 .article-content h4 {
@@ -699,11 +639,11 @@
     padding: 28px 0;
     border-block: 1px solid var(--rule);
     border-inline-start: 0;
-    font-family: var(--font-heading);
+    font-family: var(--font-title);
     font-size: clamp(20px, 2vw, 26px);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.35;
-    letter-spacing: -.02em;
+    letter-spacing: -.01em;
     text-align: center;
     text-wrap: balance;
 }
@@ -826,7 +766,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 14px;
+    border-radius: 3px;
 }
 
 /* Ghost bookmark card */
@@ -1013,8 +953,8 @@
     min-height: 52px;
     padding: 0 26px;
     border-radius: 999px;
-    background: var(--night);
-    color: var(--white);
+    background: var(--text);
+    color: var(--ground);
     font-size: 16px;
     font-weight: 700;
     text-decoration: none;
@@ -1134,9 +1074,9 @@
     color: inherit;
     font-family: var(--font-heading);
     font-size: clamp(28px, 4.2vw, 56px);
-    font-weight: 800;
+    font-weight: 300;
     line-height: 1.05;
-    letter-spacing: -.035em;
+    letter-spacing: -.01em;
 }
 
 .article-content .kg-header-card :is(h2, .kg-header-card-heading):last-child {
@@ -1255,11 +1195,11 @@
 
 .author-bio__name {
     margin: 0;
-    font-family: var(--font-heading);
+    font-family: var(--font-title);
     font-size: 20px;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.2;
-    letter-spacing: -.02em;
+    letter-spacing: -.01em;
 }
 
 .author-bio__text {
@@ -1322,36 +1262,8 @@
 }
 
 @media (max-width: 900px) {
-    .blog-hero__inner,
     .blog-featured__grid {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .blog-hero__inner {
-        gap: 0;
-    }
-
-    .blog-hero__title {
-        font-size: clamp(34px, 10.4vw, 84px);
-    }
-
-    .blog-hero__copy {
-        padding-bottom: 32px;
-    }
-
-    .blog-hero--compact .blog-hero__copy {
-        padding-bottom: 48px;
-    }
-
-    .blog-hero__photo {
-        margin-bottom: -48px;
-    }
-
-    .blog-hero--photo {
-        margin-bottom: 48px;
-    }
-
-    .blog-featured__grid {
         gap: 32px;
     }
 }
@@ -1390,7 +1302,7 @@
         height: 96px;
         min-height: 0;
         aspect-ratio: auto;
-        border-radius: 16px;
+        border-radius: 3px;
     }
 
     .blog-grid > .blog-card .blog-card__copy,

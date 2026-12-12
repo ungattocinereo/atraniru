@@ -1,212 +1,131 @@
 ---
 import { apartments } from '../../data/apartments.mjs';
+import { TELEGRAM_CHANNEL_URL } from '../../data/site.mjs';
 import { homeIcon, type HomeIconName } from './night-home-icons';
+import '../../styles/tickets.css';
 import './paper-home.css';
-import PaperGallery from './PaperGallery.astro';
 import PaperJournal from './PaperJournal.astro';
 import PaperNewsletter from './PaperNewsletter.astro';
 
-interface Props { aboutHref?: string; }
-const { aboutHref = '/about' } = Astro.props;
-const trips: { name: string; href: string; detail: string; image: string; price: string; video: string; icon: HomeIconName }[] = [
-  { name: 'Фотопрогулки', href: '/photos', detail: 'Улочки Атрани, сады Равелло или террасы Позитано в вашем фотоальбоме.', image: '/images/index/photoshootings.webp', price: 'от €200', video: '/index/photoshootings.mp4', icon: 'camera' },
-  { name: 'Лодочные туры', href: '/tours-boat', detail: 'Вдоль берега к гротам и бухтам, где можно бросить якорь и искупаться.', image: '/images/atlante/boat.webp', price: 'По запросу', video: '/index/boat.mp4', icon: 'sailboat' },
-  { name: 'Гастротуры', href: '/tours-gastronomy', detail: 'На машине в горные деревни Трамонти за местным вином и моцареллой.', image: '/images/atlante/wine.webp', price: 'от €450', video: '/index/gastronomy.mp4', icon: 'fork-knife' },
+// «Путешественнику»: `wash` is the painted ground under the picture, shown until the picture is there.
+const travel: { name: string; href: string; detail: string; image: string; icon: HomeIconName }[] = [
+  { name: 'Автобусы', href: '/transport#buses', detail: 'Расписание SITA по побережью и где купить билет', image: '/images/wc/travel-bus.webp', icon: 'bus' },
+  { name: 'Паромы', href: '/transport#ferries', detail: 'Амальфи, Позитано, Капри, Салерно', image: '/images/wc/travel-ferry.webp', icon: 'boat' },
+  { name: 'Гришин гид', href: 'https://guide.amalfi.day/ru', detail: 'Путеводитель по побережью на русском', image: '/images/wc/travel-guide.webp', icon: 'book-open-text' },
+  { name: 'Из Неаполя', href: '/transport#transfer', detail: 'Поезд, автобус, паром или трансфер', image: '/images/wc/travel-naples.webp', icon: 'train-simple' },
+  { name: 'Погода и пляжи', href: '/weather', detail: 'Море, ветер и где купаться сегодня', image: '/images/wc/travel-weather.webp', icon: 'sun-horizon' },
 ];
-// Every kind of experience, as on the menu and in the footer.
-const kinds: { label: string; href: string; icon: HomeIconName }[] = [
-  { label: 'По морю', href: '/tours-boat', icon: 'sailboat' },
-  { label: 'На машине', href: '/tours-car', icon: 'car' },
-  { label: 'Мото', href: '/tours-moto', icon: 'motorcycle' },
-  { label: 'Гастрономия', href: '/tours-gastronomy', icon: 'fork-knife' },
-  { label: 'Фотопрогулки', href: '/photos', icon: 'camera' },
+const trips: { kind: string; href: string; title: string; detail: string; image: string; position?: string; price: string; icon: HomeIconName; line: string; number: string; motto: string }[] = [
+  { kind: 'По морю', href: '/tours-boat', title: 'Гроты и бухты', detail: 'Туда, куда не доплыть с пляжа. Купаемся прямо с лодки.', image: '/images/wc/trip-sea.webp', price: 'по запросу', icon: 'sailboat', line: "Biglietto · Mare · Atrani → Grotte · Valido tutto l'anno", number: '0601', motto: 'Amalfi Coast' },
+  { kind: 'На машине', href: '/tours-car', title: 'Горные деревни', detail: 'Панорамы без автобусной давки и остановки там, где захотите.', image: '/images/wc/trip-car.webp', price: 'от €400', icon: 'car-profile', line: "Biglietto · Auto · Atrani → Monti · Valido tutto l'anno", number: '0402', motto: 'Dolce vita' },
+  { kind: 'Мото', href: '/tours-moto', title: 'Серпантин над морем', detail: 'Ветер, повороты и полная свобода на двух колёсах.', image: '/images/photosessions/camelia/007-camelia-photoshooting-moto.webp', price: 'от €350', icon: 'motorcycle', line: "Biglietto · Moto · Atrani → SS163 · Valido tutto l'anno", number: '0353', motto: 'Solo andata' },
+  { kind: 'Гастрономия', href: '/tours-gastronomy', title: 'Моцарелла и вино', detail: 'Утром сыроварня, днём винодельня, обед у местных.', image: '/images/wc/trip-food.webp', price: 'от €450', icon: 'fork-knife', line: "Biglietto · Cucina · Tramonti · Valido tutto l'anno", number: '0454', motto: 'A tavola' },
+  { kind: 'Фотопрогулки', href: '/photos', title: 'Ваш лучший свет', detail: 'Вы просто гуляете по Атрани, а мы ловим кадры.', image: '/images/wc/trip-photo.webp', price: 'от €200', icon: 'camera', line: "Biglietto · Foto · Atrani · Luce d'oro · Valido tutto l'anno", number: '0205', motto: 'Sorridete' },
 ];
-// All ten places from src/data/apartments.mjs, in the order of the apartments page.
-const guestsLabel = (n: number) => (n === 1 ? '1 гость' : n < 4 ? `${n} гостя` : `до ${n} гостей`);
-const bedsLabel = (n: number) => `${n} ${n === 1 ? 'кровать' : 'кровати'}`;
-const imageSizes: Record<string, [number, number]> = {
-  'casa-carina': [1440, 960], 'awesome-view': [1768, 1450], 'harmony-suite': [1440, 960], 'royal-suite': [1440, 960],
-  'vintage-room': [1500, 1000], 'central-room': [2500, 1666], 'orange-room': [1024, 683], 'solo-room': [1200, 800],
-  'bunkbed-room': [1000, 667], 'villa-ravello': [1500, 770],
-};
-const stays = apartments.map(apartment => {
-  const place = apartment.id === 'villa-ravello' ? 'Равелло' : 'Атрани';
-  const guests = guestsLabel(apartment.guests);
-  const beds = bedsLabel(apartment.beds);
-  const [width, height] = imageSizes[apartment.id] ?? [1440, 960];
-  return { ...apartment, place, guests, beds, width, height, href: '/apartments#apt-' + apartment.id, meta: `${place}, ${guests}, ${beds}` };
-});
+const guestsLabel = (n: number) => (n === 1 ? '1 гость' : n < 5 ? `${n} гостя` : `до ${n} гостей`);
+const stays = apartments.map(apartment => ({
+  id: apartment.id, title: apartment.title, description: apartment.description, image: apartment.image,
+  place: apartment.id === 'villa-ravello' ? 'Равелло' : 'Атрани',
+  guests: guestsLabel(apartment.guests),
+  href: '/apartments#apt-' + apartment.id,
+}));
+const two = (n: number) => String(n).padStart(2, '0');
 ---
-<div class="night-home">
-  <section id="coast" class="nh-coast nh-wrap" aria-labelledby="coast-heading">
-    <div class="nh-coast-intro reveal" id="about-coast">
-      <h2 id="coast-heading" class="n-h2">В пяти минутах <span class="nh-keep">от Амальфи</span></h2>
-      <p class="n-lead">Атрани считается самым маленьким городом Италии. До Амальфи пять минут пешком, а за арками начинается пляж.</p>
-      <a class="n-link" href={aboutHref}>Побережье Атрани <Fragment set:html={homeIcon('arrow-right', 18)} /></a>
-    </div>
-    <PaperGallery/>
-  </section>
-
-  <section id="experiences" class="nh-experiences nh-wrap" aria-labelledby="trip-heading">
-    <header class="n-section-head nh-head reveal">
-      <h2 id="trip-heading" class="n-h2">Планы на&nbsp;день</h2>
-      <a class="n-link nh-head-link" href="/experience"><span class="nh-head-link-text">Все впечатления</span> <Fragment set:html={homeIcon('arrow-up-right', 18)} /></a>
+<div class="wc-home">
+  <section id="coast" class="wh-wrap wh-travel" aria-labelledby="coast-heading">
+    <span class="wh-wash wh-wash--blue" aria-hidden="true"></span>
+    <header class="wh-head reveal" id="about-coast">
+      <h2 id="coast-heading" class="wh-h2">Путешественнику</h2>
+      <p class="wh-note">Всё, что нужно в&nbsp;первый день на&nbsp;побережье.</p>
     </header>
-    <div class="nh-trips reveal">
-      {trips.map(trip => <a class="nh-trip" href={trip.href}>
-        <div class="nh-trip-media">
-          <div class="n-arch nh-trip-arch"><div>
-            <img src={trip.image} alt="" width="800" height="900" loading="lazy" decoding="async"/>
-            <video class="trip-video" src={trip.video} muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
-          </div></div>
-          <span class="nh-trip-badge"><Fragment set:html={homeIcon(trip.icon, 28)} /></span>
-        </div>
-        <h3 class="nh-trip-title">{trip.name}</h3>
-        <p class="nh-trip-detail">{trip.detail}</p>
-        <p class="nh-trip-foot"><span class="n-tag">{trip.price}</span><Fragment set:html={homeIcon('arrow-up-right', 22)} /></p>
+    <div class="wh-tgrid">
+      {travel.map((card, i) => <a class="wh-tcard reveal" href={card.href} style={`--reveal-delay:${i * 70}ms`}>
+        <span class="wh-tpic"><img src={card.image} alt="" width="960" height="540" loading="lazy" decoding="async" /></span>
+        <span class="wh-tbody"><h3>{card.name}</h3><span>{card.detail}</span></span>
+        <span class="wh-blob" aria-hidden="true">
+          <svg viewBox="0 0 120 120" style={`--turn:${[-20, 35, 110, 200, 280][i]}deg`}><g filter={`url(#fr${i})`}><circle cx="60" cy="60" r="50" fill={`url(#d${i})`}></circle><circle cx="60" cy="60" r="50" fill="url(#bloom)"></circle></g></svg>
+          <b><Fragment set:html={homeIcon(card.icon, 24)} /></b>
+        </span>
       </a>)}
     </div>
-    <nav class="nh-kinds" aria-label="Все виды впечатлений">
-      {kinds.map(kind => <a class="n-chip" href={kind.href}><Fragment set:html={homeIcon(kind.icon, 20)} />{kind.label}</a>)}
-    </nav>
   </section>
 
-  <section id="apartments" class="nh-stays n-on-dark" aria-labelledby="stays-heading">
-    <div class="nh-wrap">
-      <header class="n-section-head nh-head reveal">
-        <h2 id="stays-heading" class="n-h2">Где <span class="nh-keep">остановиться</span></h2>
-        <a class="n-link nh-stays-all-top" href="/apartments">Все апартаменты <Fragment set:html={homeIcon('arrow-up-right', 18)} /></a>
+  <section id="experiences" class="wh-trips" aria-labelledby="trip-heading" data-tickets>
+    <div class="wh-trips-pin">
+      <span class="wh-wash wh-wash--green" aria-hidden="true"></span>
+      <div class="wh-wrap"><header class="wh-head">
+        <h2 id="trip-heading" class="wh-h2">Впечатления</h2>
+        <a class="wh-more" href="/experience">Все впечатления <Fragment set:html={homeIcon('arrow-right', 14)} /></a>
+      </header></div>
+      <div class="wh-ticket-clip" data-ticket-clip>
+        <div class="wh-tickets" data-ticket-row>
+          {trips.map(trip => <a class="wh-ticket" href={trip.href}>
+            <span class="wh-ticket-photo">
+              <span class="wh-notch"><Fragment set:html={homeIcon(trip.icon, 14)} />{trip.kind}</span>
+              <img src={trip.image} alt="" width="640" height="704" loading="lazy" decoding="async" />
+              <span class="wh-notch wh-notch--foot">{trip.price}</span>
+            </span>
+            <span class="wh-fine" lang="it" aria-hidden="true">{trip.line}</span>
+            <span class="wh-vert" aria-hidden="true">№ {trip.number}</span><span class="wh-vert wh-vert--in" aria-hidden="true">{trip.motto}</span>
+            <span class="wh-ticket-text"><h3>{trip.title}</h3><span>{trip.detail}</span></span>
+          </a>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="apartments" class="wh-stays" aria-labelledby="stays-heading" style={`--count:${stays.length}`} data-deck>
+    <div class="wh-stays-pin"><div class="wh-wrap">
+      <header class="wh-head">
+        <h2 id="stays-heading" class="wh-h2">Где остановиться</h2>
+        <a class="wh-more" href="/apartments">Все апартаменты <Fragment set:html={homeIcon('arrow-right', 14)} /></a>
       </header>
-      <div class="nh-stays-grid" data-stays>
-        <!-- The pinned photo repeats the list next to it, so assistive technology reads the list only. -->
-        <div class="nh-stays-stage" aria-hidden="true">
-          {stays.map((stay, index) => <img class:list={['nh-stays-photo', index === 0 && 'is-current']} data-stay-photo src={stay.image} alt="" width={stay.width} height={stay.height} loading="lazy" decoding="async"/>)}
-          <span class="nh-stays-shade"></span>
-          <span class="nh-stays-count" data-stay-count>1 / {stays.length}</span>
-          <div class="nh-stays-caption">
-            <div class="nh-stays-label">
-              <p class="nh-stays-name" translate="no" data-stay-name>{stays[0].title}</p>
-              <p class="nh-stays-meta" data-stay-meta>{stays[0].meta}</p>
-            </div>
-            <a class="nh-stays-go" href={stays[0].href} tabindex="-1" data-stay-link><Fragment set:html={homeIcon('arrow-up-right', 26)} /></a>
+      <div class="wh-deck-grid">
+        <div class="wh-deck" aria-hidden="true">
+          {stays.map((stay, i) => <a class="wh-sheet" href={stay.href} tabindex="-1" data-sheet data-pos={i < 3 ? i : 'under'}>
+            <span class="wh-sheet-paper"><img src={stay.image} alt="" width="900" height="600" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" /></span>
+            <span class="wh-stamp" style={`--tint:var(--apt-${stay.id}-tint);--mark:var(--apt-${stay.id})`}><b>{two(i + 1)}</b><span translate="no">{stay.title}</span></span>
+          </a>)}
+        </div>
+        <div class="wh-deck-text">
+          <p class="wh-count" aria-hidden="true"><span data-deck-count>01</span> / {two(stays.length)}</p>
+          <ul class="wh-stay-list">
+            {stays.map((stay, i) => <li class:list={[i === 0 && 'is-current']} data-stay>
+              <h3 translate="no"><a href={stay.href}>{stay.title}</a></h3>
+              <p class="wh-stay-facts"><span><Fragment set:html={homeIcon('users', 18)} />{stay.guests}</span><span><Fragment set:html={homeIcon('map-pin', 18)} />{stay.place}</span></p>
+              <p>{stay.description}</p>
+            </li>)}
+          </ul>
+          <div class="wh-dots" aria-hidden="true">{stays.map((_, i) => <span class:list={[i === 0 && 'is-current']} data-dot></span>)}</div>
+          <div class="wh-deck-actions">
+            <button type="button" class="wh-round" data-liquid="icon" data-deck-prev aria-label="Предыдущие апартаменты"><Fragment set:html={homeIcon('arrow-left', 20)} /></button>
+            <button type="button" class="wh-round" data-liquid="icon" data-deck-next aria-label="Следующие апартаменты"><Fragment set:html={homeIcon('arrow-right', 20)} /></button>
+            <a class="n-btn n-btn--lantern" data-liquid="lantern" href={stays[0].href} data-deck-link><Fragment set:html={homeIcon('calendar-check', 18)} />Выбрать даты</a>
           </div>
         </div>
-        <ul class="nh-stays-list">
-          {stays.map((stay, index) => <li>
-            <a class:list={['nh-stay', index === 0 && 'is-current']} href={stay.href} data-stay={index} data-name={stay.title} data-meta={stay.meta}>
-              <span class="nh-stay-name" translate="no">{stay.title}<Fragment set:html={homeIcon('arrow-up-right', 20)} /></span>
-              <span class="nh-stay-facts">
-                <span><Fragment set:html={homeIcon('map-pin', 18)} />{stay.place}</span>
-                <span><Fragment set:html={homeIcon('users', 18)} />{stay.guests}</span>
-                <span><Fragment set:html={homeIcon('bed', 18)} />{stay.beds}</span>
-              </span>
-              <span class="nh-stay-desc">{stay.description}</span>
-            </a>
-          </li>)}
-        </ul>
       </div>
-      <a class="n-btn n-btn--outline n-btn--block nh-stays-all-bottom" data-liquid="on-dark" href="/apartments">Все апартаменты</a>
-    </div>
+    </div></div>
   </section>
 
-  <section id="about" class="nh-host nh-wrap reveal" aria-labelledby="host-heading">
-    <div class="n-arch nh-host-arch"><img src="/images/founder.webp" width="1500" height="1800" loading="lazy" decoding="async" alt="Гриша за штурвалом лодки у побережья"/></div>
-    <div class="nh-host-copy">
-      <h2 id="host-heading" class="n-h2 nh-host-title" lang="it">
-        <span class="host-greeting-day">Buon giorno</span>
-        <span class="host-greeting-night">Buona sera</span>
-      </h2>
-      <p class="nh-host-intro">Я&nbsp;Гриша, фотограф и&nbsp;ваш сосед на&nbsp;время отпуска.</p>
-      <p class="nh-host-text">Я&nbsp;переехал из&nbsp;Сочи в&nbsp;Италию, выучился на&nbsp;эногастронома и&nbsp;остался с&nbsp;семьёй в&nbsp;Атрани. Покажу дорогу к&nbsp;пляжу, проведу по&nbsp;деревням и&nbsp;расскажу, у&nbsp;кого сегодня обедать.</p>
-      <dl class="nh-facts"><div><dt>С&nbsp;2006</dt><dd>года на&nbsp;побережье</dd></div><div><dt>2&nbsp;000+</dt><dd>гостей у&nbsp;нас побывали</dd></div></dl>
-      <a class="n-btn n-btn--night nh-host-write" data-liquid href="/contacts#contact-form"><Fragment set:html={homeIcon('chat-circle', 22)} />Написать Грише</a>
-    </div>
+  <section class="wh-wrap wh-channel reveal" id="telegram-news" aria-labelledby="telegram-heading">
+    <a href={TELEGRAM_CHANNEL_URL} class="wh-channel-card">
+      <span class="wh-channel-paint" aria-hidden="true"></span>
+      <span class="wh-channel-copy">
+        <h2 id="telegram-heading">Новости побережья&nbsp;— вам в&nbsp;Telegram</h2>
+        <span class="wh-channel-text">Канал «Меж двух лимонов»: море, дороги, забастовки паромов и&nbsp;праздники глазами местных.</span>
+        <span class="wh-channel-btn"><Fragment set:html={homeIcon('telegram-logo', 18)} />Подписаться</span>
+      </span>
+      <img class="wh-lemons" src="/images/wc/lemons.webp" alt="" width="1180" height="1180" loading="lazy" decoding="async" />
+    </a>
   </section>
 
-  <PaperJournal/>
+  <PaperJournal />
 
-  <section class="nh-letters nh-wrap" id="telegram-news" aria-labelledby="telegram-heading">
-    <div class="nh-lemon-card">
-      <div class="nh-lemon-art" aria-hidden="true">
-        <img src="/images/paper-preview/amalfi-lemons-600.webp"
-          srcset="/images/paper-preview/amalfi-lemons-600.webp 600w, /images/paper-preview/amalfi-lemons-1180.webp 1180w"
-          sizes="(max-width: 899px) 420px, 760px" alt="" width="1180" height="1180" loading="lazy" decoding="async"/>
-      </div>
-      <div class="nh-lemon-copy">
-        <h2 id="telegram-heading">Меж двух <span class="nh-keep">лимонов</span></h2>
-        <p>Море, дороги и события глазами местных.</p>
-        <a class="n-btn n-btn--night nh-lemon-link" data-liquid href="https://t.me/amalfinovosti"><Fragment set:html={homeIcon('telegram-logo', 22)} />Читать в Telegram</a>
-      </div>
-    </div>
-    <div class="nh-newsletter" id="newsletter"><PaperNewsletter/></div>
-  </section>
-  <!-- The old closing block «Увидимся в Атрани?» now lives in the footer; this keeps /#contact working. -->
-  <span id="contact" class="nh-anchor" aria-hidden="true"></span>
+  <div class="wh-wrap wh-letters" id="newsletter"><PaperNewsletter /></div>
+  <!-- Old links /#about and /#contact: the host now lives on /about, the closing block in the footer. -->
+  <span id="about" class="wh-anchor" aria-hidden="true"></span><span id="contact" class="wh-anchor" aria-hidden="true"></span>
 </div>
-<script>
-  // Experience cards play their short clip while a mouse rests on them.
-  const canHover = matchMedia('(hover: hover)');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const card of document.querySelectorAll<HTMLElement>('.night-home .nh-trip')) {
-    const video = card.querySelector<HTMLVideoElement>('.trip-video');
-    if (!video) continue;
-    card.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse' || !canHover.matches || reduced.matches) return;
-      video.play().then(() => video.classList.add('is-playing')).catch(() => {});
-    });
-    card.addEventListener('pointerleave', () => {
-      video.classList.remove('is-playing');
-      setTimeout(() => { if (!video.classList.contains('is-playing')) { video.pause(); video.currentTime = 0; } }, 450);
-    });
-  }
 
-  // «Где остановиться»: the pinned photo follows the list. While scrolling, the row nearest the
-  // middle of the screen wins (on phones, where the photo is pinned above the list, the row just
-  // under the photo); pointing at or focusing a row picks it at once.
-  for (const stays of document.querySelectorAll<HTMLElement>('[data-stays]')) {
-    const rows = Array.from(stays.querySelectorAll<HTMLAnchorElement>('[data-stay]'));
-    const photos = Array.from(stays.querySelectorAll<HTMLImageElement>('[data-stay-photo]'));
-    const name = stays.querySelector<HTMLElement>('[data-stay-name]')!;
-    const meta = stays.querySelector<HTMLElement>('[data-stay-meta]')!;
-    const count = stays.querySelector<HTMLElement>('[data-stay-count]')!;
-    const link = stays.querySelector<HTMLAnchorElement>('[data-stay-link]')!;
-    const stage = stays.querySelector<HTMLElement>('.nh-stays-stage')!;
-    const stacked = matchMedia('(max-width: 899px)');
-    let current = 0;
-    const pick = (index: number) => {
-      if (index === current || !rows[index]) return;
-      rows[current].classList.remove('is-current');
-      photos[current].classList.remove('is-current');
-      current = index;
-      const row = rows[index];
-      row.classList.add('is-current');
-      photos[index].classList.add('is-current');
-      // A photo further down the list may still be lazy; ask for it now.
-      photos[index].loading = 'eager';
-      name.textContent = row.dataset.name ?? '';
-      meta.textContent = row.dataset.meta ?? '';
-      count.textContent = `${index + 1} / ${rows.length}`;
-      link.href = row.href;
-    };
-    rows.forEach((row, index) => {
-      row.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') pick(index); });
-      row.addEventListener('focus', () => pick(index));
-    });
-    let frame = 0;
-    const follow = () => {
-      frame = 0;
-      const box = stays.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > innerHeight) return;
-      const middle = stacked.matches ? Math.min(stage.getBoundingClientRect().bottom + 90, innerHeight * .75) : innerHeight / 2;
-      let best = current;
-      let distance = Infinity;
-      rows.forEach((row, index) => {
-        const rect = row.getBoundingClientRect();
-        const d = Math.abs(rect.top + rect.height / 2 - middle);
-        if (d < distance) { distance = d; best = index; }
-      });
-      pick(best);
-    };
-    addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(follow); }, { passive: true });
-  }
+<script>
+  import '../../scripts/paper-home';
 </script>

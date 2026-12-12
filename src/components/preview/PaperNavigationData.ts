@@ -1,49 +1,53 @@
 // One source for the header panels, the phone menu and the footer: the same words name a page
 // everywhere. Icons are Phosphor Regular, inlined so they take the text colour.
-import mapIcon from '@phosphor-icons/core/assets/regular/map-trifold.svg?raw';
-import bedIcon from '@phosphor-icons/core/assets/regular/bed.svg?raw';
-import listIcon from '@phosphor-icons/core/assets/regular/list.svg?raw';
-import boatIcon from '@phosphor-icons/core/assets/regular/sailboat.svg?raw';
-import carIcon from '@phosphor-icons/core/assets/regular/car.svg?raw';
-import motoIcon from '@phosphor-icons/core/assets/regular/motorcycle.svg?raw';
-import diningIcon from '@phosphor-icons/core/assets/regular/fork-knife.svg?raw';
-import cameraIcon from '@phosphor-icons/core/assets/regular/camera.svg?raw';
-import houseIcon from '@phosphor-icons/core/assets/regular/house.svg?raw';
-import sunIcon from '@phosphor-icons/core/assets/regular/sun.svg?raw';
-import heartIcon from '@phosphor-icons/core/assets/regular/heart.svg?raw';
-import sparkleIcon from '@phosphor-icons/core/assets/regular/sparkle.svg?raw';
-import musicIcon from '@phosphor-icons/core/assets/regular/music-notes.svg?raw';
-import crownIcon from '@phosphor-icons/core/assets/regular/crown.svg?raw';
-import wineIcon from '@phosphor-icons/core/assets/regular/wine.svg?raw';
-import doorIcon from '@phosphor-icons/core/assets/regular/door-open.svg?raw';
-import orangeIcon from '@phosphor-icons/core/assets/regular/orange.svg?raw';
-import userIcon from '@phosphor-icons/core/assets/regular/user.svg?raw';
-import lightningIcon from '@phosphor-icons/core/assets/regular/lightning.svg?raw';
-import buildingsIcon from '@phosphor-icons/core/assets/regular/buildings.svg?raw';
-import telegramIcon from '@phosphor-icons/core/assets/regular/telegram-logo.svg?raw';
-import contactIcon from '@phosphor-icons/core/assets/regular/chat-circle.svg?raw';
-import bookIcon from '@phosphor-icons/core/assets/regular/book-open.svg?raw';
-import channelIcon from '@phosphor-icons/core/assets/regular/megaphone-simple.svg?raw';
-import mailIcon from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
-import hostIcon from '@phosphor-icons/core/assets/regular/user-circle.svg?raw';
-import coastIcon from '@phosphor-icons/core/assets/regular/waves.svg?raw';
-import pinIcon from '@phosphor-icons/core/assets/regular/map-pin.svg?raw';
-import guideIcon from '@phosphor-icons/core/assets/regular/book-open-text.svg?raw';
-import busIcon from '@phosphor-icons/core/assets/regular/bus.svg?raw';
-import parkingIcon from '@phosphor-icons/core/assets/regular/letter-circle-p.svg?raw';
-import filmIcon from '@phosphor-icons/core/assets/regular/video-camera.svg?raw';
+import mapIcon from '@phosphor-icons/core/assets/fill/map-trifold-fill.svg?raw';
+import bedIcon from '@phosphor-icons/core/assets/fill/bed-fill.svg?raw';
+import listIcon from '@phosphor-icons/core/assets/bold/list-bold.svg?raw';
+import boatIcon from '@phosphor-icons/core/assets/fill/sailboat-fill.svg?raw';
+import carIcon from '@phosphor-icons/core/assets/fill/car-fill.svg?raw';
+import motoIcon from '@phosphor-icons/core/assets/fill/motorcycle-fill.svg?raw';
+import diningIcon from '@phosphor-icons/core/assets/fill/fork-knife-fill.svg?raw';
+import cameraIcon from '@phosphor-icons/core/assets/fill/camera-fill.svg?raw';
+import houseIcon from '@phosphor-icons/core/assets/fill/house-fill.svg?raw';
+import sunIcon from '@phosphor-icons/core/assets/fill/sun-fill.svg?raw';
+import heartIcon from '@phosphor-icons/core/assets/fill/heart-fill.svg?raw';
+import sparkleIcon from '@phosphor-icons/core/assets/fill/sparkle-fill.svg?raw';
+import musicIcon from '@phosphor-icons/core/assets/fill/music-notes-fill.svg?raw';
+import crownIcon from '@phosphor-icons/core/assets/fill/crown-fill.svg?raw';
+import wineIcon from '@phosphor-icons/core/assets/fill/wine-fill.svg?raw';
+import doorIcon from '@phosphor-icons/core/assets/fill/door-open-fill.svg?raw';
+import orangeIcon from '@phosphor-icons/core/assets/fill/orange-fill.svg?raw';
+import userIcon from '@phosphor-icons/core/assets/fill/user-fill.svg?raw';
+import lightningIcon from '@phosphor-icons/core/assets/fill/lightning-fill.svg?raw';
+import buildingsIcon from '@phosphor-icons/core/assets/fill/buildings-fill.svg?raw';
+import telegramIcon from '@phosphor-icons/core/assets/fill/telegram-logo-fill.svg?raw';
+import contactIcon from '@phosphor-icons/core/assets/fill/chat-circle-fill.svg?raw';
+import bookIcon from '@phosphor-icons/core/assets/fill/book-open-fill.svg?raw';
+import channelIcon from '@phosphor-icons/core/assets/fill/megaphone-simple-fill.svg?raw';
+import mailIcon from '@phosphor-icons/core/assets/fill/envelope-simple-fill.svg?raw';
+import hostIcon from '@phosphor-icons/core/assets/fill/user-circle-fill.svg?raw';
+import coastIcon from '@phosphor-icons/core/assets/fill/waves-fill.svg?raw';
+import pinIcon from '@phosphor-icons/core/assets/fill/map-pin-fill.svg?raw';
+import guideIcon from '@phosphor-icons/core/assets/fill/book-open-text-fill.svg?raw';
+import busIcon from '@phosphor-icons/core/assets/fill/bus-fill.svg?raw';
+import parkingIcon from '@phosphor-icons/core/assets/fill/letter-circle-p-fill.svg?raw';
+import filmIcon from '@phosphor-icons/core/assets/fill/video-camera-fill.svg?raw';
+import trainIcon from '@phosphor-icons/core/assets/fill/train-simple-fill.svg?raw';
+import ferryIcon from '@phosphor-icons/core/assets/fill/boat-fill.svg?raw';
+import weatherIcon from '@phosphor-icons/core/assets/fill/sun-horizon-fill.svg?raw';
+import newsIcon from '@phosphor-icons/core/assets/fill/newspaper-fill.svg?raw';
 import { apartments } from '../../data/apartments.mjs';
 import { WHATSAPP_URL, WHATSAPP_DISPLAY, TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE, TELEGRAM_CHANNEL_URL } from '../../data/site.mjs';
 
-export { default as arrowIcon } from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?raw';
-export { default as arrowRightIcon } from '@phosphor-icons/core/assets/regular/arrow-right.svg?raw';
-export { default as caretIcon } from '@phosphor-icons/core/assets/regular/caret-down.svg?raw';
-export { default as closeIcon } from '@phosphor-icons/core/assets/regular/x.svg?raw';
-export { default as usersIcon } from '@phosphor-icons/core/assets/regular/users.svg?raw';
-export { default as calendarIcon } from '@phosphor-icons/core/assets/regular/calendar-dots.svg?raw';
-export { default as moonIcon } from '@phosphor-icons/core/assets/regular/moon.svg?raw';
-export { default as themeSunIcon } from '@phosphor-icons/core/assets/regular/sun.svg?raw';
-export { mapIcon, bedIcon, listIcon, boatIcon, pinIcon, mailIcon, channelIcon, telegramIcon };
+export { default as arrowIcon } from '@phosphor-icons/core/assets/bold/arrow-up-right-bold.svg?raw';
+export { default as arrowRightIcon } from '@phosphor-icons/core/assets/bold/arrow-right-bold.svg?raw';
+export { default as caretIcon } from '@phosphor-icons/core/assets/bold/caret-down-bold.svg?raw';
+export { default as closeIcon } from '@phosphor-icons/core/assets/bold/x-bold.svg?raw';
+export { default as usersIcon } from '@phosphor-icons/core/assets/fill/users-fill.svg?raw';
+export { default as calendarIcon } from '@phosphor-icons/core/assets/fill/calendar-dots-fill.svg?raw';
+export { default as moonIcon } from '@phosphor-icons/core/assets/fill/moon-fill.svg?raw';
+export { default as themeSunIcon } from '@phosphor-icons/core/assets/fill/sun-fill.svg?raw';
+export { mapIcon, bedIcon, listIcon, boatIcon, pinIcon, newsIcon, mailIcon, channelIcon, telegramIcon };
 
 export type ApartmentKind = 'apt' | 'room' | 'villa';
 export type MenuLink = {
@@ -63,7 +67,7 @@ export type MenuLink = {
   apartment?: { id: string; kind: ApartmentKind; guests: number; beds: number; place: string; inquiryOnly: boolean };
 };
 export type PaperMenuSection = {
-  id: 'experience' | 'apartments' | 'more';
+  id: 'travel' | 'experience' | 'apartments' | 'journal';
   label: string;
   /** The short tab name in the phone menu. */
   shortLabel: string;
@@ -72,10 +76,10 @@ export type PaperMenuSection = {
   /** "Все впечатления", "Все апартаменты". */
   all?: { href: string; label: string; note?: string };
   groups: { title: string; icon: string; links: MenuLink[] }[];
-  /** «Меню» only: the Telegram channel card. */
+  /** «Журнал» only: the Telegram channel card. */
   channel?: { href: string; label: string; note: string; action: string; image: string };
-  /** Adds the site theme switch to the panel. */
-  themeSwitch?: boolean;
+  /** «Путешественнику» only: the picture card beside the links. */
+  feature?: { href: string; label: string; note: string; action: string; image: string };
 };
 
 export const whatsapp = { href: WHATSAPP_URL, number: WHATSAPP_DISPLAY };
@@ -122,14 +126,31 @@ const apartmentGroup = (kind: ApartmentKind, title: string, icon: string) =>
 export function getMenuSections(preview: boolean): PaperMenuSection[] {
   return [
     {
-      id: 'experience', label: 'Впечатления', shortLabel: 'Впечатления', href: '/experience', icon: mapIcon,
+      id: 'travel', label: 'Путешественнику', shortLabel: 'В путь', href: '/transport', icon: mapIcon,
+      feature: { href: '/weather', label: 'Погода и пляжи', note: 'Море, ветер и где купаться сегодня', action: 'Что на море', image: '/images/wc/travel-weather.webp' },
+      groups: [
+        { title: 'Добраться', icon: busIcon, links: [
+          { href: '/transport#buses', label: 'Автобусы', note: 'Расписание SITA и билеты', icon: busIcon },
+          { href: '/transport#ferries', label: 'Паромы', note: 'Амальфи, Позитано, Капри', icon: ferryIcon },
+          { href: '/transport#transfer', label: 'Из Неаполя', note: 'Поезд, автобус или трансфер', icon: trainIcon },
+          { href: '/parking', label: 'Парковки', note: 'Где оставить машину', icon: parkingIcon },
+        ] },
+        { title: 'На месте', icon: pinIcon, links: [
+          { href: '/weather', label: 'Погода и пляжи', note: 'Море и ветер сегодня', icon: weatherIcon },
+          { href: 'https://guide.amalfi.day/ru', label: 'Гришин гид', note: 'Путеводитель по побережью', icon: guideIcon },
+          { href: preview ? '/preview#coast' : '/#about-coast', label: 'Побережье Атрани', note: 'Всё для первого дня', icon: coastIcon },
+        ] },
+      ],
+    },
+    {
+      id: 'experience', label: 'Впечатления', shortLabel: 'Впечатления', href: '/experience', icon: boatIcon,
       all: { href: '/experience', label: 'Все впечатления', note: 'Полный список' },
       groups: [{ title: 'Планы на день', icon: mapIcon, links: [
         { href: '/tours-boat', label: 'По морю', icon: boatIcon, price: 'по запросу', image: '/images/atlante/boat.webp',
           note: 'Гроты, бухты и купание с лодки', description: 'Вдоль берега к гротам и бухтам, где можно бросить якорь и искупаться.' },
         { href: '/tours-car', label: 'На машине', icon: carIcon, price: 'от €400',
           note: 'Горные деревни и панорамы', description: 'Горные деревни и смотровые площадки над побережьем.' },
-        { href: '/tours-moto', label: 'Мото', icon: motoIcon, price: 'от €350', image: '/images/photosessions/camelia/111-camelia-photoshooting-moto.webp',
+        { href: '/tours-moto', label: 'Мото', icon: motoIcon, price: 'от €350', image: '/images/photosessions/camelia/007-camelia-photoshooting-moto.webp',
           note: 'Серпантин на двух колёсах', description: 'Серпантин Амальфитанского побережья на двух колёсах.' },
         { href: '/tours-gastronomy', label: 'Гастрономия', icon: diningIcon, price: 'от €450', image: '/images/atlante/wine.webp',
           note: 'Вино, моцарелла, местная кухня', description: 'На машине в горные деревни Трамонти за местным вином и моцареллой.' },
@@ -138,7 +159,7 @@ export function getMenuSections(preview: boolean): PaperMenuSection[] {
       ] }],
     },
     {
-      id: 'apartments', label: 'Апартаменты', shortLabel: 'Жильё', href: '/apartments', icon: bedIcon,
+      id: 'apartments', label: 'Жильё', shortLabel: 'Жильё', href: '/apartments', icon: bedIcon,
       all: { href: '/apartments', label: 'Все апартаменты' },
       groups: [
         apartmentGroup('apt', 'Апартаменты', houseIcon),
@@ -147,22 +168,18 @@ export function getMenuSections(preview: boolean): PaperMenuSection[] {
       ],
     },
     {
-      id: 'more', label: 'Меню', shortLabel: 'Ещё', icon: listIcon, themeSwitch: true,
-      channel: { href: TELEGRAM_CHANNEL_URL, label: channel.label, note: 'Море, дороги и события глазами местных.', action: 'Читать канал', image: '/images/paper-preview/amalfi-lemons-600.webp' },
+      id: 'journal', label: 'Журнал', shortLabel: 'Журнал', href: '/blog', icon: newsIcon,
+      channel: { href: TELEGRAM_CHANNEL_URL, label: channel.label, note: 'Море, дороги и события глазами местных.', action: 'Читать канал', image: '/images/paper-preview/amalfi-lemons-600.webp' },
       groups: [
-        { title: 'Связь и блог', icon: contactIcon, links: [
-          { href: telegramChat.href, label: 'Написать в Telegram', note: telegramChat.handle, icon: telegramIcon, latin: true },
-          { href: '/contacts', label: 'Контакты', note: 'Форма и адрес', icon: contactIcon },
-          { href: '/blog', label: 'Бложенька', note: 'Истории и советы', icon: bookIcon },
-          { href: preview ? '/preview#news-title' : '/#newsletter', label: 'Письма из Атрани', icon: mailIcon },
-          { href: '/about', label: 'О нас', note: 'Кто вас встречает', icon: hostIcon },
+        { title: 'Читать', icon: bookIcon, links: [
+          { href: '/blog', label: 'Бложенька', note: 'Истории и советы', icon: bookIcon },
+          { href: '/orel-i-reshka-amalfi', label: '«Орёл и решка»', note: 'Как снимали выпуск в Амальфи', icon: filmIcon },
+          { href: preview ? '/preview#news-title' : '/#newsletter', label: 'Письма из Атрани', note: 'Редко и по делу', icon: mailIcon },
         ] },
-        { title: 'Побережье', icon: pinIcon, links: [
-          { href: preview ? '/preview#coast' : '/#about-coast', label: 'Побережье Атрани', icon: coastIcon },
-          { href: 'https://guide.amalfi.day/ru', label: 'Гришин гид', note: 'Путеводитель по побережью', icon: guideIcon },
-          { href: '/transport', label: 'Как добраться', note: 'Автобусы, паромы, трансфер', icon: busIcon },
-          { href: '/parking', label: 'Парковки', note: 'Где оставить машину', icon: parkingIcon },
-          { href: '/orel-i-reshka-amalfi', label: '«Орёл и решка»', note: 'Как снимали выпуск в Амальфи', icon: filmIcon },
+        { title: 'Познакомиться', icon: contactIcon, links: [
+          { href: '/about', label: 'О нас', note: 'Кто вас встречает', icon: hostIcon },
+          { href: '/contacts', label: 'Контакты', note: 'Форма и адрес', icon: contactIcon },
+          { href: telegramChat.href, label: 'Написать в Telegram', note: telegramChat.handle, icon: telegramIcon, latin: true },
         ] },
       ],
     },

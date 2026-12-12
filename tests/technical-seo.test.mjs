@@ -49,7 +49,7 @@ test('dedicated technical landing pages exist and are linked from the experience
 
   for (const route of routes) {
     assert.ok(existsSync(join(root, `src/pages/${route}.astro`)), `${route}.astro is missing`);
-    assert.match(experience, new RegExp(`href=["']/${route}["']`));
+    assert.match(experience, new RegExp(`href(?:=|: )["']/${route}["']`));
   }
 });
 

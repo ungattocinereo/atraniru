@@ -2,6 +2,7 @@
 import { closeSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_URL, whatsappUrl } from '../data/site.mjs';
+import '../styles/section-hero.css';
 import Icon from '../components/Icon.astro';
 import PaperLayout from './PaperLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -93,24 +94,18 @@ const heroSize = webpSize(heroImage);
     hideVisually={true}
   />
   <article class="cs">
-    <!-- The main photo is the one arch of the page. -->
-    <section class="cs-hero" aria-labelledby="section-title">
-      <div class="cs-wrap cs-hero-grid">
-        <div class="cs-hero-copy">
-          <nav class="cs-back" aria-label="Фотопортфолио">
-            <a href="/photos" class="n-btn n-btn--outline n-btn--sm" data-liquid="on-dark"><Icon name="arrow-left" size={18} /> Все фотосессии</a>
-          </nav>
-          <h1 class="cs-hero-title" id="section-title">
-            {heroTitle}{heroAccent && <> <span class="cs-accent">{heroAccent}</span></>}
-          </h1>
-          <p class="cs-hero-location"><Icon name="map-pin" size={20} />{location}</p>
-        </div>
-        <div class="cs-hero-photo">
-          <div class="n-arch cs-hero-arch">
-            <img src={heroImage} alt={galleryName} width={heroSize?.[0]} height={heroSize?.[1]} decoding="async" fetchpriority="high" loading="eager" />
-          </div>
-          <span class="n-badge cs-hero-badge" aria-hidden="true"><Icon name="camera" size={26} /></span>
-        </div>
+    <section class="guide-hero cs-hero" aria-labelledby="section-title">
+      <div class="guide-hero__copy">
+        <h1 class="guide-hero__title" id="section-title">
+          {heroTitle}{heroAccent && <> <span class="cs-accent">{heroAccent}</span></>}
+        </h1>
+        <p class="guide-hero__lead cs-hero-location"><Icon name="map-pin" size={20} />{location}</p>
+        <nav class="guide-hero__actions" aria-label="Фотопортфолио">
+          <a href="/photos" class="n-btn n-btn--outline" data-liquid><Icon name="arrow-left" size={18} /> Все фотосессии</a>
+        </nav>
+      </div>
+      <div class="guide-hero__media">
+        <img src={heroImage} alt={galleryName} width={heroSize?.[0]} height={heroSize?.[1]} decoding="async" fetchpriority="high" loading="eager" />
       </div>
     </section>
 
@@ -196,38 +191,18 @@ const heroSize = webpSize(heroImage);
 </script>
 
 <style>
-  .cs-wrap { width: min(1280px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+  .cs-wrap { width: min(1320px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 
-  /* ===== HERO: night band, text on the left, the main photo in an arch on the right ===== */
-  .cs-hero { padding: clamp(112px, 11vw, 160px) 0 clamp(56px, 7vw, 104px); background: var(--night); color: var(--white); overflow: hidden; }
-  :root[data-theme='dark'] .cs-hero { background: var(--night-sea); }
-  .cs-hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(40px, 5.5vw, 88px); align-items: end; }
-  .cs-hero-copy { padding-bottom: clamp(8px, 2vw, 40px); }
-  .cs-back { margin-bottom: clamp(28px, 4vw, 56px); }
-  .cs-back a :global(svg) { flex: none; }
-  .cs-hero-title {
-    margin: 0 0 24px;
-    font-family: var(--font-heading);
-    /* Sized so the longest word of any case title («воспоминания.») fits its half of the hero. */
-    font-size: clamp(34px, 4.1vw, 60px);
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -.04em;
-    text-wrap: balance;
-  }
-  .cs-hero-title .cs-accent { display: block; color: var(--lantern-soft); }
-  .cs-hero-location { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ink-muted-dark-3); font-size: clamp(17px, 1.45vw, 20px); font-weight: 600; }
-  .cs-hero-location :global(svg) { flex: none; color: var(--lantern-soft); }
-  .cs-hero-photo { position: relative; }
-  .cs-hero-arch { height: clamp(420px, 46vw, 660px); }
-  .cs-hero-badge { position: absolute; left: 20px; bottom: -24px; border: 5px solid var(--night); box-sizing: content-box; }
-  :root[data-theme='dark'] .cs-hero-badge { border-color: var(--night-sea); }
+  /* Sized so the longest word of any case title («воспоминания.») fits its half of the hero. */
+  .cs-hero { --n-hero-title: clamp(36px, 4.6vw, 70px); --print-ratio: 1; }
+  .cs-hero-location { display: flex; align-items: center; gap: 8px; }
+  .cs-hero-location :global(svg) { flex: none; color: var(--text-accent); }
 
-  /* ===== BODY: one reading column; galleries break out onto night bands ===== */
+  /* ===== BODY: one reading column; galleries break out to the page width as loose prints ===== */
   .cs-body {
     --cs-column: 760px;
-    --cs-gap: 12px;
-    --cs-band: clamp(32px, 5vw, 72px);
+    --cs-gap: 22px;
+    --cs-band: 0px;
     padding: clamp(56px, 7vw, 104px) var(--gutter) clamp(24px, 3vw, 40px);
   }
   .cs-body > :global(:is(h2, p, blockquote, ul, ol)) { box-sizing: border-box; max-width: var(--cs-column); margin-inline: auto; }
@@ -238,9 +213,9 @@ const heroSize = webpSize(heroImage);
     margin-bottom: 20px;
     font-family: var(--font-heading);
     font-size: clamp(24px, 3vw, 40px);
-    font-weight: 700;
+    font-weight: 300;
     line-height: 1.1;
-    letter-spacing: -.03em;
+    letter-spacing: -.01em;
     text-wrap: balance;
   }
   .cs-body :global(h2 .cs-accent) { color: var(--text-accent); }
@@ -254,43 +229,42 @@ const heroSize = webpSize(heroImage);
   }
   .cs-body :global(blockquote p) {
     margin-bottom: 14px;
-    font-family: var(--font-heading);
+    font-family: var(--font-title);
     font-size: clamp(21px, 2.3vw, 30px);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.25;
-    letter-spacing: -.02em;
+    letter-spacing: -.01em;
   }
   .cs-body :global(blockquote cite) { display: block; color: var(--text-accent); font-size: 15px; font-style: normal; font-weight: 700; }
   .cs-body :global(.cs-divider) { max-width: var(--cs-column); margin: 40px auto; border: 0; border-top: 1px solid var(--rule); }
 
-  /* Galleries: full-bleed night bands, photos at their own proportions in columns. */
+  /* Galleries: white-bordered prints at their own proportions, laid out in columns. */
   .cs-body :global(.cs-gallery) {
     margin: clamp(40px, 5vw, 72px) calc(-1 * var(--gutter));
-    padding: var(--cs-band) max(var(--gutter), (100% + 2 * var(--gutter) - 1280px) / 2);
-    background: var(--night);
+    padding: var(--cs-band) max(var(--gutter), (100% + 2 * var(--gutter) - 1320px) / 2);
     columns: 3 260px;
     column-gap: var(--cs-gap);
   }
-  :root[data-theme='dark'] .cs-body :global(.cs-gallery) { background: var(--night-sea); }
   /* Two galleries in a row read as one band. */
   .cs-body :global(.cs-gallery:has(+ .cs-gallery)) { padding-bottom: 0; }
   .cs-body :global(.cs-gallery + .cs-gallery) { margin-top: calc(-1 * clamp(40px, 5vw, 72px)); padding-top: 0; }
   .cs-body :global(.cs-gallery-tight) { columns: 4 200px; }
   .cs-body :global(.cs-gallery > *) { break-inside: avoid; margin-bottom: var(--cs-gap); }
-  .cs-body :global(.cs-gallery img) { display: block; width: 100%; height: auto; border-radius: var(--radius-photo); background: var(--night-sea); }
+  .cs-body :global(.cs-gallery img) { display: block; width: 100%; height: auto; border-radius: 0; background: var(--photo-ground); }
   .cs-body :global(.cs-photo-open) {
     display: block;
     width: 100%;
-    padding: 0;
+    box-sizing: border-box;
+    padding: clamp(6px, .7vw, 10px) clamp(6px, .7vw, 10px) clamp(18px, 2vw, 28px);
     border: 0;
-    border-radius: var(--radius-photo);
-    background: none;
-    overflow: hidden;
+    border-radius: 2px;
+    background: var(--print);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--shade) 6%, transparent), 0 24px 40px -30px color-mix(in srgb, var(--shade) 60%, transparent);
     cursor: zoom-in;
+    transition: transform .5s var(--ease-out);
   }
-  .cs-body :global(.cs-photo-open img) { border-radius: 0; transition: transform .5s var(--ease-out); }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .cs-body :global(.cs-photo-open:hover img) { transform: scale(1.03); }
+    .cs-body :global(.cs-photo-open:hover) { transform: translateY(-5px) rotate(-.6deg); }
   }
 
   .cs-body > :global(:last-child) { margin-bottom: 0; }
@@ -301,7 +275,7 @@ const heroSize = webpSize(heroImage);
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 28px clamp(32px, 5vw, 80px);
-    align-items: end;
+    align-items: center;
     padding: clamp(32px, 5.5vw, 80px);
     border-radius: var(--radius-panel);
   }
@@ -309,9 +283,9 @@ const heroSize = webpSize(heroImage);
     margin: 0;
     font-family: var(--font-heading);
     font-size: clamp(28px, 3.4vw, 48px);
-    font-weight: 700;
+    font-weight: 300;
     line-height: 1.05;
-    letter-spacing: -.03em;
+    letter-spacing: -.01em;
     text-wrap: balance;
   }
   .cs-cta-side > p:first-child { margin: 0 0 24px; color: var(--text-soft); font-size: clamp(17px, 1.4vw, 19px); line-height: 1.5; }
@@ -342,13 +316,7 @@ const heroSize = webpSize(heroImage);
 
   /* ===== RESPONSIVE ===== */
   @media (max-width: 899px) {
-    .cs-hero { padding-top: 96px; }
-    .cs-hero-grid, .cs-cta-content { grid-template-columns: 1fr; }
-    .cs-hero-copy { padding-bottom: 0; }
-    .cs-back { margin-bottom: 28px; }
-    .cs-hero-arch { height: clamp(360px, 105vw, 540px); }
-    /* Keeps the arch taller than wide on tablets. */
-    .cs-hero-photo { max-width: 520px; }
+    .cs-cta-content { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 740px) {
@@ -359,6 +327,5 @@ const heroSize = webpSize(heroImage);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cs-body :global(.cs-photo-open img) { transition: none; }
-  }
+    }
 </style>

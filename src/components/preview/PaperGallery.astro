@@ -124,12 +124,12 @@ const photographs = [
     height: 48px;
     padding: 3px;
     border: 2px solid transparent;
-    border-radius: 14px;
+    border-radius: 3px;
     transition: border-color .15s ease;
   }
   .thumbnails a:hover { border-color: var(--rule); }
   .thumbnails a[aria-current] { border-color: var(--lantern); }
-  .thumbnails img { display: block; width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+  .thumbnails img { display: block; width: 100%; height: 100%; border-radius: 3px; object-fit: cover; }
   .sheet-count {
     display: inline-flex;
     align-items: center;
@@ -157,7 +157,7 @@ const photographs = [
   .paper-lightbox::backdrop { background: color-mix(in srgb, var(--night-deep) 88%, transparent); }
   .paper-lightbox img { display: block; width: 100%; height: min(70svh, 900px); object-fit: contain; }
   .lightbox-bar, .lightbox-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-  .lightbox-bar { margin-bottom: 12px; font: 700 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .lightbox-bar { margin-bottom: 12px; font: 500 18px/1.2 var(--font-title); letter-spacing: -.01em; }
   .lightbox-nav { justify-content: flex-end; gap: 8px; margin-top: 12px; }
   .paper-lightbox button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; cursor: pointer; }
   @media (max-width: 899px) { .photo-stage { flex: auto; aspect-ratio: 1.45; border-radius: var(--radius-photo); } }

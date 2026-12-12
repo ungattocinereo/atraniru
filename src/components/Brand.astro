@@ -1,33 +1,50 @@
 ---
-// The «Ночной Атрани» wordmark: three lantern arches and ATRANI.RU in Unbounded.
+// The brand: the painted «A» of Atrani and the word ATRANI.RU filled with watercolor.
 // Used by the header, the phone menu and the footer; each place sizes it with font-size.
 interface Props {
   href?: string;
   label?: string;
   class?: string;
-  /** Leave out the arches (the footer card shows only the letters). */
-  arches?: boolean;
   current?: boolean;
+  /** 'dark' always uses the version for dark grounds (the footer); 'auto' follows the theme. */
+  tone?: 'auto' | 'dark';
 }
-const { href = '/', label = 'Главная страница Atrani.ru', class: className, arches = true, current = false } = Astro.props;
+const { href = '/', label = 'Главная страница Atrani.ru', class: className, current = false, tone = 'auto' } = Astro.props;
 ---
-<a class:list={['site-brand', className]} href={href} aria-label={label} aria-current={current ? 'page' : undefined}>
-  {arches && <svg class="site-brand-arches" aria-hidden="true" focusable="false" viewBox="0 0 42 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1.5 20V9a6 6 0 0 1 12 0v11M14.5 20V9a6 6 0 0 1 12 0v11M27.5 20V9a6 6 0 0 1 12 0v11" /></svg>}
-  <span class="site-brand-word" translate="no">ATRANI<span class="site-brand-domain">.RU</span></span>
+<a class:list={['site-brand', `site-brand--${tone}`, className]} href={href} aria-label={label} aria-current={current ? 'page' : undefined}>
+  <span class="site-brand-mark" aria-hidden="true"></span>
+  <span class="site-brand-word wc-text" translate="no">atrani.ru</span>
 </a>
 
 <style is:global>
   :where(.site-brand) {
     display: inline-flex;
     align-items: center;
-    gap: .67em;
+    gap: .55em;
     width: fit-content;
     color: inherit;
-    font: 700 18px/1 var(--font-heading);
-    letter-spacing: -.01em;
+    font-size: 21px;
     text-decoration: none;
     white-space: nowrap;
   }
-  .site-brand-arches { flex: none; width: 2.33em; height: 1.11em; color: var(--lantern); }
-  .site-brand-domain { font-weight: 500; opacity: .7; }
+  .site-brand-mark {
+    flex: none;
+    width: 2.45em;
+    aspect-ratio: 1622 / 1594;
+    background: url('/images/wc/logo-light.webp') center / contain no-repeat;
+  }
+  :root[data-theme='dark'] .site-brand-mark, .site-brand--dark .site-brand-mark { background-image: url('/images/wc/logo-dark.webp'); }
+  .site-brand-word { font: 600 1em/1 var(--font-heading); letter-spacing: .08em; text-transform: uppercase; }
+  /* Letters painted with three wet pigments. */
+  .wc-text {
+    background:
+      radial-gradient(38% 90% at 12% 45%, var(--wc-text-rose), transparent 72%),
+      radial-gradient(40% 90% at 48% 60%, var(--wc-text-sea), transparent 72%),
+      radial-gradient(36% 90% at 88% 40%, var(--wc-text-green), transparent 72%),
+      var(--wc-text-blue);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (forced-colors: active) { .wc-text { background: none; color: CanvasText; } }
 </style>

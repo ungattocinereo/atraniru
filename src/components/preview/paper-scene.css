@@ -1,21 +1,21 @@
-/* The live 3D panorama of Atrani: the home hero and the strip on /about.
-   Home: full-bleed scene, the single word «АТРАНИ» bottom left, the control cluster bottom right
-   (on phones above the word, clear of the bottom dock). Controls are one row of navy glass:
-   zoom, the festival smoke or fireworks, the camera travel and day/night. */
+/* The live 3D watercolor of Atrani: the home hero and the strip on /about.
+   Home: the sheet starts under the header, «Атрани» stands in the empty sky above the town, and the
+   painting melts into the paper of the page at the top and at the foot. The controls are small round
+   buttons in the lower right corner: zoom, fireworks, the camera travel and day/night. */
 .paper-scene {
   --blender-night: 0;
   --panorama-edge: var(--gutter, clamp(16px, 5.56vw, 80px));
   --panorama-paper: var(--ground);
-  --dock-button: 48px;
-  --dock-round: 56px;
+  --dock-button: 44px;
+  --dock-round: 52px;
   position: relative;
   isolation: isolate;
   width: 100%;
   height: 100vh;
   height: 100svh;
   padding: 0;
-  color: var(--white);
-  background: color-mix(in srgb, var(--night) calc(var(--blender-night) * 100%), var(--photo-ground-light));
+  color: var(--text);
+  background: var(--ground);
 }
 
 [data-theme="dark"] .paper-scene { --blender-night: 1; }
@@ -56,8 +56,8 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
   background: var(--panorama-poster) center / cover no-repeat;
 }
 [data-theme="dark"] .paper-poster { --panorama-poster: var(--poster-night); }
-.paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-panorama-day.avif'); }
-[data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-panorama-night.avif'); }
+.paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/about-wide-day.avif'); }
+[data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/about-wide-night.avif'); }
 .paper-scene canvas {
   opacity: 0;
   display: block;
@@ -69,15 +69,15 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
 .paper-viewport[data-state="ready"] .paper-poster { visibility: hidden; transition: visibility 0s .35s; }
 .paper-scene canvas:focus-visible { outline: 3px solid var(--lantern); outline-offset: -6px; }
 
-/* A soft shade at the foot of the scene keeps the white word legible over the sea. */
+/* The sheet melts into the page: above under the title, below into the next section. */
 .paper-scrim {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--night) 48%, transparent));
+  background: linear-gradient(180deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 60%, transparent) 14%, transparent 32%, transparent 84%, var(--ground) 100%);
 }
-[data-theme="dark"] .paper-scrim { background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--night) 75%, transparent)); }
+[data-paper-scene="about"] .paper-scrim { background: linear-gradient(180deg, var(--ground), transparent 14%, transparent 86%, var(--ground)); }
 
 .paper-scene-edge {
   position: absolute;
@@ -91,35 +91,23 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
   pointer-events: none;
 }
 [data-paper-scene="home"] .paper-scene-edge {
-  justify-content: space-between;
+  justify-content: flex-end;
   padding-right: var(--panorama-right);
   padding-bottom: max(40px, env(safe-area-inset-bottom));
 }
 .paper-scene[data-paper-scene="about"] .paper-scene-edge { padding-bottom: clamp(12px, 1.8vw, 26px); }
-.paper-scene-caption {
-  position: relative;
-  min-width: 0;
-  margin-inline-end: auto;
-}
-/* One word, the only uppercase on the site. The size leaves room for the controls beside it. */
+.paper-scene-caption { position: absolute; z-index: 1; inset: clamp(76px, 10.5vh, 112px) 0 auto; padding-inline: 16px; text-align: center; pointer-events: none; }
 .paper-scene-caption h1 {
-  margin: 0 0 0 -.03em;
-  color: inherit;
-  font: 800 clamp(56px, calc((100vw - 2 * var(--gutter) - 340px) / 5.2), 168px) / .9 var(--font-heading);
-  letter-spacing: -.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-wrap: nowrap;
-  opacity: .8;
+  color: var(--text);
+  font: 400 clamp(64px, min(10.5vw, 20vh), 168px)/1 var(--font-heading);
+  letter-spacing: -.03em;
 }
-/* Night: the word is an outline, so the lit town shows through it. A text stroke would also draw
-   the overlapping contours inside the variable font's letters, so an SVG filter in PaperScene
-   cuts the eroded shape out of the filled word instead. */
-:root[data-theme='dark'] .paper-scene-caption h1 { filter: url(#paper-word-outline); }
-.paper-word-filter { position: absolute; }
-@media (max-width: 899px) {
-  :root[data-theme='dark'] .paper-scene-caption h1 { filter: url(#paper-word-outline-thin); }
+.paper-scene-caption p { margin-top: clamp(4px, 1vh, 12px); color: var(--text); font: 400 clamp(19px, 2vw, 28px)/1.3 var(--font-title); }
+@media (prefers-reduced-motion: no-preference) {
+  .paper-scene-caption > * { animation: paper-ink 1.1s var(--ease-out) both; }
+  .paper-scene-caption > p { animation-delay: .18s; }
 }
+@keyframes paper-ink { from { opacity: 0; filter: blur(10px); transform: translateY(14px); } }
 
 /* The control cluster. */
 .paper-dock {
@@ -139,9 +127,8 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
   gap: 2px;
   padding: 4px;
   border-radius: 999px;
-  background: var(--glass-night);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--rule);
 }
 .paper-panel-toggle, .paper-dock button {
   box-sizing: border-box;
@@ -162,25 +149,25 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
-/* Liquid colours: white glyphs on navy glass; the ink wave fills white with a navy glyph. */
+/* Liquid colours: ink glyphs on paper. */
 .paper-scene :is(.paper-dock, .paper-scene-edge) [data-liquid] {
   --liquid-face: transparent;
   --liquid-edge: transparent;
-  --liquid-type: var(--white);
-  --liquid-ink: var(--white);
-  --liquid-active-text: var(--night);
+  --liquid-type: var(--text);
+  --liquid-ink: var(--text);
+  --liquid-active-text: var(--ground);
 }
 .paper-scene .paper-dock .paper-dock-round,
 .paper-scene .paper-scene-edge .paper-panel-toggle {
-  --liquid-face: var(--glass-night);
-  --liquid-edge: transparent;
+  --liquid-face: var(--panel);
+  --liquid-edge: var(--rule);
 }
-/* Day and night: always the lantern button, white glyph with its soft shadow. */
+/* Day and night: the accent button. */
 .paper-scene .paper-dock .paper-dock-lantern {
   --liquid-face: var(--lantern);
   --liquid-edge: var(--lantern);
   --liquid-type: var(--on-lantern);
-  --liquid-ink: var(--terracotta);
+  --liquid-ink: var(--lantern-deep);
   --liquid-active-text: var(--on-lantern);
 }
 .paper-dock-lantern svg { filter: drop-shadow(var(--on-lantern-shadow)); }
@@ -190,7 +177,7 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
 .paper-scene .paper-scene-edge .paper-panel-toggle[aria-expanded="true"] {
   --liquid-face: var(--lantern);
   --liquid-type: var(--on-lantern);
-  --liquid-ink: var(--terracotta);
+  --liquid-ink: var(--lantern-deep);
   --liquid-active-text: var(--on-lantern);
 }
 .paper-dock [aria-disabled="true"],
@@ -240,8 +227,8 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
     var(--poster-day) left center / 300% 100% no-repeat;
   background-size: 100% 100%, 300% 100%;
 }
-.paper-fold span:first-child { border-radius: 12px 0 0 12px; }
-.paper-fold span:last-child { border-radius: 0 12px 12px 0; }
+.paper-fold span:first-child { border-radius: 3px 0 0 3px; }
+.paper-fold span:last-child { border-radius: 0 3px 3px 0; }
 .paper-fold span:nth-child(2) { --fold-direction: alternate-reverse; background-position: left, center; transform: skewY(8deg); }
 .paper-fold span:nth-child(3) { background-position: left, right; }
 .paper-fold span:nth-child(odd) { transform: skewY(-8deg); }
@@ -256,8 +243,8 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
     --blender-town-share: .67;
     --blender-harbour-bottom: 1.08;
   }
-  .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-wide-day.avif'); }
-  [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-wide-night.avif'); }
+  .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-day); }
+  [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-night); }
 }
 
 /* Phones and small tablets: the cluster stands above the word, both clear of the bottom dock. */
@@ -270,15 +257,13 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
   }
   main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-height: 0px; }
   [data-paper-scene="home"] .paper-scene-edge {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 20px;
+    justify-content: center;
     padding-left: max(var(--gutter), env(safe-area-inset-left));
     padding-bottom: calc(var(--panorama-bottom) + 18px + var(--cookie-bite-offset, 0px));
   }
   [data-paper-scene="home"] .paper-dock { align-items: flex-start; margin: 0; }
-  .paper-scene-caption h1 { margin: 0; font-size: clamp(44px, 15.9vw, 112px); }
+  .paper-scene-caption { top: max(84px, calc(env(safe-area-inset-top) + 76px)); }
+  .paper-scene-caption h1 { font-size: clamp(64px, 22vw, 150px); }
 }
 
 @media (max-width: 640px) {
@@ -294,8 +279,8 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
   }
   .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-day-mobile); }
   [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-night-mobile); }
-  .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-portrait-day.avif'); }
-  [data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-portrait-night.avif'); }
+  .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/about-phone-day.avif'); }
+  [data-theme="dark"] .paper-scene[data-paper-scene="about"] .paper-poster { --panorama-poster: url('./scene-posters/about-phone-night.avif'); }
   .paper-scene[data-paper-scene="about"]:not([data-tools-open]) .paper-dock { display: none; }
   .paper-scene[data-paper-scene="about"] .paper-dock {
     position: absolute;
@@ -310,11 +295,9 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
   .paper-scene[data-paper-scene="home"] .paper-viewport {
     --blender-town-share: .97;
     --blender-harbour-bottom: .46;
-    /* Match the water painted into the Blender poster under the transparent canvas. */
-    background: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, #071324 calc(var(--blender-night) * 100%), #3b888e) 72%);
   }
-  .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-portrait-day.avif'); }
-  [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: url('./scene-posters/atrani-paper-portrait-night.avif'); }
+  .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-day-mobile); }
+  [data-theme="dark"] .paper-scene[data-paper-scene="home"] .paper-poster { --panorama-poster: var(--poster-night-mobile); }
 }
 @media (max-width: 359px) {
   .paper-scene { --dock-button: 40px; --dock-round: 46px; }
@@ -330,7 +313,8 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
     padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
   [data-paper-scene="home"] .paper-dock { align-items: flex-end; }
-  .paper-scene-caption h1 { font-size: clamp(44px, 14vh, 72px); }
+  .paper-scene-caption { top: 52px; }
+  .paper-scene-caption h1 { font-size: 52px; }
 }
 @media (max-height: 480px) and (orientation: landscape) and (max-width: 899px) {
   [data-paper-scene="home"] .paper-scene-edge { padding-bottom: calc(var(--panorama-bottom) + 8px + var(--cookie-bite-offset, 0px)); }

@@ -1,6 +1,7 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteHead from '../components/SiteHead.astro';
+import WatercolorDefs from '../components/WatercolorDefs.astro';
 import CookieBite from '../components/CookieBite.astro';
 import type { ComponentProps } from 'astro/types';
 import '../styles/palette.css';
@@ -34,6 +35,7 @@ const { preview = false, bodyClass, section, ...metadata } = Astro.props;
     <slot name="head" />
   </head>
   <body id="top" class={bodyClass} data-section={section}>
+    <WatercolorDefs />
     <a class="paper-skip" href="#main">К содержанию</a>
     <SiteHeader preview={preview} />
     <main id="main" tabindex="-1"><slot /><CookieBite /></main>

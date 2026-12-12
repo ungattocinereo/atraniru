@@ -1,5 +1,6 @@
 ---
 import { SITE_URL, TELEGRAM_CHANNEL_URL } from '../../data/site.mjs';
+import '../../styles/section-hero.css';
 import Icon from '../../components/Icon.astro';
 import Layout from '../../layouts/Layout.astro';
 import PaperNewsletter from '../../components/preview/PaperNewsletter.astro';
@@ -41,17 +42,14 @@ const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Блог', url: '/blog' }]} hideVisually={true} />
 
   <div class="blog-page">
-    <section class="blog-hero blog-hero--photo" aria-labelledby="blog-title">
-      <div class="craq" aria-hidden="true"></div>
-      <div class="blog-shell blog-hero__inner">
-        <div class="blog-hero__copy">
-          <h1 id="blog-title" class="blog-hero__title">Бложенька</h1>
-          <p class="blog-hero__lead">Истории из Атрани, новости побережья и советы для поездки в Амальфи.</p>
-          <a href="#journal-latest" class="n-btn n-btn--lantern" data-liquid="lantern">К публикациям <Icon name="arrow-down" /></a>
-        </div>
-        <div class="blog-hero__photo">
-          <img src="/images/index/atrani-4-index.webp" alt="Вид на Атрани с моря" width="2500" height="1667" decoding="async" fetchpriority="high" loading="eager" />
-        </div>
+    <section class="guide-hero" aria-labelledby="blog-title">
+      <div class="guide-hero__copy">
+        <h1 id="blog-title" class="guide-hero__title">Бложенька</h1>
+        <p class="guide-hero__lead">Истории из Атрани, новости побережья и советы для поездки в Амальфи.</p>
+        <div class="guide-hero__actions"><a href="#journal-latest" class="n-btn n-btn--lantern" data-liquid="lantern">К публикациям <Icon name="arrow-down" /></a></div>
+      </div>
+      <div class="guide-hero__media guide-hero__media--art">
+        <img src="/images/wc/art-sketchbook.webp" alt="Акварель: альбом с видом Атрани, лимон и кофе на площади" width="1400" height="1036" decoding="async" fetchpriority="high" loading="eager" />
       </div>
     </section>
 

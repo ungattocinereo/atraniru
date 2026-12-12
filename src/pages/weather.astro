@@ -1,0 +1,162 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GuideHeader from '../components/GuideHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import '../styles/guides.css';
+
+// Beach facts come from the site's own article «Пляжи Амальфитанского побережья».
+const article = '/blog/pliazhi-amalfitanskogho-pobieriezhia-biesplatnyie-siemieinyie-i-samyie-krasivyie';
+const beaches = [
+  { name: 'Атрани', text: 'Маленький пляж прямо перед городком: бесплатная часть и платные зоны, вода обычно спокойная, площадь и бары рядом.', tags: ['Без лестниц', 'С детьми', 'Есть бесплатный'] },
+  { name: 'Кастильоне', text: 'Около 100 метров между скалами, сразу после Атрани в сторону Минори. Тише, чем в Амальфи, солнце уходит рано.', tags: ['180 ступенек', 'С утра'] },
+  { name: 'Амальфи, Marina Grande', text: 'В двух шагах от порта и собора. Удобно, чтобы быстро искупаться, но летом здесь людно.', tags: ['Без лестниц', 'Людно'] },
+  { name: 'Дуольо', text: 'Вода чище, чем на городских пляжах. Пешком по длинной лестнице или на лодке из Амальфи.', tags: ['400 ступенек', 'Чистая вода'] },
+  { name: 'Санта-Кроче', text: 'Бухта с прозрачной водой и двумя ресторанами у моря. Добираются на лодке из Амальфи.', tags: ['Только по морю', 'Чистая вода'] },
+  { name: 'Майори', text: 'Самый длинный пляж побережья, почти километр песка и ровная набережная.', tags: ['Песок', 'С детьми', 'Без лестниц'] },
+];
+---
+
+<Layout
+  title="Погода и пляжи Атрани сегодня: море, ветер, прогноз | Atrani.ru"
+  description="Погода в Атрани сейчас, температура моря, волны и ветер, прогноз на шесть дней и пляжи рядом: где купаться без лестниц, с детьми и бесплатно."
+  ogImage="/images/wc/art-beach.webp"
+  ogImageAlt="Акварель: пляж Атрани с зонтиками и арками набережной"
+>
+  <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Погода и пляжи', url: '/weather' }]} hideVisually={true} />
+
+  <div class="paper-guide weather-page">
+    <GuideHeader
+      title="Погода"
+      lead="Что на море в Атрани прямо сейчас, прогноз на ближайшие дни и пляжи, до которых легко добраться."
+      photo={{ src: '/images/wc/art-beach.webp', width: 1400, height: 942, alt: 'Акварель: пляж Атрани с зонтиками и арками набережной', art: true }}
+    >
+      <span slot="title-tail"> и пляжи</span>
+      <a href="#now" class="n-btn n-btn--lantern" data-liquid="lantern">Море сейчас <Icon name="arrow-down" size={18} /></a>
+      <a href="#beaches" class="n-btn n-btn--outline" data-liquid>Где купаться</a>
+    </GuideHeader>
+
+    <section class="guide-section wx wc-band" id="now" aria-labelledby="now-title" data-weather>
+      <div class="guide-head guide-head--stack">
+        <h2 class="guide-title" id="now-title">Сейчас в Атрани</h2>
+        <p class="wx-verdict" data-wx="verdict" aria-live="polite">Загружаем данные о погоде и море.</p>
+      </div>
+      <dl class="wx-now">
+        <div><dt><Icon name="thermometer-simple" size={20} />Воздух</dt><dd data-wx="air">…</dd><dd class="wx-note" data-wx="sky">&nbsp;</dd></div>
+        <div><dt><Icon name="waves" size={20} />Море</dt><dd data-wx="sea">…</dd><dd class="wx-note" data-wx="sea-note">&nbsp;</dd></div>
+        <div><dt><Icon name="boat" size={20} />Волна</dt><dd data-wx="wave">…</dd><dd class="wx-note" data-wx="wave-note">&nbsp;</dd></div>
+        <div><dt><Icon name="wind" size={20} />Ветер</dt><dd data-wx="wind">…</dd><dd class="wx-note" data-wx="wind-note">&nbsp;</dd></div>
+      </dl>
+      <ol class="wx-days" data-wx="days" aria-label="Прогноз на шесть дней"></ol>
+      <p class="wx-source"><span data-wx="sun"></span> Данные <a href="https://open-meteo.com/" target="_blank" rel="noopener" translate="no">Open-Meteo</a>. Паромы в плохую погоду могут отменить, <a href="/transport#ferries">расписание здесь</a>.</p>
+    </section>
+
+    <section class="guide-section" id="beaches" aria-labelledby="beaches-title">
+      <div class="guide-head guide-head--stack">
+        <h2 class="guide-title" id="beaches-title">Где купаться</h2>
+        <p class="guide-intro">Скалы здесь высокие, и многие пляжи рано уходят в тень. Приходите с утра.</p>
+      </div>
+      <ul class="wx-beaches" role="list">
+        {beaches.map(beach => (
+          <li class="reveal">
+            <h3>{beach.name}</h3>
+            <p>{beach.text}</p>
+            <ul class="wx-tags" role="list">{beach.tags.map(tag => <li>{tag}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+      <div class="guide-actions wx-more">
+        <a href={article} class="n-btn n-btn--outline" data-liquid>Подробно о пляжах в бложеньке <Icon name="arrow-right" size={18} /></a>
+      </div>
+    </section>
+
+    <section class="guide-cta">
+      <div class="guide-cta-content">
+        <h2 class="guide-title">В бухты лучше на лодке</h2>
+        <p>Покажем гроты и места для купания, куда не спуститься с дороги.</p>
+        <div class="guide-cta-actions">
+          <a href="/tours-boat" class="n-btn n-btn--lantern" data-liquid="lantern">Экскурсия на катере</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .paper-guide .wx { margin-top: clamp(8px, 1vw, 16px); padding-block: clamp(72px, 8vw, 110px); }
+  .paper-guide .wx + .guide-section { padding-top: clamp(40px, 5vw, 72px); }
+  .wx .guide-head, .wx-now, .wx-days, .wx-source { max-width: var(--guide-width); margin-inline: auto; }
+  .paper-guide .wx-verdict { max-width: 34em; margin: 14px 0 0; color: var(--text); font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; line-height: 1.4; }
+  .wx-now { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); margin-block: 0 clamp(14px, 1.6vw, 22px); }
+  .wx-now > div { padding: clamp(18px, 2vw, 28px); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-card); }
+  .wx-now dt { display: flex; align-items: center; gap: 8px; color: var(--text-soft); font-size: 15px; font-weight: 600; }
+  .wx-now dt :global(svg) { color: var(--text-accent); }
+  .wx-now dd { margin: 10px 0 0; font: 300 clamp(38px, 4.4vw, 64px)/1 var(--font-heading); letter-spacing: -.01em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; transition: opacity .5s var(--ease-out); }
+  .wx-now .wx-note { margin-top: 10px; color: var(--text-soft); font: 500 15px/1.4 var(--font-text); letter-spacing: 0; white-space: normal; }
+  .wx-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; min-height: 170px; margin-block: 0; padding: 0; list-style: none; border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-card); }
+  .wx-days :global(li) { display: grid; justify-items: start; align-content: start; gap: 6px; padding: 20px clamp(14px, 1.6vw, 24px); border-inline-start: 1px solid var(--rule); animation: hero-ink .7s var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
+  .wx-days :global(li:first-child) { border: 0; }
+  .wx-days :global(.wx-day) { font-weight: 700; font-size: 15px; }
+  .wx-days :global(.wx-temp) { font: 500 26px/1.1 var(--font-title); font-variant-numeric: lining-nums tabular-nums; }
+  .wx-days :global(.wx-low) { color: var(--text-soft); }
+  .wx-days :global(.wx-text) { color: var(--text-soft); font-size: 14px; line-height: 1.4; }
+  .paper-guide .wx-source { margin-top: 18px; color: var(--text-soft); font-size: 14px; line-height: 1.6; }
+  .wx-source a { color: inherit; text-underline-offset: .25em; }
+  .wx[data-offline] :is(.wx-now, .wx-days) { display: none; }
+
+  .wx-beaches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 52px) clamp(24px, 3vw, 48px); margin-block: 0; padding: 0; list-style: none; }
+  .wx-beaches > li { display: flex; flex-direction: column; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .paper-guide .wx-beaches h3 { margin: 0 0 10px; font: 500 clamp(22px, 1.9vw, 28px)/1.15 var(--font-title); letter-spacing: -.01em; }
+  .wx-beaches p { margin: 0 0 18px; color: var(--text-soft); line-height: 1.6; }
+  .wx-tags { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: auto 0 0; padding: 0; list-style: none; color: var(--text-accent); font-size: 14px; font-weight: 700; }
+  .wx-more { margin-top: clamp(32px, 4vw, 52px); }
+
+  @media (max-width: 899px) {
+    .wx-now { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wx-beaches { grid-template-columns: minmax(0, 1fr); }
+    .wx-days { grid-template-columns: minmax(0, 1fr); }
+    .wx-days :global(li) { grid-template-columns: 92px 92px minmax(0, 1fr); align-items: center; gap: 10px; padding: 12px 18px; border-inline-start: 0; border-top: 1px solid var(--rule); }
+    .wx-days :global(.wx-temp) { font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wx-days :global(li) { animation: none; } }
+</style>
+
+<script>
+  import { loadCoastWeather, skyText, seaVerdict, windSide } from '../scripts/coast-weather';
+
+  const root = document.querySelector<HTMLElement>('[data-weather]');
+  if (root) {
+    const put = (name: string, text: string) => { root.querySelector(`[data-wx="${name}"]`)!.textContent = text; };
+    const round = (value: number) => String(Math.round(value)).replace('-', '−');
+    const metres = (value: number) => value.toFixed(1).replace('.', ',');
+
+    loadCoastWeather().then(({ now, sea, days }) => {
+      put('air', `${round(now.temperature)}°`);
+      put('sky', `${skyText(now.code)}, ощущается как ${round(now.feels)}°`);
+      put('wind', `${round(now.wind)} м/с`);
+      put('wind-note', `${windSide(now.windFrom)}, порывы до ${round(now.gusts)} м/с`);
+      if (sea) {
+        put('sea', `${round(sea.temperature)}°`);
+        put('sea-note', sea.temperature >= 24 ? 'тёплое' : sea.temperature >= 20 ? 'освежает' : sea.temperature >= 17 ? 'прохладное' : 'холодное');
+        put('wave', `${metres(sea.wave)} м`);
+        put('wave-note', sea.wave < .3 ? 'почти штиль' : sea.wave < .6 ? 'лёгкая рябь' : sea.wave < 1.2 ? 'заметная волна' : 'море неспокойное');
+      } else { put('sea', '—'); put('wave', '—'); }
+      put('verdict', seaVerdict(now, sea));
+      put('sun', `Сегодня солнце с ${days[0].sunrise} до ${days[0].sunset}.`);
+      const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+      root.querySelector('[data-wx="days"]')!.replaceChildren(...days.map((day, index) => {
+        const item = document.createElement('li');
+        item.style.setProperty('--i', String(index));
+        const cell = (className: string, text: string) => Object.assign(document.createElement('span'), { className, textContent: text });
+        const temperature = cell('wx-temp', `${round(day.high)}° `);
+        temperature.append(cell('wx-low', `${round(day.low)}°`));
+        item.append(cell('wx-day', index === 0 ? 'Сегодня' : weekday.format(new Date(`${day.date}T00:00:00Z`))), temperature,
+          cell('wx-text', skyText(day.code) + (day.rain >= 20 && day.code < 51 ? `, дождь ${day.rain}%` : '')));
+        return item;
+      }));
+    }).catch(() => {
+      root.dataset.offline = '';
+      put('verdict', 'Не получилось загрузить погоду. Обновите страницу чуть позже или спросите у нас, что на море.');
+    });
+  }
+</script>

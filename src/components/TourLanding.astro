@@ -140,7 +140,7 @@ const schema = {
     </Fragment>
     <p class:list={['tour-hero-price', 'price', { 'tour-hero-price--numeric': offerPrice }]} slot="meta"><span class="n-tag">{price}</span></p>
     <Fragment slot="media">
-      <CldImage src={image} alt={imageAlt} width={imageWidth} height={imageHeight} sizes="100vw" priority />
+      <CldImage src={image} alt={imageAlt} width={imageWidth} height={imageHeight} sizes="(max-width: 899px) 92vw, 46vw" priority />
     </Fragment>
   </SectionHero>
 
@@ -186,7 +186,7 @@ const schema = {
     </div>
   </section>
 
-  <section class="highlights" aria-labelledby="tour-highlights-title">
+  <section class="highlights wc-band" aria-labelledby="tour-highlights-title">
     <div class="tour-wrap highlights-grid">
       <h2 class="n-h2" id="tour-highlights-title">В <span>маршруте</span></h2>
       <ul>
@@ -227,7 +227,7 @@ const schema = {
   .price { font-variant-numeric: tabular-nums; }
   h2 span { font-weight: inherit; }
 
-  /* What to expect: the summary next to a card of facts, then the photos in arches. */
+  /* What to expect: the summary next to a card of facts, then the photos as prints. */
   .tour-content { padding-block: clamp(72px, 8.4vw, 120px); overflow-x: clip; }
   .tour-intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(32px, 5vw, 80px); align-items: end; }
   .summary h2 { margin-bottom: 20px; }
@@ -248,8 +248,10 @@ const schema = {
   .gallery figure { margin: 0; aspect-ratio: 4 / 5; }
   .gallery[data-count="2"] figure { aspect-ratio: 6 / 5; }
   .gallery[data-count="4"] figure { aspect-ratio: 3 / 4; }
-  /* The middle arch of three stands a little taller, like a row of doorways on a slope. */
-  .gallery[data-count="3"] figure:nth-child(2) { aspect-ratio: 4 / 5.5; }
+  /* Three prints, each tilted its own way. */
+  .gallery figure { --print-turn: -1.4deg; }
+  .gallery figure:nth-child(even) { --print-turn: 1.8deg; }
+  .gallery figure:nth-child(3n) { --print-turn: -.6deg; }
   .gallery figure > div { isolation: isolate; }
   .gallery :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out); }
   .gallery figure:hover :global(img) { transform: scale(1.03); }
@@ -263,23 +265,21 @@ const schema = {
     width: 48px;
     height: 48px;
     margin-bottom: 28px;
-    border-radius: 999px;
-    background: var(--night);
+    border-radius: 56% 44% 52% 48% / 46% 55% 45% 54%;
+    background: var(--drop);
     color: var(--white);
-    font: 700 15px/1 var(--font-heading);
+    font: 500 17px/1 var(--font-title);
     font-variant-numeric: tabular-nums;
   }
-  :global(:root[data-theme='dark']) .detail-number { background: var(--white); color: var(--night); }
-  .detail-card h3 { margin: 0 0 12px; font: 700 clamp(21px, 1.8vw, 26px)/1.15 var(--font-heading); letter-spacing: -.025em; text-wrap: balance; }
+  .detail-card h3 { margin: 0 0 12px; font: 500 clamp(21px, 1.8vw, 26px)/1.15 var(--font-title); letter-spacing: -.01em; text-wrap: balance; }
   .detail-card p { margin: 0; color: var(--text-soft); }
 
-  /* On the route: the one dark band of the page. */
-  .highlights { padding-block: clamp(72px, 8.4vw, 120px); background: var(--night); color: var(--white); }
-  :global(:root[data-theme='dark']) .highlights { border-block: 1px solid var(--rule-dark); background: var(--night-deep); }
+  /* On the route: a band of wash across the page. */
+  .highlights { padding-block: clamp(80px, 9vw, 132px); }
   .highlights-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(32px, 5vw, 80px); align-items: start; }
   .highlights ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(24px, 3vw, 48px); margin: 0; padding: 0; list-style: none; }
-  .highlights li { display: flex; align-items: flex-start; gap: 14px; padding-block: 18px; border-bottom: 1px solid var(--rule-dark); color: var(--ink-muted-dark-3); font-size: clamp(17px, 1.3vw, 19px); font-weight: 600; line-height: 1.4; }
-  .highlights li :global(svg) { margin-top: -1px; color: var(--lantern-soft); }
+  .highlights li { display: flex; align-items: flex-start; gap: 14px; padding-block: 18px; border-bottom: 1px solid var(--rule); color: var(--text-soft); font-size: clamp(17px, 1.3vw, 19px); font-weight: 600; line-height: 1.4; }
+  .highlights li :global(svg) { margin-top: -1px; color: var(--lantern); }
 
   /* Booking: one lantern action next to the price tag. */
   .booking-section { padding-block: clamp(72px, 8vw, 112px); }
@@ -291,12 +291,13 @@ const schema = {
     padding: clamp(28px, 4.4vw, 64px);
     border-radius: var(--radius-panel);
     background: var(--panel);
+    box-shadow: var(--shadow-card);
   }
   .booking-text p { max-width: 34em; margin: 20px 0 0; color: var(--text-soft); font-size: clamp(17px, 1.3vw, 19px); }
   .booking-aside { display: grid; justify-items: start; gap: 8px; }
   .booking-aside p { margin: 0; }
   .booking-price { margin-bottom: 8px !important; }
-  .booking-price .n-tag { --n-tag-height: 52px; --n-tag-point: 20px; --n-tag-hole: 30px; padding: 0 24px 0 50px; font-size: 18px; }
+  .booking-price .n-tag { --n-tag-height: 54px; padding-inline: 26px; font-size: 22px; }
   .booking-note { color: var(--text-soft); font-size: 16px; font-weight: 600; }
   .booking-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 
@@ -308,17 +309,16 @@ const schema = {
   @media (max-width: 899px) {
     .tour-intro, .highlights-grid, .booking { grid-template-columns: minmax(0, 1fr); }
     .highlights ul { grid-template-columns: minmax(0, 1fr); }
-    /* Phones: no sideways scroll; three photos become one wide arch over two narrow ones. */
+    /* Phones: no sideways scroll; three photos become one wide print over two narrow ones. */
     .gallery, .gallery[data-count] { --count: 2; }
-    .gallery figure, .gallery[data-count] figure, .gallery[data-count="3"] figure:nth-child(2) { aspect-ratio: 3 / 4; }
+    .gallery figure, .gallery[data-count] figure, { aspect-ratio: 3 / 4; }
     .gallery[data-count="3"] figure:first-child { grid-column: 1 / -1; aspect-ratio: 1; }
   }
   @media (max-width: 599px) {
     .detail-card { display: flex; }
     .detail-number { margin-bottom: 20px; }
     .booking-actions .n-btn { flex: 1 1 100%; }
-    /* The long tag («Стоимость по запросу») stays inside the card on a 360px screen. */
-    .booking-price .n-tag { --n-tag-height: 44px; --n-tag-point: 16px; --n-tag-hole: 24px; padding: 0 16px 0 38px; font-size: clamp(13px, 3.9vw, 16px); }
+    .booking-price .n-tag { --n-tag-height: 46px; padding-inline: 18px; font-size: 18px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .gallery :global(img) { transition: none; }

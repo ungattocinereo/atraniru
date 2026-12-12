@@ -78,8 +78,8 @@ const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.
 .newsletter-title {
   margin: 0;
   color: var(--text);
-  font: 700 clamp(26px, 2.6vw, 36px) / 1.1 var(--font-heading);
-  letter-spacing: -.025em;
+  font: 300 clamp(26px, 2.6vw, 36px) / 1.1 var(--font-heading);
+  letter-spacing: -.01em;
   text-wrap: balance;
 }
 .newsletter-title .light-type { font-weight: inherit; }
@@ -138,7 +138,7 @@ const signupEnabled = process.env.ATRANI_RELEASE !== '1' || Boolean(import.meta.
   .newsletter.is-success .newsletter-success-check { animation: check-pop .3s .15s var(--ease-out) both; }
 }
 @container (max-width: 340px) {
-  .newsletter-form { display: grid; border-radius: 24px; }
+  .newsletter-form { display: grid; border-radius: 3px; }
   .newsletter-input { flex: auto; }
 }
 </style>

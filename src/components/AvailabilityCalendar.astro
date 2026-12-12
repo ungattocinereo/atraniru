@@ -2,10 +2,10 @@
 // One month of the real availability feed (/data/availability.json, see scripts/check-availability.mjs):
 // a title with arrows, the day grid and a legend. On phones the calendar folds under a toggle;
 // the first card of the page passes `open` so one calendar is visible without a tap.
-import calendarSvg from '@phosphor-icons/core/assets/regular/calendar-blank.svg?raw';
-import arrowLeftSvg from '@phosphor-icons/core/assets/regular/arrow-left.svg?raw';
-import arrowRightSvg from '@phosphor-icons/core/assets/regular/arrow-right.svg?raw';
-import caretSvg from '@phosphor-icons/core/assets/regular/caret-down.svg?raw';
+import calendarSvg from '@phosphor-icons/core/assets/fill/calendar-blank-fill.svg?raw';
+import arrowLeftSvg from '@phosphor-icons/core/assets/bold/arrow-left-bold.svg?raw';
+import arrowRightSvg from '@phosphor-icons/core/assets/bold/arrow-right-bold.svg?raw';
+import caretSvg from '@phosphor-icons/core/assets/bold/caret-down-bold.svg?raw';
 interface Props { id: string; title: string; open?: boolean }
 const { id, title, open = false } = Astro.props;
 const svg = (raw: string, size: number, className = '') =>
@@ -65,8 +65,8 @@ const bodyId = `calendar-${id}`;
     flex: 1;
     min-width: 0;
     margin: 0;
-    font: 700 17px/1.2 var(--font-heading);
-    letter-spacing: -.02em;
+    font: 500 17px/1.2 var(--font-title);
+    letter-spacing: -.01em;
   }
   .apt-calendar .calendar-nav { display: flex; gap: 8px; }
   .apt-calendar .calendar-nav button {
@@ -99,7 +99,7 @@ const bodyId = `calendar-${id}`;
     display: grid;
     place-items: center;
     height: 36px;
-    border-radius: 10px;
+    border-radius: 3px;
     font-size: 15px;
     font-weight: 700;
   }
@@ -111,7 +111,7 @@ const bodyId = `calendar-${id}`;
 
   .apt-calendar .calendar-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; color: var(--text-soft); font-size: 13px; }
   .apt-calendar .calendar-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .apt-calendar .calendar-legend b { width: 28px; height: 24px; border-radius: 8px; font-size: 12px; color: var(--text); }
+  .apt-calendar .calendar-legend b { width: 28px; height: 24px; border-radius: 3px; font-size: 12px; color: var(--text); }
   .apt-calendar .calendar-legend b.available { box-shadow: inset 0 0 0 1px var(--rule); }
   .apt-calendar .calendar-legend b:is(.booked, .past) { color: var(--text-soft); }
 

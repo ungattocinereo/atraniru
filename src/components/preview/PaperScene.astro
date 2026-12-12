@@ -41,26 +41,16 @@ const siteLight = 'Включить светлую тему сайта';
       <canvas data-blender-canvas tabindex="-1" aria-label={copy.panorama} aria-describedby={helpId} aria-hidden="true"></canvas>
     </div>
   </div>
-  {home && <div class="paper-scrim" aria-hidden="true"></div>}
+  <div class="paper-scrim" aria-hidden="true"></div>
+  {home && <div class="paper-scene-caption">
+    <h1 id="panorama-heading">Атрани</h1>
+    <p>самый маленький город Италии</p>
+  </div>}
   <span id={helpId} class="paper-visually-hidden">{copy.help}</span>
   <span class="paper-visually-hidden" data-moment-status role="status"></span>
   <span class="paper-visually-hidden" data-light-status role="status"></span>
 
   <div class="paper-scene-edge">
-    {home && <div class="paper-scene-caption">
-      <h1 id="panorama-heading">Атрани</h1>
-      <svg class="paper-word-filter" width="0" height="0" aria-hidden="true" focusable="false">
-        <filter id="paper-word-outline" x="-2%" y="-6%" width="104%" height="112%" color-interpolation-filters="sRGB">
-          <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inside" />
-          <feComposite in="SourceGraphic" in2="inside" operator="out" />
-        </filter>
-        <filter id="paper-word-outline-thin" x="-2%" y="-6%" width="104%" height="112%" color-interpolation-filters="sRGB">
-          <feMorphology in="SourceAlpha" operator="erode" radius="1.25" result="inside" />
-          <feComposite in="SourceGraphic" in2="inside" operator="out" />
-        </filter>
-      </svg>
-      <p class="paper-location paper-visually-hidden">Амальфитанское побережье, Италия</p>
-    </div>}
     {!home && <button data-liquid="icon" type="button" class="paper-panel-toggle" aria-label="Управление панорамой" title="Управление панорамой" aria-controls="paper-dock-about" aria-expanded="false">
       <Fragment set:html={homeIcon('sliders-horizontal', 20, 'data-panel-glyph="open"')} />
       <Fragment set:html={homeIcon('x', 20, 'data-panel-glyph="close"')} />

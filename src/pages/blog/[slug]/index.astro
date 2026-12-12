@@ -37,7 +37,6 @@ const otherTags = post.tags?.filter(tag => tag.slug !== post.primary_tag?.slug) 
   <div class="blog-page">
   <article class="blog-entry">
     <header class="entry-hero">
-      <div class="craq" aria-hidden="true"></div>
       <div class="entry-hero__inner">
         <a class="entry-hero__back" href="/blog"><Icon name="arrow-left" /> К журналу</a>
         <p class="entry-hero__meta">
@@ -48,7 +47,7 @@ const otherTags = post.tags?.filter(tag => tag.slug !== post.primary_tag?.slug) 
         </p>
         <h1 class="entry-hero__title">{post.title}</h1>
         {excerpt && <p class="entry-hero__lead">{excerpt}</p>}
-        <a class="entry-hero__read n-btn n-btn--sm" href="#article-content" data-liquid="on-dark">Читать статью <Icon name="arrow-down" /></a>
+        <a class="entry-hero__read n-btn n-btn--sm" href="#article-content" data-liquid>Читать статью <Icon name="arrow-down" /></a>
       </div>
     </header>
 

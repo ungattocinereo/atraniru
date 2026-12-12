@@ -2,7 +2,7 @@
 import * as React from 'react';
 import {
   type MenuLink, type PaperMenuSection, apartmentKindLabel, arrowIcon, arrowRightIcon, bedIcon, bedsLabel,
-  calendarIcon, caretIcon, closeIcon, guestsLabel, moonIcon, pinIcon, svgMarkup, telegramIcon, themeSunIcon, usersIcon,
+  calendarIcon, caretIcon, guestsLabel, pinIcon, svgMarkup, telegramIcon, usersIcon,
 } from './PaperNavigationData';
 
 type LinkComponent = React.ElementType<React.AnchorHTMLAttributes<HTMLAnchorElement>>;
@@ -16,38 +16,9 @@ export function Glyph({ svg, size = 20, className }: { svg: string; size?: numbe
 export function NavLabel({ section }: { section: PaperMenuSection }) {
   return <>
     <Glyph svg={section.icon} className="paper-nav-icon" />
-    {section.id === 'more' && <Glyph svg={closeIcon} className="paper-nav-icon paper-nav-close" />}
     <span className="paper-nav-label">{section.label}</span>
-    {section.id !== 'more' && <Glyph svg={caretIcon} size={14} className="paper-caret" />}
+    <Glyph svg={caretIcon} size={12} className="paper-caret" />
   </>;
-}
-
-function subscribeTheme(update: () => void) {
-  const observer = new MutationObserver(update);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => observer.disconnect();
-}
-const darkTheme = () => document.documentElement.dataset.theme === 'dark';
-
-/**
- * The site theme lives in src/scripts/theme.ts. It already follows the stored choice
- * through the storage event, so the switch saves the choice and replays that event:
- * the page gets the same transition as the footer toggle, revealed from the centre.
- */
-function ThemeSwitch() {
-  const dark = React.useSyncExternalStore(subscribeTheme, darkTheme, () => false);
-  const toggle = () => {
-    const theme = darkTheme() ? 'light' : 'dark';
-    try { localStorage.setItem('atrani-theme', theme); } catch { /* The page still switches. */ }
-    window.dispatchEvent(new StorageEvent('storage', { key: 'atrani-theme', newValue: theme }));
-  };
-  return (
-    <button type="button" role="switch" aria-checked={dark} className="paper-theme-switch" onClick={toggle}>
-      <span className="paper-theme-badge"><Glyph svg={dark ? themeSunIcon : moonIcon} size={22} /></span>
-      <span>Тёмная тема</span>
-      <span className="paper-switch-track" aria-hidden="true" />
-    </button>
-  );
 }
 
 /** Which row the details card shows: the hovered or focused one, else the current page, else the first. */
@@ -76,8 +47,8 @@ function ExperiencePanel({ section, link: Link, path }: { section: PaperMenuSect
         </ul>
         {section.all && <Link href={section.all.href} className="paper-menu-all">{section.all.label}<Glyph svg={arrowRightIcon} size={18} /></Link>}
       </div>
-      <aside className="paper-menu-card paper-menu-card--night">
-        <div className="paper-menu-card-photo paper-menu-card-photo--arch">
+      <aside className="paper-menu-card">
+        <div className="paper-menu-card-photo">
           <Glyph svg={active.icon} size={72} className="paper-menu-card-fallback" />
           {active.image && <img key={active.image} src={active.image} alt="" width="560" height="336" decoding="async" />}
         </div>
@@ -137,9 +108,9 @@ function ApartmentsPanel({ section, link: Link, path }: { section: PaperMenuSect
   );
 }
 
-function MorePanel({ section, link: Link }: { section: PaperMenuSection; link: LinkComponent }) {
+function LinksPanel({ section, link: Link }: { section: PaperMenuSection; link: LinkComponent }) {
   return (
-    <section className="paper-menu-sheet" data-panel="more" aria-label={section.label}>
+    <section className="paper-menu-sheet" data-panel="links" aria-label={section.label}>
       <div className="paper-menu-columns">
         {section.groups.map(group => (
           <div className="paper-menu-group" key={group.title}>
@@ -162,7 +133,12 @@ function MorePanel({ section, link: Link }: { section: PaperMenuSection; link: L
           <span>{section.channel.note}</span>
           <span className="paper-menu-channel-action"><Glyph svg={telegramIcon} />{section.channel.action}</span>
         </Link>}
-        {section.themeSwitch && <ThemeSwitch />}
+        {section.feature && <Link href={section.feature.href} className="paper-menu-feature">
+          <img src={section.feature.image} alt="" width="640" height="360" decoding="async" />
+          <strong>{section.feature.label}</strong>
+          <span>{section.feature.note}</span>
+          <span className="paper-menu-channel-action">{section.feature.action}<Glyph svg={arrowRightIcon} size={16} /></span>
+        </Link>}
       </aside>
     </section>
   );
@@ -175,5 +151,5 @@ export function PaperNavigationPanel({ section, link = 'a', path = '/' }: {
 }) {
   if (section.id === 'experience') return <ExperiencePanel section={section} link={link} path={path} />;
   if (section.id === 'apartments') return <ApartmentsPanel section={section} link={link} path={path} />;
-  return <MorePanel section={section} link={link} />;
+  return <LinksPanel section={section} link={link} />;
 }

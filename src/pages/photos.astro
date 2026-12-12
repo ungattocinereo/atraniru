@@ -3,6 +3,7 @@ import { WHATSAPP_URL } from '../data/site.mjs';
 import PaperLayout from '../layouts/PaperLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CldImage from '../components/CldImage.astro';
+import '../styles/section-hero.css';
 import Icon from '../components/Icon.astro';
 ---
 
@@ -15,34 +16,26 @@ import Icon from '../components/Icon.astro';
 >
   <Breadcrumbs items={[{ name: 'Главная', url: '/' }, { name: 'Фотосессии', url: '/photos' }]} hideVisually={true} />
 
-  <!-- Hero: the one arch on the page frames the main photo. -->
-  <section class="ph-hero ph-dark" aria-labelledby="atlas-title">
-    <div class="ph-wrap ph-hero-grid">
-      <div class="ph-hero-copy">
-        <h1 class="ph-hero-title" id="atlas-title">Фотосессии <span>на Амальфи</span></h1>
-        <p class="ph-hero-lead">Портреты и парные съёмки в Атрани, Равелло, Амальфи и Позитано. Поможем выбрать место и время для съёмки.</p>
-        <div class="ph-actions">
-          <a href="#pakety" class="n-btn n-btn--lantern" data-liquid="lantern">Выбрать пакет</a>
-          <a href="/contacts#contact-form" class="n-btn n-btn--outline" data-liquid="on-dark">Забронировать съёмку</a>
-        </div>
+  <section class="guide-hero" aria-labelledby="atlas-title">
+    <div class="guide-hero__copy">
+      <h1 class="guide-hero__title" id="atlas-title">Фотосессии <span>на Амальфи</span></h1>
+      <p class="guide-hero__lead">Портреты и парные съёмки в Атрани, Равелло, Амальфи и Позитано. Поможем выбрать место и время для съёмки.</p>
+      <div class="guide-hero__actions">
+        <a href="#pakety" class="n-btn n-btn--lantern" data-liquid="lantern">Выбрать пакет</a>
+        <a href="/contacts#contact-form" class="n-btn n-btn--outline" data-liquid>Забронировать съёмку</a>
       </div>
-      <figure class="ph-hero-figure">
-        <div class="ph-hero-photo">
-          <div class="n-arch ph-hero-arch">
-            <CldImage
-              src="/images/photosessions/regan-tay/HERO-regan-walk-ravello-love.webp"
-              alt="Тейлор и Риган в Равелло во время помолвочной съёмки"
-              width={2400}
-              height={1600}
-              sizes="(max-width: 899px) 100vw, 40vw"
-              priority
-            />
-          </div>
-          <span class="n-badge ph-hero-badge" aria-hidden="true"><Icon name="camera" size={26} /></span>
-        </div>
-        <figcaption class="ph-hero-caption"><Icon name="map-pin" size={18} />Равелло · помолвочная съёмка</figcaption>
-      </figure>
     </div>
+    <figure class="guide-hero__media ph-hero-figure" style="--hero-focus: 60% center">
+      <CldImage
+        src="/images/photosessions/regan-tay/HERO-regan-walk-ravello-love.webp"
+        alt="Тейлор и Риган в Равелло во время помолвочной съёмки"
+        width={2400}
+        height={1600}
+        sizes="(max-width: 899px) 92vw, 46vw"
+        priority
+      />
+      <figcaption class="ph-hero-caption"><Icon name="map-pin" size={18} />Равелло · помолвочная съёмка</figcaption>
+    </figure>
   </section>
 
   <!-- Manifesto -->
@@ -367,7 +360,7 @@ import Icon from '../components/Icon.astro';
   </section>
 
   <!-- Individual portfolio: photos sit on a night band. -->
-  <section class="ph-section ph-dark ps-portfolio">
+  <section class="ph-section ps-portfolio">
     <div class="ph-wrap">
       <div class="n-section-head reveal">
         <h2 class="n-h2">Индивидуальные <span>съёмки</span></h2>
@@ -482,7 +475,7 @@ import Icon from '../components/Icon.astro';
   </section>
 
   <!-- Couple portfolio -->
-  <section class="ph-section ph-dark ps-portfolio ps-portfolio-couples">
+  <section class="ph-section ps-portfolio ps-portfolio-couples">
     <div class="ph-wrap">
       <div class="n-section-head reveal">
         <h2 class="n-h2">Парные <span>истории</span></h2>
@@ -610,8 +603,9 @@ import Icon from '../components/Icon.astro';
     </div>
   </section>
 
+  <div class="ph-voices wc-band">
   <!-- Testimonials -->
-  <section class="ph-section ph-dark ps-testimonials">
+  <section class="ph-section ps-testimonials">
     <div class="ph-wrap">
       <div class="n-section-head reveal">
         <h2 class="n-h2">Что <span>говорят</span></h2>
@@ -676,7 +670,7 @@ import Icon from '../components/Icon.astro';
   </section>
 
   <!-- Partners -->
-  <section class="ph-section ph-dark ps-partners">
+  <section class="ph-section ps-partners">
     <div class="ph-wrap">
       <div class="n-section-head reveal">
         <h2 class="n-h2">Где ещё <span>нас найдут</span></h2>
@@ -701,6 +695,7 @@ import Icon from '../components/Icon.astro';
       </div>
     </div>
   </section>
+  </div>
 
   <!-- Policies -->
   <section class="ph-section ps-policies">
@@ -769,62 +764,18 @@ import Icon from '../components/Icon.astro';
 
 <style>
   /* ===== FRAME ===== */
-  .ph-wrap { width: min(1280px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+  .ph-wrap { width: min(1320px, 100% - 2 * var(--gutter)); margin-inline: auto; }
   .ph-section { padding-block: clamp(64px, 8.3vw, 120px); }
-  /* Two light sections in a row share one gap; a light section after a night band keeps its own. */
-  .ph-section:not(.ph-dark) + .ph-section:not(.ph-dark) { padding-top: 0; }
+  /* Two light sections in a row share one gap. */
+  .ph-section + .ph-section { padding-top: 0; }
   .ph-actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .ph-actions :global(svg) { flex: none; }
   .ph-note { max-width: 46em; margin: 32px auto 0; color: var(--text-soft); font-size: 15px; line-height: 1.6; text-align: center; text-wrap: pretty; }
 
-  /* Night bands for photos; in the dark theme they lift to the sea panel colour. */
-  .ph-dark { background: var(--night); color: var(--white); }
-  :root[data-theme='dark'] .ph-dark { background: var(--night-sea); }
-  .ph-dark + .ph-dark { padding-top: 0; }
-
-  /* ===== HERO ===== */
-  .ph-hero { padding: clamp(112px, 11vw, 160px) 0 clamp(56px, 7vw, 104px); overflow: hidden; }
-  .ph-hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(40px, 5.5vw, 88px);
-    align-items: end;
-  }
-  .ph-hero-copy { padding-bottom: clamp(8px, 2vw, 40px); }
-  .ph-hero-title {
-    margin: 0 0 28px;
-    font-family: var(--font-heading);
-    font-size: clamp(40px, 5.8vw, 84px);
-    font-weight: 800;
-    line-height: .98;
-    letter-spacing: -.04em;
-    text-wrap: balance;
-  }
-  .ph-hero-title span { display: block; color: var(--lantern-soft); white-space: nowrap; }
-  .ph-hero-lead { max-width: 32em; margin: 0 0 36px; color: var(--ink-muted-dark-3); font-size: clamp(17px, 1.45vw, 20px); line-height: 1.5; }
-  .ph-hero-figure { margin: 0; }
-  .ph-hero-photo { position: relative; }
-  .ph-hero-arch { height: clamp(440px, 44vw, 640px); }
-  .ph-hero-arch :global(img) { object-position: 60% center; }
-  .ph-hero-badge {
-    position: absolute;
-    left: 20px;
-    bottom: -24px;
-    border: 5px solid var(--night);
-    box-sizing: content-box;
-  }
-  :root[data-theme='dark'] .ph-hero-badge { border-color: var(--night-sea); }
-  .ph-hero-caption {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    min-height: 24px;
-    margin-top: 14px;
-    color: var(--ink-muted-dark-2);
-    font-size: 14px;
-    font-weight: 600;
-  }
+  /* Reviews, figures and partners share one band of wash. */
+  .ph-voices { margin-block: clamp(24px, 3vw, 48px); padding-block: clamp(24px, 3vw, 40px); }
+  .ph-voices > section + section { padding-top: 0; }
+  .ph-hero-caption { position: absolute; left: clamp(10px, 1.2vw, 18px); bottom: 0; display: flex; align-items: center; gap: 6px; height: clamp(30px, 3.4vw, 48px); color: var(--ticket-ink); font-size: 14px; font-weight: 600; }
 
   /* ===== MANIFESTO ===== */
   .manifesto-text {
@@ -885,9 +836,9 @@ import Icon from '../components/Icon.astro';
     margin: 0 0 16px;
     font-family: var(--font-heading);
     font-size: clamp(44px, 7.4vw, 108px);
-    font-weight: 800;
+    font-weight: 300;
     line-height: .92;
-    letter-spacing: -.04em;
+    letter-spacing: -.01em;
   }
   .showcase-sub { max-width: 34em; margin: 0; color: var(--ink-muted-dark-3); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; }
   .showcase-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -914,11 +865,11 @@ import Icon from '../components/Icon.astro';
   .ps-package-tag { order: -1; margin: 0 0 10px; color: var(--text-accent); font-size: 14px; font-weight: 700; }
   .ps-package-title {
     margin: 0 0 24px;
-    font-family: var(--font-heading);
+    font-family: var(--font-title);
     font-size: clamp(22px, 2.1vw, 30px);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.12;
-    letter-spacing: -.025em;
+    letter-spacing: -.01em;
   }
   .ps-package-price {
     display: flex;
@@ -929,7 +880,7 @@ import Icon from '../components/Icon.astro';
     padding: 4px 0 24px;
     border-bottom: 1px solid var(--rule);
   }
-  .ps-price-amount { --n-tag-height: 48px; padding-inline: 44px 22px; font-size: 20px; }
+  .ps-price-amount { --n-tag-height: 48px; padding-inline: 22px; font-size: 20px; }
   .ps-price-meta { display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: 15px; font-weight: 600; }
   .ps-package-list { flex: 1; margin: 0 0 24px; padding: 0; list-style: none; }
   .ps-package-list li { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; font-size: 16px; line-height: 1.45; }
@@ -948,17 +899,17 @@ import Icon from '../components/Icon.astro';
     width: 52px;
     height: 52px;
     margin-bottom: 22px;
-    border-radius: 999px;
-    background: var(--text);
-    color: var(--ground);
+    border-radius: 56% 44% 52% 48% / 46% 55% 45% 54%;
+    background: var(--drop);
+    color: var(--print);
   }
   .ps-included-item h3, .ps-addon h3, .ps-season h3, .process-step h3, .ps-policy h3 {
     margin: 0 0 10px;
-    font-family: var(--font-heading);
+    font-family: var(--font-title);
     font-size: clamp(19px, 1.6vw, 22px);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.2;
-    letter-spacing: -.02em;
+    letter-spacing: -.01em;
     text-wrap: balance;
   }
   .ps-included-item p, .ps-addon p, .ps-season-desc, .process-step p { margin: 0; color: var(--text-soft); font-size: 16px; line-height: 1.55; }
@@ -989,7 +940,7 @@ import Icon from '../components/Icon.astro';
   .ps-zone-row:last-child { border-bottom: 0; }
   .ps-zone-head { min-height: 52px; color: var(--text-soft); font-size: 14px; font-weight: 700; }
   .ps-zone-head > :last-child { text-align: right; }
-  .ps-zone-label { font-family: var(--font-heading); font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+  .ps-zone-label { font-family: var(--font-title); font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
   .ps-zone-towns { color: var(--text-soft); }
   .ps-zone-price { display: flex; justify-content: flex-end; padding-right: 6px; }
 
@@ -1028,9 +979,16 @@ import Icon from '../components/Icon.astro';
     position: relative;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-radius: var(--radius-photo);
-    background: color-mix(in srgb, var(--white) 8%, transparent);
+    border: clamp(6px, .7vw, 10px) solid var(--print);
+    border-bottom-width: clamp(22px, 2.2vw, 32px);
+    border-radius: 2px;
+    background: var(--photo-ground);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--shade) 6%, transparent), 0 30px 50px -34px color-mix(in srgb, var(--shade) 60%, transparent);
+    transition: rotate .5s var(--ease-out), translate .5s var(--ease-out);
   }
+  .ps-gallery-item:nth-child(odd) .ps-gallery-frame { rotate: -.8deg; }
+  .ps-gallery-item:nth-child(even) .ps-gallery-frame { rotate: .9deg; }
+  .ps-gallery-item:is(:hover, :focus-visible) .ps-gallery-frame { rotate: 0deg; translate: 0 -6px; }
   .ph-gallery-2col .ps-gallery-frame { aspect-ratio: 3 / 2; }
   .ps-gallery-wide .ps-gallery-frame { aspect-ratio: auto; height: 100%; min-height: 0; }
   .ps-gallery-wide { display: grid; grid-template-rows: 1fr auto; }
@@ -1053,38 +1011,39 @@ import Icon from '../components/Icon.astro';
     min-height: 30px;
     margin-bottom: 12px;
     padding: 0 12px;
-    border: 1px solid var(--rule-dark);
+    border: 1px solid var(--rule);
     border-radius: 999px;
-    color: var(--ink-muted-dark-3);
+    color: var(--text-soft);
     font-size: 13px;
     font-weight: 700;
   }
   .ps-gallery-overlay h3 {
     margin: 0 0 8px;
-    font-family: var(--font-heading);
+    font-family: var(--font-title);
     font-size: clamp(20px, 1.8vw, 24px);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.15;
-    letter-spacing: -.025em;
+    letter-spacing: -.01em;
     text-wrap: balance;
   }
-  .ps-gallery-overlay p { margin: 0 0 12px; color: var(--ink-muted-dark-2); font-size: 16px; line-height: 1.5; }
-  .ps-gallery-location { display: inline-flex; align-items: center; gap: 6px; color: var(--lantern-soft); font-size: 14px; font-weight: 700; }
+  .ps-gallery-overlay p { margin: 0 0 12px; color: var(--text-soft); font-size: 16px; line-height: 1.5; }
+  .ps-gallery-location { display: inline-flex; align-items: center; gap: 6px; color: var(--text-accent); font-size: 14px; font-weight: 700; }
 
   /* ===== LOCATIONS ===== */
   .locations-list { display: grid; gap: clamp(56px, 7vw, 104px); }
   .location-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
   .location-item.reverse .location-image { order: 2; }
-  .location-image { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-panel); background: var(--photo-ground); }
+  .location-image { aspect-ratio: 4 / 3; overflow: hidden; border: clamp(8px, 1vw, 14px) solid var(--print); border-bottom-width: clamp(28px, 3vw, 44px); border-radius: 2px; background: var(--photo-ground); box-shadow: 0 2px 0 color-mix(in srgb, var(--shade) 6%, transparent), 0 34px 60px -34px color-mix(in srgb, var(--shade) 60%, transparent); rotate: -1deg; }
+  .location-item.reverse .location-image { rotate: 1deg; }
   .location-image :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: transform .5s var(--ease-out); }
   .location-item:hover .location-image :global(img) { transform: scale(1.03); }
   .location-content h3 {
     margin: 0 0 16px;
     font-family: var(--font-heading);
     font-size: clamp(26px, 3vw, 40px);
-    font-weight: 700;
+    font-weight: 300;
     line-height: 1.08;
-    letter-spacing: -.03em;
+    letter-spacing: -.01em;
   }
   .location-content p { margin: 0 0 24px; color: var(--text-soft); font-size: 17px; line-height: 1.65; }
   .location-tags { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1108,9 +1067,9 @@ import Icon from '../components/Icon.astro';
     color: var(--text-accent);
     font-family: var(--font-heading);
     font-size: 48px;
-    font-weight: 800;
+    font-weight: 300;
     line-height: 1;
-    letter-spacing: -.04em;
+    letter-spacing: -.01em;
     font-variant-numeric: tabular-nums;
   }
   .step-line { width: 40px; height: 3px; margin-bottom: 20px; border-radius: 3px; background: var(--rule); }
@@ -1123,12 +1082,12 @@ import Icon from '../components/Icon.astro';
     margin: 0;
     padding: clamp(28px, 3vw, 40px);
     border-radius: var(--radius-card);
-    background: color-mix(in srgb, var(--white) 6%, transparent);
+    background: var(--panel);
   }
-  .ps-testimonial p { margin: 0 0 24px; color: var(--ink-muted-dark-3); font-size: 17px; line-height: 1.6; }
-  .ps-testimonial footer { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--rule-dark); }
-  .ps-testimonial cite { font-family: var(--font-heading); font-size: 16px; font-style: normal; font-weight: 700; letter-spacing: -.01em; }
-  .ps-testimonial footer span { color: var(--ink-muted-dark); font-size: 14px; }
+  .ps-testimonial p { margin: 0 0 24px; color: var(--text-soft); font-size: 17px; line-height: 1.6; }
+  .ps-testimonial footer { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .ps-testimonial cite { font-family: var(--font-title); font-size: 16px; font-style: normal; font-weight: 500; letter-spacing: -.01em; }
+  .ps-testimonial footer span { color: var(--text-soft); font-size: 14px; }
 
   /* ===== STATS ===== */
   .ph-stats { padding-bottom: clamp(64px, 8.3vw, 120px); }
@@ -1137,18 +1096,18 @@ import Icon from '../components/Icon.astro';
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
     padding-top: clamp(40px, 5vw, 64px);
-    border-top: 1px solid var(--rule-dark);
+    border-top: 1px solid var(--rule);
   }
   .ph-stat-number {
-    color: var(--lantern-soft);
+    color: var(--text-accent);
     font-family: var(--font-heading);
     font-size: clamp(40px, 4.6vw, 64px);
-    font-weight: 800;
+    font-weight: 300;
     line-height: 1;
-    letter-spacing: -.04em;
+    letter-spacing: -.01em;
     font-variant-numeric: tabular-nums;
   }
-  .ph-stat-label { margin-top: 10px; color: var(--ink-muted-dark-2); font-size: 15px; }
+  .ph-stat-label { margin-top: 10px; color: var(--text-soft); font-size: 15px; }
 
   /* ===== PARTNERS ===== */
   .ps-partners-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -1159,16 +1118,17 @@ import Icon from '../components/Icon.astro';
     gap: 8px;
     min-height: 150px;
     padding: 30px 28px;
-    border: 1px solid var(--rule-dark);
+    border: 1px solid var(--rule);
     border-radius: var(--radius-card);
+    background: var(--panel);
     color: inherit;
     text-decoration: none;
     transition: background-color .2s var(--ease-out), border-color .2s var(--ease-out);
   }
-  .ps-partner:hover { border-color: var(--white); background: color-mix(in srgb, var(--white) 8%, transparent); }
-  .ps-partner-name { padding-right: 36px; font-family: var(--font-heading); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
-  .ps-partner-badge { margin-top: auto; color: var(--ink-muted-dark-2); font-size: 15px; }
-  .ps-partner :global(.ps-partner-arrow) { position: absolute; top: 28px; right: 26px; color: var(--lantern-soft); transition: transform .2s var(--ease-out); }
+  .ps-partner:hover { border-color: var(--text); }
+  .ps-partner-name { padding-right: 36px; font-family: var(--font-title); font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
+  .ps-partner-badge { margin-top: auto; color: var(--text-soft); font-size: 15px; }
+  .ps-partner :global(.ps-partner-arrow) { position: absolute; top: 28px; right: 26px; color: var(--text-accent); transition: transform .2s var(--ease-out); }
   .ps-partner:hover :global(.ps-partner-arrow) { transform: translate(2px, -2px); }
 
   /* ===== POLICIES ===== */
@@ -1217,15 +1177,9 @@ import Icon from '../components/Icon.astro';
   }
 
   @media (max-width: 899px) {
-    .ph-hero { padding-top: 96px; }
-    .ph-hero-grid, .manifesto-text, .ph-final-card { grid-template-columns: 1fr; }
+    .manifesto-text, .ph-final-card { grid-template-columns: 1fr; }
     .ps-zones-layout { grid-template-columns: 1fr; grid-template-areas: 'head' 'table' 'note'; grid-template-rows: auto; }
     .ps-zones-note { margin-top: 24px; }
-    .ph-hero-copy { padding-bottom: 0; }
-    .ph-hero-arch { height: clamp(380px, 110vw, 560px); }
-    /* Keeps the arch taller than wide on tablets. */
-    .ph-hero-photo { max-width: 520px; }
-    .ph-hero-caption { justify-content: flex-start; margin-top: 12px; padding-left: 108px; }
     .ph-packages, .ps-testimonials-grid, .ps-policies-grid { grid-template-columns: 1fr; }
     .location-item { grid-template-columns: 1fr; gap: 24px; }
     .location-item.reverse .location-image { order: 0; }
@@ -1252,7 +1206,7 @@ import Icon from '../components/Icon.astro';
         color-mix(in srgb, var(--night) 72%, transparent) 42%,
         color-mix(in srgb, var(--night) 92%, transparent) 100%);
     }
-    .showcase-dots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 26px; }
+    .showcase-dots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 3px; }
     .showcase-dot { --liquid-pad: 0 10px; }
   }
 

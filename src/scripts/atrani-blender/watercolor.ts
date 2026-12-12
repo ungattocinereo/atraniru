@@ -167,10 +167,6 @@ export type Watercolor = {
   uniforms: Record<string, THREE.IUniform>;
 };
 
-export function watercolorRequested(): boolean {
-  return new URLSearchParams(location.search).has('wc');
-}
-
 export function createWatercolor(renderer: THREE.WebGLRenderer, opts: { paper?: boolean; ink?: boolean } = {}): Watercolor {
   const rtOpts = { type: THREE.HalfFloatType, depthBuffer: true, samples: 4 } as const;
   const sceneRT = new THREE.WebGLRenderTarget(1, 1, rtOpts);

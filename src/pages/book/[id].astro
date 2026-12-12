@@ -6,14 +6,14 @@ import { apartments } from '../../data/apartments.mjs';
 import { DIRECT_APARTMENT_IDS, getDirectUnit } from '../../data/direct-units.mjs';
 import { SITE_URL, TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE } from '../../data/site.mjs';
 
-import arrowLeftSvg from '@phosphor-icons/core/assets/regular/arrow-left.svg?raw';
-import caretLeftSvg from '@phosphor-icons/core/assets/regular/caret-left.svg?raw';
-import caretRightSvg from '@phosphor-icons/core/assets/regular/caret-right.svg?raw';
-import usersSvg from '@phosphor-icons/core/assets/regular/users.svg?raw';
-import bedSvg from '@phosphor-icons/core/assets/regular/bed.svg?raw';
-import pinSvg from '@phosphor-icons/core/assets/regular/map-pin.svg?raw';
-import envelopeSvg from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
-import telegramSvg from '@phosphor-icons/core/assets/regular/telegram-logo.svg?raw';
+import arrowLeftSvg from '@phosphor-icons/core/assets/bold/arrow-left-bold.svg?raw';
+import caretLeftSvg from '@phosphor-icons/core/assets/bold/caret-left-bold.svg?raw';
+import caretRightSvg from '@phosphor-icons/core/assets/bold/caret-right-bold.svg?raw';
+import usersSvg from '@phosphor-icons/core/assets/fill/users-fill.svg?raw';
+import bedSvg from '@phosphor-icons/core/assets/fill/bed-fill.svg?raw';
+import pinSvg from '@phosphor-icons/core/assets/fill/map-pin-fill.svg?raw';
+import envelopeSvg from '@phosphor-icons/core/assets/fill/envelope-simple-fill.svg?raw';
+import telegramSvg from '@phosphor-icons/core/assets/fill/telegram-logo-fill.svg?raw';
 
 // One page per apartment with direct booking (each has its own Hostex calendar).
 export function getStaticPaths() {
@@ -191,8 +191,8 @@ const schema = {
 
   .book-head { display: grid; gap: 16px; margin-bottom: clamp(24px, 3vw, 40px); }
   .book-title {
-    font: 800 clamp(34px, 5.6vw, 80px)/.98 var(--font-heading);
-    letter-spacing: -.04em;
+    font: 300 clamp(34px, 5.6vw, 80px)/.98 var(--font-heading);
+    letter-spacing: -.01em;
     overflow-wrap: break-word;
   }
   .book-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0; list-style: none; color: var(--text-soft); font-weight: 600; }
@@ -268,7 +268,7 @@ const schema = {
     border-radius: var(--radius-card);
     background: var(--panel);
   }
-  .book-contact-title { margin-bottom: 8px; font: 700 clamp(22px, 2vw, 28px)/1.15 var(--font-heading); letter-spacing: -.025em; }
+  .book-contact-title { margin-bottom: 8px; font: 500 clamp(22px, 2vw, 28px)/1.15 var(--font-title); letter-spacing: -.01em; }
   .book-contact-text { margin-bottom: 20px; color: var(--text-soft); }
   .book-contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
   .book-contact-button { --n-btn-height: 52px; --liquid-pad: 0 24px; padding-inline: 24px; }
@@ -302,7 +302,7 @@ const schema = {
   }
   @media (max-width: 899px) {
     .book { padding-top: 104px; }
-    .book-media { border-radius: 20px; }
+    .book-media { border-radius: 3px; }
     .book-contact-actions { display: grid; gap: 4px; }
     .book-contact-button { width: 100%; }
     .book-messenger { justify-content: center; min-height: 48px; }

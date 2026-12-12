@@ -6,7 +6,7 @@
 import { apartments } from '../data/apartments.mjs';
 import { DIRECT_APARTMENT_IDS, getDirectUnit } from '../data/direct-units.mjs';
 
-import calendarSvg from '@phosphor-icons/core/assets/regular/calendar-check.svg?raw';
+import calendarSvg from '@phosphor-icons/core/assets/fill/calendar-check-fill.svg?raw';
 
 // Short guest-facing line under each name. Guest counts come from the booking registry, not apartments.mjs.
 const KIND: Record<string, string> = {
@@ -449,7 +449,7 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
   }
   .db-head { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 24px; }
   .db-badge { flex: none; width: 56px; height: 56px; }
-  .db-title { margin: 4px 0 8px; font: 700 clamp(22px, 2vw, 28px)/1.15 var(--font-heading); letter-spacing: -.025em; text-wrap: balance; }
+  .db-title { margin: 4px 0 8px; font: 500 clamp(22px, 2vw, 28px)/1.15 var(--font-title); letter-spacing: -.01em; text-wrap: balance; }
   .db-sub { max-width: 64ch; margin: 0; color: var(--text-soft); }
   .db-discount { color: var(--text); font-weight: 700; }
   .db-discount[hidden] { display: none; }
@@ -515,13 +515,13 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
     min-width: 0;
     padding: 16px;
     border: 1px solid var(--rule);
-    border-radius: 20px;
+    border-radius: 3px;
     background: var(--panel);
   }
   .db-photo {
     width: 88px;
     height: 88px;
-    border-radius: 14px;
+    border-radius: 3px;
     object-fit: cover;
     background: var(--photo-ground);
     transition: filter .25s var(--ease-out), opacity .25s var(--ease-out);
@@ -538,7 +538,7 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
   }
   .db-pill.is-off { background: var(--tint); color: var(--text-soft); }
   .db-pill[hidden], .db-price[hidden], .db-note[hidden] { display: none; }
-  .db-name { margin: 0; font: 700 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .db-name { margin: 0; font: 500 18px/1.2 var(--font-title); letter-spacing: -.01em; }
   .db-name a { color: inherit; text-decoration: none; }
   .db-name a:hover { text-decoration: underline; text-underline-offset: .2em; }
   .db-meta, .db-note { margin: 0; color: var(--text-soft); font-size: 14px; line-height: 1.4; }
@@ -581,7 +581,7 @@ const units = DIRECT_APARTMENT_IDS.map((id) => {
     .db-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 899px) {
-    .db { margin: 32px 0 28px; padding: 20px 16px; border-radius: 20px; scroll-margin-top: 84px; }
+    .db { margin: 32px 0 28px; padding: 20px 16px; border-radius: 3px; scroll-margin-top: 84px; }
     .db-head { gap: 12px; margin-bottom: 18px; }
     .db-badge { width: 44px; height: 44px; }
     .db-badge :global(svg) { width: 22px; height: 22px; }

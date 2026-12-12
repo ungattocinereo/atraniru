@@ -10,7 +10,7 @@ export function currentMenuSection(path: string, sections: PaperMenuSection[]) {
   return sections.find(section => {
     if (section.href && matchesPath(destination, section.href)) return true;
     return section.groups?.some(group => group.links.some(({ href }) =>
-      href.startsWith('/') && !href.startsWith('//') && !href.includes('#') && matchesPath(destination, href)
+      href.startsWith('/') && !href.startsWith('//') && !href.includes('#') && href !== '/contacts' && matchesPath(destination, href)
     ));
   })?.id ?? null;
 }

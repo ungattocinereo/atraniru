@@ -35,7 +35,7 @@ test('a saved explicit choice takes priority over the system theme', () => {
   const { root, toolbarColor } = initialize({ preference: 'dark', systemDark: false });
   assert.equal(root.dataset.theme, 'dark');
   assert.equal(root.style.colorScheme, 'dark');
-  assert.equal(toolbarColor, '#000A27');
+  assert.equal(toolbarColor, '#0B0E14');
 });
 
 test('invalid saved values fall back to the system preference', () => {

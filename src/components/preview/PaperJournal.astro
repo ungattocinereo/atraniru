@@ -10,7 +10,7 @@ const localGuides = [
   { href: '/transport', title: 'Как добраться до Атрани', image: '/images/transport/bus-amalfi-atrani-salerno.webp', marker: 'Транспорт' },
   { href: '/parking', title: 'Где оставить машину на побережье', image: '/images/index/excursion-by-car.webp', marker: 'Парковки' },
 ];
-const postLimit = 8;
+const postLimit = 15;
 // Ghost returns the newest posts first. The local snapshot may be exported in another order.
 const posts = blogSnapshot
   ? blogSnapshot.toSorted((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at)).slice(0, postLimit)
@@ -29,182 +29,117 @@ const articles: Article[] = posts.length ? posts.map(post => ({
   minutes: post.reading_time > 0 ? post.reading_time : undefined,
   excerpt: post.custom_excerpt || post.excerpt || undefined,
 })) : localGuides.map(guide => ({ ...guide, publishedAt: null, imageAlt: '' }));
-// The newest story large, three beside it, the next four in a row. On phones: the large one and a list.
+// A newspaper page: the newest story large, four recent ones, and a shuffled drawer of older issues.
 const [lead, ...others] = articles;
-const side = others.slice(0, 3);
-const row = others.slice(3, 7);
+const side = others.slice(0, 4);
+const older = others.slice(4);
+const perDraw = 6;
+const issue = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' }).format(new Date()).replace(/\s*г\.$/, '');
 ---
-<section class="nh-journal nh-wrap" id="journal" aria-labelledby="paper-journal-title">
-  <header class="n-section-head nh-head nh-journal-head reveal">
-    <h2 id="paper-journal-title" class="n-h2">Бложенька</h2>
-    <a class="n-link nh-head-link" href="/blog"><span class="nh-head-link-text">Все статьи</span> <Fragment set:html={homeIcon('arrow-up-right', 18)} /></a>
+<section class="wj wh-wrap" id="journal" aria-labelledby="paper-journal-title">
+  <header class="wj-masthead reveal">
+    <h2 id="paper-journal-title">Атранский вестник</h2>
+    <div class="wj-line"><span class="wj-issue">Выпуск: {issue}</span><span class="wj-motto">Истории, места, еда и&nbsp;море</span><a href="/blog">Все статьи <Fragment set:html={homeIcon('arrow-right', 14)} /></a></div>
   </header>
-  {lead && <div class:list={['nh-journal-top reveal', !side.length && 'nh-journal-top--single']}>
-    <article class="nh-post nh-post--lead">
-      <a href={lead.href}>
-        <div class="nh-post-photo">
-          <GhostImage src={lead.image} alt={lead.imageAlt} width={1200} height={800} widths={[600, 960, 1200]} sizes="(max-width: 899px) 92vw, 52vw" loading="lazy" />
-          {lead.publishedAt && <span class="nh-post-fresh">Свежее</span>}
-        </div>
-        <p class="nh-post-meta">
-          {lead.publishedAt ? <time datetime={lead.publishedAt}>{lead.marker}</time> : <span>{lead.marker}</span>}
-          {lead.tag && <span class="nh-post-soft">{lead.tag}</span>}
-          {lead.minutes && <span class="nh-post-soft nh-post-time"><Fragment set:html={homeIcon('clock', 16)} />{lead.minutes} мин</span>}
-        </p>
-        <h3 class="nh-post-title">{lead.title}</h3>
-        {lead.excerpt && <p class="nh-post-excerpt">{lead.excerpt}</p>}
-      </a>
-    </article>
-    {side.length > 0 && <ul class="nh-journal-side">
-      {side.map(article => <li><article class="nh-post nh-post--row">
-        <a href={article.href}>
-          <div class="nh-post-photo"><GhostImage src={article.image} alt={article.imageAlt} width={700} height={470} widths={[600, 960]} sizes="(max-width: 899px) 96px, 190px" loading="lazy" /></div>
-          <div class="nh-post-text">
-            <p class="nh-post-meta">
-              {article.publishedAt ? <time datetime={article.publishedAt}>{article.marker}</time> : <span>{article.marker}</span>}
-              {article.minutes && <span class="nh-post-soft">{article.minutes} мин</span>}
-            </p>
-            <h3 class="nh-post-title">{article.title}</h3>
-          </div>
-        </a>
-      </article></li>)}
-    </ul>}
-  </div>}
-  {row.length > 0 && <ul class="nh-journal-row reveal">
-    {row.map(article => <li><article class="nh-post nh-post--tile">
-      <a href={article.href}>
-        <div class="nh-post-photo"><GhostImage src={article.image} alt={article.imageAlt} width={700} height={470} widths={[600, 960]} sizes="(max-width: 899px) 96px, 25vw" loading="lazy" /></div>
-        <div class="nh-post-text">
-          <p class="nh-post-meta">
-            {article.publishedAt ? <time datetime={article.publishedAt}>{article.marker}</time> : <span>{article.marker}</span>}
-            {article.minutes && <span class="nh-post-soft">{article.minutes} мин</span>}
-          </p>
-          <h3 class="nh-post-title">{article.title}</h3>
-        </div>
-      </a>
-    </article></li>)}
-  </ul>}
+  <div class:list={['wj-grid reveal', !older.length && 'wj-grid--two']}>
+    {lead && <article class="wj-col wj-lead"><a href={lead.href}>
+      <div class="wj-lead-photo"><GhostImage src={lead.image} alt={lead.imageAlt} width={1200} height={750} widths={[600, 960, 1200]} sizes="(max-width: 980px) 92vw, 46vw" loading="lazy" /></div>
+      <p class="wj-kick">{lead.publishedAt ? 'Новое' : lead.marker}{lead.tag && ` · ${lead.tag}`}</p>
+      <h3>{lead.title}</h3>
+      {lead.excerpt && <p class="wj-excerpt">{lead.excerpt}</p>}
+      {lead.publishedAt && <p class="wj-meta"><time datetime={lead.publishedAt}>{lead.marker}</time>{lead.minutes && ` · ${lead.minutes} мин чтения`}</p>}
+    </a></article>}
+    {side.length > 0 && <div class="wj-col">
+      <p class="wj-label">Недавние</p>
+      <ul class="wj-stories">{side.map(article => <li><a href={article.href}>
+        <span class="wj-thumb"><GhostImage src={article.image} alt="" width={300} height={300} widths={[300, 600]} sizes="96px" loading="lazy" /></span>
+        <span><span class="wj-kick">{article.tag || article.marker}</span><h3>{article.title}</h3></span>
+      </a></li>)}</ul>
+    </div>}
+    {older.length > 0 && <div class="wj-col" data-drawer data-per-draw={perDraw}>
+      <div class="wj-drawer-head"><p class="wj-label">Из&nbsp;старых подшивок</p>
+        {older.length > perDraw && <button type="button" data-liquid="icon" class="wj-shuffle" data-shuffle hidden aria-label="Вытянуть другие статьи" title="Вытянуть другие"><Fragment set:html={homeIcon('shuffle', 18)} /></button>}</div>
+      <ol class="wj-picks" aria-live="polite">{older.map((article, i) => <li hidden={i >= perDraw}><a href={article.href}><b aria-hidden="true">{i % perDraw + 1}</b><span><h3>{article.title}</h3><span class="wj-meta">{article.tag || article.marker}{article.minutes && `, ${article.minutes} мин`}</span></span></a></li>)}</ol>
+    </div>}
+  </div>
 </section>
+<script>
+  // «Из старых подшивок»: draw another handful of older stories.
+  for (const drawer of document.querySelectorAll<HTMLElement>('[data-drawer]')) {
+    const button = drawer.querySelector<HTMLButtonElement>('[data-shuffle]');
+    const items = [...drawer.querySelectorAll<HTMLElement>('.wj-picks li')];
+    const list = drawer.querySelector<HTMLElement>('.wj-picks')!;
+    const count = Number(drawer.dataset.perDraw);
+    if (!button) continue;
+    button.hidden = false;
+    let turn = 0;
+    button.addEventListener('click', () => {
+      const unseen = items.filter(item => item.hidden), seen = items.filter(item => !item.hidden);
+      const mix = (a: HTMLElement[]) => a.map(v => [Math.random(), v] as const).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+      const drawn = [...mix(unseen), ...mix(seen)].slice(0, count);
+      items.forEach(item => { item.hidden = true; });
+      drawn.forEach((item, i) => {
+        item.hidden = false;
+        item.querySelector('b')!.textContent = String(i + 1);
+        item.style.setProperty('--i', String(i));
+        list.append(item);
+      });
+      list.classList.remove('is-drawn');
+      void list.offsetWidth;
+      list.classList.add('is-drawn');
+      button.style.setProperty('--turn', `${++turn * 180}deg`);
+    });
+  }
+</script>
 <style>
-  .nh-journal { padding-bottom: 40px; }
-  :where(.nh-journal ul) { margin: 0; padding: 0; list-style: none; }
-  .nh-post a { display: block; color: inherit; text-decoration: none; }
-  .nh-post-photo {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-photo);
-    background: var(--photo-ground);
-  }
-  .nh-post-photo :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform .5s var(--ease-out);
-  }
-  .nh-post a:hover .nh-post-photo :global(img) { transform: scale(1.03); }
-  .nh-post a:hover .nh-post-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
-  .nh-post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 14px;
-    margin: 0;
-    color: var(--text-accent);
-    font-size: 14px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .nh-post-soft { color: var(--text-soft); }
-  .nh-post-time { display: inline-flex; align-items: center; gap: 6px; }
-  .nh-post-title { margin: 8px 0 0; font: 700 18px/1.3 var(--font-text); text-wrap: pretty; }
-  .nh-post--row .nh-post-title, .nh-post--tile .nh-post-title {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-
-  /* The newest story and three beside it. */
-  .nh-journal-top {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: stretch;
-    gap: 40px;
-  }
-  .nh-journal-top--single { grid-template-columns: minmax(0, 1fr); }
-  .nh-post--lead .nh-post-photo { height: clamp(320px, 30.5vw, 440px); border-radius: var(--radius-panel); }
-  .nh-post-fresh {
-    position: absolute;
-    left: 20px;
-    top: 20px;
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 18px;
-    border-radius: 999px;
-    background: var(--lantern);
-    color: var(--on-lantern);
-    font-size: 14px;
-    font-weight: 700;
-    text-shadow: var(--on-lantern-shadow);
-  }
-  .nh-post--lead .nh-post-meta { margin-top: 24px; }
-  .nh-post--lead .nh-post-title {
-    margin: 10px 0 12px;
-    font: 700 clamp(24px, 2.2vw, 32px)/1.15 var(--font-heading);
-    letter-spacing: -.025em;
-    text-wrap: balance;
-  }
-  .nh-post-excerpt {
-    display: -webkit-box;
-    max-width: 620px;
-    margin: 0;
-    overflow: hidden;
-    color: var(--text-soft);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-  .nh-journal-side { display: flex; flex-direction: column; gap: 24px; }
-  .nh-journal-side li { flex: 1; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
-  .nh-journal-side li:last-child { padding-bottom: 0; border-bottom: 0; }
-  .nh-post--row, .nh-post--row a { height: 100%; }
-  .nh-post--row a { display: flex; gap: 20px; }
-  .nh-post--row .nh-post-photo { flex: none; width: clamp(140px, 13vw, 190px); min-height: 150px; }
-  .nh-post-text { min-width: 0; }
-  .nh-post--row .nh-post-title { font-size: 20px; }
-
-  /* The next four in a row. */
-  .nh-journal-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-    margin-top: 48px;
-  }
-  .nh-post--tile .nh-post-photo { height: clamp(150px, 13.2vw, 190px); }
-  .nh-post--tile .nh-post-meta { margin-top: 16px; }
-
-  /* Phones: the large story and a list of the rest. */
-  @media (max-width: 899px) {
-    .nh-journal { padding-bottom: 24px; }
-    .nh-journal-head { margin-bottom: 24px; }
-    .nh-journal-top { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-    .nh-post--lead .nh-post-photo { height: auto; aspect-ratio: 3 / 2; border-radius: var(--radius-photo); }
-    .nh-post-fresh { left: 14px; top: 14px; min-height: 36px; padding: 0 16px; font-size: 13px; }
-    .nh-post--lead .nh-post-meta { margin-top: 16px; }
-    .nh-post--lead .nh-post-title { margin: 8px 0; font-size: 22px; line-height: 1.2; }
-    .nh-post-excerpt { font-size: 15px; }
-    .nh-journal-side { gap: 0; }
-    .nh-journal-side li, .nh-journal-row li { padding: 0; border-top: 1px solid var(--rule); border-bottom: 0; }
-    .nh-journal-side li:last-child { border-bottom: 0; }
-    .nh-journal-row { display: block; margin-top: 0; }
-    :is(.nh-post--row, .nh-post--tile) a { display: flex; align-items: center; gap: 14px; height: auto; padding: 14px 0; }
-    :is(.nh-post--row, .nh-post--tile) .nh-post-photo { flex: none; width: 96px; height: 96px; min-height: 0; border-radius: 16px; }
-    :is(.nh-post--row, .nh-post--tile) .nh-post-meta { margin-top: 0; font-size: 13px; }
-    :is(.nh-post--row, .nh-post--tile) .nh-post-title { margin-top: 4px; font-size: 16px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .nh-post-photo :global(img) { transition: none; }
-    .nh-post a:hover .nh-post-photo :global(img) { transform: none; }
+  .wj { padding-bottom: clamp(56px, 7vw, 100px); }
+  .wj a { color: inherit; text-decoration: none; }
+  .wj-masthead { padding-top: 18px; border-top: 3px double var(--text); text-align: center; }
+  .wj-masthead h2 { font: 300 clamp(44px, 8vw, 120px)/1.02 var(--font-heading); letter-spacing: -.02em; }
+  .wj-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: 14px; padding: 4px 0; border-top: 1px solid var(--rule); color: var(--text-soft); font-size: 13px; font-weight: 600; }
+  .wj-issue, .wj-kick { color: var(--text-accent); }
+  .wj-motto { font: 500 17px/1.3 var(--font-title); }
+  .wj-line a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
+  .wj-line a:hover { color: var(--text); }
+  .wj-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, .85fr); border-top: 1px solid var(--text); }
+  .wj-grid--two { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .wj-col { padding: 28px 28px 8px; }
+  .wj-col:first-child { padding-left: 0; }
+  .wj-col:last-child { padding-right: 0; }
+  .wj-col + .wj-col { border-left: 1px solid var(--rule); }
+  .wj-kick { display: block; font-size: 12px; font-weight: 700; }
+  .wj-label { color: var(--text-soft); font-size: 12px; font-weight: 700; }
+  .wj-meta { color: var(--text-soft); font-size: 13px; font-weight: 500; }
+  .wj-lead-photo { overflow: hidden; aspect-ratio: 16 / 10; background: var(--photo-ground); }
+  .wj-lead-photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
+  .wj-lead a:hover :global(img) { transform: scale(1.025); }
+  .wj-lead .wj-kick { margin: 18px 0 8px; }
+  .wj-lead h3 { font: 300 clamp(32px, 3.6vw, 54px)/1.04 var(--font-heading); letter-spacing: -.01em; }
+  .wj-excerpt { display: -webkit-box; overflow: hidden; margin-top: 14px; color: var(--text-soft); font-size: 18px; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+  .wj-lead .wj-meta { margin-top: 14px; }
+  .wj-stories, .wj-picks { margin: 10px 0 0; padding: 0; list-style: none; }
+  .wj-stories a { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 16px 0; }
+  .wj-stories li + li, .wj-picks li + li { border-top: 1px solid var(--rule); }
+  .wj-thumb { overflow: hidden; width: 96px; height: 96px; background: var(--photo-ground); }
+  .wj-thumb :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+  .wj-stories a:hover :global(img) { transform: scale(1.06); }
+  .wj-stories h3 { display: -webkit-box; overflow: hidden; margin-top: 4px; font: 500 19px/1.18 var(--font-title); -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+  .wj-drawer-head { display: flex; align-items: center; justify-content: space-between; min-height: 18px; }
+  .wj-shuffle { display: grid; place-items: center; width: 44px; height: 44px; margin-block: -13px; padding: 0; cursor: pointer; --liquid-edge: var(--rule); }
+  .wj-shuffle[hidden] { display: none; }
+  .wj-shuffle :global(svg) { transition: transform .6s var(--ease-out); transform: rotate(var(--turn, 0deg)); }
+  .wj-picks a { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 13px 0; }
+  .wj-picks b { font: 500 24px/1 var(--font-title); }
+  .wj-picks h3 { font: 500 17px/1.2 var(--font-title); }
+  .wj-picks .wj-meta { font-size: 12px; }
+  .wj :is(.wj-stories, .wj-picks) a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .wj-picks.is-drawn li { animation: wj-draw .5s var(--ease-out) calc(var(--i) * 45ms) both; }
+  @keyframes wj-draw { from { opacity: 0; transform: translateY(12px) rotate(.6deg); } }
+  @media (max-width: 980px) {
+    .wj-grid, .wj-grid--two { grid-template-columns: minmax(0, 1fr); }
+    .wj-col { padding-inline: 0; }
+    .wj-col + .wj-col { border-left: 0; border-top: 1px solid var(--rule); }
+    .wj-excerpt { font-size: 16px; }
+    .wj-motto { order: -1; flex-basis: 100%; padding-top: 8px; }
   }
 </style>

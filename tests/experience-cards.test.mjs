@@ -16,7 +16,7 @@ test('the supplied wine photo represents the gastronomy tour everywhere', () => 
   assert.match(landing, /image="\/images\/gastronomy-wine\.webp"/);
   assert.match(landing, /imageWidth=\{2000\}/);
   assert.match(landing, /imageHeight=\{2000\}/);
-  assert.match(experience, /src="\/images\/cooking-class\.webp" alt="Кулинарный мастер-класс/);
+  assert.match(experience, /image: '\/images\/cooking-class\.webp', alt: 'Кулинарный мастер-класс/);
 });
 
 test('available experience cards are single full-card links', () => {
@@ -24,11 +24,13 @@ test('available experience cards are single full-card links', () => {
   const routes = ['/tours-car', '/tours-boat', '/tours-moto', '/tours-gastronomy', '/photos'];
 
   for (const route of routes) {
-    assert.match(experience, new RegExp(`<a class="experience-card reveal" href="${route}"`));
+    assert.match(experience, new RegExp(`href: '${route}', title:`));
     assert.doesNotMatch(experience, new RegExp(`<a href="${route}" class="btn btn-primary"`));
   }
 
-  assert.match(experience, /<article class="experience-card reveal coming-soon">/);
-  assert.match(experience, /\.experience-card:focus-visible/);
+  // One ticket component: a link when the tour is open, an article while it is not.
+  assert.match(experience, /const Tag = item\.href \? 'a' : 'article';/);
+  assert.match(experience, /<Tag class:list=\{\['wh-ticket experience-card reveal', !item\.href && 'coming-soon'\]\} href=\{item\.href\}>/);
+  assert.match(read('src/styles/tickets.css'), /a\.wh-ticket:focus-visible/);
   assert.doesNotMatch(experience, /onclick=/);
 });

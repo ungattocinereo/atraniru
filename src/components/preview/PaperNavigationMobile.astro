@@ -1,5 +1,5 @@
 ---
-// Phones (below 900px): the full-screen menu with three tabs and the bottom dock that opens it.
+// Phones (below 900px): the full-screen menu with four tabs and the bottom dock that opens it.
 // Static markup and a small script; the desktop panels are the React menu in PaperNavigationClient.
 import Brand from '../Brand.astro';
 import ThemeToggle from '../ThemeToggle.astro';
@@ -14,7 +14,7 @@ const { preview = false, path } = Astro.props;
 const home = preview ? '/preview' : '/';
 const sections = getMenuSections(preview);
 const current = currentMenuSection(path, sections);
-const openTab = current ?? 'experience';
+const openTab = current ?? 'travel';
 
 type Row = MenuLink & { all?: boolean };
 function rows(section: (typeof sections)[number]): Row[] {
@@ -42,7 +42,7 @@ const here = (href: string) => (href === path ? 'page' : undefined);
   </div>
   {sections.map(section => (
     <section class="night-menu-panel" role="tabpanel" id={`night-panel-${section.id}`} aria-labelledby={`night-tab-${section.id}`} hidden={section.id !== openTab} data-panel={section.id}>
-      <h2>{section.shortLabel}</h2>
+      <h2>{section.label}</h2>
       <ul>
         {rows(section).map(row => (
           <li><a href={row.href} aria-current={here(row.href)} data-all={row.all ? '' : undefined}>
@@ -58,7 +58,7 @@ const here = (href: string) => (href === path ? 'page' : undefined);
     </section>
   ))}
   <div class="night-menu-foot">
-    <ThemeToggle class="night-menu-theme" size={24} tone="on-dark" />
+    <ThemeToggle class="night-menu-theme" size={24} />
     <a class="n-btn n-btn--lantern night-menu-write" data-liquid="lantern" href="/contacts#contact-form"><Fragment set:html={svgMarkup(mailIcon, 22)} />Написать нам</a>
   </div>
 </dialog>

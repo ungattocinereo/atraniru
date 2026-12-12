@@ -1,4 +1,5 @@
 ---
+import '../../../styles/section-hero.css';
 import Icon from '../../../components/Icon.astro';
 import Layout from '../../../layouts/Layout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
@@ -74,13 +75,10 @@ const archiveModified = posts
   ]} hideVisually={true} />
 
   <div class="blog-page">
-    <section class="blog-hero blog-hero--compact" aria-labelledby="blog-title">
-      <div class="craq" aria-hidden="true"></div>
-      <div class="blog-shell blog-hero__inner">
-        <div class="blog-hero__copy">
-          <h1 id="blog-title" class="blog-hero__title">Бложенька <span class="blog-hero__page">Страница {currentPage}</span></h1>
-          <a class="blog-hero__back" href="/blog"><Icon name="arrow-left" /> К свежим публикациям</a>
-        </div>
+    <section class="guide-hero guide-hero--compact" aria-labelledby="blog-title">
+      <div class="guide-hero__copy">
+        <h1 id="blog-title" class="guide-hero__title">Бложенька <span class="blog-hero__page">Страница {currentPage}</span></h1>
+        <div class="guide-hero__actions"><a class="n-btn n-btn--outline" data-liquid href="/blog"><Icon name="arrow-left" /> К свежим публикациям</a></div>
       </div>
     </section>
 

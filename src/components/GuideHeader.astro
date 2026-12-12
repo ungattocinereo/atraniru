@@ -1,14 +1,15 @@
 ---
 import CldImage from './CldImage.astro';
 import '../styles/guides.css';
+import '../styles/section-hero.css';
 
-// First screen of the reference pages: a full-bleed photo under a navy veil, the title at the
-// bottom left and the section capsules at the bottom right. Props and slots are the ones the pages
-// already pass; titleId stays "section-title" unless a page needs its own (old links point there).
+// First screen of the reference pages: the headline on paper beside a print of the photo, or a
+// watercolor without a frame (photo.art). titleId stays "section-title" unless a page needs its own
+// (old links point there).
 interface Props {
   title: string;
   lead?: string;
-  photo?: { src: string; alt: string; width: number; height: number; srcset?: string };
+  photo?: { src: string; alt: string; width: number; height: number; srcset?: string; art?: boolean };
   position?: string;
   compactTitle?: boolean;
   titleId?: string;
@@ -19,19 +20,17 @@ const hasMeta = Astro.slots.has('meta');
 ---
 
 <section class:list={['guide-hero', { 'guide-hero--compact': compactTitle }]} aria-labelledby={titleId}>
-  {photo && (
-    <div class="guide-hero__media" style={{ '--hero-focus': position }}>
-      {photo.srcset
-        ? <img {...photo} sizes="100vw" loading="eager" decoding="async" fetchpriority="high" />
-        : <CldImage {...photo} sizes="100vw" priority />}
+  <div class="guide-hero__copy">
+    <h1 class="guide-hero__title" id={titleId}>{title}<slot name="title-tail" /></h1>
+    {lead && <p class="guide-hero__lead">{lead}</p>}
+    {hasActions && <div class="guide-hero__actions"><slot /></div>}
+  </div>
+  {photo && !compactTitle && (
+    <div class:list={['guide-hero__media', photo.art && 'guide-hero__media--art']} style={{ '--hero-focus': position }}>
+      {photo.srcset || photo.art
+        ? <img src={photo.src} srcset={photo.srcset} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 899px) 92vw, 46vw" loading="eager" decoding="async" fetchpriority="high" />
+        : <CldImage {...photo} sizes="(max-width: 899px) 92vw, 46vw" priority />}
     </div>
   )}
-  <div class="guide-hero__inner">
-    <div class="guide-hero__copy">
-      <h1 class="guide-hero__title" id={titleId}>{title}<slot name="title-tail" /></h1>
-      {lead && <p class="guide-hero__lead">{lead}</p>}
-      {hasActions && <div class="guide-hero__actions"><slot /></div>}
-    </div>
-    {hasMeta && <div class="guide-hero__meta"><slot name="meta" /></div>}
-  </div>
+  {hasMeta && <div class="guide-hero__meta"><slot name="meta" /></div>}
 </section>

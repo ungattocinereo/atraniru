@@ -28,8 +28,8 @@
 .cookie-bite h2 {
   margin: 0;
   color: inherit;
-  font: 700 15px/1.25 var(--font-heading);
-  letter-spacing: -.02em;
+  font: 500 15px/1.25 var(--font-title);
+  letter-spacing: -.01em;
   text-wrap: balance;
 }
 .cookie-bite-intro p { margin: 6px 0 0; color: var(--text-soft); }

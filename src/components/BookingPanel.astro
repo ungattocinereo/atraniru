@@ -4,9 +4,9 @@
 import { getDirectUnit } from '../data/direct-units.mjs';
 import { BOOKING_MODE } from '../data/booking-mode.mjs';
 import { TELEGRAM_CONTACT_URL, TELEGRAM_CONTACT_HANDLE } from '../data/site.mjs';
-import lockSvg from '@phosphor-icons/core/assets/regular/lock-simple.svg?raw';
-import envelopeSvg from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
-import telegramSvg from '@phosphor-icons/core/assets/regular/telegram-logo.svg?raw';
+import lockSvg from '@phosphor-icons/core/assets/fill/lock-simple-fill.svg?raw';
+import envelopeSvg from '@phosphor-icons/core/assets/fill/envelope-simple-fill.svg?raw';
+import telegramSvg from '@phosphor-icons/core/assets/fill/telegram-logo-fill.svg?raw';
 
 export interface Props {
   apartmentId: string;
@@ -470,7 +470,7 @@ const svg = (raw: string, size: number) =>
     box-shadow: var(--shadow-card);
   }
   .bp [hidden] { display: none; }
-  .bp-title { font: 700 clamp(24px, 2.2vw, 30px)/1.1 var(--font-heading); letter-spacing: -.025em; }
+  .bp-title { font: 500 clamp(24px, 2.2vw, 30px)/1.1 var(--font-title); letter-spacing: -.01em; }
 
   .bp-fallback, .bp-live { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .bp-notice { font-weight: 700; }
@@ -525,7 +525,7 @@ const svg = (raw: string, size: number) =>
   .bp-field input:focus-visible, .bp-field select:focus-visible {
     outline: 2px solid var(--field-focus);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 3px;
   }
   .bp-field select option { background: var(--field-surface); color: var(--field-ink); }
   :global(:root[data-theme='dark']) .bp-field input,
@@ -578,12 +578,12 @@ const svg = (raw: string, size: number) =>
     border-top: 1px solid var(--rule);
   }
   .bp-total:empty { display: none; }
-  .bp-total :global(.bp-total-label) { font: 700 20px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .bp-total :global(.bp-total-label) { font: 500 20px/1.2 var(--font-title); letter-spacing: -.01em; }
   .bp-total :global(.bp-total-tag) { margin-right: 4px; }
   .bp-row--tax { color: var(--text-soft); font-size: 13px; }
   .bp-policy {
     padding: 12px 14px;
-    border-radius: 14px;
+    border-radius: 3px;
     background: var(--panel-tint);
     font-size: 14px;
     line-height: 1.5;

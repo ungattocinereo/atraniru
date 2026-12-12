@@ -77,6 +77,9 @@ const FESTIVAL_GLSL = /* glsl */ `
       level = 0.29 + 0.48 * dotv + 0.57 * rim;
       white = dotv * mix(0.88, 0.20, far) + rim * 0.10;
     } else if (kind < 4.5) {
+      #ifdef NO_PROJECTION
+      discard;   // the light sign on the cliff would stand right under the hero title
+      #endif
       return c;
     } else if (kind < 5.5) {
       // The lamps sit on a solid wire sculpture. Light the surface from above so

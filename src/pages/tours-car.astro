@@ -128,11 +128,11 @@ const toursCarSchema = {
     <p slot="description">За один день проедем вдоль моря, поднимемся в горы или составим маршрут по вашим интересам.</p>
     <Fragment slot="actions">
       <a href="/contacts?service=car-tour#contact-form" class="n-btn n-btn--lantern" data-liquid="lantern">Запросить даты</a>
-      <a href={WHATSAPP_URL} class="n-btn n-btn--outline" data-liquid="on-dark" target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
+      <a href={WHATSAPP_URL} class="n-btn n-btn--outline" data-liquid target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
     </Fragment>
     <p class="hero-price price" slot="meta"><span class="n-tag">от&#8239;€400 за экскурсию</span></p>
     <Fragment slot="media">
-      <CldImage src="/images/index/excursion-by-car.webp" alt="Дорога вдоль Амальфитанского побережья" width={2200} height={1467} sizes="100vw" priority />
+      <CldImage src="/images/index/excursion-by-car.webp" alt="Дорога вдоль Амальфитанского побережья" width={2200} height={1467} sizes="(max-width: 899px) 92vw, 46vw" priority />
     </Fragment>
   </SectionHero>
 
@@ -158,7 +158,7 @@ const toursCarSchema = {
   </section>
 
   <!-- Tours -->
-  <section class="tours" id="tours" aria-labelledby="car-tours-title">
+  <section class="tours wc-band" id="tours" aria-labelledby="car-tours-title">
     <div class="car-wrap">
       <div class="section-header">
         <h2 class="section-title n-h2" id="car-tours-title">Три маршрута <span>на выбор</span></h2>
@@ -190,7 +190,7 @@ const toursCarSchema = {
               <p class="price-details price">€400 до 3 часов, €600 на 4–6 часов</p>
             </div>
 
-            <a href="/contacts?service=car-tour#contact-form" class="n-btn n-btn--outline n-btn--block tour-cta" data-liquid="on-dark">Запросить даты</a>
+            <a href="/contacts?service=car-tour#contact-form" class="n-btn n-btn--outline n-btn--block tour-cta" data-liquid>Запросить даты</a>
           </div>
         </article>
 
@@ -219,7 +219,7 @@ const toursCarSchema = {
               <p class="price-details price">€450 до 3 часов, €650 на 4–6 часов</p>
             </div>
 
-            <a href="/contacts?service=gastronomy-tour#contact-form" class="n-btn n-btn--outline n-btn--block tour-cta" data-liquid="on-dark">Запросить даты</a>
+            <a href="/contacts?service=gastronomy-tour#contact-form" class="n-btn n-btn--outline n-btn--block tour-cta" data-liquid>Запросить даты</a>
           </div>
         </article>
 
@@ -248,7 +248,7 @@ const toursCarSchema = {
               <p class="price-details">зависит от маршрута и длительности</p>
             </div>
 
-            <a href="/contacts?service=car-tour#contact-form" class="n-btn n-btn--outline n-btn--block tour-cta" data-liquid="on-dark">Запросить даты</a>
+            <a href="/contacts?service=car-tour#contact-form" class="n-btn n-btn--outline n-btn--block tour-cta" data-liquid>Запросить даты</a>
           </div>
         </article>
       </div>
@@ -305,30 +305,27 @@ const toursCarSchema = {
   }
   .info-box p { margin: 0; }
   .info-box strong { color: var(--text); }
-  .info-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 999px; background: var(--lantern); color: var(--on-lantern); }
-  .info-icon :global(svg) { filter: drop-shadow(var(--on-lantern-shadow)); }
+  .info-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 56% 44% 52% 48% / 46% 55% 45% 54%; background: var(--drop); color: var(--print); }
 
-  /* Three routes: the dark band of the page, prices as tags, the request on each card as a white outline
-     so the lantern button stays the one orange action per screen. */
-  .tours { padding-block: clamp(72px, 8.4vw, 120px); background: var(--night); color: var(--white); overflow-x: clip; }
-  :global(:root[data-theme='dark']) .tours { border-block: 1px solid var(--rule-dark); background: var(--night-deep); }
+  /* Three routes on a band of wash, prices as tickets. */
+  .tours { padding-block: clamp(80px, 9vw, 132px); }
   .tours .section-header { margin-bottom: clamp(36px, 4vw, 56px); }
   .route-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.3vw, 32px); }
-  .tour-card { display: flex; flex-direction: column; min-width: 0; padding: clamp(24px, 2.6vw, 36px); border: 1px solid var(--rule-dark); border-radius: var(--radius-card); background: var(--night-sea); }
-  .tour-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 24px; border-radius: 999px; background: var(--white); color: var(--night); }
-  .tour-title { margin: 0; font: 700 clamp(24px, 2.2vw, 30px)/1.12 var(--font-heading); letter-spacing: -.025em; text-wrap: balance; }
-  .tour-subtitle { margin: 10px 0 0; color: var(--lantern-soft); font-size: 15px; font-weight: 700; }
-  .tour-body { display: flex; flex-direction: column; flex: 1; margin-top: 18px; color: var(--ink-muted-dark); }
-  .tour-description { margin: 0; color: var(--ink-muted-dark-2); }
+  .tour-card { display: flex; flex-direction: column; min-width: 0; padding: clamp(24px, 2.6vw, 36px); border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--panel); }
+  .tour-icon { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 22px; border-radius: 56% 44% 52% 48% / 46% 55% 45% 54%; background: var(--drop); color: var(--print); }
+  .tour-title { margin: 0; font: 500 clamp(24px, 2.2vw, 30px)/1.12 var(--font-title); letter-spacing: -.01em; text-wrap: balance; }
+  .tour-subtitle { margin: 10px 0 0; color: var(--text-accent); font-size: 15px; font-weight: 700; }
+  .tour-body { display: flex; flex-direction: column; flex: 1; margin-top: 18px; color: var(--text-soft); }
+  .tour-description { margin: 0; color: var(--text-soft); }
   .tour-highlights { display: grid; gap: 10px; margin: 22px 0 28px; padding: 0; list-style: none; font-size: 16px; }
   .tour-highlights li { display: flex; align-items: flex-start; gap: 10px; }
-  .tour-highlights li :global(svg) { margin-top: 2px; color: var(--lantern-soft); }
-  .tour-price { display: grid; justify-items: start; gap: 10px; margin: auto 0 24px; padding-top: 22px; border-top: 1px solid var(--rule-dark); }
+  .tour-highlights li :global(svg) { margin-top: 2px; color: var(--lantern); }
+  .tour-price { display: grid; justify-items: start; gap: 10px; margin: auto 0 24px; padding-top: 22px; border-top: 1px solid var(--rule); }
   .tour-price p { margin: 0; }
   .price-label, .price-details { font-size: 15px; }
-  .price-label { color: var(--ink-muted-dark-2); font-weight: 600; }
-  .info-box--note { margin-top: clamp(24px, 3vw, 40px); border: 1px solid var(--rule-dark); background: var(--night-sea); color: var(--ink-muted-dark-2); }
-  .info-box--note strong { color: var(--white); }
+  .price-label { color: var(--text-soft); font-weight: 600; }
+  .info-box--note { margin-top: clamp(24px, 3vw, 40px); border: 1px solid var(--rule); background: var(--panel); color: var(--text-soft); }
+  .info-box--note strong { color: var(--text); }
 
   /* Closing call on the light ground. */
   .cta { padding-block: clamp(72px, 8vw, 112px); }

@@ -709,8 +709,10 @@ export const PAINTED_VIEW = {
   zoom: 1,                                     // index in ZOOM_LEVELS
   q: 0.7,                                      // the east end of the pan path is the tower
   pivot: [74, 42, -20] as [number, number, number],
-  distance: 574, width: 100,                   // metres; a phone steps back until it sees `width`
-  phoneDrop: 14,                               // and lifts the town above the page title
+  distance: 735, width: 100,                   // metres; a phone steps back until it sees `width`
+  phoneDrop: 14,                               // and lifts the town off the foot of the screen
+  tabletWidth: 123, tabletDrop: 2,
+  deskRise: 19,                                // a wide screen looks higher, so the bell tower stands under the page title
   travel: { dq: 0, dazDeg: 26, dpolDeg: 3, polEndDeg: 0 },
 };
 

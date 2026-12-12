@@ -14,7 +14,7 @@ import { SUN_GLINT_ENABLED, createMoonPath, createSunGlint } from './sunglint';
 import { createSurface, type Surface } from './surface';
 import { createTrafficLayer } from './traffic';
 import { createSeaTrafficLayer } from './seatraffic';
-import { createWatercolor, watercolorRequested, type Watercolor } from './watercolor';
+import { createWatercolor, type Watercolor } from './watercolor';
 import { createWatercolorA, PAINTED_VIEW, type Mountain } from './watercolor-a';
 
 export type Layer = {
@@ -114,12 +114,12 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   // Watercolour proof of concept (?wc, ?wc=paper): a post-processing pass over the same render.
-  const wcParam = new URLSearchParams(location.search).get('wc');
+  const wcParam = new URLSearchParams(location.search).get('wc') ?? 'a';
   // ?wc=a is the painted look with its own atlases (watercolor-a.ts).
   // &mt=full|paper|wash|line|soft is the mountain, soft by default; &fade=1|2|3 is the strength of soft, &tex=0|1|2 its texture.
   const option = (name: string) => new URLSearchParams(location.search).get(name) ?? undefined;
   const painted = wcParam === 'a' ? createWatercolorA(renderer, option('mt') as Mountain | undefined, Number(option('fade')) || 2, Number(option('tex') ?? 2)) : undefined;
-  const watercolor: Watercolor | undefined = painted ?? (watercolorRequested() ? createWatercolor(renderer, { paper: wcParam === 'paper', ink: wcParam === 'ink' }) : undefined);
+  const watercolor: Watercolor | undefined = painted ?? (wcParam !== 'photo' ? createWatercolor(renderer, { paper: wcParam === 'paper', ink: wcParam === 'ink' }) : undefined);
   if (watercolor) (window as unknown as { __atraniWatercolor?: Watercolor }).__atraniWatercolor = watercolor;
   const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);
   const clock = createClock();
@@ -172,8 +172,9 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       const near = ZOOM_LEVELS[PAINTED_VIEW.zoom], t = THREE.MathUtils.clamp(Math.log(z) / Math.log(near), 0, 1), k = t * t * (3 - 2 * t);
       const mix = THREE.MathUtils.lerp, off = pathOffset(PAINTED_VIEW.q), lift = ZOOM_LIFT * (near - 1) / (zoomMax - 1);
       const [px, py, pz] = PAINTED_VIEW.pivot;
-      const close = Math.max(PAINTED_VIEW.distance, PAINTED_VIEW.width / (2 * Math.tan(baseFov * DEG / 2) * camera.aspect));
-      pivot0 = [mix(pivot0[0], px - off[0], k), mix(pivot0[1], py - lift - (camera.aspect < 1 ? PAINTED_VIEW.phoneDrop : 0), k), mix(pivot0[2], pz - off[2], k)];
+      const tablet = THREE.MathUtils.smoothstep(camera.aspect, 0.5, 0.7); // a shorter portrait frame: the tower must clear the title
+      const close = Math.max(PAINTED_VIEW.distance, mix(PAINTED_VIEW.width, PAINTED_VIEW.tabletWidth, tablet) / (2 * Math.tan(baseFov * DEG / 2) * camera.aspect));
+      pivot0 = [mix(pivot0[0], px - off[0], k), mix(pivot0[1], py - lift - (camera.aspect < 1 ? mix(PAINTED_VIEW.phoneDrop, PAINTED_VIEW.tabletDrop, tablet) : -PAINTED_VIEW.deskRise), k), mix(pivot0[2], pz - off[2], k)];
       distance0 = mix(distance0, close * near, k);
       q = mix(START_VIEW.startQ, q, k);
     }

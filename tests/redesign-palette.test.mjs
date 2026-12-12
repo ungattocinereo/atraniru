@@ -3,20 +3,20 @@ import { globSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generate, lexer, parse, walk } from 'css-tree';
 
-// «Ночной Атрани»: every colour value lives in night-tokens.css (see .claude/skills/atrani-redesign).
+// Watercolor design: every colour value lives in night-tokens.css (see docs/redesign-nb).
 const palette = 'src/styles/night-tokens.css';
 const swatches = {
-  '--night': '#000a27',
-  '--night-sea': '#0a1628',
-  '--night-deep': '#00061a',
-  '--lantern': '#ff5722',
-  '--lantern-soft': '#ff8a50',
-  '--lemon': '#ffd84d',
-  '--wash': '#f3f5f9',
-  '--terracotta': '#b8380f',
-  '--ink-muted': '#4a5670',
-  '--rule-light': '#d5dbe8',
-  '--photo-ground-light': '#d9dfea',
+  '--night': '#12161d',
+  '--night-sea': '#1b222d',
+  '--night-deep': '#0a0d12',
+  '--lantern': '#1e5d8c',
+  '--lantern-soft': '#8ec3ea',
+  '--lemon': '#f9e37e',
+  '--wash': '#fbfbf8',
+  '--terracotta': '#a33a2a',
+  '--ink-muted': '#5d6676',
+  '--rule-light': '#dee0e1',
+  '--photo-ground-light': '#e6ebef',
 };
 
 test('the night tokens match the palette of the approved design', () => {
@@ -24,7 +24,8 @@ test('the night tokens match the palette of the approved design', () => {
   walk(parse(readFileSync(palette, 'utf8'), { parseCustomProperty: true }), {
     visit: 'Declaration',
     enter(node) {
-      if (Object.hasOwn(swatches, node.property)) found[node.property] = generate(node.value).toLowerCase();
+      // The first declaration is the light theme; the dark theme redefines some of them further down.
+      if (Object.hasOwn(swatches, node.property) && !found[node.property]) found[node.property] = generate(node.value).toLowerCase();
     },
   });
   assert.deepEqual(found, swatches);

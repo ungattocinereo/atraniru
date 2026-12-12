@@ -1,0 +1,30 @@
+/* The paper ticket of an experience: kind and price in two notches of the photo, micro print along the edges.
+   Used by the home page row and by /experience. */
+.wh-ticket { position: relative; display: flex; flex-direction: column; padding: 10px; border-radius: 3px; background: var(--panel); box-shadow: var(--shadow-card); color: inherit; text-decoration: none; scroll-snap-align: start; transition: transform .5s var(--ease-out); }
+.wh-ticket:hover { transform: translateY(-5px) rotate(-.6deg); }
+.wh-ticket-photo { position: relative; display: block; height: var(--ticket-photo, min(374px, 46vh)); min-height: 250px; overflow: hidden; border-radius: 2px; background: var(--photo-ground); }
+.wh-ticket-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
+.wh-ticket:hover .wh-ticket-photo img { transform: scale(1.04); }
+.wh-notch { position: absolute; z-index: 2; top: 0; left: 50%; display: flex; align-items: center; gap: 6px; padding: 5px 16px 9px; border-radius: 0 0 18px 18px; background: var(--panel); font-size: 12px; line-height: 1; font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
+.wh-notch::before, .wh-notch::after { content: ''; position: absolute; top: 0; width: 16px; height: 16px; }
+.wh-notch::before { left: -16px; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--panel) 16px); }
+.wh-notch::after { right: -16px; background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--panel) 16px); }
+.wh-notch--foot { top: auto; bottom: 0; padding: 9px 16px 5px; border-radius: 18px 18px 0 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wh-notch--foot::before, .wh-notch--foot::after { top: auto; bottom: 0; }
+.wh-notch--foot::before { background: radial-gradient(circle at 0 0, transparent 15.5px, var(--panel) 16px); }
+.wh-notch--foot::after { background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--panel) 16px); }
+.wh-fine { overflow: hidden; margin-top: 12px; color: var(--text-soft); font-size: 7px; line-height: 1.3; font-weight: 600; letter-spacing: .2em; text-align: center; text-transform: uppercase; white-space: nowrap; opacity: .7; }
+.wh-vert { position: absolute; right: 10px; bottom: 14px; color: var(--text-soft); font-size: 7px; line-height: 1; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); opacity: .7; }
+.wh-vert--in { right: 20px; }
+.wh-ticket-text { display: flex; flex-direction: column; gap: 8px; padding: 12px 30px 14px; text-align: center; }
+.wh-ticket-text h3 { font-family: var(--font-title); font-weight: 500; font-size: 25px; line-height: 1.05; letter-spacing: .03em; text-transform: uppercase; }
+.wh-ticket-text > span { color: var(--text-soft); font-size: 14px; line-height: 1.5; font-weight: 500; }
+@media (max-width: 640px) {
+  .wh-ticket-text { padding-inline: 24px; }
+  .wh-ticket-text h3 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wh-ticket:hover, .wh-ticket:hover .wh-ticket-photo img { transform: none; }
+}
+
+a.wh-ticket:focus-visible { outline: 3px solid var(--lantern); outline-offset: 4px; }

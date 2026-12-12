@@ -1,38 +1,55 @@
-/* «Ночной Атрани»: the one place that holds colour values. Everything else reads these tokens.
-   Palette constants never change with the theme; the semantic tokens below them do.
-   Legacy names (--coast-*, --page-bg, --text-main…) are aliased onto these in palette.css. */
+/* «Акварель»: the one place that holds colour values. Everything else reads these tokens.
+   The names are those of the previous «Ночной Атрани» design, so every page follows this file:
+   "night" is the ink and the dark surfaces, "lantern" the one accent (cobalt by day, pale blue at night),
+   "terracotta" the small labels. Legacy names (--coast-*, --page-bg, --text-main…) are aliased in palette.css. */
 :root {
   /* Palette */
-  --night: #000A27;
-  --night-sea: #0A1628;
-  --night-deep: #00061A;
-  --lantern: #FF5722;
-  --lantern-soft: #FF8A50;
-  --lantern-light: #FF8A3D;
-  --lantern-deep: #E63E0C;
-  --lemon: #FFD84D;
-  --wash: #F3F5F9;
+  --night: #12161D;
+  --night-sea: #1B222D;
+  --night-deep: #0A0D12;
+  --lantern: #1E5D8C;
+  --lantern-soft: #8EC3EA;
+  --lantern-light: #3C80B3;
+  --lantern-deep: #174A71;
+  --lemon: #F9E37E;
+  --wash: #FBFBF8;
   --white: #FFFFFF;
-  --terracotta: #B8380F;
-  --ink-muted: #4A5670;
-  --ink-faint: #8A94AB;
-  --ink-muted-dark: #A9B4CC;
-  --ink-muted-dark-2: #C5CDDF;
-  --ink-muted-dark-3: #E4E9F5;
-  --rule-light: #D5DBE8;
-  --rule-dark: rgb(255 255 255 / 16%);
-  --photo-ground-light: #D9DFEA;
+  --terracotta: #A33A2A;
+  --ink-muted: #5D6676;
+  --ink-faint: #7B8495;
+  --ink-muted-dark: #9AA4B4;
+  --ink-muted-dark-2: #C2CAD6;
+  --ink-muted-dark-3: #E4E9F0;
+  --rule-light: #DEE0E1;
+  --rule-dark: rgb(238 241 246 / 16%);
+  --photo-ground-light: #E6EBEF;
+  --pigment-blue: rgb(140 190 225 / 28%);
+  --pigment-rose: rgb(240 180 195 / 22%);
+  --pigment-green: rgb(160 215 195 / 25%);
+  --wc-text-rose: #E58A9A;
+  --wc-text-sea: #4E8FC4;
+  --wc-text-green: #6DB39A;
+  --wc-text-blue: #3F77A8;
+
+  --shade: #0F1928;
+  --lemon-wash: radial-gradient(40% 70% at 18% 35%, #FFF1A6, transparent 72%), radial-gradient(35% 60% at 62% 70%, #F6D64F, transparent 72%), radial-gradient(30% 55% at 90% 25%, #CFE7A6, transparent 70%), #F9E37E;
+  --print: #FFFFFF;
+  --ticket: #F9E37E;
+  --ticket-ink: #12161D;
+  --drop: radial-gradient(55% 55% at 30% 28%, #6FB7DA, transparent 78%), radial-gradient(60% 60% at 76% 74%, #35715F, transparent 80%), #2F7FA6;
+  --drop-rose: radial-gradient(55% 55% at 30% 28%, #D98BA6, transparent 78%), radial-gradient(60% 60% at 76% 74%, #4B4A86, transparent 80%), #8B5A93;
+  --band: radial-gradient(42% 70% at 16% 34%, #CFE3F0, transparent 74%), radial-gradient(38% 62% at 66% 76%, #D4EADF, transparent 74%), radial-gradient(30% 56% at 92% 22%, #F6DDE2, transparent 72%), #EAF2F5;
 
   /* Effects */
   --on-lantern: var(--white);
-  --on-lantern-shadow: 0 1px 2px rgb(110 28 0 / 35%);
-  --lantern-gradient: linear-gradient(120deg, var(--lantern-light), var(--lantern) 55%, var(--lantern-deep));
-  --glass-night: rgb(0 10 39 / 72%);
-  --glass-dock: rgb(10 22 40 / 90%);
+  --on-lantern-shadow: none;
+  --lantern-gradient: linear-gradient(120deg, var(--lantern-light), var(--lantern));
+  --glass-night: rgb(18 22 29 / 66%);
+  --glass-dock: rgb(18 22 29 / 88%);
   --glass-blur: blur(14px);
-  --shadow-panel: 0 30px 80px rgb(0 6 26 / 45%);
-  --shadow-card: 0 10px 24px rgb(0 10 39 / 12%);
-  --glint-light: color-mix(in srgb, var(--lemon) 60%, transparent);
+  --shadow-panel: 0 34px 70px -30px rgb(15 25 40 / 45%), 0 0 0 1px rgb(15 25 40 / 6%);
+  --shadow-card: 0 1px 2px rgb(15 25 40 / 8%), 0 22px 40px -28px rgb(15 25 40 / 45%);
+  --glint-light: color-mix(in srgb, var(--white) 50%, transparent);
 
   /* Per-apartment icon colour and tint, from the owner's booking manager. */
   --apt-casa-carina: #E11D48;
@@ -56,41 +73,66 @@
   --apt-villa-ravello: #0F766E;
   --apt-villa-ravello-tint: #F0FDFA;
 
-  /* Type */
-  --font-heading: 'Unbounded', 'Arial Black', sans-serif;
+  /* Type: one serif in two widths, the narrow light one for large headings. */
+  --font-heading: 'Atrani Display', 'Noto Serif Display', Georgia, serif;
+  --font-title: 'Atrani Title', 'Noto Serif Display', Georgia, serif;
   --font-text: 'Manrope', Arial, sans-serif;
 
-  /* Shape and layout */
-  --radius-photo: 20px;
-  --radius-card: 24px;
-  --radius-panel: 28px;
-  --radius-input: 16px;
-  --gutter: clamp(16px, 5.56vw, 80px);
+  /* Shape and layout: paper sheets, barely rounded. Buttons and chips stay capsules. */
+  --radius-photo: 2px;
+  --radius-card: 3px;
+  --radius-panel: 3px;
+  --radius-input: 3px;
+  --gutter: clamp(16px, 4.4vw, 64px);
 
   /* Semantic tokens, light theme */
   color-scheme: light;
   --ground: var(--wash);
   --panel: var(--white);
-  --panel-tint: var(--wash);
-  --tint: color-mix(in srgb, var(--rule-light) 50%, var(--wash));
+  --panel-tint: #F3F5F5;
+  --tint: #F2F5F6;
   --text: var(--night);
   --text-soft: var(--ink-muted);
   --text-faint: var(--ink-faint);
   --text-accent: var(--terracotta);
   --rule: var(--rule-light);
   --photo-ground: var(--photo-ground-light);
+  --foot: #0E131B;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --night: #0B0E14;
+  --night-sea: #151A23;
+  --night-deep: #05070B;
+  --lantern: #8EC3EA;
+  --lantern-light: #B4D9F4;
+  --lantern-deep: #6BA9D6;
+  --on-lantern: #0B0E14;
+  --lantern-gradient: linear-gradient(120deg, var(--lantern-light), var(--lantern));
+  --pigment-blue: rgb(70 120 190 / 22%);
+  --pigment-rose: rgb(200 90 120 / 14%);
+  --pigment-green: rgb(70 160 140 / 14%);
+  --band: radial-gradient(42% 70% at 16% 34%, #1B3450, transparent 74%), radial-gradient(38% 62% at 66% 76%, #173A3B, transparent 74%), radial-gradient(30% 56% at 92% 22%, #38253A, transparent 72%), #131C28;
+  --shadow-panel: 0 34px 70px -24px rgb(0 0 0 / 75%), 0 0 0 1px rgb(238 241 246 / 9%);
+  --shadow-card: 0 0 0 1px rgb(238 241 246 / 8%), 0 22px 40px -28px rgb(0 0 0 / 90%);
   --ground: var(--night);
   --panel: var(--night-sea);
-  --panel-tint: rgb(255 255 255 / 7%);
-  --tint: color-mix(in srgb, var(--white) 6%, var(--night));
-  --text: var(--ink-muted-dark-3);
+  --panel-tint: rgb(238 241 246 / 6%);
+  --tint: #10141C;
+  --text: #EEF1F6;
   --text-soft: var(--ink-muted-dark);
   --text-faint: var(--ink-muted-dark);
-  --text-accent: var(--lantern-soft);
+  --text-accent: #E58A72;
   --rule: var(--rule-dark);
-  --photo-ground: color-mix(in srgb, var(--white) 8%, var(--night-sea));
+  --photo-ground: #1E2530;
+  --foot: var(--night-deep);
+}
+
+/* Dark blocks on a light page (photo first screens, the footer, the phone menu) need the pale accent. */
+:is(.n-on-dark, .night-footer, .n-card--dark) {
+  --lantern: #8EC3EA;
+  --lantern-light: #B4D9F4;
+  --on-lantern: #0B0E14;
+  --lantern-gradient: linear-gradient(120deg, var(--lantern-light), var(--lantern));
 }

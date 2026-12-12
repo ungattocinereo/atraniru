@@ -1,14 +1,15 @@
 ---
-// First screen of /apartments: three photos that wipe into each other, a caption pill, the title,
-// two actions and the slider controls. The slide engine (decode first, clip-path wipe, pause on
+import '../styles/section-hero.css';
+// First screen of /apartments: the title on paper beside a print whose three photos wipe into each
+// other, with the caption and the slider controls on its white edge. The slide engine (decode first, clip-path wipe, pause on
 // hover, focus and swipe) is the site's existing one; only the frame around it is new.
-import arrowLeftSvg from '@phosphor-icons/core/assets/regular/arrow-left.svg?raw';
-import arrowRightSvg from '@phosphor-icons/core/assets/regular/arrow-right.svg?raw';
-import arrowDownSvg from '@phosphor-icons/core/assets/regular/arrow-down.svg?raw';
-import pauseSvg from '@phosphor-icons/core/assets/regular/pause.svg?raw';
-import playSvg from '@phosphor-icons/core/assets/regular/play.svg?raw';
-import pinSvg from '@phosphor-icons/core/assets/regular/map-pin.svg?raw';
-import chatSvg from '@phosphor-icons/core/assets/regular/chat-circle.svg?raw';
+import arrowLeftSvg from '@phosphor-icons/core/assets/bold/arrow-left-bold.svg?raw';
+import arrowRightSvg from '@phosphor-icons/core/assets/bold/arrow-right-bold.svg?raw';
+import arrowDownSvg from '@phosphor-icons/core/assets/bold/arrow-down-bold.svg?raw';
+import pauseSvg from '@phosphor-icons/core/assets/fill/pause-fill.svg?raw';
+import playSvg from '@phosphor-icons/core/assets/fill/play-fill.svg?raw';
+import pinSvg from '@phosphor-icons/core/assets/fill/map-pin-fill.svg?raw';
+import chatSvg from '@phosphor-icons/core/assets/fill/chat-circle-fill.svg?raw';
 
 const svg = (raw: string, size: number, className = '') =>
   raw.replace('<svg', `<svg${className ? ` class="${className}"` : ''} width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
@@ -19,157 +20,61 @@ const slides = [
   { src: '/apartments/harmony.jpg.avif', width: 1440, height: 960, title: 'Место для двоих', location: 'Harmony Suite · Атрани', alt: 'Светлая спальня Harmony Suite с цветами у кровати', position: 'center 55%' },
 ];
 ---
-<section class="apt-hero" data-apartment-hero aria-labelledby="apartments-title">
-  <div class="apt-hero-slides" aria-live="off">
-    {slides.map((slide, index) => (
-      <div class:list={['apartment-slide', { 'is-current': index === 0 }]} data-slide data-title={slide.title} data-location={slide.location} aria-hidden={index !== 0 ? 'true' : 'false'}>
-        <img src={slide.src} width={slide.width} height={slide.height} alt={slide.alt} style={`object-position: ${slide.position}`} draggable="false" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} decoding="async" />
-      </div>
-    ))}
-  </div>
-  <div class="apt-hero-scrim" aria-hidden="true"></div>
-
-  <div class="apt-hero-copy">
-    <p class="apt-hero-caption apartment-slide-caption" aria-live="off" aria-atomic="true">
-      <span class="apt-hero-count" data-slide-count>01 / {String(slides.length).padStart(2, '0')}</span>
-      <span data-slide-caption>{slides[0].title}</span>
-      <span class="apt-hero-place"><Fragment set:html={svg(pinSvg, 18)} /><span data-slide-location>{slides[0].location}</span></span>
-    </p>
-    <h1 id="apartments-title" class="apt-hero-title"><span class="apt-hero-word">Апартаменты</span> <span class="apt-hero-rest">на побережье</span></h1>
-    <div class="apt-hero-actions">
-      <a href="#apartments-list" class="n-btn apt-hero-primary" data-liquid><Fragment set:html={svg(arrowDownSvg, 20)} />Смотреть жильё</a>
-      <a href="/contacts" class="n-btn n-btn--outline" data-liquid="on-dark"><Fragment set:html={svg(chatSvg, 20)} />Связаться с нами</a>
+<section class="guide-hero apt-hero" data-apartment-hero aria-labelledby="apartments-title">
+  <div class="guide-hero__copy">
+    <h1 id="apartments-title" class="guide-hero__title">Апартаменты <span>на побережье</span></h1>
+    <div class="guide-hero__actions">
+      <a href="#apartments-list" class="n-btn n-btn--lantern" data-liquid="lantern"><Fragment set:html={svg(arrowDownSvg, 20)} />Смотреть жильё</a>
+      <a href="/contacts" class="n-btn n-btn--outline" data-liquid><Fragment set:html={svg(chatSvg, 20)} />Связаться с нами</a>
     </div>
   </div>
-
-  <div class="apt-hero-controls apartment-slider-controls" role="group" aria-label="Фотографии апартаментов" hidden>
-    <button class="apt-hero-arrow" data-liquid="icon" data-tone="on-dark" type="button" data-slide-prev aria-label="Предыдущее фото"><Fragment set:html={svg(arrowLeftSvg, 20)} /></button>
-    <button class="apt-hero-arrow" data-liquid="icon" data-tone="on-dark" type="button" data-slide-next aria-label="Следующее фото"><Fragment set:html={svg(arrowRightSvg, 20)} /></button>
-    <button class="apt-hero-pause" data-liquid="icon" data-tone="lantern" type="button" data-slide-pause aria-label="Приостановить смену фото" title="Приостановить смену фото"><Fragment set:html={svg(pauseSvg, 20, 'slider-pause')} /><Fragment set:html={svg(playSvg, 20, 'slider-play')} /></button>
+  <div class="guide-hero__media apt-hero-print">
+    <div class="apt-hero-slides" aria-live="off">
+      {slides.map((slide, index) => (
+        <div class:list={['apartment-slide', { 'is-current': index === 0 }]} data-slide data-title={slide.title} data-location={slide.location} aria-hidden={index !== 0 ? 'true' : 'false'}>
+          <img src={slide.src} width={slide.width} height={slide.height} alt={slide.alt} style={`object-position: ${slide.position}`} draggable="false" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} decoding="async" />
+        </div>
+      ))}
+    </div>
+    <div class="apt-hero-edge">
+      <p class="apt-hero-caption apartment-slide-caption" aria-live="off" aria-atomic="true">
+        <span class="apt-hero-name" data-slide-caption>{slides[0].title}</span>
+        <span class="apt-hero-place"><Fragment set:html={svg(pinSvg, 16)} /><span data-slide-location>{slides[0].location}</span></span>
+        <span class="apt-hero-count" data-slide-count>01 / {String(slides.length).padStart(2, '0')}</span>
+      </p>
+      <div class="apt-hero-controls apartment-slider-controls" role="group" aria-label="Фотографии апартаментов" hidden>
+        <button type="button" data-slide-prev aria-label="Предыдущее фото"><Fragment set:html={svg(arrowLeftSvg, 18)} /></button>
+        <button type="button" data-slide-pause aria-label="Приостановить смену фото" title="Приостановить смену фото"><Fragment set:html={svg(pauseSvg, 18, 'slider-pause')} /><Fragment set:html={svg(playSvg, 18, 'slider-play')} /></button>
+        <button type="button" data-slide-next aria-label="Следующее фото"><Fragment set:html={svg(arrowRightSvg, 18)} /></button>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .apt-hero {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 24px clamp(24px, 4vw, 64px);
-    min-height: clamp(640px, 100svh, 820px);
-    padding: 140px var(--gutter) 44px;
-    overflow: hidden;
-    background: var(--night);
-    color: var(--white);
-    touch-action: pan-y pinch-zoom;
-  }
-  .apt-hero-slides { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
+  /* «Апартаменты» is one long word: it fits its half of the hero and a 320px phone. */
+  .apt-hero { --n-hero-title: clamp(40px, 6vw, 92px); touch-action: pan-y pinch-zoom; }
+  .apt-hero-print { padding-bottom: 0; }
+  .apt-hero-slides { position: relative; aspect-ratio: 5 / 4; overflow: hidden; background: var(--photo-ground); }
   .apartment-slide { position: absolute; inset: 0; visibility: hidden; }
   .apartment-slide:global(.is-current), .apartment-slide:global(.is-entering) { visibility: visible; }
-  .apartment-slide img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
-  .apt-hero-scrim {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(180deg,
-      color-mix(in srgb, var(--night) 28%, transparent) 0%,
-      transparent 30%,
-      transparent 50%,
-      color-mix(in srgb, var(--night) 82%, transparent) 100%);
-  }
-  .apt-hero-copy, .apt-hero-controls { position: relative; z-index: 1; }
-  .apt-hero-copy { min-width: 0; }
+  .apartment-slide img { height: 100% !important; aspect-ratio: auto !important; }
 
-  .apt-hero-caption {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-    min-height: 44px;
-    margin: 0 0 20px;
-    padding: 8px 18px;
-    border-radius: 999px;
-    background: var(--glass-night);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-  .apt-hero-count { color: var(--lantern-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .apt-hero-place { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-muted-dark-3); }
+  /* The white edge of the print: what is in the photo, and the buttons that change it. */
+  .apt-hero-edge { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; color: var(--ticket-ink); }
+  .apt-hero-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .apt-hero-name { font: 500 18px/1.2 var(--font-title); }
+  .apt-hero-place { display: inline-flex; align-items: center; gap: 5px; opacity: .74; }
   .apt-hero-place :global(svg) { flex: none; }
-
-  .apt-hero-title {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-weight: 800;
-    line-height: .9;
-    letter-spacing: -.04em;
-    text-wrap: balance;
-  }
-  /* The single hero word of the page is set in capitals, the rest of the title in sentence case. */
-  .apt-hero-word { display: block; font-size: clamp(35px, 7.2vw, 104px); text-transform: uppercase; }
-  /* «АПАРТАМЕНТЫ» in capitals fills a 390px screen; narrower phones scale it with the screen. */
-  @media (max-width: 389px) { .apt-hero-word { font-size: 8.6vw; } }
-  .apt-hero-rest { display: block; margin-top: .3em; font-size: clamp(20px, 3vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
-
-  .apt-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-  /* White resting face, orange ink under the pointer. */
-  .apt-hero-primary {
-    --liquid-face: var(--white);
-    --liquid-edge: var(--white);
-    --liquid-type: var(--night);
-    --liquid-ink: var(--lantern);
-    --liquid-active-text: var(--on-lantern);
-    background: var(--white);
-    color: var(--night);
-  }
-
-  .apt-hero-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .apt-hero-count { opacity: .6; font-variant-numeric: tabular-nums; }
+  .apt-hero-controls { display: flex; flex: none; }
   .apt-hero-controls[hidden] { display: none; }
-  .apt-hero-controls button {
-    display: grid;
-    place-items: center;
-    padding: 0;
-    cursor: pointer;
-  }
-  .apt-hero-arrow {
-    --liquid-face: var(--glass-night);
-    width: 48px;
-    height: 48px;
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-  }
-  .apt-hero-pause { width: 56px; height: 56px; }
-  .apt-hero-pause :global(svg) { filter: drop-shadow(var(--on-lantern-shadow)); }
+  .apt-hero-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; transition: background-color .2s var(--ease-out), color .2s var(--ease-out); }
+  .apt-hero-controls button:hover { background: var(--ticket-ink); color: var(--print); }
   .apt-hero :global(.slider-play) { display: none; }
   .apt-hero:global([data-paused='true']) :global(.slider-play) { display: block; }
   .apt-hero:global([data-paused='true']) :global(.slider-pause) { display: none; }
-
-  /* Phones: controls first, then caption and title; everything clears the bottom dock (about 72px). */
-  @media (max-width: 899px) {
-    .apt-hero {
-      grid-template-columns: minmax(0, 1fr);
-      align-content: end;
-      gap: 14px;
-      min-height: max(600px, 100svh);
-      padding: 96px 20px calc(28px + 84px + env(safe-area-inset-bottom));
-    }
-    .apt-hero-controls { grid-row: 1; margin: 0; }
-    .apt-hero-arrow { width: 44px; height: 44px; }
-    .apt-hero-pause { width: 52px; height: 52px; }
-    .apt-hero-scrim {
-      background: linear-gradient(180deg,
-        color-mix(in srgb, var(--night) 30%, transparent) 0%,
-        transparent 22%,
-        transparent 34%,
-        color-mix(in srgb, var(--night) 88%, transparent) 78%);
-    }
-    .apt-hero-caption { margin-bottom: 14px; padding: 8px 14px; border-radius: 20px; font-size: 14px; }
-    .apt-hero-actions { margin-top: 22px; }
-    .apt-hero-actions :global(.n-btn) { flex: 1 1 100%; }
-  }
+  @media (max-width: 479px) { .apt-hero-count { display: none; } }
 </style>
 
 <script>

@@ -3,8 +3,8 @@ import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
 import '../styles/section-hero.css';
 
-// «Ночной Атрани» first screen: the copy sits at the bottom left over a navy scrim, the meta slot
-// (price tag, photo caption) at the bottom right. The look lives in section-hero.css.
+// First screen of the experience pages: the headline on paper, the photo beside it as a print, and the
+// meta slot (price ticket, photo caption) on the corner of the print. The look lives in section-hero.css.
 interface Props extends HTMLAttributes<'section'> {
   image?: string;
   alt?: string;
@@ -20,15 +20,15 @@ const {
 } = Astro.props;
 ---
 <section class:list={['section-hero', className]} style={style} aria-labelledby={titleId} {...attributes}>
-  <div class="section-hero__media" style={{ '--hero-focus': position }}>
-    {image
-      ? <img src={image} alt={alt} width={imageWidth} height={imageHeight} decoding="async" fetchpriority="high" loading="eager" />
-      : <slot name="media" />}
-  </div>
   <div class="section-hero__copy">
     <h1 class="section-hero__title" id={titleId}><slot name="title" /></h1>
     {Astro.slots.has('description') && <div class="section-hero__description"><slot name="description" /></div>}
     {Astro.slots.has('actions') && <div class="section-hero__actions"><slot name="actions" /></div>}
+  </div>
+  <div class="section-hero__media" style={{ '--hero-focus': position }}>
+    {image
+      ? <img src={image} alt={alt} width={imageWidth} height={imageHeight} decoding="async" fetchpriority="high" loading="eager" />
+      : <slot name="media" />}
   </div>
   <div class="section-hero__meta">
     <slot name="meta"><a class="section-hero__back" href="/"><Icon name="arrow-left" size={16} /> На главную</a></slot>

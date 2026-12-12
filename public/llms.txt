@@ -18,6 +18,7 @@ Atrani.ru — русскоязычный локальный сервис на А
 - Фотосессии: https://atrani.ru/photos
 - Апартаменты: https://atrani.ru/apartments
 - Транспорт: https://atrani.ru/transport
+- Погода и пляжи: https://atrani.ru/weather
 - Блог: https://atrani.ru/blog
 - Контакты и заявка: https://atrani.ru/contacts
 

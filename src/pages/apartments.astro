@@ -9,29 +9,29 @@ import { apartments } from '../data/apartments.mjs';
 import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY, whatsappUrl } from '../data/site.mjs';
 
 // Phosphor Regular, inlined so each icon takes the text colour.
-import heartSvg from '@phosphor-icons/core/assets/regular/heart.svg?raw';
-import sparkleSvg from '@phosphor-icons/core/assets/regular/sparkle.svg?raw';
-import musicNotesSvg from '@phosphor-icons/core/assets/regular/music-notes.svg?raw';
-import crownSvg from '@phosphor-icons/core/assets/regular/crown.svg?raw';
-import wineSvg from '@phosphor-icons/core/assets/regular/wine.svg?raw';
-import doorOpenSvg from '@phosphor-icons/core/assets/regular/door-open.svg?raw';
-import orangeSvg from '@phosphor-icons/core/assets/regular/orange.svg?raw';
-import userSvg from '@phosphor-icons/core/assets/regular/user.svg?raw';
-import lightningSvg from '@phosphor-icons/core/assets/regular/lightning.svg?raw';
-import buildingsSvg from '@phosphor-icons/core/assets/regular/buildings.svg?raw';
-import pinSvg from '@phosphor-icons/core/assets/regular/map-pin.svg?raw';
-import usersSvg from '@phosphor-icons/core/assets/regular/users.svg?raw';
-import bedSvg from '@phosphor-icons/core/assets/regular/bed.svg?raw';
-import wifiSvg from '@phosphor-icons/core/assets/regular/wifi-high.svg?raw';
-import potSvg from '@phosphor-icons/core/assets/regular/cooking-pot.svg?raw';
-import envelopeSvg from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
-import whatsappSvg from '@phosphor-icons/core/assets/regular/whatsapp-logo.svg?raw';
-import cameraSvg from '@phosphor-icons/core/assets/regular/camera.svg?raw';
-import listSvg from '@phosphor-icons/core/assets/regular/list.svg?raw';
-import houseSvg from '@phosphor-icons/core/assets/regular/house.svg?raw';
-import sunSvg from '@phosphor-icons/core/assets/regular/sun.svg?raw';
-import chatSvg from '@phosphor-icons/core/assets/regular/chat-circle.svg?raw';
-import calendarCheckSvg from '@phosphor-icons/core/assets/regular/calendar-check.svg?raw';
+import heartSvg from '@phosphor-icons/core/assets/fill/heart-fill.svg?raw';
+import sparkleSvg from '@phosphor-icons/core/assets/fill/sparkle-fill.svg?raw';
+import musicNotesSvg from '@phosphor-icons/core/assets/fill/music-notes-fill.svg?raw';
+import crownSvg from '@phosphor-icons/core/assets/fill/crown-fill.svg?raw';
+import wineSvg from '@phosphor-icons/core/assets/fill/wine-fill.svg?raw';
+import doorOpenSvg from '@phosphor-icons/core/assets/fill/door-open-fill.svg?raw';
+import orangeSvg from '@phosphor-icons/core/assets/fill/orange-fill.svg?raw';
+import userSvg from '@phosphor-icons/core/assets/fill/user-fill.svg?raw';
+import lightningSvg from '@phosphor-icons/core/assets/fill/lightning-fill.svg?raw';
+import buildingsSvg from '@phosphor-icons/core/assets/fill/buildings-fill.svg?raw';
+import pinSvg from '@phosphor-icons/core/assets/fill/map-pin-fill.svg?raw';
+import usersSvg from '@phosphor-icons/core/assets/fill/users-fill.svg?raw';
+import bedSvg from '@phosphor-icons/core/assets/fill/bed-fill.svg?raw';
+import wifiSvg from '@phosphor-icons/core/assets/fill/wifi-high-fill.svg?raw';
+import potSvg from '@phosphor-icons/core/assets/fill/cooking-pot-fill.svg?raw';
+import envelopeSvg from '@phosphor-icons/core/assets/fill/envelope-simple-fill.svg?raw';
+import whatsappSvg from '@phosphor-icons/core/assets/fill/whatsapp-logo-fill.svg?raw';
+import cameraSvg from '@phosphor-icons/core/assets/fill/camera-fill.svg?raw';
+import listSvg from '@phosphor-icons/core/assets/bold/list-bold.svg?raw';
+import houseSvg from '@phosphor-icons/core/assets/fill/house-fill.svg?raw';
+import sunSvg from '@phosphor-icons/core/assets/fill/sun-fill.svg?raw';
+import chatSvg from '@phosphor-icons/core/assets/fill/chat-circle-fill.svg?raw';
+import calendarCheckSvg from '@phosphor-icons/core/assets/fill/calendar-check-fill.svg?raw';
 
 const SITE = SITE_URL;
 const requestDatesFor = (title: string) => `/contacts?service=apartments&apartment=${encodeURIComponent(title)}#contact-form`;
@@ -282,16 +282,14 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
   .apts-keys {
     padding: 20px 22px 22px;
     border-radius: var(--radius-card);
-    background: var(--night);
-    color: var(--white);
+    background: var(--panel);
   }
-  :root[data-theme='dark'] .apts-keys { background: var(--night-sea); }
   .apts-keys-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
-  .apts-keys-head strong { font: 700 18px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .apts-keys-head strong { font: 500 18px/1.2 var(--font-title); letter-spacing: -.01em; }
   .apts-keys-name {
     min-width: 0;
     overflow: hidden;
-    color: var(--lantern-soft);
+    color: var(--text-accent);
     font-size: 14px;
     font-weight: 600;
     text-overflow: ellipsis;
@@ -314,7 +312,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     display: grid;
     place-items: center;
     height: 52px;
-    border-radius: 16px;
+    border-radius: 3px;
     background: var(--key-tint);
     color: var(--key);
     transition: transform .18s var(--ease-out);
@@ -326,14 +324,14 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     display: grid;
     grid-template-rows: auto 1fr;
     padding: 22px 24px;
-    border-radius: 20px;
+    border-radius: 3px;
     background: var(--panel);
   }
   .apts-facts dd {
     grid-row: 1;
     margin: 0;
-    font: 700 34px/1.1 var(--font-heading);
-    letter-spacing: -.02em;
+    font: 500 34px/1.1 var(--font-title);
+    letter-spacing: -.01em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -376,7 +374,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     height: 400px;
     padding: 0;
     border: 0;
-    border-radius: 24px;
+    border-radius: 3px;
     background: transparent;
     color: inherit;
     font: inherit;
@@ -387,8 +385,9 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     position: absolute;
     inset: 8px 30px 30px 18px;
     overflow: hidden;
-    border: 6px solid var(--white);
-    border-radius: 22px;
+    border: 8px solid var(--print);
+    border-bottom-width: 26px;
+    border-radius: 3px;
     background: var(--photo-ground);
     box-shadow: 0 10px 28px color-mix(in srgb, var(--night) 18%, transparent);
     transition: transform .55s cubic-bezier(.3, .7, .2, 1);
@@ -414,10 +413,9 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     place-items: center;
     width: 60px;
     height: 60px;
-    border: 5px solid var(--ground);
-    border-radius: 999px;
-    background: var(--night);
-    color: var(--white);
+    border-radius: 56% 44% 52% 48% / 46% 55% 45% 54%;
+    background: var(--drop);
+    color: var(--print);
   }
   .apts-stack-count {
     position: absolute;
@@ -430,20 +428,20 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     min-height: 40px;
     padding: 0 14px;
     border-radius: 999px;
-    background: var(--night);
-    color: var(--white);
+    background: var(--print);
+    color: var(--ticket-ink);
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--shade) 50%, transparent);
     font-size: 14px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  :root[data-theme='dark'] :is(.apts-stack-badge, .apts-stack-count) { background: var(--night-sea); box-shadow: inset 0 0 0 1px var(--rule-dark); }
 
   .apts-copy { grid-area: copy; min-width: 0; }
   .apts-kind { margin: 0 0 8px; color: var(--text-accent); font-size: 14px; font-weight: 700; }
   .apts-copy h3 {
     margin: 0 0 14px;
-    font: 700 30px/1.12 var(--font-heading);
-    letter-spacing: -.025em;
+    font: 500 30px/1.12 var(--font-title);
+    letter-spacing: -.01em;
     text-wrap: balance;
   }
   .apts-desc { margin: 0 0 22px; color: var(--text-soft); }
@@ -467,7 +465,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     border-radius: var(--radius-card);
     background: var(--panel);
   }
-  .apts-inquiry h4 { margin: 16px 0 8px; font: 700 20px/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .apts-inquiry h4 { margin: 16px 0 8px; font: 500 20px/1.2 var(--font-title); letter-spacing: -.01em; }
   .apts-inquiry p { margin: 0; color: var(--text-soft); }
   .apts-inquiry-badge { width: 56px; height: 56px; }
   .apts-request { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 20px; }
@@ -484,7 +482,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
   .apts-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; flex-basis: 100%; }
   .apts-from { color: var(--text-soft); font-size: 15px; font-variant-numeric: tabular-nums; }
   .apts-from[hidden] { display: none; }
-  .apts-from :global(strong) { color: var(--text); font: 700 18px/1 var(--font-heading); letter-spacing: -.01em; }
+  .apts-from :global(strong) { color: var(--text); font: 500 18px/1 var(--font-title); letter-spacing: -.01em; }
   .apts-messenger:hover { text-decoration: underline; text-underline-offset: .3em; }
   .apts-messenger :global(svg) { flex: none; }
 
@@ -526,7 +524,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     .apts-keys ul { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     .apts-key { height: 54px; }
     .apts-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .apts-facts > div { padding: 16px; border-radius: 16px; }
+    .apts-facts > div { padding: 16px; border-radius: 3px; }
     .apts-facts > div:last-child { grid-column: 1 / -1; }
     .apts-facts dd { font-size: 20px; }
     .apts-facts dt { margin-top: 2px; font-size: 14px; }
@@ -575,7 +573,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
       overflow-x: clip;
     }
     .apts-stack { height: 300px; }
-    .apts-shot { inset: 8px 34px 26px 22px; border-radius: 18px; }
+    .apts-shot { inset: 8px 34px 26px 22px; border-radius: 3px; }
     .apts-stack-badge { left: 4px; bottom: 0; width: 52px; height: 52px; border-width: 4px; }
     .apts-stack-badge :global(svg) { width: 24px; height: 24px; }
     .apts-stack-count { right: 8px; bottom: 4px; }
@@ -584,7 +582,7 @@ const countOf = (kind: Kind | 'all') => kind === 'all' ? rooms.length : rooms.fi
     .apts-desc { margin-bottom: 16px; }
     .apts-meta { gap: 6px; margin-bottom: 20px; }
     .apts-meta li { min-height: 34px; }
-    .apts-dates { padding: 8px 16px 16px; border-radius: 20px; }
+    .apts-dates { padding: 8px 16px 16px; border-radius: 3px; }
     .apts-dates.by-inquiry { padding-top: 16px; }
     .apts-inquiry { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; padding-bottom: 4px; }
     .apts-inquiry-badge { grid-row: span 2; width: 44px; height: 44px; }

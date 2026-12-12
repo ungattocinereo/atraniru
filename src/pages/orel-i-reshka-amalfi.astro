@@ -189,8 +189,7 @@ import CldImage from '../components/CldImage.astro';
   </section>
 
   <section class="guide-section">
-    <div class="quote-card reveal">
-      <div class="craq" aria-hidden="true"></div>
+    <div class="quote-card wc-band wc-band--card reveal">
       <blockquote class="quote-large">
         Команде приходится работать на износ, чтобы показать максимум за одни выходные. Но результат того стоит: получился отличный эпизод о нашем любимом побережье.
       </blockquote>
@@ -308,8 +307,8 @@ import CldImage from '../components/CldImage.astro';
 
   .paper-guide .highlight-lead {
     color: var(--text);
-    font: 700 clamp(20px, 1.8vw, 24px)/1.3 var(--font-heading);
-    letter-spacing: -.02em;
+    font: 500 clamp(20px, 1.8vw, 24px)/1.3 var(--font-title);
+    letter-spacing: -.01em;
   }
 
   /* A quote with the lantern bar on its edge. */
@@ -344,8 +343,8 @@ import CldImage from '../components/CldImage.astro';
 
   .paper-guide .gallery-grid h3 {
     margin-bottom: 4px;
-    font: 700 clamp(18px, 1.5vw, 21px)/1.2 var(--font-heading);
-    letter-spacing: -.02em;
+    font: 500 clamp(18px, 1.5vw, 21px)/1.2 var(--font-title);
+    letter-spacing: -.01em;
   }
 
   .paper-guide .gallery-grid p {
@@ -360,38 +359,15 @@ import CldImage from '../components/CldImage.astro';
   .paper-guide .story-notes { display: flex; flex-wrap: wrap; }
   .paper-guide .story-notes > li { flex: 1 1 340px; }
 
-  /* The big quote on a night card with the ceramic net. */
-  .quote-card {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: clamp(36px, 6vw, 96px) clamp(24px, 6vw, 96px);
-    border-radius: var(--radius-panel);
-    background: var(--guide-night);
-    color: var(--white);
-  }
-
-  :global(:root[data-theme='dark']) .quote-card { box-shadow: inset 0 0 0 1px var(--rule); }
-
+  /* The big quote on a wash. */
+  .quote-card { padding: clamp(48px, 7vw, 110px) clamp(24px, 6vw, 96px); text-align: center; }
   .paper-guide .quote-large {
-    position: relative;
-    z-index: 1;
     max-width: 26ch;
-    margin: 0;
-    color: var(--white);
-    font: 700 clamp(24px, 3.2vw, 44px)/1.2 var(--font-heading);
-    letter-spacing: -.03em;
+    margin: 0 auto;
+    color: var(--text);
+    font: 300 clamp(28px, 3.6vw, 52px)/1.16 var(--font-heading);
+    letter-spacing: -.01em;
     text-wrap: balance;
-  }
-
-  .paper-guide .quote-large::before {
-    content: '';
-    display: block;
-    width: 64px;
-    height: 6px;
-    margin-bottom: clamp(20px, 2.4vw, 32px);
-    border-radius: 999px;
-    background: var(--lantern-gradient);
   }
 
   .facts-grid { --ruled-min: 260px; }

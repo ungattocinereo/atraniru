@@ -7,30 +7,30 @@ interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 const home = preview ? '/preview' : '/';
 
-// Phosphor Regular, the same line icons as the header panels.
-import mapTrifold from '@phosphor-icons/core/assets/regular/map-trifold.svg?raw';
-import sailboat from '@phosphor-icons/core/assets/regular/sailboat.svg?raw';
-import car from '@phosphor-icons/core/assets/regular/car.svg?raw';
-import motorcycle from '@phosphor-icons/core/assets/regular/motorcycle.svg?raw';
-import forkKnife from '@phosphor-icons/core/assets/regular/fork-knife.svg?raw';
-import camera from '@phosphor-icons/core/assets/regular/camera.svg?raw';
-import bed from '@phosphor-icons/core/assets/regular/bed.svg?raw';
-import bus from '@phosphor-icons/core/assets/regular/bus.svg?raw';
-import letterCircleP from '@phosphor-icons/core/assets/regular/letter-circle-p.svg?raw';
-import airplane from '@phosphor-icons/core/assets/regular/airplane.svg?raw';
-import bookOpenText from '@phosphor-icons/core/assets/regular/book-open-text.svg?raw';
-import bookOpen from '@phosphor-icons/core/assets/regular/book-open.svg?raw';
-import videoCamera from '@phosphor-icons/core/assets/regular/video-camera.svg?raw';
-import megaphoneSimple from '@phosphor-icons/core/assets/regular/megaphone-simple.svg?raw';
-import userCircle from '@phosphor-icons/core/assets/regular/user-circle.svg?raw';
-import chatCircle from '@phosphor-icons/core/assets/regular/chat-circle.svg?raw';
-import envelopeSimple from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
-import telegramLogo from '@phosphor-icons/core/assets/regular/telegram-logo.svg?raw';
-import instagramLogo from '@phosphor-icons/core/assets/regular/instagram-logo.svg?raw';
-import facebookLogo from '@phosphor-icons/core/assets/regular/facebook-logo.svg?raw';
-import shieldCheck from '@phosphor-icons/core/assets/regular/shield-check.svg?raw';
-import arrowUpRight from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?raw';
-import arrowUp from '@phosphor-icons/core/assets/regular/arrow-up.svg?raw';
+// Phosphor Fill, the same icons as the header panels.
+import mapTrifold from '@phosphor-icons/core/assets/fill/map-trifold-fill.svg?raw';
+import sailboat from '@phosphor-icons/core/assets/fill/sailboat-fill.svg?raw';
+import car from '@phosphor-icons/core/assets/fill/car-fill.svg?raw';
+import motorcycle from '@phosphor-icons/core/assets/fill/motorcycle-fill.svg?raw';
+import forkKnife from '@phosphor-icons/core/assets/fill/fork-knife-fill.svg?raw';
+import camera from '@phosphor-icons/core/assets/fill/camera-fill.svg?raw';
+import bed from '@phosphor-icons/core/assets/fill/bed-fill.svg?raw';
+import bus from '@phosphor-icons/core/assets/fill/bus-fill.svg?raw';
+import letterCircleP from '@phosphor-icons/core/assets/fill/letter-circle-p-fill.svg?raw';
+import airplane from '@phosphor-icons/core/assets/fill/airplane-fill.svg?raw';
+import bookOpenText from '@phosphor-icons/core/assets/fill/book-open-text-fill.svg?raw';
+import bookOpen from '@phosphor-icons/core/assets/fill/book-open-fill.svg?raw';
+import videoCamera from '@phosphor-icons/core/assets/fill/video-camera-fill.svg?raw';
+import megaphoneSimple from '@phosphor-icons/core/assets/fill/megaphone-simple-fill.svg?raw';
+import userCircle from '@phosphor-icons/core/assets/fill/user-circle-fill.svg?raw';
+import chatCircle from '@phosphor-icons/core/assets/fill/chat-circle-fill.svg?raw';
+import envelopeSimple from '@phosphor-icons/core/assets/fill/envelope-simple-fill.svg?raw';
+import telegramLogo from '@phosphor-icons/core/assets/fill/telegram-logo-fill.svg?raw';
+import instagramLogo from '@phosphor-icons/core/assets/fill/instagram-logo-fill.svg?raw';
+import facebookLogo from '@phosphor-icons/core/assets/fill/facebook-logo-fill.svg?raw';
+import shieldCheck from '@phosphor-icons/core/assets/fill/shield-check-fill.svg?raw';
+import arrowUpRight from '@phosphor-icons/core/assets/bold/arrow-up-right-bold.svg?raw';
+import arrowUp from '@phosphor-icons/core/assets/bold/arrow-up-bold.svg?raw';
 const phosphor: Record<string, string> = { 'map-trifold': mapTrifold, 'sailboat': sailboat, 'car': car, 'motorcycle': motorcycle, 'fork-knife': forkKnife, 'camera': camera, 'bed': bed, 'bus': bus, 'letter-circle-p': letterCircleP, 'airplane': airplane, 'book-open-text': bookOpenText, 'book-open': bookOpen, 'video-camera': videoCamera, 'megaphone-simple': megaphoneSimple, 'user-circle': userCircle, 'chat-circle': chatCircle, 'envelope-simple': envelopeSimple, 'telegram-logo': telegramLogo, 'instagram-logo': instagramLogo, 'facebook-logo': facebookLogo, 'shield-check': shieldCheck, 'arrow-up-right': arrowUpRight, 'arrow-up': arrowUp };
 const icon = (name: string, size: number) =>
   phosphor[name].replace('<svg', `<svg class="footer-icon" width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
@@ -47,195 +47,123 @@ const socials = [
   { icon: 'instagram-logo', href: INSTAGRAM_URL, name: 'Instagram' },
   { icon: 'facebook-logo', href: FACEBOOK_URL, name: 'Facebook' },
 ];
+// The strip of prints above the copyright line.
+const prints = ['room', 'trip-sea', 'lanterns', 'trip-food', 'houses', 'boat-atrani'];
 ---
 
 <footer class="night-footer" id="site-directory">
-  <div class="craq" aria-hidden="true"></div><div class="glint" aria-hidden="true"></div>
-  <section class="footer-cta footer-inner" aria-labelledby="footer-cta-title">
-    <svg class="footer-arches" aria-hidden="true" focusable="false" viewBox="0 0 320 150" fill="none"><path class="footer-arches-legs" d="M4 142V58a50 50 0 0 1 100 0v84M108 142V58a50 50 0 0 1 100 0v84M212 142V58a50 50 0 0 1 100 0v84" stroke-width="8" /><path class="footer-arches-base" d="M0 146h320" stroke-width="8" /></svg>
+  <section class="footer-cta" aria-labelledby="footer-cta-title">
+    <div class="footer-sea" aria-hidden="true">
+      <img class="footer-sea-day" src="/images/wc/panorama-day.webp" alt="" width="2000" height="833" loading="lazy" decoding="async" />
+      <img class="footer-sea-night" src="/images/wc/panorama-night.webp" alt="" width="2000" height="833" loading="lazy" decoding="async" />
+    </div>
     <div class="footer-cta-text">
       <h2 id="footer-cta-title">Увидимся в&nbsp;Атрани?</h2>
       <p>Расскажите, когда приезжаете и&nbsp;сколько вас. Поможем выбрать жильё и&nbsp;спланировать дни у&nbsp;моря.</p>
       <div class="footer-cta-actions">
-        <a class="n-btn n-btn--lantern" data-liquid="lantern" href="/contacts#contact-form"><Fragment set:html={icon('envelope-simple', 22)} />Написать нам</a>
-        <a class="n-btn n-btn--outline" data-liquid="on-dark" href={telegramChat.href}><Fragment set:html={icon('telegram-logo', 22)} /><span translate="no">{telegramChat.handle}</span></a>
+        <a class="n-btn footer-write" data-liquid href="/contacts#contact-form"><Fragment set:html={icon('envelope-simple', 18)} />Написать нам</a>
+        <a class="n-btn footer-chat" data-liquid href={telegramChat.href}><Fragment set:html={icon('telegram-logo', 18)} /><span translate="no">{telegramChat.handle}</span></a>
       </div>
     </div>
   </section>
 
-  <div class="footer-grid footer-inner">
-    <div class="footer-brand">
-      <div>
-        <Brand class="footer-wordmark" href={home} label="Главная Atrani.ru" arches={false} />
+  <div class="footer-dark"><div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <Brand class="footer-wordmark" href={home} label="Главная Atrani.ru" tone="dark" />
         <p>На&nbsp;Амальфитанском побережье с&nbsp;2006&nbsp;года.</p>
+        <div class="footer-socials">{socials.map(item =>
+          <a href={item.href} aria-label={item.name} title={item.name}><Fragment set:html={icon(item.icon, 18)} /></a>
+        )}</div>
       </div>
-      <div class="footer-socials">{socials.map(item =>
-        <a href={item.href} aria-label={item.name} title={item.name}><Fragment set:html={icon(item.icon, 24)} /></a>
-      )}</div>
+      {groups.map(group => (
+        <nav class="footer-group" aria-label={group.title}>
+          <h2>{group.title}</h2>
+          <ul>{group.links.map(([label, href, glyph]) => (
+            <li><a href={href}><Fragment set:html={icon(glyph, 18)} /><span translate={href === EMAIL_URL ? 'no' : undefined}>{label}</span></a></li>
+          ))}</ul>
+        </nav>
+      ))}
     </div>
-    {groups.map(group => (
-      <nav class="footer-card" aria-label={group.title}>
-        <h2><Fragment set:html={icon(group.icon, 22)} />{group.title}</h2>
-        <ul>{group.links.map(([label, href, glyph]) => (
-          <li><a href={href}><Fragment set:html={icon(glyph, 20)} /><span translate={href === EMAIL_URL ? 'no' : undefined}>{label}</span></a></li>
-        ))}</ul>
-      </nav>
-    ))}
-  </div>
-
-  <div class="footer-strip">
-    <div class="footer-inner footer-bottom">
+    <div class="footer-prints" aria-hidden="true">{prints.map(name => <span><img src={`/images/wc/${name}.webp`} alt="" width="300" height="300" loading="lazy" decoding="async" /></span>)}</div>
+    <div class="footer-bottom">
       <small>© 2006–{new Date().getFullYear()} <span translate="no">CristallPont S.R.L.</span></small>
-      <a href="/privacy-policy"><Fragment set:html={icon('shield-check', 18)} />Конфиденциальность</a>
-      <a href="https://cinereo.it"><Fragment set:html={icon('arrow-up-right', 18)} /><span>Разработка <span translate="no">Cinereo</span></span></a>
-      <label class="footer-theme"><ThemeToggle class="footer-theme-button" size={18} tone="on-dark" /><span class="footer-theme-dark" aria-hidden="true">Тёмная тема</span><span class="footer-theme-light" aria-hidden="true">Светлая тема</span></label>
-      <a class="back-top" href="#top" data-liquid="icon" data-tone="lantern" aria-label="Наверх"><Fragment set:html={icon('arrow-up', 20)} /></a>
+      <a href="/privacy-policy">Конфиденциальность</a>
+      <a href="https://cinereo.it"><span>Разработка <span translate="no">Cinereo</span></span></a>
+      <ThemeToggle class="footer-theme-button" size={16} tone="on-dark" />
+      <a class="back-top" href="#top" data-liquid="icon" data-tone="on-dark" aria-label="Наверх"><Fragment set:html={icon('arrow-up', 16)} /></a>
     </div>
-  </div>
+  </div></div>
 </footer>
 
 <style>
-  .night-footer {
-    position: relative;
-    overflow: hidden;
-    background: var(--night);
-    color: var(--white);
-    font: 400 16px/1.5 var(--font-text);
-  }
-  .night-footer > :not(.craq, .glint) { position: relative; z-index: 1; }
-  .footer-inner { box-sizing: border-box; max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
+  .night-footer { position: relative; font: 400 16px/1.5 var(--font-text); }
   .night-footer a { color: inherit; text-decoration: none; }
   .night-footer a:focus-visible { outline: 3px solid var(--lantern); outline-offset: 3px; }
   .night-footer :global(.footer-icon) { flex: none; }
 
-  .footer-cta {
-    display: grid;
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    gap: 48px;
-    align-items: end;
-    padding-block: clamp(64px, 7.8vw, 112px) clamp(48px, 6.7vw, 96px);
-  }
-  .footer-cta-text { grid-row: 1; grid-column: 1; }
-  .footer-arches { grid-row: 1; grid-column: 2; justify-self: end; width: 100%; max-width: 380px; height: auto; }
-  /* The legs stop on the lemon baseline: their ends meet its top edge. */
-  .footer-arches-legs { stroke: var(--lantern); }
-  .footer-arches-base { stroke: var(--lemon); }
-  .footer-cta h2 {
-    margin: 0 0 20px;
-    font: 800 clamp(38px, 5.6vw, 80px)/1 var(--font-heading);
-    letter-spacing: -.035em;
-    text-wrap: balance;
-  }
-  .footer-cta p { max-width: 560px; margin: 0 0 36px; color: var(--ink-muted-dark-3); font-size: clamp(16px, 1.4vw, 20px); }
-  .footer-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .footer-cta-actions .n-btn :global(svg) { flex: none; }
-  .footer-cta-actions .n-btn--lantern :global(svg) { filter: drop-shadow(var(--on-lantern-shadow)); }
+  /* Atrani from the sea on the page's own paper: by day in the light theme, with lit windows in the dark one. */
+  .footer-cta { position: relative; display: flex; flex-direction: column-reverse; overflow: hidden; background: var(--ground); color: var(--text); }
+  .footer-cta-text { position: relative; z-index: 1; padding: clamp(44px, 4.4vw, 64px) 16px 0; text-align: center; }
+  .footer-cta h2 { font: 300 clamp(42px, 6vw, 92px)/1.02 var(--font-heading); letter-spacing: -.01em; }
+  .footer-cta p { max-width: 520px; margin: 14px auto 24px; color: var(--text-soft); font-size: clamp(16px, 1.3vw, 18px); }
+  .footer-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .footer-cta .footer-write { --liquid-face: var(--text); --liquid-edge: var(--text); --liquid-type: var(--ground); --liquid-ink: var(--lantern); --liquid-active-text: var(--on-lantern); }
+  .footer-cta .footer-chat { --liquid-face: var(--panel); --liquid-edge: var(--rule); --liquid-type: var(--text); --liquid-ink: var(--text); --liquid-active-text: var(--ground); }
+  .footer-sea { width: min(100%, 1560px); margin: clamp(-90px, -5vw, -20px) auto clamp(12px, 2vw, 32px); }
+  .footer-sea img { display: block; width: 100%; height: auto; }
+  .footer-sea-night { mask: linear-gradient(0deg, transparent 2%, #000 12%), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+  :root:not([data-theme='dark']) .footer-sea-night, :root[data-theme='dark'] .footer-sea-day { display: none; }
 
-  .footer-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    padding-bottom: 72px;
-  }
-  .footer-brand {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 32px;
-    padding: 32px;
-    border-radius: var(--radius-panel);
-    background: var(--lantern);
-    color: var(--on-lantern);
-    text-shadow: var(--on-lantern-shadow);
-  }
-  .footer-brand :global(.footer-wordmark) { min-height: 44px; font-size: 34px; font-weight: 800; letter-spacing: -.03em; }
-  .footer-brand :global(.footer-wordmark .site-brand-domain) { opacity: 1; }
-  .footer-brand p { max-width: 260px; margin: 14px 0 0; font-weight: 600; }
-  .footer-socials { display: flex; gap: 8px; }
-  .footer-socials a {
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 999px;
-    background: var(--night);
-    color: var(--white);
-    text-shadow: none;
-    transition: transform .15s var(--ease-out);
-  }
-  .footer-socials a:hover { transform: translateY(-2px); }
-  .footer-card {
-    box-sizing: border-box;
-    padding: 28px 28px 20px;
-    border-radius: var(--radius-panel);
-    background: var(--night-sea);
-  }
-  .footer-card h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 12px;
-    color: var(--lemon);
-    font: 700 15px/1.3 var(--font-heading);
-  }
-  .footer-card ul { margin: 0; padding: 0; list-style: none; }
-  .footer-card li a { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; transition: color .15s ease; }
-  .footer-card li a :global(svg) { color: var(--lantern); }
-  .footer-card li a:hover { color: var(--lantern-soft); }
+  .footer-dark { background: var(--foot); color: var(--ink-muted-dark-3); }
+  .footer-inner { box-sizing: border-box; max-width: 1448px; margin-inline: auto; padding: clamp(48px, 5vw, 72px) var(--gutter) 24px; }
+  .footer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; }
+  .footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .footer-brand :global(.footer-wordmark) { font-size: 24px; }
+  .footer-brand p { color: var(--ink-muted-dark-2); }
+  .footer-socials { display: flex; gap: 10px; }
+  .footer-socials a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 20%); border-radius: 999px; transition: background-color .25s, color .25s; }
+  .footer-socials a:hover { background: #fff; color: var(--ticket-ink); }
+  .footer-group h2 { margin-bottom: 10px; color: #fff; font: 400 24px/1.15 var(--font-title); }
+  .footer-group ul { margin: 0; padding: 0; list-style: none; }
+  .footer-group li a { display: flex; align-items: center; gap: 10px; min-height: 36px; color: var(--ink-muted-dark-2); transition: color .2s, transform .4s var(--ease-out); }
+  .footer-group li a:hover { color: #fff; transform: translateX(4px); }
 
-  .footer-strip { background: var(--night-deep); }
-  .footer-bottom {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 28px;
-    padding-block: 14px;
-    color: var(--ink-muted-dark);
-    font-size: 14px;
-  }
-  .footer-bottom small { font-size: inherit; }
-  .footer-bottom > a:not(.back-top), .footer-theme { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; transition: color .15s ease; }
-  .footer-bottom > a:not(.back-top):hover, .footer-theme:hover { color: var(--lantern-soft); }
-  .footer-theme { cursor: pointer; }
-  .footer-theme :global(.footer-theme-button) {
-    --liquid-face: transparent;
-    --liquid-edge: var(--rule-dark);
-    --liquid-type: currentColor;
-  }
-  .footer-theme-light, :global([data-theme="dark"]) .footer-theme-dark { display: none; }
-  :global([data-theme="dark"]) .footer-theme-light { display: inline; }
-  .back-top { display: grid; place-items: center; width: 48px; height: 48px; margin-left: auto; padding: 0; }
-  .back-top :global(svg) { filter: drop-shadow(var(--on-lantern-shadow)); }
+  .footer-prints { display: flex; justify-content: center; gap: clamp(8px, 2vw, 28px); margin: 64px auto 56px; }
+  .footer-prints span { position: relative; flex: 0 1 150px; padding: 7px 7px 22px; background: var(--print); box-shadow: 0 18px 30px -18px rgb(0 0 0 / 70%); transform: rotate(var(--r)) translateY(var(--y, 0)); transition: transform .6s var(--ease-out); }
+  .footer-prints span:hover { transform: rotate(0deg) translateY(-8px); }
+  .footer-prints span:nth-child(1) { --r: -5deg; }
+  .footer-prints span:nth-child(2) { --r: 3deg; --y: 10px; }
+  .footer-prints span:nth-child(3) { --r: -2deg; }
+  .footer-prints span:nth-child(4) { --r: 5deg; --y: 6px; }
+  .footer-prints span:nth-child(5) { --r: -4deg; }
+  .footer-prints span:nth-child(6) { --r: 2deg; --y: 12px; }
+  .footer-prints img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; filter: saturate(.88) contrast(1.04); }
 
-  @media (max-width: 1100px) {
-    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
+  .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 14%); color: var(--ink-muted-dark); font-size: 13px; font-weight: 500; }
+  .footer-bottom small { margin-right: auto; font-size: inherit; }
+  .footer-bottom > a:not(.back-top) { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer-bottom > a:not(.back-top):hover { color: #fff; }
+  .footer-bottom :global(.footer-theme-button), .back-top { --liquid-face: transparent; --liquid-edge: rgb(255 255 255 / 20%); --liquid-type: var(--ink-muted-dark-3); }
+  .back-top { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; padding: 0; }
+
+  @media (max-width: 1000px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 899px) {
-    .footer-cta { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 64px; padding-bottom: 48px; }
-    .footer-arches, .footer-cta-text { grid-column: 1; }
-    .footer-arches { grid-row: 1; justify-self: start; width: 180px; margin-left: 4px; }
-    .footer-cta-text { grid-row: 2; }
-    .footer-cta h2 { margin-bottom: 14px; }
-    .footer-cta p { margin-bottom: 24px; }
-    .footer-cta-actions { flex-direction: column; gap: 10px; }
-    .footer-cta-actions .n-btn { width: 100%; }
-    .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-bottom: 24px; }
-    .footer-brand { gap: 20px; padding: 24px; border-radius: var(--radius-card); }
-    .footer-brand :global(.footer-wordmark) { font-size: 28px; }
-    .footer-brand p { margin-top: 10px; }
-    .footer-card { padding: 22px 22px 12px; border-radius: var(--radius-card); }
-    .footer-card h2 { margin-bottom: 8px; font-size: 14px; }
-    .footer-card ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
-    .footer-card li a { min-height: 48px; font-size: 15px; gap: 10px; }
-    .footer-bottom { gap: 0 20px; padding-block: 12px 96px; font-size: 13px; }
-    .footer-bottom > a:not(.back-top), .footer-theme { min-height: 48px; }
-    .footer-bottom small { order: 10; flex-basis: 100%; }
+    .footer-inner { padding-bottom: 104px; }
+    .footer-group li a { min-height: 44px; }
+    .footer-bottom { column-gap: 14px; }
+    .footer-bottom small { order: 10; flex-basis: 100%; padding-top: 8px; }
+    .footer-bottom :global(.footer-theme-button) { margin-left: auto; }
   }
-  @media (max-width: 359px) {
-    .footer-card ul { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .footer-socials a, .footer-card li a { transition: none; }
-    .footer-socials a:hover { transform: none; }
+  @media (max-width: 560px) {
+    .footer-grid { gap: 32px 18px; }
+    .footer-brand, .footer-group:last-child { grid-column: 1 / -1; }
+    .footer-group:last-child ul { display: grid; grid-template-columns: 1fr 1fr; }
+    .footer-group h2 { font-size: 21px; }
+    .footer-group li a { font-size: 15px; gap: 8px; }
+    .footer-prints { margin-block: 44px 40px; }
+    .footer-prints span { flex-basis: 33%; padding: 5px 5px 16px; }
+    .footer-prints span:nth-child(n + 4) { display: none; }
+    .footer-sea { width: 150%; margin: -6px 0 16px -34%; }
   }
 </style>

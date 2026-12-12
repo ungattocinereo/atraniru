@@ -2,8 +2,10 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import Brand from './Brand.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import PaperNavigationMobile from './preview/PaperNavigationMobile.astro';
 import { PaperMenu } from './preview/PaperNavigationClient';
+import { svgMarkup, telegramIcon } from './preview/PaperNavigationData';
 import './preview/PaperNavigation.css';
 
 interface Props { preview?: boolean }
@@ -15,6 +17,10 @@ const menu = renderToString(createElement(PaperMenu, { preview, path }));
 <header class="paper-header">
   <Brand class="paper-wordmark" href={home} current={path === home} />
   <div class="paper-nav-mount" data-paper-menu-client data-preview={String(preview)} data-path={path} set:html={menu}></div>
+  <div class="paper-header-tools">
+    <ThemeToggle class="paper-header-theme" size={18} />
+    <a class="n-btn n-btn--lantern n-btn--sm paper-header-write" data-liquid="lantern" href="/contacts#contact-form"><Fragment set:html={svgMarkup(telegramIcon, 18)} />Написать нам</a>
+  </div>
 </header>
 <PaperNavigationMobile preview={preview} path={path} />
 

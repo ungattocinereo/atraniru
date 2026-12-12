@@ -43,7 +43,7 @@
   /* Dark sections weigh no more than one attribute, so the lantern button below keeps its own
      colours there (white type on orange, terracotta wave) instead of a white fill. */
   [data-liquid="on-dark"], [data-tone="on-dark"][data-liquid],
-  :where(.night-footer, .night-menu, .paper-lightbox, .section-hero) [data-liquid] {
+  :where(.night-footer .footer-dark, .paper-lightbox) [data-liquid] {
     --liquid-ink: var(--white);
     --liquid-active-text: var(--night);
   }
@@ -59,7 +59,7 @@
     --liquid-face: var(--lantern);
     --liquid-edge: var(--lantern);
     --liquid-type: var(--on-lantern);
-    --liquid-ink: var(--terracotta);
+    --liquid-ink: var(--lantern-deep);
     --liquid-active-text: var(--on-lantern);
     text-shadow: var(--on-lantern-shadow);
   }

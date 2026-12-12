@@ -714,7 +714,7 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     .paper-guide .town-tip {
         margin-top: 12px;
         padding: 14px 16px;
-        border-radius: 16px;
+        border-radius: 3px;
         background: var(--panel-tint);
         color: var(--text-soft);
         font-size: 15px;
@@ -736,8 +736,8 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     .paper-guide .alert-head {
         margin-bottom: 12px;
         color: var(--white);
-        font: 700 clamp(24px, 2.4vw, 34px)/1.1 var(--font-heading);
-        letter-spacing: -.03em;
+        font: 500 clamp(24px, 2.4vw, 34px)/1.1 var(--font-title);
+        letter-spacing: -.01em;
     }
 
     .paper-guide .ztl-alert p { max-width: 62ch; color: var(--ink-muted-dark-3); line-height: 1.6; }
@@ -814,8 +814,8 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
 
     .paper-guide .tools-subtitle {
         margin-bottom: 12px;
-        font: 700 clamp(20px, 1.7vw, 24px)/1.15 var(--font-heading);
-        letter-spacing: -.025em;
+        font: 500 clamp(20px, 1.7vw, 24px)/1.15 var(--font-title);
+        letter-spacing: -.01em;
     }
 
     .paper-guide .tools-list > li:first-child { border-top: 0; }
@@ -856,7 +856,7 @@ const eur = (value) => value?.replace(/(\d+(?:,\d+)?(?:–\d+(?:,\d+)?)?)€/g, 
     }
 
     .contact-name { color: var(--ink-muted-dark-2); font-size: 15px; }
-    .contact-phone { font: 700 clamp(18px, 1.6vw, 22px)/1.25 var(--font-heading); letter-spacing: -.02em; color: var(--lantern-soft); font-variant-numeric: tabular-nums; }
+    .contact-phone { font: 500 clamp(18px, 1.6vw, 22px)/1.25 var(--font-title); letter-spacing: -.01em; color: var(--lantern-soft); font-variant-numeric: tabular-nums; }
     .contact-item:hover .contact-phone { text-decoration: underline; text-underline-offset: .2em; }
 
     @media (max-width: 1024px) {

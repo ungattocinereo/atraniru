@@ -97,7 +97,7 @@ export function PaperMenu({ preview, path }: { preview: boolean; path: string })
               onClick={section.href ? undefined : event => event.preventDefault()}>
               <NavLabel section={section} />
             </NavigationMenu.Trigger>
-            {section.href && <a className="paper-disclosure paper-touch-disclosure" href={section.href + (section.id === 'apartments' ? '#apartments-list' : '#experiences')}
+            {section.href && <a className="paper-disclosure paper-touch-disclosure" href={section.href}
               aria-label={'Подразделы «' + section.label + '»'} aria-expanded={open === section.id}
               onClick={event => {
                 event.preventDefault();

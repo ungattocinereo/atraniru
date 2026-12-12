@@ -2,17 +2,17 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Атрани — главная, концепт Nano Banana</title>
+<title>Атрани — главная, акварель</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Unbounded:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:inherit;text-decoration:none}a:hover{color:#FF5722}
+a{color:inherit;text-decoration:none}
+.town{background:url(/_blob/7ad31a39944b79fde898e69cf3d7b9e7) center/cover no-repeat}
 .ph-above{background:url(/_blob/7a4b3120191631342f9ce454e09a30fe) center/cover}
 .ph-sunset{background:url(/_blob/70bedb9658b9544b17d0120352e26b1f) center/cover}
 .ph-bridge{background:url(/_blob/facd37f44c8e6f2fc9294400c9f348b2) center/cover}
@@ -21,171 +21,138 @@ a{color:inherit;text-decoration:none}a:hover{color:#FF5722}
 .ph-wine{background:url(/_blob/39f811291b859c474fb836c1f9875310) center/cover}
 .ph-boat{background:url(/_blob/eda99e330a72df814a8eeb1641d994d4) center/cover}
 .ph-carina{background:url(/_blob/db13d9561d1e363b3e10e3c436cf942b) center/cover}
-.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--rule);border-radius:6px;overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
-.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px var(--glow)}
-.pic{position:relative;aspect-ratio:4/3;display:flex;align-items:flex-end;padding:16px;box-sizing:border-box;color:#fff;font:700 20px/1.1 Unbounded,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,10,39,.55)}
-.nb{position:absolute;top:12px;left:12px;font:700 11px/1 Manrope,sans-serif;letter-spacing:0;text-shadow:none;color:#000A27;background:#FFD84D;padding:6px 8px;border-radius:3px}
-.tile{width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:6px;background:var(--tile);border:1.5px solid var(--cobalt);color:var(--cobalt);box-shadow:inset 0 0 0 4px var(--tile),inset 0 0 0 5px var(--cobalt)}
-.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-radius:999px;font:700 15px/1 Manrope,sans-serif}
-.chip{height:40px;padding:0 16px;border-radius:999px;font:600 14px/1 Manrope,sans-serif;cursor:pointer;border:1px solid var(--rule);background:transparent;color:var(--ink)}
-.h2{margin:0;font:700 clamp(32px,4.4vw,56px)/1.02 Unbounded,sans-serif;letter-spacing:-.03em;text-wrap:balance}
-@media (prefers-reduced-motion:reduce){.card{transition:none}}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:.95;margin:0;text-wrap:balance}
+.w1{background:radial-gradient(50% 60% at 35% 45%,#EBC9A6,transparent 75%),radial-gradient(45% 50% at 70% 60%,#A9CBE0,transparent 75%),#F3E6D3}
+.w2{background:radial-gradient(50% 60% at 40% 50%,#E9B9A0,transparent 75%),radial-gradient(40% 50% at 70% 35%,#B9D3A0,transparent 75%),#F4E8DA}
+.w3{background:radial-gradient(55% 60% at 50% 55%,#A9CBE0,transparent 75%),radial-gradient(40% 40% at 30% 30%,#EAD7B5,transparent 75%),#EAF0F2}
+.w4{background:radial-gradient(50% 55% at 45% 40%,#E8C58E,transparent 75%),radial-gradient(45% 50% at 65% 70%,#D99A82,transparent 75%),#F5EBDC}
+.mini{display:flex;flex-direction:column;gap:10px;width:100%}
+.mat{background:#FFFFFF;padding:8px;box-shadow:0 1px 0 rgba(59,44,34,.08),0 14px 30px -22px rgba(59,44,34,.55);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.mini:hover .mat{transform:translateY(-4px) rotate(-.6deg)}
+.pic{aspect-ratio:4/5;display:grid;place-items:center;font:700 11px Manrope,sans-serif;color:#4A3728;text-align:center}
+.cap{font:500 13px/1.45 Manrope,sans-serif;color:var(--muted);margin:0}
+.kick{font:700 12px/1 Manrope,sans-serif;color:#A24A32;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:36px 24px}
+.ico{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font:700 10px Manrope;color:#4A3728;background:#fff;box-shadow:0 10px 30px -18px rgba(59,44,34,.6)}
+@media (prefers-reduced-motion:reduce){.mat{transition:none}}
 </style>
 </helmet>
-<div style="--bg: {{bg}}; --panel: {{panel}}; --ink: {{ink}}; --muted: {{muted}}; --rule: {{rule}}; --cobalt: {{cobalt}}; --tile: {{tile}}; --glow: {{glow}}; background: var(--bg); color: var(--ink); font: 400 17px/1.55 Manrope, sans-serif; min-height: 100vh">
+<div style="--paper: {{paper}}; --ink: {{ink}}; --muted: {{muted}}; --rule: {{rule}}; background: var(--paper); color: var(--ink); font: 400 16px/1.6 Manrope, sans-serif; overflow: hidden; position: relative">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .15 0 0 0 .08 0"></feColorMatrix></filter></svg>
+<div aria-hidden="true" style="position: absolute; inset: 0; filter: url(#paper); pointer-events: none"></div>
 
-<!-- HEADER -->
-<header style="position: absolute; z-index: 5; left: 0; right: 0; top: 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 0 clamp(16px, 3vw, 40px)">
-<a href="#" style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px; border-radius: 999px; background: rgba(0,10,39,.72); backdrop-filter: blur(14px); color: #fff; font: 800 16px/1 Unbounded, sans-serif; letter-spacing: -.02em">
-<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true" fill="none" stroke="#FF5722" stroke-width="2.2"><path d="M2 19V9a4 4 0 0 1 8 0v10M11 19V7a4 4 0 0 1 8 0v12M20 19V9a4 4 0 0 1 8 0v10"></path></svg>
-АТРАНИ.РУ</a>
-<nav aria-label="Основные разделы" style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; border-radius: 999px; background: rgba(0,10,39,.72); backdrop-filter: blur(14px); font: 600 15px/1 Manrope, sans-serif; color: #E4E9F5">
-<a href="#city" style="padding: 12px 14px; border-radius: 999px; background: #fff; color: #000A27">Город</a>
-<a href="#journal" style="padding: 12px 14px">Журнал</a>
-<a href="#places" style="padding: 12px 14px">Места</a>
-<a href="#events" style="padding: 12px 14px">События</a>
-<a href="#services" style="padding: 12px 14px">Жильё и туры</a>
-<button type="button" aria-label="Сменить тему" onClick="{{toggleNight}}" style="width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #FFD84D; cursor: pointer; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></button>
-<a href="#footer" style="padding: 12px 18px; border-radius: 999px; background: linear-gradient(120deg,#FF8A3D,#FF5722 55%,#E63E0C); color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35)">Меню</a>
+<!-- 1. HERO: 3D-город + изящная чёрная надпись -->
+<section style="position: relative; min-height: 100vh; display: flex; flex-direction: column; background: {{heroBg}}">
+<header style="position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 22px clamp(16px, 4vw, 64px)">
+<a href="#" style="display: flex; align-items: center; gap: 12px"><span style="width: 58px; height: 50px; background: #fff; display: grid; place-items: center"><img src="/_blob/559cf3e1d14f1c336da77703aa8d58a2" alt="" width="864" height="734" style="width: 54px; height: auto; mix-blend-mode: multiply"></span><span class="serif" style="font-size: 30px; color: {{heroInk}}">Атрани</span></a>
+<nav aria-label="Основные разделы" style="display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font: 600 14px Manrope, sans-serif; color: {{heroInk}}">
+<a href="#services">Услуги</a><a href="#useful">Путешественнику</a><a href="#journal">Журнал</a><a href="#events">События</a>
+<button type="button" onClick="{{toggleNight}}" aria-label="Сменить тему" style="width: 40px; height: 40px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></button>
+<a href="#footer" style="padding: 12px 20px; border-radius: 999px; background: #A24A32; color: #fff">Написать нам</a>
 </nav>
 </header>
-
-<!-- HERO: 3D-город, слово позади домов -->
-<section id="city" style="position: relative; overflow: hidden; min-height: 900px; background: {{heroSky}}; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 120px 16px 48px; box-sizing: border-box">
-<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 30%, {{heroGlow}}, transparent 70%)"></div>
-<div aria-hidden="true" style="position: absolute; top: 150px; left: 0; right: 0; text-align: center; font: 800 clamp(72px, 17vw, 260px)/.9 Unbounded, sans-serif; letter-spacing: -.05em; color: {{heroWord}}; text-shadow: {{heroWordGlow}}">АТРАНИ</div>
-<sc-if value="{{night}}" hint-placeholder-val="{{ false }}">
-<img src="/_blob/8a0b09c93a7befae80c93280a306996f" alt="3D-модель Атрани вечером: дома над аркадой, купол Санта-Мария Маддалена, пляж" width="1060" height="530" style="position: relative; width: min(1240px, 100%); height: auto; mix-blend-mode: multiply; margin-top: 120px">
-</sc-if>
-<sc-if value="{{day}}" hint-placeholder-val="{{ true }}">
-<img src="/_blob/a108f08631fe3ddf1c34d95c4553f79f" alt="3D-модель Атрани днём: дома над аркадой, купол Санта-Мария Маддалена, пляж" width="1060" height="530" style="position: relative; width: min(1240px, 100%); height: auto; mix-blend-mode: multiply; margin-top: 120px">
-</sc-if>
-<div data-picture-slot="contain" style="position: absolute; left: -30px; bottom: 40px; width: 340px; height: 340px; border: 2px dashed rgba(255,216,77,.8); border-radius: 6px; display: grid; place-items: center; color: #FFD84D; font: 700 13px/1.3 Manrope, sans-serif; text-align: center">NB-F01 · лимонная ветка<br>PNG без фона</div>
-<div data-picture-slot="contain" style="position: absolute; right: 3%; top: 150px; width: 200px; height: 200px; border: 2px dashed rgba(255,216,77,.8); border-radius: 6px; display: grid; place-items: center; color: #FFD84D; font: 700 13px/1.3 Manrope, sans-serif; text-align: center">NB-F02…F05 · {{seasonObject}}</div>
-<svg aria-hidden="true" viewBox="0 0 1200 120" style="position: absolute; left: 0; right: 0; bottom: 210px; width: 100%; height: 120px" fill="none" stroke="#FF5722" stroke-width="2" stroke-linecap="round"><path d="M-20 90 C 200 20, 340 120, 520 60 S 820 -10, 960 70 S 1150 110, 1240 40"></path></svg>
-<div style="position: relative; z-index: 2; width: 100%; max-width: 1280px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-end; color: {{heroText}}">
-<div style="max-width: 520px">
-<p style="margin: 0 0 8px; font: 700 14px/1.2 Manrope, sans-serif; color: {{heroAccent}}">{{seasonLabel}} · {{seasonTime}}</p>
-<p style="margin: 0; font: 600 clamp(20px, 2vw, 26px)/1.3 Manrope, sans-serif; text-wrap: balance">{{seasonLine}}</p>
+<div style="position: relative; z-index: 2; text-align: center; padding: 3vh 16px 0">
+<h1 class="serif" style="font-size: clamp(64px, 11vw, 176px); font-weight: 500; color: {{heroInk}}">Атрани</h1>
+<p style="margin: 14px 0 0; font: italic 500 clamp(20px, 2vw, 28px)/1.3 'Cormorant Garamond', serif; color: {{heroInk}}">самый маленький город Италии</p>
 </div>
-<div role="group" aria-label="Время года" style="display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(0,10,39,.55); backdrop-filter: blur(10px)">
-<sc-for list="{{seasons}}" as="s" hint-placeholder-count="4">
-<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="{{s.style}}">{{s.label}}</button>
-</sc-for>
+<sc-if value="{{day}}" hint-placeholder-val="{{ true }}"><img src="/_blob/a108f08631fe3ddf1c34d95c4553f79f" alt="3D-модель Атрани: дома над аркадой, купол, пляж" width="1060" height="530" style="position: relative; display: block; width: min(1500px, 112%); margin: -2vh auto 0; height: auto; mix-blend-mode: multiply"></sc-if>
+<sc-if value="{{night}}" hint-placeholder-val="{{ false }}"><img src="/_blob/8a0b09c93a7befae80c93280a306996f" alt="3D-модель Атрани вечером" width="1060" height="530" style="position: relative; display: block; width: min(1500px, 112%); margin: -2vh auto 0; height: auto; mix-blend-mode: multiply"></sc-if>
+<p style="position: relative; margin: 0 auto 18px; font: 600 11px Manrope; color: {{heroMuted}}">Здесь живая 3D-сцена; её акварельная версия делается отдельно</p>
+</section>
+
+<!-- 2. ЧЕТЫРЕ УСЛУГИ НА АКВАРЕЛЬНОМ ФОНЕ -->
+<section id="services" style="position: relative; min-height: 88vh; display: grid; place-items: center; padding: 100px 16px; overflow: hidden">
+<div class="town" data-picture-slot style="position: absolute; inset: -4%; opacity: .55; filter: saturate(1.1)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(60% 55% at 50% 50%, {{veil}} 0, transparent 100%)"></div>
+<p style="position: absolute; top: 20px; left: 20px; margin: 0; font: 700 11px Manrope; color: #4A3728; background: #FFFFFFCC; padding: 6px 8px">Фон: NB-B01 · акварельная панорама</p>
+<div style="position: relative; text-align: center; max-width: 1100px; width: 100%">
+<h2 class="serif" style="font-size: clamp(44px, 6vw, 92px); color: #1A1410">Чем мы можем помочь</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px; margin-top: 48px">
+<a href="#" style="background: #FFFFFFE8; padding: 28px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #1A1410"><span class="ico" data-picture-slot="contain">I05</span><span class="serif" style="font-size: 30px">Жильё</span><span style="font: 500 13px Manrope; color: #6B5A4A">10 домов в&nbsp;Атрани</span></a>
+<a href="#" style="background: #FFFFFFE8; padding: 28px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #1A1410"><span class="ico" data-picture-slot="contain">I06</span><span class="serif" style="font-size: 30px">По морю</span><span style="font: 500 13px Manrope; color: #6B5A4A">Гроты и&nbsp;бухты на&nbsp;лодке</span></a>
+<a href="#" style="background: #FFFFFFE8; padding: 28px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #1A1410"><span class="ico" data-picture-slot="contain">I11</span><span class="serif" style="font-size: 30px">По побережью</span><span style="font: 500 13px Manrope; color: #6B5A4A">Машина, мото, гастрономия</span></a>
+<a href="#" style="background: #FFFFFFE8; padding: 28px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #1A1410"><span class="ico" data-picture-slot="contain">I13</span><span class="serif" style="font-size: 30px">Фотопрогулки</span><span style="font: 500 13px Manrope; color: #6B5A4A">Атрани, Равелло, Позитано</span></a>
 </div>
 </div>
 </section>
 
-<!-- МАНИФЕСТ -->
-<section style="max-width: 1280px; margin: 0 auto; padding: 96px clamp(16px, 3vw, 40px) 40px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end; justify-content: space-between">
-<h2 class="h2" style="max-width: 760px">Самый маленький город Италии. Сначала покажем, потом расскажем</h2>
-<p style="margin: 0; max-width: 420px; color: var(--muted)">Журнал о&nbsp;жизни Атрани: места, праздники, еда и&nbsp;море. Каждую рубрику ведёт свой нарисованный герой, а&nbsp;жильё и&nbsp;туры живут отдельным разделом.</p>
-</section>
-
-<!-- ЖУРНАЛ -->
-<section id="journal" style="max-width: 1280px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 40px) 96px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px">
-<div style="display: flex; align-items: center; gap: 16px">
-<div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"></path></svg></div>
-<div><p style="margin: 0; font: 700 14px/1.2 Manrope, sans-serif; color: var(--cobalt)">Журнал · 6 рубрик</p><h3 style="margin: 4px 0 0; font: 700 28px/1.1 Unbounded, sans-serif; letter-spacing: -.025em">Истории о городе</h3></div>
+<!-- 3. ВАЖНОЕ ДЛЯ ПУТЕШЕСТВЕННИКА: маленькие акварельные карточки -->
+<section id="useful" style="position: relative; padding: 110px clamp(16px, 4vw, 64px) 60px; max-width: 1320px; margin: 0 auto">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 44px; padding-bottom: 22px; border-bottom: 1px solid var(--rule)">
+<h2 class="serif" style="font-size: clamp(44px, 5.5vw, 84px)">Путешественнику</h2>
+<p class="cap" style="max-width: 360px">Всё, что нужно в&nbsp;первый день: расписания, маршруты и&nbsp;мой гид на&nbsp;русском.</p>
 </div>
-<a href="#" class="btn" style="border: 1px solid var(--rule)">Весь журнал →</a>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px">
-<a href="#" class="card"><div class="pic ph-above" data-picture-slot><span class="nb">NB-C01</span>Жизнь города</div><div style="padding: 18px 20px 22px"><p style="margin: 0 0 6px; font: 700 13px/1 Manrope; color: #B8380F">Люди, ремёсла, соседи</p><p style="margin: 0; color: var(--muted); font-size: 15px">Рыбаки, керамисты и&nbsp;бабушки с&nbsp;пьяццы. Как живут 900 человек между двумя скалами.</p></div></a>
-<a href="#" class="card"><div class="pic ph-wine" data-picture-slot><span class="nb">NB-C02</span>Еда и вино</div><div style="padding: 18px 20px 22px"><p style="margin: 0 0 6px; font: 700 13px/1 Manrope; color: #B8380F">Лимоны, анчоусы, колатура</p><p style="margin: 0; color: var(--muted); font-size: 15px">Что заказывать, где обедают местные и&nbsp;как готовить пасту с&nbsp;лимоном дома.</p></div></a>
-<a href="#" class="card"><div class="pic ph-road" data-picture-slot><span class="nb">NB-C03</span>Тропы и виды</div><div style="padding: 18px 20px 22px"><p style="margin: 0 0 6px; font: 700 13px/1 Manrope; color: #B8380F">Лестницы, долины, смотровые</p><p style="margin: 0; color: var(--muted); font-size: 15px">Пешие маршруты из&nbsp;Атрани в&nbsp;Равелло, Понтоне и&nbsp;к&nbsp;башне Дзиро.</p></div></a>
-<a href="#" class="card"><div class="pic ph-shallows" data-picture-slot><span class="nb">NB-C04</span>Море</div><div style="padding: 18px 20px 22px"><p style="margin: 0 0 6px; font: 700 13px/1 Manrope; color: #B8380F">Пляжи, лодки, гроты</p><p style="margin: 0; color: var(--muted); font-size: 15px">Где купаться, когда штиль и&nbsp;какие бухты видно только с&nbsp;воды.</p></div></a>
-<a href="#" class="card"><div class="pic ph-sunset" data-picture-slot><span class="nb">NB-C05</span>Праздники</div><div style="padding: 18px 20px 22px"><p style="margin: 0 0 6px; font: 700 13px/1 Manrope; color: #B8380F">Традиции и процессии</p><p style="margin: 0; color: var(--muted); font-size: 15px">Святая Мария Магдалина, рождественские вертепы и&nbsp;фейерверки над морем.</p></div></a>
-<a href="#" class="card"><div class="pic" data-picture-slot style="background: linear-gradient(135deg,#1E4FA3,#2F8F83)"><span class="nb">NB-C06</span>Практика</div><div style="padding: 18px 20px 22px"><p style="margin: 0 0 6px; font: 700 13px/1 Manrope; color: #B8380F">Дорога, парковка, погода</p><p style="margin: 0; color: var(--muted); font-size: 15px">Автобусы, паромы, ЗТЛ и&nbsp;когда лучше ехать. Всё, что нужно до&nbsp;поездки.</p></div></a>
+<div class="grid">
+<a href="#" class="mini"><div class="mat"><div class="pic w3" data-picture-slot>NB-U01<br>автобус SITA</div></div><p class="kick">Расписания</p><p class="serif" style="font-size: 24px">Автобусы по&nbsp;побережью</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic w1" data-picture-slot>NB-U02<br>паром</div></div><p class="kick">Расписания</p><p class="serif" style="font-size: 24px">Паромы Амальфи, Позитано, Капри</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic w4" data-picture-slot>NB-U03<br>открытый блокнот</div></div><p class="kick">Сегодня</p><p class="serif" style="font-size: 24px">Что делать в&nbsp;Атрани</p></a>
+<a href="https://guide.amalfi.day/ru" class="mini"><div class="mat"><div class="pic w2" data-picture-slot>NB-U04<br>книга-путеводитель</div></div><p class="kick">Гид на&nbsp;русском</p><p class="serif" style="font-size: 24px">Гришин гид по&nbsp;побережью</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic w1" data-picture-slot>NB-U05<br>дорога и&nbsp;указатель</div></div><p class="kick">Дорога</p><p class="serif" style="font-size: 24px">Как добраться из&nbsp;Неаполя</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic w4" data-picture-slot>NB-U06<br>знак P и&nbsp;машинка</div></div><p class="kick">Машина</p><p class="serif" style="font-size: 24px">Парковки и&nbsp;зоны ЗТЛ</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic w3" data-picture-slot>NB-U07<br>солнце и&nbsp;волна</div></div><p class="kick">Море</p><p class="serif" style="font-size: 24px">Погода и&nbsp;пляжи</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic w2" data-picture-slot>NB-U08<br>телефон и&nbsp;лимон</div></div><p class="kick">Связь</p><p class="serif" style="font-size: 24px">Полезные телефоны</p></a>
 </div>
 </section>
 
-<!-- МЕСТА -->
-<section id="places" style="background: var(--panel); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule)">
-<div style="max-width: 1280px; margin: 0 auto; padding: 96px clamp(16px, 3vw, 40px)">
-<div style="display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-end; margin-bottom: 36px">
-<div style="display: flex; gap: 16px; align-items: center">
-<div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></div>
-<h2 class="h2">Места</h2>
+<!-- 4. УСЛУГИ ЖИВЫМИ ФОТО -->
+<section style="position: relative; padding: 80px clamp(16px, 4vw, 64px) 60px; max-width: 1320px; margin: 0 auto">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 44px; padding-bottom: 22px; border-bottom: 1px solid var(--rule)">
+<h2 class="serif" style="font-size: clamp(44px, 5.5vw, 84px)">Как это выглядит <i>на&nbsp;самом деле</i></h2>
+<p class="cap" style="max-width: 360px">Живые фотографии наших домов и&nbsp;поездок.</p>
 </div>
-<p style="margin: 0; max-width: 460px; color: var(--muted)">Карта города на&nbsp;открытках: у&nbsp;каждого места своя акварель и&nbsp;короткая история.</p>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
-<a href="#" class="card"><div class="pic" data-picture-slot style="aspect-ratio: 3/4; background: #E9DCC4; color: #000A27; text-shadow: none"><span class="nb">NB-P01</span>Пьяцца Умберто I</div><p style="margin: 0; padding: 14px 16px 18px; font-size: 15px; color: var(--muted)">Площадь под аркой, куда входят прямо с&nbsp;пляжа.</p></a>
-<a href="#" class="card"><div class="pic" data-picture-slot style="aspect-ratio: 3/4; background: #CFE1DA; color: #000A27; text-shadow: none"><span class="nb">NB-P02</span>Санта-Мария Маддалена</div><p style="margin: 0; padding: 14px 16px 18px; font-size: 15px; color: var(--muted)">Майоликовый купол над морем, символ города.</p></a>
-<a href="#" class="card"><div class="pic" data-picture-slot style="aspect-ratio: 3/4; background: #D7DDEE; color: #000A27; text-shadow: none"><span class="nb">NB-P03</span>Сан-Сальваторе де Бирето</div><p style="margin: 0; padding: 14px 16px 18px; font-size: 15px; color: var(--muted)">Церковь, где короновали дожей Амальфи.</p></a>
-<a href="#" class="card"><div class="pic ph-bridge" data-picture-slot style="aspect-ratio: 3/4"><span class="nb">NB-P04</span>Пляж и аркада</div><p style="margin: 0; padding: 14px 16px 18px; font-size: 15px; color: var(--muted)">Арки под дорогой и&nbsp;лодки на&nbsp;гальке.</p></a>
-<a href="#" class="card"><div class="pic" data-picture-slot style="aspect-ratio: 3/4; background: #F1D9B8; color: #000A27; text-shadow: none"><span class="nb">NB-P05</span>Башня Дзиро</div><p style="margin: 0; padding: 14px 16px 18px; font-size: 15px; color: var(--muted)">Сторожевая башня над городом, лучший вид на&nbsp;Амальфи.</p></a>
-</div>
+<div class="grid">
+<a href="#" class="mini"><div class="mat"><div class="pic ph-carina"></div></div><p class="kick">Жильё</p><p class="serif" style="font-size: 24px">Casa Carina</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic ph-boat"></div></div><p class="kick">По морю</p><p class="serif" style="font-size: 24px">Гроты и&nbsp;купание с&nbsp;лодки</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic ph-road"></div></div><p class="kick">На машине · от&nbsp;€400</p><p class="serif" style="font-size: 24px">Горные деревни</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic ph-wine"></div></div><p class="kick">Гастрономия · от&nbsp;€450</p><p class="serif" style="font-size: 24px">Вино и&nbsp;моцарелла Трамонти</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic ph-sunset"></div></div><p class="kick">Фотопрогулки · от&nbsp;€200</p><p class="serif" style="font-size: 24px">Атрани на&nbsp;закате</p></a>
 </div>
 </section>
 
-<!-- СОБЫТИЯ -->
-<section id="events" style="max-width: 1280px; margin: 0 auto; padding: 96px clamp(16px, 3vw, 40px)">
-<div style="display: flex; gap: 16px; align-items: center; margin-bottom: 36px">
-<div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></div>
-<h2 class="h2">События по&nbsp;сезонам</h2>
+<!-- 5. ЖУРНАЛ: смешанные карточки, акварель и фото -->
+<section id="journal" style="position: relative; padding: 80px clamp(16px, 4vw, 64px) 60px; max-width: 1320px; margin: 0 auto">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 44px; padding-bottom: 22px; border-bottom: 1px solid var(--rule)">
+<h2 class="serif" style="font-size: clamp(44px, 5.5vw, 84px)">Журнал</h2>
+<a href="#" style="font: 600 14px Manrope; border-bottom: 1px solid currentColor; padding-bottom: 3px">Все истории →</a>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
-<a href="#" class="card" style="flex-direction: row"><div data-picture-slot style="width: 42%; flex: none; min-height: 200px; background: #CFE1DA; display: grid; place-items: center; font: 700 12px Manrope; color: #000A27">NB-E01</div><div style="padding: 20px"><p style="margin: 0; font: 800 34px/1 Unbounded, sans-serif; color: #FF5722; font-variant-numeric: tabular-nums">22.07</p><p style="margin: 10px 0 6px; font: 700 18px/1.25 Unbounded, sans-serif; letter-spacing: -.02em">Праздник Маддалены</p><p style="margin: 0; font-size: 15px; color: var(--muted)">Процессия к&nbsp;морю и&nbsp;фейерверк.</p></div></a>
-<a href="#" class="card" style="flex-direction: row"><div data-picture-slot style="width: 42%; flex: none; min-height: 200px; background: #F1D9B8; display: grid; place-items: center; font: 700 12px Manrope; color: #000A27">NB-E02</div><div style="padding: 20px"><p style="margin: 0; font: 800 34px/1 Unbounded, sans-serif; color: #FF5722">Авг</p><p style="margin: 10px 0 6px; font: 700 18px/1.25 Unbounded, sans-serif; letter-spacing: -.02em">Ночи на&nbsp;пьяцце</p><p style="margin: 0; font-size: 15px; color: var(--muted)">Музыка и&nbsp;ужины под фонарями.</p></div></a>
-<a href="#" class="card" style="flex-direction: row"><div data-picture-slot style="width: 42%; flex: none; min-height: 200px; background: #D7DDEE; display: grid; place-items: center; font: 700 12px Manrope; color: #000A27">NB-E03</div><div style="padding: 20px"><p style="margin: 0; font: 800 34px/1 Unbounded, sans-serif; color: #FF5722">Дек</p><p style="margin: 10px 0 6px; font: 700 18px/1.25 Unbounded, sans-serif; letter-spacing: -.02em">Вертепы и&nbsp;огни</p><p style="margin: 0; font-size: 15px; color: var(--muted)">Рождество в&nbsp;переулках.</p></div></a>
-</div>
-</section>
-
-<!-- УСЛУГИ -->
-<section id="services" style="background: #000A27; color: #E4E9F5; position: relative; overflow: hidden">
-<div aria-hidden="true" style="position: absolute; width: 640px; height: 640px; right: -160px; top: -200px; border-radius: 50%; background: radial-gradient(circle, rgba(255,87,34,.28), transparent 65%)"></div>
-<div style="position: relative; max-width: 1280px; margin: 0 auto; padding: 96px clamp(16px, 3vw, 40px)">
-<h2 class="h2" style="color: #fff; margin-bottom: 12px">Жильё и&nbsp;впечатления</h2>
-<p style="margin: 0 0 36px; color: #A9B4CC; max-width: 560px">Услуги отдельно от&nbsp;журнала: три понятные двери.</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
-<a href="#" style="display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; background: #0A1628; border: 1px solid rgba(255,255,255,.16)"><div class="pic ph-carina" data-picture-slot style="aspect-ratio: 16/10"><span class="nb">NB-S01</span>Жильё в&nbsp;Атрани</div><div style="padding: 20px 22px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center"><span style="color: #C5CDDF; font-size: 15px">10 апартаментов и&nbsp;комнат, вилла в&nbsp;Равелло</span><span class="btn" style="height: 44px; padding: 0 18px; background: #FF5722; color: #fff; text-shadow: 0 1px 2px rgba(110,28,0,.35)">Выбрать</span></div></a>
-<a href="#" style="display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; background: #0A1628; border: 1px solid rgba(255,255,255,.16)"><div class="pic ph-boat" data-picture-slot style="aspect-ratio: 16/10"><span class="nb">NB-S02</span>Впечатления</div><div style="padding: 20px 22px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center"><span style="color: #C5CDDF; font-size: 15px">Лодка, машина, мото, гастрономия, фото</span><span class="btn" style="height: 44px; padding: 0 18px; border: 1px solid rgba(255,255,255,.3)">Смотреть</span></div></a>
-<a href="#" style="display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; background: #0A1628; border: 1px solid rgba(255,255,255,.16)"><div class="pic" data-picture-slot style="aspect-ratio: 16/10; background: linear-gradient(135deg,#0A1628,#1E4FA3)"><span class="nb">NB-S03</span>Помощь в&nbsp;поездке</div><div style="padding: 20px 22px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center"><span style="color: #C5CDDF; font-size: 15px">Трансфер, парковка, консьерж</span><span class="btn" style="height: 44px; padding: 0 18px; border: 1px solid rgba(255,255,255,.3)">Спросить</span></div></a>
-</div>
+<div class="grid">
+<a href="#" class="mini"><div class="mat"><div class="pic w1" data-picture-slot>NB-C01</div></div><p class="kick">Жизнь города</p><p class="serif" style="font-size: 24px">Рыбаки и&nbsp;соседи с&nbsp;пьяццы</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic w4" data-picture-slot>NB-C02</div></div><p class="kick">Еда и&nbsp;вино</p><p class="serif" style="font-size: 24px">Лимоны, анчоусы, колатура</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic ph-above"></div></div><p class="kick">Тропы и&nbsp;виды</p><p class="serif" style="font-size: 24px">Лестница в&nbsp;Равелло</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic w3" data-picture-slot>NB-C04</div></div><p class="kick">Море</p><p class="serif" style="font-size: 24px">Бухты, которые видно с&nbsp;воды</p></a>
+<a href="#" class="mini"><div class="mat"><div class="pic ph-bridge"></div></div><p class="kick">Места</p><p class="serif" style="font-size: 24px">Пляж под аркадой</p></a>
 </div>
 </section>
 
-<!-- FOOTER -->
-<footer id="footer" style="background: #00061A; color: #C5CDDF; position: relative; overflow: hidden">
-<div style="max-width: 1280px; margin: 0 auto; padding: 80px clamp(16px, 3vw, 40px) 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px">
-<div><p style="margin: 0 0 14px; font: 700 14px Manrope; color: #FFD84D">Город</p><p style="margin: 0; line-height: 2">Журнал<br>Места<br>События<br>Карта</p></div>
-<div><p style="margin: 0 0 14px; font: 700 14px Manrope; color: #FFD84D">Журнал</p><p style="margin: 0; line-height: 2">Жизнь города<br>Еда и&nbsp;вино<br>Тропы и&nbsp;виды<br>Море · Праздники · Практика</p></div>
-<div><p style="margin: 0 0 14px; font: 700 14px Manrope; color: #FFD84D">Услуги</p><p style="margin: 0; line-height: 2">Жильё<br>Впечатления<br>Трансфер и&nbsp;парковка</p></div>
-<div><p style="margin: 0 0 14px; font: 700 14px Manrope; color: #FFD84D">Связь</p><p style="margin: 0; line-height: 2">Telegram @cinereo<br>Канал «Меж двух лимонов»<br>hello@atrani.ru</p></div>
+<!-- 6. СОБЫТИЯ: тонкие строки -->
+<section id="events" style="position: relative; padding: 80px clamp(16px, 4vw, 64px) 110px; max-width: 1320px; margin: 0 auto">
+<h2 class="serif" style="font-size: clamp(44px, 5.5vw, 84px); margin-bottom: 30px">События</h2>
+<a href="#" style="display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--rule)"><span class="serif" style="font-size: 40px; color: #A24A32; min-width: 150px">22 июля</span><span class="serif" style="font-size: 30px; flex: 1 1 260px">Праздник Маддалены</span><span class="cap">Процессия к&nbsp;морю, фейерверк</span></a>
+<a href="#" style="display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--rule)"><span class="serif" style="font-size: 40px; color: #A24A32; min-width: 150px">август</span><span class="serif" style="font-size: 30px; flex: 1 1 260px">Ночи на&nbsp;пьяцце</span><span class="cap">Музыка и&nbsp;ужины под фонарями</span></a>
+<a href="#" style="display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule)"><span class="serif" style="font-size: 40px; color: #A24A32; min-width: 150px">декабрь</span><span class="serif" style="font-size: 30px; flex: 1 1 260px">Вертепы и&nbsp;огни</span><span class="cap">Рождество в&nbsp;переулках</span></a>
+</section>
+
+<!-- 7. ФУТЕР -->
+<footer id="footer" style="position: relative; background: #2A211B; color: #EADFCF; padding: 90px clamp(16px, 4vw, 64px) 40px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; max-width: 1320px; margin: 0 auto 60px">
+<div><span style="width: 96px; height: 82px; background: #F9F8F4; display: grid; place-items: center"><img src="/_blob/559cf3e1d14f1c336da77703aa8d58a2" alt="" width="864" height="734" style="width: 90px; height: auto; mix-blend-mode: multiply"></span></div>
+<div><p class="serif" style="font-size: 26px; margin-bottom: 12px; color: #E8C58E">Услуги</p><p style="margin: 0; line-height: 2">Жильё<br>По морю<br>По побережью<br>Фотопрогулки</p></div>
+<div><p class="serif" style="font-size: 26px; margin-bottom: 12px; color: #E8C58E">Путешественнику</p><p style="margin: 0; line-height: 2">Расписания<br>Гришин гид<br>Как добраться<br>Парковки</p></div>
+<div><p class="serif" style="font-size: 26px; margin-bottom: 12px; color: #E8C58E">Связь</p><p style="margin: 0; line-height: 2">Telegram @cinereo<br>Канал «Меж двух лимонов»<br>hello@atrani.ru</p></div>
 </div>
-<div data-picture-slot style="position: relative; margin: 0 auto; max-width: 1280px; height: 220px; display: grid; place-items: center; border-top: 1px solid rgba(255,255,255,.12); color: #4A5670; font: 700 12px Manrope">NB-X02 · панорама-росчерк Атрани для футера</div>
-<p aria-hidden="true" style="margin: 0; text-align: center; font: 800 clamp(64px, 18vw, 280px)/.8 Unbounded, sans-serif; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,138,80,.55); padding-bottom: 24px">АТРАНИ</p>
+<p class="serif" aria-hidden="true" style="text-align: center; font-size: clamp(80px, 16vw, 260px); font-weight: 500; color: #F9F8F4; opacity: .9">Атрани</p>
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"night":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":4950}}'>
+<script type="text/x-dc" data-dc-script data-props='{"night":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":5700}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { season: 1, night: null }; }
+  constructor(p) { super(p); this.state = { night: null }; }
   renderVals() {
     const night = this.state.night ?? (this.props.night ?? false);
-    const S = [
-      { label: 'Весна', time: 'рассвет', obj: 'цветущая лимонная ветка', line: 'Город просыпается: розовый свет на куполе, лимоны в цвету.', sky: 'linear-gradient(180deg,#F6D7C8 0%,#F7F2E8 55%)' },
-      { label: 'Лето', time: 'полдень', obj: 'соломенная шляпа и полотенце', line: 'Пляж под аркадой, лодки, запах соли и жареных анчоусов.', sky: 'linear-gradient(180deg,#CFE3F2 0%,#F7F2E8 55%)' },
-      { label: 'Осень', time: 'закат', obj: 'гроздь винограда и жёлтые листья', line: 'Сбор винограда на террасах, жёлтые листья летят к морю.', sky: 'linear-gradient(180deg,#F3D28C 0%,#F7F2E8 55%)' },
-      { label: 'Зима', time: 'ночь', obj: 'фонарь и рождественская звезда', line: 'Тихий город, вертепы в переулках, огни над водой.', sky: 'linear-gradient(180deg,#C9D3E6 0%,#F7F2E8 55%)' }
-    ];
-    const cur = S[this.state.season];
-    const d = { bg: '#F7F2E8', panel: '#FFFFFF', ink: '#000A27', muted: '#4A5670', rule: '#E2D9C6', cobalt: '#1E4FA3', tile: '#FBF8F1', glow: 'rgba(30,79,163,.35)',
-      heroSky: cur.sky, heroGlow: 'rgba(255,255,255,.6)', heroWord: '#1E4FA3', heroWordGlow: 'none', heroText: '#000A27', heroAccent: '#B8380F' };
-    const n = { bg: '#000A27', panel: '#0A1628', ink: '#E4E9F5', muted: '#A9B4CC', rule: 'rgba(255,255,255,.16)', cobalt: '#8FB0F2', tile: '#0A1628', glow: 'rgba(255,87,34,.45)',
-      heroSky: 'linear-gradient(180deg,#1B1E4B 0%,#7A3E5E 40%,#000A27 64%)', heroGlow: 'rgba(255,138,80,.35)', heroWord: '#FF8A50', heroWordGlow: '0 0 60px rgba(255,87,34,.55)', heroText: '#E4E9F5', heroAccent: '#FF8A50' };
-    const t = night ? n : d;
-    return { ...t, night, day: !night,
-      toggleNight: () => this.setState({ night: !night }),
-      seasonLabel: cur.label, seasonTime: cur.time, seasonLine: cur.line, seasonObject: cur.obj,
-      seasons: S.map((s, i) => ({ label: s.label, pressed: i === this.state.season ? 'true' : 'false',
-        style: Object.assign({ height: '40px', padding: '0 16px', borderRadius: '999px', border: 0, cursor: 'pointer', font: '700 14px/1 Manrope, sans-serif' },
-          i === this.state.season ? { background: 'linear-gradient(120deg,#FF8A3D,#FF5722 55%,#E63E0C)', color: '#fff', textShadow: '0 1px 2px rgba(110,28,0,.35)' } : { background: 'transparent', color: '#E4E9F5' }),
-        pick: () => this.setState({ season: i }) }))
-    };
+    const t = night
+      ? { paper: '#1E2433', ink: '#F1EBDD', muted: '#BFB8A8', rule: 'rgba(241,235,221,.2)', heroBg: 'linear-gradient(180deg,#E9C9B0 0%,#F3E4D6 45%,#1E2433 78%)', heroInk: '#111111', heroMuted: '#BFB8A8', veil: 'rgba(30,36,51,.55)' }
+      : { paper: '#F9F8F4', ink: '#1A1410', muted: '#6B5A4A', rule: 'rgba(59,44,34,.22)', heroBg: '#F9F8F4', heroInk: '#111111', heroMuted: '#8A7A6A', veil: 'rgba(249,248,244,.7)' };
+    return { ...t, night, day: !night, toggleNight: () => this.setState({ night: !night }) };
   }
 }
 </script>

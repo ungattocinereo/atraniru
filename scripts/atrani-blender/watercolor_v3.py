@@ -327,9 +327,9 @@ def kuwahara(rgb, size, name, sharp=0.8):
     return W.pixels(res)[..., :3].copy()
 
 
-def contour_source(position, normal, town, k):
+def contour_source(position, normal, town, k, smooth=4.0, jump_at=(1.4, 3.0), turn_at=(0.45, 0.8)):
     """0..1 where two faces meet or one building stands in front of another; windows are too shallow."""
-    n = kuwahara(normal, 4.0 * k, 'normal', 1.0) * 2 - 1
+    n = kuwahara(normal, smooth * k, 'normal', 1.0) * 2 - 1
     n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-4)
     jumps, turns = np.zeros(town.shape, np.float32), np.zeros(town.shape, np.float32)
     r = max(1, round(1.5 * k))
@@ -338,7 +338,7 @@ def contour_source(position, normal, town, k):
         na, nb = np.roll(n, r, ax), np.roll(n, -r, ax)
         jump = np.minimum(np.abs((n * (a - position)).sum(2)), 9) + np.minimum(np.abs((n * (b - position)).sum(2)), 9)
         turn = 1 - (na * nb).sum(2)
-        jumps, turns = np.maximum(jumps, step(jump, 1.4, 3.0)), np.maximum(turns, step(turn, 0.45, 0.8) * 0.75)
+        jumps, turns = np.maximum(jumps, step(jump, *jump_at)), np.maximum(turns, step(turn, *turn_at) * 0.75)
     # one stroke per border: a turn next to a jump belongs to the same edge
     e = np.maximum(jumps, turns * (1 - step(blur(jumps, 3.5 * k)[..., 0], 0.03, 0.12)))
     return e * step(blur(town, 3 * k)[..., 0], 0.1, 0.5)

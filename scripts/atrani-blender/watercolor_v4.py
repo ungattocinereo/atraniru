@@ -51,6 +51,9 @@ BASE = {
     'LINES_WIDTH': 1.9,
     'LINES_SHARE': 0.35,             # share of the borders that get a stroke
     'LINES_SIDE': 0.4,               # 1 = only on the shadow side of a form, 0 = anywhere
+    'SHADOW_FAR': 1.0,               # the shadow washes away from the focus, as a share of SHADOW
+    'RIM': 0.0,                      # pigment gathered on the darker side of a border
+    'GRANULES': 0.0,                 # fine uneven pigment inside the washes of the town
 }
 VARIANTS = {
     'A': {'SHADOW': 0.8, 'LINES': 0.45, 'LINES_SHARE': 0.22},
@@ -76,7 +79,7 @@ ap.add_argument('--size', default='2560x1440')
 OUT = W.WC_BUILD / 'v4'
 ap.add_argument('--out', type=Path, default=OUT)
 ap.add_argument('--keep', action='store_true')
-args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if __name__ == '__main__' and '--' in sys.argv else [])
 SIZE = tuple(int(v) for v in args.size.split('x'))
 for d in (OUT, args.out):
     d.mkdir(parents=True, exist_ok=True)
@@ -113,7 +116,8 @@ def look(objs, classes, key, build, sea, build_sea):
     W.assign(sea, n.emit(build_sea(n)))
 
 
-def render_passes(angles, variants):
+def render_passes(angles, variants, extra=()):
+    """`extra`: more passes as (name, (build, build_sea, samples)), used by watercolor_v5.py."""
     W.show_all()
     W.repair_points()
     bpy.data.objects['lamps'].hide_render = True       # festival lights: their cards darken the hill by day
@@ -155,6 +159,7 @@ def render_passes(angles, variants):
         'position': (lambda n, o, c: n.position(), lambda n: n.position(), 1),
         'normal': (normal, normal, 1),
         'ao': (ao, ao, 48),
+        **dict(extra),
     }
 
     def shoot(key, samples):
@@ -182,7 +187,7 @@ def render_passes(angles, variants):
     scene.collection.objects.link(sun)
     sun.data.energy = math.pi
     for v in variants:
-        c = {**BASE, **VARIANTS[v]}
+        c = {**BASE, **VARIANTS.get(v, {})}
         sun.data.angle = math.radians(c['SUN_SIZE'])
         sun.rotation_euler = V3.W.Vector(-sun_vector(c)).to_track_quat('-Z', 'Y').to_euler()
         shoot(f'sun{v}', 64)
@@ -219,6 +224,23 @@ def contours(edge, shade, church, c, k, seed):
     return np.clip(line * press * dry, 0, 1)
 
 
+def details(name, col, c, ps, hand, m, sea, k):
+    """Second layer on the dry wash: the paintings of 3dTextures and dabs for windows and shutters."""
+    h, w = col.shape[:2]
+    paint = V3.kuwahara(hand(np.clip(ps['paint'], 0.3, 1.7), 0.7), c['STROKE_PAINT'] * k, f'{name}-paint', 0.9)
+    grey = paint.mean(2, keepdims=True)
+    paint = grey + (paint - grey) * c['PAINT_HUE'] * (m + 0.25 * (1 - m))      # the hills keep their blue-green
+    near = np.maximum(np.maximum(hand(ps['front']), hand(ps['church'])), hand(ps['focus']))
+    patchy = np.clip(0.78 + 0.34 * field(h, w, 110 * k, 25, 2), 0.2, 1.25)[..., None]      # the brush does not repeat every tile
+    amount = (c['PAINT'] * (0.55 + 0.45 * near) * m + c['PAINT_HILLS'] * (1 - m)) * patchy * (1 - sea)
+    col = 1 - (1 - col) * (1 - c['PAINT_LIFT'] * (1 - sea))                   # the second layer only darkens: start lighter
+    col = np.clip(col * np.clip(paint, 0.2, 1.8) ** amount, 0, 1)
+    dab, opening = hand(ps['dab'], 0.7), blur(hand(ps['opening'][..., :1], 0.7), 0.7 * k)
+    wet = np.clip(0.85 + 0.25 * field(h, w, 9 * k, 26, 2), 0.35, 1)[..., None]
+    a = step(opening, 0.25, 0.75) * wet * c['DABS'] * (0.5 + 0.5 * near)
+    return col * (1 - a) + dab * a
+
+
 def compose(name, c, ps, light):
     h, w = ps['colour'].shape[:2]
     k = w / 2560
@@ -245,10 +267,19 @@ def compose(name, c, ps, light):
     hill = V3.kuwahara(col, c['STROKE_HILLS'] * k, f'{name}-hill')
     m = step(blur(msk[..., 0], 1.6 * k), 0.3, 0.7)
     sea = step(blur(msk[..., 1], 3 * k), 0.3, 0.7)
+    if 'front' in ps:                                                  # smaller strokes on the row above the road
+        front = hand(ps['front'])
+        town = town * (1 - front) + V3.kuwahara(col, c['STROKE_FRONT'] * k, f'{name}-front') * front
     col = hill * (1 - m) + (town * (1 - church) + fine * church) * m
     share = np.clip(0.6 + 0.4 * field(h, w, 90 * k, 6)[..., None], 0, 1.4)
     share = np.clip(share * (c['BLEED_HILLS'] * (1 - m) + c['BLEED_TOWN'] * m * (1 - church)), 0, 0.9)
     col = col * (1 - share) + blur(col, 14 * k) * share
+
+    if c['RIM']:
+        lum = col.mean(2)
+        col = col * (1 - c['RIM'] * np.clip((blur(lum, 6 * k)[..., 0] - lum) * 8, 0, 1))[..., None]
+    if 'paint' in ps:
+        col = details(name, col, c, ps, hand, m, sea, k)
 
     # light: what faces the sun, what turns away, what lies in a cast shadow
     facing = np.clip((ps['normal'] * 2 - 1) @ sun_vector(c), 0, 1)
@@ -265,6 +296,8 @@ def compose(name, c, ps, light):
     pool = np.clip(1 + 0.20 * field(h, w, 70 * k, 21, 3) + 0.08 * field(h, w, 14 * k, 22, 2), 0.5, 1.5)
     rim = np.clip(cast - blur(cast, 5 * k)[..., 0], 0, 1) * 0.35        # pigment settles at the edge of the wash
     strength = c['SHADOW'] * (0.35 + 0.65 * m1) * (1 - 0.55 * s1)
+    if c['SHADOW_FAR'] < 1:
+        strength = strength * (c['SHADOW_FAR'] + (1 - c['SHADOW_FAR']) * np.maximum(hand(f), hand(ps['front']))[..., 0])
     a_side = np.clip(away * (1 - cast) * pool * strength, 0, 1.3)[..., None]
     a_cast = np.clip((cast * pool + rim) * strength, 0, 1.4)[..., None]
     occl = np.clip((corner - 0.12) * 1.25, 0, 1) * c['AO'] * (0.4 + 0.6 * m1) * (1 - s1)
@@ -288,6 +321,8 @@ def compose(name, c, ps, light):
     land = cloud * c['TURBULENCE'] * (1 - 0.6 * m1) + bloom * c['BLOOMS'] * (1 - m1)
     dens = land * (1 - s1) + (streak * 0.5 + swell * 0.7) * c['TURBULENCE'] * 0.8 * s1
     dens = np.minimum(dens, 0.4) * (1 - 0.8 * church[..., 0])
+    if c['GRANULES']:
+        dens = dens + c['GRANULES'] * (field(h, w, 30 * k, 23, 3) * 0.6 + field(h, w, 3 * k, 24, 2) * 0.4) * (1 - s1)
     glint = step(field(h, w, 5 * k, 15, 1, 16.0) + 0.5 * streak, 1.75, 2.1) * s1 * 0.75
 
     # wash-out
@@ -316,6 +351,10 @@ def compose(name, c, ps, light):
     edge = hand(ps['edge'])[..., 0]
     line = contours(edge, shade, church[..., 0], c, k, 50) * c['LINES'] * step(amount, 0.1, 0.6)
     line *= 1 - 0.5 * np.clip(shade + occl, 0, 1)                      # on a shadow wash the same ink would turn black
+    if 'fine' in ps:                                                   # cornices, railings, frames: hints near the focus
+        thin = contours(hand(ps['fine'])[..., 0], shade, church[..., 0], {**c, **c['FINE']}, k, 60)
+        place = np.maximum(np.maximum(church, hand(ps['front'])), c['FINE']['FAR'])[..., 0]
+        line = np.maximum(line, thin * place * c['FINE']['LINES'] * step(amount, 0.1, 0.6) * (1 - 0.35 * shade))
     out = out * (1 - line[..., None] * (1 - srgb(INK)))
 
     up = step(yy / h + n1 * 0.06, 0.55, 1.05) * step(field(h, w, 200 * k, 16, 3, 1.6), -1.3, 1.6)

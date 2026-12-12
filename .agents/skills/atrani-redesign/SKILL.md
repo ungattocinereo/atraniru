@@ -1,48 +1,76 @@
 ---
 name: atrani-redesign
-description: Применяй при редизайне страниц и компонентов Atrani.ru, выборе цветов и проверке макетов. Содержит правила полноэкранных фотообложек, бумажной темы, навигации, типографики и футера.
+description: Use when building, restyling or reviewing any page or component of atrani.ru in the watercolor design (2026-12) - tokens, type, shapes, components, motion, pictures, and the rules the owner set.
 ---
 
-# Редизайн Atrani.ru
+# Atrani.ru: the watercolor design
 
-## Цвет
+Started 2026-12-12. It replaces «Ночной Атрани» (2026-11) on every page. The source of truth is the code:
+open `/`, `/tours-car`, `/apartments` and `/weather` in the dev server and copy what they do.
 
-Начни с роли элемента в [общей палитре](../../../src/styles/palette.css). Общие стили, локальные стили Astro и состояния React-компонентов используют те же CSS-переменные.
+## What must not change
 
-| Краска | Роль |
-| --- | --- |
-| `--coast-blue` · `#0046FF` | Подложка белого логотипа и основное синее действие. |
-| `--coast-deep-blue` · `#001BB7` | Ссылки на светлой бумаге, наведение на логотип, фон блока с лимонами. |
-| `--coast-orange` · `#FF8040` | Подписка, активный элемент управления, ценники и числовые акценты. |
-| `--coast-cream` · `#F5F1DC` | Тёплая бумага, светлые надписи на синем. |
+- Texts, URLs, anchors, meta tags, JSON-LD and form endpoints. `scripts/verify-dist.mjs` cancels a release on a broken link.
+- Contacts in menu and footer: Telegram `@cinereo`. No WhatsApp number in menu or footer.
+- Language is Russian. Latin brand names carry `translate="no"`.
+- Liquid buttons, the sliding navigation pill, the circle of the theme change and the scroll reveals.
 
-Для страницы бери `--page-bg`, для карточек `--page-panel`, для текста `--text-main` и `--text-muted`. Белый, чёрный и нейтральные серые обслуживают текст, рамки и тени. Светлая бумага получается из кремового и белого, мелкое зерно лежит только на бумаге. В светлой теме шапка полупрозрачная белая, в тёмной — полупрозрачная графитовая со светлыми текстом, логотипом и иконками. Оформление верхней навигации монохромно в обеих темах. Используй нейтральные оттенки с одинаковыми значениями R, G и B для логотипа, иконок, текста, активной вкладки, наведения, выделения и фокуса. То же правило действует на подложку и ссылки выпадающих панелей. Фотографии во всех выпадающих панелях показывай в исходных цветах как днём, так и ночью. Обесцвечивай фон просвечивающего стекла, чтобы море и небо под ним сохраняли нейтральный оттенок самой панели. В тёмной теме проверь контраст текста, иконок и ссылок на графитовых поверхностях.
+## Tokens
 
-Цены и доплаты набирай весом 800 и цветом `--price-ink`. На светлой поверхности это затемнённый фирменный оранжевый, на тёмной используется исходный. Текст оранжевой кнопки бери из `--on-orange`. Дополнительный оттенок заводи по назначению в общей палитре через `color-mix()` с одним из четырёх образцов и нейтральным цветом.
+`src/styles/night-tokens.css` is the only file with colour values; `tests/redesign-palette.test.mjs` enforces it.
+The names come from the previous design: `--night` is the ink, `--lantern` the accent (cobalt by day, pale blue at
+night), `--terracotta` / `--text-accent` the small labels, `--lemon` the tickets,
+`--wash` the paper, `--print` the border of photos (white by day, dark blue at night; captions on it use `--print-ink`, white text uses `--white`), `--shade` the base of every shadow.
 
-Футер строится из двух полос на всю ширину. Для основной используй `--footer-bg`, для нижней с копирайтом и служебными ссылками `--footer-bottom-bg`. Обе получают оттенок из глубокого синего. Внутренние поля обеих полос совпадают; ссылки и иконки читаются на более тёмном фоне.
+## Type
 
-## Главная страница
+- Headings: Noto Serif Display (`--font-heading`), weight 300 to 400. Titles of cards: `--font-title`, 500. Body: Manrope.
+- The legal line at the bottom of the footer is JetBrains Mono (`--font-mono`). Nothing else is.
+- Sentence case. Capitals only on the titles of the home cards and tickets. No italics. No letter-spaced eyebrows.
 
-Первым элементом основного содержимого на `/` и в локальном превью главной ставь [PaperScene](../../../src/components/preview/PaperScene.astro). Панорама Атрани занимает всю ширину и высоту экрана (`100svh`), модель загружается при открытии страницы. В нижнем левом углу ставь единственный заголовок «Атрани» с подписью «Амальфитанское побережье, Италия». Бери размеры и начертания из стилей панорамы. Размещай круглые кнопки управления в правом нижнем углу панорамы. Баннер cookie при первом посещении выравнивай по правому краю пульта и ставь над кнопками с зазором. При раскрытии ракурсов оставляй доступными все кнопки. На узких экранах разводи подпись и пульт по высоте, если им тесно в одном ряду. Первый кадр и резервный вид при недоступном WebGL — рендеры той же модели.
+## Shape and components
 
-Сохраняй исходный пульт панорамы: день и ночь, дым и салют, масштаб, автопроезд камеры, выбор ракурса и сброс. Проверяй, что меню и баннер cookie при первом посещении оставляют доступ к пульту как в портретной, так и в горизонтальной ориентации.
+- Corners 2 to 3 px; buttons and chips are capsules. Icons are filled Phosphor through `Icon.astro`.
+- Photos are prints: white border, turned by a degree or two (`.wc-print`, `.section-hero__media`, `.guide-hero__media`).
+- Painted pictures stand without a frame: `.guide-hero__media--art`.
+- Prices are yellow tickets `.n-tag`; tours are paper tickets `.wh-ticket` (`src/styles/tickets.css`).
+- Emphasised sections use the wash band `.wc-band`, not a dark slab. No brown anywhere.
+- Content width 1320px, in line with the header.
 
-## Первый экран внутренних страниц
+## Pictures
 
-Используй [SectionHero](../../../src/components/SectionHero.astro) и [его общие стили](../../../src/styles/section-hero.css) в разделах, путеводителях, портфолио, журнале, статьях, на служебных страницах и 404. Фотография начинается от верхнего края окна под плавающим меню, занимает всю ширину и минимум одну видимую высоту экрана (`100svh`). Выбирай реальный снимок по теме страницы, выставляй точку кадрирования через `position`. При отсутствии обложки записи используй локальную фотографию Атрани. Для адаптивного изображения или галереи используй слот `media`; первый кадр загружается сразу.
+Generated watercolors live in `public/images/wc/`. Prompts name Atrani, never Amalfi, and say that the town has one
+bell tower, one majolica dome and a dark grey beach. Compare each result with real photos. Every picture needs a version, or a blend, that works on the dark ground.
 
-Единственный `h1`, вводный текст и основные кнопки помести слева на плавном затемнении. Текст, контур и заливка при наведении светлые в обеих темах. Лица и главное в кадре должны оставаться различимыми справа. В нижнем правом углу размещай относящуюся к этой странице навигацию, дату, подпись снимка или счётчик и управление слайдами. Для страницы с одним снимком достаточно полезной ссылки. Верхнее меню остаётся общесайтовым.
+- Pictures in a fixed frame are painted to all four edges (`travel-*`): the owner does not want empty paper at the sides.
+- The blot in the corner of a card (`blot-*`) is light and made of many small spots in the colours of the picture above it.
+- The Telegram banner hangs between two lemon branches (the channel is «Меж двух лимонов») over `lemon-sea-day/night`.
+  Its heading is a very large «Между двух лимонов», as the owner dictated.
+- The panorama in the footer is cropped hard at the left, right and bottom; only its top fades.
+- No paper or noise texture over a finished picture. Paper is part of the picture (`stamp-paper.webp`), not a mask or a blend mode.
+- Every apartment has its own stamp picture, `stamp-<apartment id>.webp`; a new apartment needs one too.
 
-На узком экране оставляй место для меню, безопасных зон устройства и нижней навигации. Высота обложки может вырасти, чтобы длинный заголовок и действия читались полностью. Для статей с длинными заголовками используй `compactTitle`. Сверяй кадрирование, контраст и доступность кнопок с клавиатуры и касанием на 320 px, на планшете и на широком экране.
+## Hero
 
-## Композиция и текст
+- On a desktop the bell tower stands at about 28.5 % of the width (`PAINTED_VIEW.towerX`, `shiftFrame` in `scene.ts`).
+- The mountain wash lies on a sheet behind the town (`backdropAt` in `watercolor-a.ts`), so it moves with the scene.
+  Do not tie paint or grain to screen pixels: it jerks while the camera turns.
+- After a change of the scene, capture the posters in `public/images/atrani-blender/poster-*.avif` again.
 
-- Используй прямой рубленый Onest. В заголовке можно сочетать жирное слово с очень тонким. Начинай раздел с самого заголовка. Пиши без надзаголовков, курсива и длинного тире.
-- Разделяй редакционные колонки одной тонкой линией. Для поля используй светлый прямоугольник со слегка скруглёнными углами. Для фотографии и её обрезающей рамки используй `--photo-radius`, сейчас 4 пикселя.
-- На странице «О нас» ссылка на фотообложке ведёт к интерактивной 3D-панораме ниже по странице. Эта модель загружается при приближении к ней. Фотографии, иллюстрации и материалы 3D передают собственные цвета. Образец уличной разметки в путеводителе передаёт цвет реального объекта.
-- Обе компоновки сайта используют [общую шапку](../../../src/components/SiteHeader.astro) и [общий футер](../../../src/components/SiteFooter.astro). У шапки три пункта. На десктопе наведение на впечатления и апартаменты открывает фото со ссылками в одной устойчивой рамке, нажатие на название ведёт в раздел. На узком экране видны иконки, на сенсорном подразделы открывает стрелка. «Бложенька» и контакты доступны в «Меню».
+## Motion
 
-## Проверка правки
+- Blots on the travel cards turn by a few degrees; on hover two brush strokes draw themselves under the icon and it turns white.
+- The row of trips stops twice while the page scrolls: hold, short move, hold, run to the end (`stops` in `paper-home.ts`).
 
-Запусти из корня `node --test tests/redesign-palette.test.mjs` для проверки цветов. Открой затронутый элемент на локальном `/preview` или `/preview/about` и на обычной странице с этим компонентом. Проверь внешний вид на компьютере и телефоне, в обеих темах. Для интерактивных элементов проверь наведение и фокус с клавиатуры. Если менялись цены, ссылки или мелкий текст на подложке, проверь контраст фактически отрисованной пары цветов. [Макет и снимки для сверки](../../../docs/concepts/paper-atlas.md)
+Animate `transform` and `opacity`, use `--ease-out`. One slow ambient effect per page. Everything respects
+`prefers-reduced-motion: reduce`.
+
+## Check
+
+1440 and 390 px, light and dark theme, reduced motion. No horizontal scroll, touch targets from 44 px, visible focus.
+Scroll and take viewport screenshots: full-page ones misrepresent the pinned sections of the home page.
+
+## Run it locally
+
+`ATRANI_BLOG_SNAPSHOT=/path/to/posts.json npm run dev` shows the blog from a saved sample.
+`node scripts/check-availability.mjs` writes the apartment calendar, which git ignores.

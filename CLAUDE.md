@@ -12,8 +12,7 @@ It holds the tokens, type, shapes, components, motion and the rules the owner se
 - Shared components: `src/styles/night-components.css` (`n-` classes), `tickets.css`, `section-hero.css`, `guides.css`.
 - Generated pictures: `public/images/wc/`.
 
-`docs/redesign/` describes the previous design «Ночной Атрани»; `docs/redesign-nb/` is the first concept of this one.
-The skills `atrani-static-page` and `atrani-blog-article` are older still; do not use them for new work.
+Older designs and unused files live in git history: see `docs/ARCHIVE.md`.
 
 ## Language
 

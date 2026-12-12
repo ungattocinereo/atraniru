@@ -20,11 +20,12 @@ open `/`, `/tours-car`, `/apartments` and `/weather` in the dev server and copy 
 `src/styles/night-tokens.css` is the only file with colour values; `tests/redesign-palette.test.mjs` enforces it.
 The names come from the previous design: `--night` is the ink, `--lantern` the accent (cobalt by day, pale blue at
 night), `--terracotta` / `--text-accent` the small labels, `--lemon` the tickets,
-`--wash` the paper, `--print` the white border of photos, `--shade` the base of every shadow.
+`--wash` the paper, `--print` the border of photos (white by day, dark blue at night; captions on it use `--print-ink`, white text uses `--white`), `--shade` the base of every shadow.
 
 ## Type
 
 - Headings: Noto Serif Display (`--font-heading`), weight 300 to 400. Titles of cards: `--font-title`, 500. Body: Manrope.
+- The legal line at the bottom of the footer is JetBrains Mono (`--font-mono`). Nothing else is.
 - Sentence case. Capitals only on the titles of the home cards and tickets. No italics. No letter-spaced eyebrows.
 
 ## Shape and components
@@ -44,9 +45,22 @@ bell tower, one majolica dome and a dark grey beach. Compare each result with re
 - Pictures in a fixed frame are painted to all four edges (`travel-*`): the owner does not want empty paper at the sides.
 - The blot in the corner of a card (`blot-*`) is light and made of many small spots in the colours of the picture above it.
 - The Telegram banner hangs between two lemon branches (the channel is «Меж двух лимонов») over `lemon-sea-day/night`.
+  Its heading is a very large «Между двух лимонов», as the owner dictated.
+- The panorama in the footer is cropped hard at the left, right and bottom; only its top fades.
+- No paper or noise texture over a finished picture. Paper is part of the picture (`stamp-paper.webp`), not a mask or a blend mode.
 - Every apartment has its own stamp picture, `stamp-<apartment id>.webp`; a new apartment needs one too.
 
+## Hero
+
+- On a desktop the bell tower stands at about 28.5 % of the width (`PAINTED_VIEW.towerX`, `shiftFrame` in `scene.ts`).
+- The mountain wash lies on a sheet behind the town (`backdropAt` in `watercolor-a.ts`), so it moves with the scene.
+  Do not tie paint or grain to screen pixels: it jerks while the camera turns.
+- After a change of the scene, capture the posters in `public/images/atrani-blender/poster-*.avif` again.
+
 ## Motion
+
+- Blots on the travel cards turn by a few degrees; on hover two brush strokes draw themselves under the icon and it turns white.
+- The row of trips stops twice while the page scrolls: hold, short move, hold, run to the end (`stops` in `paper-home.ts`).
 
 Animate `transform` and `opacity`, use `--ease-out`. One slow ambient effect per page. Everything respects
 `prefers-reduced-motion: reduce`.

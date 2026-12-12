@@ -4,7 +4,7 @@ import { lstatSync, readdirSync, readFileSync, readlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 const defaultRef = 'refs/heads/codex/atrani-paper-release';
-const roots = /^(?:src|public|scripts|tests|demo)\//;
+const roots = /^(?:src|public|scripts|tests)\//;
 const configs = /^(?:package[^/]*|(?:astro|vite|tailwind|postcss)\.config\.[^/]+|tsconfig(?:\.[^/]+)?\.json|\.(?:dockerignore|env\.example|gitignore|node-version|npmrc|nvmrc)|Caddyfile|Dockerfile|compose\.ya?ml|[^/]+\.service|deploy\.sh|rebuild\.sh|webhook\.mjs)$/;
 // The Astro build currently has no integrations that add file extensions to routing.
 const pageExtensions = /\.(?:astro|html|markdown|mdown|mkdn|mkd|mdwn|md|js|ts)$/;

@@ -3,7 +3,7 @@ import { globSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generate, lexer, parse, walk } from 'css-tree';
 
-// Watercolor design: every colour value lives in night-tokens.css (see docs/redesign-nb).
+// Watercolor design: every colour value lives in night-tokens.css.
 const palette = 'src/styles/night-tokens.css';
 const swatches = {
   '--night': '#12161d',
@@ -32,7 +32,7 @@ test('the night tokens match the palette of the approved design', () => {
 });
 
 // Concept-only sources (src/local-pages and what only they import) are exempt.
-const archive = /^src\/styles\/(?:atrani-blender|atrani-live)\.css$/;
+const archive = /^src\/styles\/atrani-blender\.css$/;
 
 function colorLiteral(node) {
   if (node.type === 'Hash') {

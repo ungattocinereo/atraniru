@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 
 test('prepare report keeps the scene inside its budget', t => {
   const p = 'build/atrani-blender/prepare.json';
@@ -166,10 +167,9 @@ test('concept page is noindex and carries every control', () => {
     assert.ok(hero.includes(t), t);
   assert.doesNotMatch(hero, /PanoramaStatistics|data-statistics-toggle/);
 });
-test('3GS files are not imported for anything but copy and icons', () => {
+test('the scene has baked light only: no realtime lights or shadow maps', () => {
   for (const f of readdirSync('src/scripts/atrani-blender')) {
     const s = readFileSync(`src/scripts/atrani-blender/${f}`, 'utf8');
-    assert.doesNotMatch(s, /atrani-live\/(?!copy)/, f);
     assert.doesNotMatch(s, /(DirectionalLight|PointLight|AmbientLight|shadowMap)/, f);
   }
 });
@@ -266,4 +266,15 @@ test('hills: prepare report has real terrace steps and structured vegetation', t
   assert.ok(r.hills && r.hills.levels > 50 && r.hills.ledge_levels > 20, 'terrace and ledge levels');
   const k = r.vegetation.pieces;
   for (const kind of ['lemon', 'macchia', 'olive', 'cypress']) assert.ok(k[kind] > 10, `${kind}: ${k[kind]}`);
+});
+
+test('the shipped scene stays lazy-loaded and within its budget', t => {
+  const dir = 'dist/_astro';
+  if (!existsSync(dir)) return t.skip('Build the site to check the shipped panorama');
+  const scripts = readdirSync(dir).filter(name => name.endsWith('.js'));
+  assert.ok(scripts.some(name => name.startsWith('PaperScene.')), 'Expected the paper panorama bootstrap');
+  const scene = scripts.find(name => name.startsWith('scene.'));
+  assert.ok(scene, 'Expected the lazy-loaded Blender scene');
+  const bytes = gzipSync(readFileSync(`${dir}/${scene}`)).length;
+  assert.ok(bytes <= 350_000, `Compressed Blender scene: ${bytes} bytes`);
 });

@@ -14,6 +14,7 @@ import { SUN_GLINT_ENABLED, createMoonPath, createSunGlint } from './sunglint';
 import { createSurface, type Surface } from './surface';
 import { createTrafficLayer } from './traffic';
 import { createSeaTrafficLayer } from './seatraffic';
+import { createWatercolor, watercolorRequested, type Watercolor } from './watercolor';
 
 export type Layer = {
   update(dt: number, time: number): void;
@@ -109,6 +110,10 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
+  // Watercolour proof of concept (?wc, ?wc=paper): a post-processing pass over the same render.
+  const wcParam = new URLSearchParams(location.search).get('wc');
+  const watercolor: Watercolor | undefined = watercolorRequested() ? createWatercolor(renderer, { paper: wcParam === 'paper' }) : undefined;
+  if (watercolor) (window as unknown as { __atraniWatercolor?: Watercolor }).__atraniWatercolor = watercolor;
   const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);
   const clock = createClock();
   let motionTime = 0;
@@ -175,6 +180,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     // 1.5 (supersampling, still inside the 3.2 Mpx budget) calms it. Retina screens keep their own ratio.
     renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, MIN_PIXEL_RATIO), 2, Math.sqrt(3_200_000 / (w * h))));
     renderer.setSize(w, h, false);
+    if (watercolor) { const b = renderer.getDrawingBufferSize(new THREE.Vector2()); watercolor.setSize(b.x, b.y); }
     camera.aspect = w / h;
     camera.fov = baseFov;
     camera.updateProjectionMatrix();
@@ -217,7 +223,10 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       for (const layer of layers) layer.update(dt, motionTime);
       placeCamera();
       renderer.info.reset();
-      renderer.render(scene, camera);
+      if (watercolor) {
+        if (materials) watercolor.setNight(materials.shared.uMix.value);
+        watercolor.render(scene, camera);
+      } else renderer.render(scene, camera);
     } catch (error) {
       fail();
       console.error('Atrani scene could not render', error);

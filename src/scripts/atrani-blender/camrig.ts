@@ -83,15 +83,18 @@ export const TRAVEL = {
   polEndDeg: 0.8,     // and ends this much higher than it started
 };
 
+// How far a pass goes. The painted view (?wc=a) only turns, so `dq` may be 0.
+export type TravelPath = { dq: number; dazDeg: number; dpolDeg: number; polEndDeg: number };
+
 // Where the travel starts: the start pose of the view (set by the scene from framing.ts).
 export type TravelBase = Pose;
 
 // Pose at progress p (0 start, 1 end of the pass) of the curve.
-export function travelPose(base: TravelBase, p: number): Pose {
+export function travelPose(base: TravelBase, p: number, path: TravelPath = TRAVEL): Pose {
   return {
-    q: base.q + TRAVEL.dq * p,
-    az: base.az + TRAVEL.dazDeg * DEG * p,
-    pol: base.pol + (TRAVEL.dpolDeg * Math.sin(Math.PI * p) + TRAVEL.polEndDeg * p) * DEG,
+    q: base.q + path.dq * p,
+    az: base.az + path.dazDeg * DEG * p,
+    pol: base.pol + (path.dpolDeg * Math.sin(Math.PI * p) + path.polEndDeg * p) * DEG,
   };
 }
 
@@ -121,6 +124,7 @@ export function cycleTimeFor(p: number, dir: 1 | -1): number {
 
 export type Travel = {
   base: TravelBase;
+  path: TravelPath;
   // 'run': the camera follows the curve; 'wait': the visitor is in charge (resumes after TRAVEL.idle).
   mode: 'run' | 'wait';
   // Off for good: reduced motion, the debug hold, or the visitor pressed pause.
@@ -134,9 +138,9 @@ export type Travel = {
   dir: 1 | -1;
 };
 
-export function createTravel(base: TravelBase, disabled: boolean): Travel {
+export function createTravel(base: TravelBase, disabled: boolean, path: TravelPath = TRAVEL): Travel {
   return {
-    base, mode: 'run', disabled, userPaused: false, tau: -TRAVEL.delay, idle: 0, blend: 1, blendSeconds: TRAVEL.blend,
+    base, path, mode: 'run', disabled, userPaused: false, tau: -TRAVEL.delay, idle: 0, blend: 1, blendSeconds: TRAVEL.blend,
     off: { q: 0, az: 0, pol: 0 }, dir: 1,
   };
 }
@@ -150,10 +154,10 @@ export function interrupt(tr: Travel): void {
 // Starts following the curve again from the pose the camera is in, without a jump: the cycle
 // time is the one whose q is nearest, and the remaining difference is merged away over TRAVEL.blend.
 export function resume(tr: Travel, pose: Pose): void {
-  const span = TRAVEL.dq;
-  const p = Math.max(0, Math.min(1, (pose.q - tr.base.q) / span));
+  const along = tr.path.dq ? (pose.q - tr.base.q) / tr.path.dq : (pose.az - tr.base.az) / (tr.path.dazDeg * DEG);
+  const p = Math.max(0, Math.min(1, along));
   tr.tau = cycleTimeFor(p, tr.dir);
-  const c = travelPose(tr.base, p);
+  const c = travelPose(tr.base, p, tr.path);
   tr.off = { q: pose.q - c.q, az: pose.az - c.az, pol: pose.pol - c.pol };
   tr.blend = 0;
   const far = (Math.abs(tr.off.az) + Math.abs(tr.off.pol)) / DEG;
@@ -176,7 +180,7 @@ export function tickTravel(tr: Travel, dt: number, pose: Pose, busy: boolean, zo
   tr.tau += dt;
   const { p, dir } = cycleAt(Math.max(0, tr.tau));
   tr.dir = dir;
-  const c = travelPose(tr.base, p);
+  const c = travelPose(tr.base, p, tr.path);
   if (tr.blend < 1) tr.blend = Math.min(1, tr.blend + dt / tr.blendSeconds);
   const k = 1 - smooth(tr.blend);
   return { q: c.q + tr.off.q * k, az: c.az + tr.off.az * k, pol: c.pol + tr.off.pol * k };

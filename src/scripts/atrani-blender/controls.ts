@@ -1,7 +1,7 @@
 import { classifyGesture, drag, step, type Limits, type Orbit } from './orbit';
 import {
   PAN_LIMITS, PAN_UNIT, ZOOM_LEVELS, createTravel, interrupt, resume, setTravelOn, tickTravel, zoomStep, zoomTo, zoomValue,
-  type Pose, type Zoom,
+  type Pose, type TravelPath, type Zoom,
 } from './camrig';
 import { blenderCopy as copy } from './copy';
 import type { Layer } from './scene';
@@ -25,6 +25,9 @@ export type CamState = {
   pan: Orbit;
   zoom: Zoom;
   view: { frameWidth: number; azimuth: number };
+  // Zoom level of the start view (0 unless given) and how the travel moves from there.
+  home?: number;
+  path?: TravelPath;
 };
 
 type Tween = { az0: number; pol0: number; q0: number; az1: number; pol1: number; q1: number; t: number; dur: number };
@@ -62,7 +65,7 @@ export function createControls(
   const debug = (window as unknown as { __atraniBlender?: Record<string, unknown> }).__atraniBlender;
   // Check scripts hold the camera still from the very first frame with this flag.
   let holdFlag = !!(window as unknown as { __atraniHoldCamera?: boolean }).__atraniHoldCamera;
-  const travel = createTravel({ q: start.q, az: start.azimuth, pol: start.polar }, reducedMotion || holdFlag);
+  const travel = createTravel({ q: start.q, az: start.azimuth, pol: start.polar }, reducedMotion || holdFlag, rig.path);
 
   let tween: Tween | null = null;
   let moving = false;
@@ -70,7 +73,8 @@ export function createControls(
   let pointer: { id: number; x: number; y: number; lastX: number; lastY: number; mode: 'undecided' | 'orbit' | 'mouse'; lastMove: number } | null = null;
 
   const pose = (): Pose => ({ q: pan.azimuth, az: orbit.azimuth, pol: orbit.polar });
-  const zoomed = () => zoom.index > 0;
+  const home = rig.home ?? 0;
+  const zoomed = () => zoom.index > home;
   const frameQ = () => (rig.view.frameWidth || 300) / PAN_UNIT;
 
   function goTo(az: number, pol: number, q: number, seconds: number) {
@@ -99,7 +103,7 @@ export function createControls(
 
   function reset() {
     interrupt(travel);
-    setZoom(0);
+    setZoom(home);
     goTo(start.azimuth, start.polar, start.q, RESET_SECONDS);
   }
 
@@ -241,7 +245,7 @@ export function createControls(
     hold(on: boolean) {
       holdFlag = on;
       travel.disabled = on || reducedMotion;
-      if (on) { tween = null; zoom.index = 0; zoom.t = 1; zoom.from = zoom.to = ZOOM_LEVELS[0]; goToNow(start.azimuth, start.polar, start.q); }
+      if (on) { tween = null; zoom.index = home; zoom.t = 1; zoom.from = zoom.to = ZOOM_LEVELS[home]; goToNow(start.azimuth, start.polar, start.q); }
       else { travel.tau = -0.5; travel.mode = 'run'; travel.blend = 1; travel.off = { q: 0, az: 0, pol: 0 }; }
       syncButtons();
       wake();

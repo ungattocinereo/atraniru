@@ -4,7 +4,7 @@ import { disposeAtlas, loadLight, loadManifest, loadTown, type LightAtlas, type 
 import { createControls, type CamState } from './controls';
 import { PAN_LIMITS, PAN_UNIT, ZOOM_LEVELS, createZoom, pathOffset, zoomValue } from './camrig';
 import { createDayNight } from './daynight';
-import { fitStart, rigPlacement, START_VIEW, VIEW_LIMITS, type Vec3 } from './framing';
+import { fitStart, rigPlacement, ZOOM_LIFT, START_VIEW, VIEW_LIMITS, type Vec3 } from './framing';
 import { createOrbit, type Limits, type Orbit } from './orbit';
 import { applyTownMaterials, configureEdges, createTownMaterials, setAtlas, type TownMaterials } from './materials';
 import { createWaterLayer, type ShoreMap, type Water } from './water';
@@ -15,6 +15,7 @@ import { createSurface, type Surface } from './surface';
 import { createTrafficLayer } from './traffic';
 import { createSeaTrafficLayer } from './seatraffic';
 import { createWatercolor, watercolorRequested, type Watercolor } from './watercolor';
+import { createWatercolorA, PAINTED_VIEW } from './watercolor-a';
 
 export type Layer = {
   update(dt: number, time: number): void;
@@ -112,7 +113,9 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   const scene = new THREE.Scene();
   // Watercolour proof of concept (?wc, ?wc=paper): a post-processing pass over the same render.
   const wcParam = new URLSearchParams(location.search).get('wc');
-  const watercolor: Watercolor | undefined = watercolorRequested() ? createWatercolor(renderer, { paper: wcParam === 'paper', ink: wcParam === 'ink' }) : undefined;
+  // ?wc=a is the painted look with its own atlases (watercolor-a.ts).
+  const painted = wcParam === 'a' ? createWatercolorA(renderer) : undefined;
+  const watercolor: Watercolor | undefined = painted ?? (watercolorRequested() ? createWatercolor(renderer, { paper: wcParam === 'paper', ink: wcParam === 'ink' }) : undefined);
   if (watercolor) (window as unknown as { __atraniWatercolor?: Watercolor }).__atraniWatercolor = watercolor;
   const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);
   const clock = createClock();
@@ -158,8 +161,20 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   function placeCamera() {
     if (!rig || !orbit || !cam) return;
     const z = zoomValue(cam.zoom);
+    const zoomMax = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
+    let { pivot0, distance0 } = rig, q = cam.pan.azimuth;
+    if (painted) {
+      // From the whole town (the site's frame) to the bell tower between the first and the second zoom level.
+      const near = ZOOM_LEVELS[PAINTED_VIEW.zoom], t = THREE.MathUtils.clamp(Math.log(z) / Math.log(near), 0, 1), k = t * t * (3 - 2 * t);
+      const mix = THREE.MathUtils.lerp, off = pathOffset(PAINTED_VIEW.q), lift = ZOOM_LIFT * (near - 1) / (zoomMax - 1);
+      const [px, py, pz] = PAINTED_VIEW.pivot;
+      const close = Math.max(PAINTED_VIEW.distance, PAINTED_VIEW.width / (2 * Math.tan(baseFov * DEG / 2) * camera.aspect));
+      pivot0 = [mix(pivot0[0], px - off[0], k), mix(pivot0[1], py - lift - (camera.aspect < 1 ? PAINTED_VIEW.phoneDrop : 0), k), mix(pivot0[2], pz - off[2], k)];
+      distance0 = mix(distance0, close * near, k);
+      q = mix(START_VIEW.startQ, q, k);
+    }
     const { pivot, distance, azimuth, eye } = rigPlacement({
-      ...rig, q: cam.pan.azimuth, az: orbit.azimuth, pol: orbit.polar, zoom: z, zoomMax: ZOOM_LEVELS[ZOOM_LEVELS.length - 1],
+      pivot0, distance0, baseAzimuth: rig.baseAzimuth, q, az: orbit.azimuth, pol: orbit.polar, zoom: z, zoomMax,
     });
     const [x, y, z2] = eye;
     camera.position.set(x, y, z2);
@@ -264,6 +279,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
         mat.dispose();
       }
     }
+    watercolor?.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
     if (instrumentation.__atraniBlender === debug) {
@@ -327,7 +343,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     // Keep the poster in the chosen theme until all assets for the first frame are ready.
     const startDark = document.documentElement.dataset.theme === 'dark';
     const manifestRequest = loadManifest(startup);
-    const [manifest, loaded, day, nightAtlas] = await Promise.all([
+    const [manifest, loaded, day, nightAtlas, paintAtlas] = await Promise.all([
       manifestRequest,
       loadTown(startup).then(group => {
         if (startup.aborted) disposeTownGeometry(group);
@@ -349,6 +365,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
         startup.throwIfAborted();
         return atlas;
       }).catch(() => undefined) : undefined,
+      painted ? manifestRequest.then(manifest => painted.load(small, startup, manifest)) : undefined,
     ]);
     startup.throwIfAborted();
     baseFov = START_VIEW.fovDeg;
@@ -360,7 +377,9 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     };
     const baseAzimuth = START_VIEW.azimuthDeg * DEG;
     orbit = createOrbit({ azimuth: 0, polar: START_VIEW.polarDeg * DEG });
-    cam = { orbit, pan: createOrbit({ azimuth: START_VIEW.startQ, polar: 0 }), zoom: createZoom(0), view };
+    cam = painted
+      ? { orbit, pan: createOrbit({ azimuth: PAINTED_VIEW.q, polar: 0 }), zoom: createZoom(PAINTED_VIEW.zoom), view, home: PAINTED_VIEW.zoom, path: PAINTED_VIEW.travel }
+      : { orbit, pan: createOrbit({ azimuth: START_VIEW.startQ, polar: 0 }), zoom: createZoom(0), view };
     const dbg = debug as typeof debug & Record<string, unknown>;
     dbg.startPolar = START_VIEW.polarDeg;
     dbg.limits = { azimuthDeg: VIEW_LIMITS.azimuthDeg, polarDeg: VIEW_LIMITS.polarDeg, panQ: PAN_LIMITS, panUnit: PAN_UNIT };
@@ -396,6 +415,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     dayAtlas = undefined;
     configureEdges(materials.shared, manifest);
     town = loaded;
+    if (painted && paintAtlas) painted.paintTown(materials, paintAtlas);
     applyTownMaterials(town, materials);
     scene.add(town);
     const surface = createSurface(town);
@@ -408,6 +428,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       layers.push(layer);
       if (make === createDayNight) earlyNightAtlas = undefined;
     }
+    painted?.paintScene(ctx);
     dbg.shoreDistance = (x: number, z: number) => ctx.shore?.distance(x, z);
     resize();
     initialized = true;

@@ -27,6 +27,8 @@ export type Manifest = {
   files: Record<string, number>;
   atlasVersions?: Record<string, string>;
   transfer: Record<string, number>;
+  // Painted atlases of `?wc=a` (scripts/atrani-blender/watercolor_web.mjs); sun = azimuth, elevation in degrees.
+  watercolor?: { look: string; sun: [number, number]; files: Record<string, number>; versions: Record<string, string> };
 };
 
 export const MODEL_BASE = '/models/atrani-blender/';
@@ -78,7 +80,7 @@ function supportsAvif(): Promise<boolean> {
 }
 
 async function loadTexture(name: string, signal: AbortSignal, manifest: Manifest): Promise<THREE.Texture> {
-  const version = manifest.atlasVersions?.[name];
+  const version = manifest.atlasVersions?.[name] ?? manifest.watercolor?.versions[name];
   const request = version ? `${name}?v=${encodeURIComponent(version)}` : name;
   const blob = await (await fetchModel(request, signal)).blob();
   signal.throwIfAborted();
@@ -148,6 +150,31 @@ export async function loadLight(
     return { near, far, flood };
   } catch (error) {
     requests.abort();
+    for (const texture of textures) texture.dispose();
+    throw error;
+  }
+}
+
+export type WatercolorAtlas = { near: THREE.Texture; far: THREE.Texture; shade: THREE.Texture; paper: THREE.Texture; sun: [number, number] };
+
+export async function loadWatercolor(small: boolean, signal: AbortSignal, manifest: Manifest): Promise<WatercolorAtlas> {
+  const set = manifest.watercolor;
+  if (!set) throw new Error('manifest.json has no watercolour atlases');
+  const avif = await supportsAvif();
+  const textures: THREE.Texture[] = [];
+  const get = async (base: string) => {
+    const texture = await loadTexture(`${base}.${avif && set.files[`${base}.avif`] ? 'avif' : 'webp'}`, signal, manifest);
+    textures.push(texture);
+    return texture;
+  };
+  try {
+    const suffix = small ? '.m' : '';
+    const [near, far, shade, paper] = await Promise.all([
+      get(`wc-day-near${suffix}`), get(`wc-day-far${suffix}`), get('wc-shade-near'), get('wc-paper'),
+    ]);
+    paper.wrapS = paper.wrapT = THREE.MirroredRepeatWrapping;
+    return { near, far, shade, paper, sun: set.sun };
+  } catch (error) {
     for (const texture of textures) texture.dispose();
     throw error;
   }

@@ -412,5 +412,40 @@
     "light-night-near.m.avif": "9dc7dc333a943417",
     "light-night-near.m.webp": "dad7f54fab43508b",
     "light-night-near.webp": "dfada2bc86176def"
+  },
+  "watercolor": {
+    "look": "v8-30",
+    "sun": [
+      240,
+      38
+    ],
+    "files": {
+      "wc-day-near.webp": 1537880,
+      "wc-day-near.avif": 1286409,
+      "wc-day-near.m.webp": 630738,
+      "wc-day-near.m.avif": 488234,
+      "wc-day-far.webp": 140040,
+      "wc-day-far.avif": 103584,
+      "wc-day-far.m.webp": 42082,
+      "wc-day-far.m.avif": 37194,
+      "wc-shade-near.webp": 344932,
+      "wc-shade-near.avif": 250205,
+      "wc-paper.webp": 89144,
+      "wc-paper.avif": 72765
+    },
+    "versions": {
+      "wc-day-near.webp": "11fd7693e627346a",
+      "wc-day-near.avif": "a433c058e1f5b072",
+      "wc-day-near.m.webp": "9ed2ce3655ca8e4c",
+      "wc-day-near.m.avif": "8ed796fb533a7e76",
+      "wc-day-far.webp": "c2da60676b851c83",
+      "wc-day-far.avif": "b25271ec51cf9250",
+      "wc-day-far.m.webp": "f8dd7aaea17e9e5d",
+      "wc-day-far.m.avif": "cf10455f7b091d53",
+      "wc-shade-near.webp": "9c2d9cb069d3dd7c",
+      "wc-shade-near.avif": "ec2db5f82bde0cc7",
+      "wc-paper.webp": "f107df2cd896e940",
+      "wc-paper.avif": "abd7f76e0f47cd49"
+    }
   }
 }

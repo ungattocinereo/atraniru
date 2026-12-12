@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Атрани, нарисованный кодом</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f7f3ea; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  #note { position: fixed; left: 16px; bottom: 14px; font: 12px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #4a5560; background: rgba(250, 247, 240, .72); padding: 6px 10px; border-radius: 3px; user-select: none; }
+  #note b { font-weight: 600; color: #2e3840; }
+  #fail { position: fixed; inset: 0; display: none; place-items: center; font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; color: #2e3840; padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Город Атрани, акварель, нарисованная кодом"></canvas>
+<div id="note"><b>Атрани чистым кодом</b> · <span id="fps">…</span></div>
+<div id="fail">Этому браузеру не хватает WebGL 2, чтобы нарисовать город.</div>
+<script>
+'use strict';
+// Atrani drawn by code. No model file, no image: the town is the table below (outlines of the houses in plan, heights,
+// two colours each), and everything else, from the tiles to the paper, is arithmetic in the shaders.
+// The table is made from the Blender scene by scripts/atrani-code/extract.py.
+const DATA = /*@DATA@*/null;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Small helpers
+
+const A64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-';
+const hex = s => [parseInt(s.slice(0, 2), 16) / 255, parseInt(s.slice(2, 4), 16) / 255, parseInt(s.slice(4, 6), 16) / 255];
+const mix = (a, b, t) => a + (b - a) * t;
+const mix3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function rnd(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+function perspective(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+}
+function ortho(l, r, b, t, n, f) {
+  return [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1];
+}
+function lookAt(eye, at, up) {
+  const z = norm(sub(eye, at)), x = norm(cross(up, z)), y = cross(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0,
+    -(x[0] * eye[0] + x[1] * eye[1] + x[2] * eye[2]), -(y[0] * eye[0] + y[1] * eye[1] + y[2] * eye[2]), -(z[0] * eye[0] + z[1] * eye[1] + z[2] * eye[2]), 1];
+}
+function mul(a, b) {
+  const o = new Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  return o;
+}
+function project(m, p) {
+  const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+  return [(m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w];
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Geometry: one list of triangles. A vertex is position, normal, pigment, and four numbers for the shader:
+// two coordinates on the surface, the kind of surface, one spare.
+
+const MAT = { PLAIN: 0, WALL: 1, TILE: 2, STONE: 3, GROUND: 4, LEAF: 5, DOME: 6, SEA: 7, ROCK: 8, TOWER: 9, DARK: 10, FLAT: 11 };
+const V = [];
+function tri(a, b, c, col, ua, ub, uc, n) {
+  n = n || norm(cross(sub(b, a), sub(c, a)));
+  V.push(a[0], a[1], a[2], n[0], n[1], n[2], col[0], col[1], col[2], ua[0], ua[1], ua[2], ua[3],
+    b[0], b[1], b[2], n[0], n[1], n[2], col[0], col[1], col[2], ub[0], ub[1], ub[2], ub[3],
+    c[0], c[1], c[2], n[0], n[1], n[2], col[0], col[1], col[2], uc[0], uc[1], uc[2], uc[3]);
+}
+function quad(a, b, c, d, col, ua, ub, uc, ud, n) { tri(a, b, c, col, ua, ub, uc, n); tri(a, c, d, col, ua, uc, ud, n); }
+// A triangle with its own normal at every corner (round things).
+function triN(a, b, c, na, nb, nc, col, u) {
+  V.push(a[0], a[1], a[2], na[0], na[1], na[2], col[0], col[1], col[2], u[0], u[1], u[2], u[3],
+    b[0], b[1], b[2], nb[0], nb[1], nb[2], col[0], col[1], col[2], u[0], u[1], u[2], u[3],
+    c[0], c[1], c[2], nc[0], nc[1], nc[2], col[0], col[1], col[2], u[0], u[1], u[2], u[3]);
+}
+
+const area2 = P => { let s = 0; for (let i = 0, n = P.length; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; s += a[0] * b[1] - b[0] * a[1]; } return s; };
+function earcut(P) {
+  const idx = P.map((_, i) => i), out = [];
+  if (area2(P) < 0) idx.reverse();
+  const turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  let guard = 0;
+  while (idx.length > 3 && guard++ < 4000) {
+    let cut = false;
+    for (let i = 0; i < idx.length; i++) {
+      const n = idx.length, a = P[idx[(i + n - 1) % n]], b = P[idx[i]], c = P[idx[(i + 1) % n]];
+      if (turn(a, b, c) <= 1e-9) continue;
+      let free = true;
+      for (const j of idx) {
+        const p = P[j];
+        if (p === a || p === b || p === c) continue;
+        if (turn(a, b, p) >= 0 && turn(b, c, p) >= 0 && turn(c, a, p) >= 0) { free = false; break; }
+      }
+      if (free) { out.push(idx[(i + n - 1) % n], idx[i], idx[(i + 1) % n]); idx.splice(i, 1); cut = true; break; }
+    }
+    if (!cut) idx.splice(0, 1);
+  }
+  if (idx.length === 3) out.push(idx[0], idx[1], idx[2]);
+  return out;
+}
+function inside(P, x, z) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
+  }
+  return c;
+}
+
+// A house: its outline in plan pushed up from `base` to a top that may slope. `roof` paints the top.
+function prism(P, yOf, base, wallCol, o) {
+  if (area2(P) < 0) { P = P.slice().reverse(); if (o.ys) o.ys = o.ys.slice().reverse(); }
+  const ys = o.ys || P.map(p => yOf(p[0], p[1])), n = P.length;
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % n], ya = ys[i], yb = ys[(i + 1) % n];
+    const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+    if (L < 0.01) continue;
+    const nr = [dz / L, 0, -dx / L], top = Math.min(ya, yb), m = o.wallMat;
+    const cut = o.winTop !== undefined && o.winTop < top ? o.winTop : null;
+    const lo = cut === null ? null : cut;
+    const wall = (y0a, y0b, y1a, y1b, mat) => quad([a[0], y1a, a[1]], [b[0], y1b, b[1]], [b[0], y0b, b[1]], [a[0], y0a, a[1]], wallCol,
+      [0, top - y1a, mat, L], [L, top - y1b, mat, L], [L, top - y0b, mat, L], [0, top - y0a, mat, L], nr);
+    if (lo === null) wall(base, base, ya, yb, m);
+    else { wall(lo, lo, ya, yb, MAT.PLAIN); wall(base, base, lo, lo, m); }
+  }
+  if (o.roof) o.roof(P, ys);
+}
+function roofFlat(P, ys, col, mat, dir) {
+  const t = earcut(P), ux = dir[0], uz = dir[1];
+  for (let i = 0; i < t.length; i += 3) {
+    const q = [t[i], t[i + 1], t[i + 2]].map(k => [P[k][0], ys[k], P[k][1]]);
+    const u = q.map(p => [p[0] * ux + p[2] * uz, -p[0] * uz + p[2] * ux, mat, 0]);
+    let nr = norm(cross(sub(q[1], q[0]), sub(q[2], q[0])));
+    if (nr[1] < 0) nr = [-nr[0], -nr[1], -nr[2]];
+    tri(q[0], q[1], q[2], col, u[0], u[1], u[2], nr);
+  }
+}
+function box(x0, x1, y0, y1, z0, z1, col, mat, spare) {
+  const P = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], s = spare || 0;
+  for (let i = 0; i < 4; i++) {
+    const a = P[i], b = P[(i + 1) % 4], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), nr = [-dz / L, 0, dx / L];
+    // x, z run clockwise seen from above here, so the outward normal is the left one
+    quad([a[0], y1, a[1]], [b[0], y1, b[1]], [b[0], y0, b[1]], [a[0], y0, a[1]], col, [-1, 1, mat, s], [1, 1, mat, s], [1, 0, mat, s], [-1, 0, mat, s], [dz / L, 0, -dx / L].map(v => -v));
+  }
+  quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], col, [0, 0, MAT.PLAIN, 0], [0, 0, MAT.PLAIN, 0], [0, 0, MAT.PLAIN, 0], [0, 0, MAT.PLAIN, 0], [0, 1, 0]);
+}
+// A ring of a round thing between two heights and two radii; `seg` sides.
+function ring(cx, cz, y0, r0, y1, r1, seg, col, mat, spare, turn) {
+  const t0 = turn || 0;
+  for (let i = 0; i < seg; i++) {
+    const a0 = t0 + i / seg * Math.PI * 2, a1 = t0 + (i + 1) / seg * Math.PI * 2;
+    const p = (a, r, y) => [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r];
+    const slope = (r0 - r1) / Math.max(1e-6, y1 - y0);
+    const nn = a => norm([Math.cos(a), slope, Math.sin(a)]);
+    const u = [(i + 0.5) / seg, 0, mat, spare || 0];
+    if (seg <= 8) {                                   // faceted: one normal a side
+      const nf = nn((a0 + a1) / 2);
+      const q = [p(a0, r1, y1), p(a1, r1, y1), p(a1, r0, y0), p(a0, r0, y0)];
+      quad(q[0], q[1], q[2], q[3], col, [-1, 1, mat, spare || 0], [1, 1, mat, spare || 0], [1, 0, mat, spare || 0], [-1, 0, mat, spare || 0], nf);
+    } else {
+      triN(p(a0, r1, y1), p(a1, r1, y1), p(a1, r0, y0), nn(a0), nn(a1), nn(a1), col, u);
+      triN(p(a0, r1, y1), p(a1, r0, y0), p(a0, r0, y0), nn(a0), nn(a1), nn(a0), col, u);
+    }
+  }
+}
+function disc(cx, cz, y, r, seg, col, turn) {
+  for (let i = 0; i < seg; i++) {
+    const a0 = (turn || 0) + i / seg * Math.PI * 2, a1 = (turn || 0) + (i + 1) / seg * Math.PI * 2, u = [0, 0, MAT.PLAIN, 0];
+    tri([cx, y, cz], [cx + Math.cos(a0) * r, y, cz + Math.sin(a0) * r], [cx + Math.cos(a1) * r, y, cz + Math.sin(a1) * r], col, u, u, u, [0, 1, 0]);
+  }
+}
+function dome(cx, cy, cz, r, h, seg, rows, col, mat) {
+  for (let j = 0; j < rows; j++) {
+    const t0 = j / rows * Math.PI / 2, t1 = (j + 1) / rows * Math.PI / 2;
+    for (let i = 0; i < seg; i++) {
+      const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
+      const p = (a, t) => [cx + Math.cos(a) * Math.cos(t) * r, cy + Math.sin(t) * h, cz + Math.sin(a) * Math.cos(t) * r];
+      const nn = (a, t) => norm([Math.cos(a) * Math.cos(t) / r, Math.sin(t) / h, Math.sin(a) * Math.cos(t) / r]);
+      const u = [0, 0, mat, 0];
+      triN(p(a0, t1), p(a1, t1), p(a1, t0), nn(a0, t1), nn(a1, t1), nn(a1, t0), col, u);
+      triN(p(a0, t1), p(a1, t0), p(a0, t0), nn(a0, t1), nn(a1, t0), nn(a0, t0), col, u);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The ground: a grid of heights, 4 m a cell.
+
+const G = DATA.grid, gh = new Float32Array(G.w * G.h), sand = new Uint8Array(G.w * G.h);
+for (let i = 0; i < G.w * G.h; i++) gh[i] = (A64.indexOf(G.h64[2 * i]) * 64 + A64.indexOf(G.h64[2 * i + 1])) * 0.25 - 6;
+{
+  const per = Math.ceil(G.w / 6);
+  for (let z = 0; z < G.h; z++) for (let x = 0; x < G.w; x++) sand[z * G.w + x] = (A64.indexOf(G.sand[z * per + (x / 6 | 0)]) >> (5 - x % 6)) & 1;
+}
+const gx = i => G.x0 + (i + 0.5) * G.cell, gz = j => G.z0 + (j + 0.5) * G.cell;
+function groundAt(x, z) {
+  const fx = clamp((x - G.x0) / G.cell - 0.5, 0, G.w - 1.001), fz = clamp((z - G.z0) / G.cell - 0.5, 0, G.h - 1.001);
+  const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * G.w + i;
+  return mix(mix(gh[k], gh[k + 1], u), mix(gh[k + G.w], gh[k + G.w + 1], u), v);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The town
+
+const TILE = [0.96, 0.49, 0.20];
+const houses = DATA.town.map(t => {
+  const pts = []; for (let i = 0; i < t[8].length; i += 2) pts.push([t[8][i] * 0.5, t[8][i + 1] * 0.5]);
+  return { kind: t[0], win: t[1], wall: hex(t[2]), roof: hex(t[3]), base: t[4], a: t[5] / 1000, b: t[6] / 1000, c: t[7], pts };
+});
+const quays = DATA.quay.map(q => { const pts = [], ys = []; for (let i = 0; i < q.length; i += 3) { pts.push([q[i] * 0.5, q[i + 1] * 0.5]); ys.push(q[i + 2]); } return { pts, ys }; });
+
+// near[]: how close a cell of the ground is to the houses, 1 inside the town, 0 a street away from it.
+const near = new Float32Array(G.w * G.h), land = new Float32Array(G.w * G.h);
+{
+  const mark = (P, top) => {
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+    const i0 = Math.max(0, Math.floor((x0 - G.x0) / G.cell - 1)), i1 = Math.min(G.w - 1, Math.ceil((x1 - G.x0) / G.cell));
+    const j0 = Math.max(0, Math.floor((z0 - G.z0) / G.cell - 1)), j1 = Math.min(G.h - 1, Math.ceil((z1 - G.z0) / G.cell));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const x = gx(i), z = gz(j);
+      let hit = inside(P, x, z);
+      if (!hit) for (const d of [[-2, 0], [2, 0], [0, -2], [0, 2]]) if (inside(P, x + d[0], z + d[1])) { hit = true; break; }
+      if (hit) { near[j * G.w + i] = 1; if (top !== null) gh[j * G.w + i] = Math.min(gh[j * G.w + i], top - 2); }
+    }
+  };
+  for (const h of houses) mark(h.pts, h.kind === 2 ? h.c - 0.5 : Math.min(...h.pts.map(p => h.a * p[0] + h.b * p[1] + h.c)));
+  { const keep = near.slice(); for (const q of quays) mark(q.pts, Math.min(...q.ys)); near.set(keep); }
+  for (let i = 0; i < near.length; i++) { if (sand[i] && gh[i] > 0.2) near[i] = 1; land[i] = gh[i] > 0.15 || near[i] ? 1 : 0; }
+  // distance in cells by two sweeps, then turned into a soft 0..1
+  const sweep = (src, reach) => {
+    const d = new Float32Array(src.length);
+    for (let i = 0; i < d.length; i++) d[i] = src[i] ? 0 : 1e3;
+    for (const s of [1, -1]) for (let n = 0; n < d.length; n++) {
+      const k = s > 0 ? n : d.length - 1 - n, i = k % G.w, j = (k - i) / G.w;
+      const at = (di, dj, cost) => { const x = i + di, z = j + dj; if (x >= 0 && z >= 0 && x < G.w && z < G.h) d[k] = Math.min(d[k], d[z * G.w + x] + cost); };
+      at(-s, 0, 1); at(0, -s, 1); at(-s, -s, 1.414); at(s, -s, 1.414);
+    }
+    for (let i = 0; i < d.length; i++) d[i] = clamp(d[i] * G.cell / reach, 0, 1);
+    return d;
+  };
+  const dn = sweep(near, 18), dl = sweep(land, 160);
+  for (let i = 0; i < near.length; i++) { near[i] = 1 - dn[i]; land[i] = dl[i]; }
+}
+
+{
+  const seed = rnd(7);
+  for (const h of houses) {
+    const yOf = (x, z) => h.a * x + h.b * z + h.c, r = seed(), pitched = h.a !== 0 || h.b !== 0;
+    // pigments of the sheet rather than of the model: tiles orange, plaster warm and pale
+    const red = h.roof[0] > 0.55 && h.roof[1] < 0.5 && h.roof[0] > h.roof[2] * 1.6;
+    const lum = (h.wall[0] + h.wall[1] + h.wall[2]) / 3;
+    let wall = mix3(h.wall.map(v => clamp(lum + (v - lum) * 1.35, 0, 1)), [0.98, 0.90, 0.78], 0.18), roofCol, roofMat, dir = [1, 0];
+    if (h.kind === 2) { roofCol = mix3([0.47, 0.66, 0.36], [0.62, 0.76, 0.42], r); roofMat = MAT.LEAF; wall = [0.84, 0.78, 0.68]; }
+    else if (red) { roofCol = mix3(TILE, [0.98, 0.62, 0.30], r * 0.7); roofMat = MAT.TILE; }
+    else { roofCol = mix3(mix3(h.roof, wall, 0.4), [0.96, 0.90, 0.82], 0.35); roofMat = MAT.FLAT; }
+    if (pitched) { const l = Math.hypot(h.a, h.b); dir = [-h.b / l, h.a / l]; }
+    else {                                              // tiles run along the longest side
+      let best = 0;
+      for (let i = 0; i < h.pts.length; i++) { const a = h.pts[i], b = h.pts[(i + 1) % h.pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > best) { best = L; dir = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; } }
+    }
+    if (h.win !== 1 && h.kind !== 2) wall = h.kind === 3 ? [0.97, 0.93, 0.88] : [0.96, 0.80, 0.74];   // the church is pink, its apse pale
+    const o = { wallMat: h.kind === 2 ? MAT.STONE : h.win ? MAT.WALL : MAT.PLAIN };
+    if (h.win === 2) o.winTop = 27.4;
+    if (h.kind === 3) {                                 // the apse: walls to the eaves, then a half cone of tiles
+      const eave = 38.6, apex = [70, 45.2, -7.2];
+      o.roof = (P) => {
+        for (let i = 0; i < P.length; i++) {
+          const a = P[i], b = P[(i + 1) % P.length];
+          const ua = Math.atan2(a[1] - apex[2], a[0] - apex[0]) * 9, ub = Math.atan2(b[1] - apex[2], b[0] - apex[0]) * 9;
+          const da = Math.hypot(a[0] - apex[0], a[1] - apex[2]), db = Math.hypot(b[0] - apex[0], b[1] - apex[2]);
+          let nr = norm(cross(sub([b[0], eave, b[1]], [a[0], eave, a[1]]), sub(apex, [a[0], eave, a[1]])));
+          if (nr[1] < 0) nr = nr.map(v => -v);
+          tri([a[0], eave, a[1]], [b[0], eave, b[1]], apex, mix3(TILE, [0.98, 0.62, 0.30], 0.3), [ua, da, MAT.TILE, 0], [ub, db, MAT.TILE, 0], [(ua + ub) / 2, 0, MAT.TILE, 0], nr);
+        }
+      };
+      prism(h.pts, () => eave, h.base, wall, o);
+      continue;
+    }
+    o.roof = (P, ys) => roofFlat(P, ys, roofCol, roofMat, dir);
+    prism(h.pts, yOf, h.base - 1, wall, o);
+  }
+}
+
+// The quay with the road on it, and the arches under the road.
+const ARCH = DATA.arches;
+for (const q of quays) {
+  prism(q.pts, null, -1, [0.87, 0.77, 0.60], { ys: q.ys, wallMat: MAT.STONE, roof: (P, ys) => roofFlat(P, ys, [0.92, 0.85, 0.73], MAT.FLAT, [1, 0]) });
+}
+for (const r of DATA.road) {
+  const P = [], ys = []; for (let i = 0; i < r.length; i += 3) { P.push([r[i] * 0.5, r[i + 1] * 0.5]); ys.push(r[i + 2] + 0.22); }
+  roofFlat(P, ys, [0.82, 0.76, 0.69], MAT.FLAT, [1, 0]);
+}
+for (const a of ARCH) {                                 // the dark behind every arch
+  const dx = a[2] - a[0], dz = a[3] - a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+  let nx = uz, nz = -ux; if (nz > 0) { nx = -nx; nz = -nz; }   // toward the land
+  const d = 5.5, e = 0.6, u = [0, 0, MAT.DARK, 0];
+  const p0 = [a[0] - ux * e + nx * d, a[1] - uz * e + nz * d], p1 = [a[2] + ux * e + nx * d, a[3] + uz * e + nz * d];
+  quad([p0[0], a[4], p0[1]], [p1[0], a[4], p1[1]], [p1[0], 0, p1[1]], [p0[0], 0, p0[1]], [0.40, 0.30, 0.33], u, u, u, u, [-nx, 0, -nz]);
+  for (const s of [0, 1]) {                             // jambs
+    const f = s ? [a[2] + ux * e, a[3] + uz * e] : [a[0] - ux * e, a[1] - uz * e], b = s ? p1 : p0;
+    quad([f[0], a[4], f[1]], [b[0], a[4], b[1]], [b[0], 0, b[1]], [f[0], 0, f[1]], [0.55, 0.44, 0.42], u, u, u, u, [s ? -ux : ux, 0, s ? -uz : uz]);
+  }
+}
+
+// Santa Maria Maddalena: the drum and the majolica dome, the small cupola, the bell tower of five storeys.
+{
+  const cream = [0.96, 0.90, 0.82], green = [0.24, 0.62, 0.36];
+  ring(70, -13.6, 46.5, 7.7, 54.6, 7.7, 8, cream, MAT.TOWER, 3, Math.PI / 8);
+  ring(70, -13.6, 54.6, 8.0, 55.2, 8.0, 24, [0.99, 0.95, 0.88], MAT.PLAIN, 0);
+  disc(70, -13.6, 55.2, 8.0, 24, [0.99, 0.95, 0.88]);
+  dome(70, 55.1, -13.6, 7.4, 6.9, 28, 8, green, MAT.DOME);
+  ring(70, -13.6, 61.6, 1.25, 64.4, 1.25, 8, cream, MAT.TOWER, 3);
+  ring(70, -13.6, 64.4, 1.6, 64.7, 1.6, 12, cream, MAT.PLAIN, 0);
+  dome(70, 64.7, -13.6, 1.5, 1.3, 12, 4, green, MAT.DOME);
+  box(69.9, 70.1, 66, 68.6, -13.7, -13.5, [0.5, 0.38, 0.3], MAT.PLAIN); box(69.3, 70.7, 67.5, 67.75, -13.7, -13.5, [0.5, 0.38, 0.3], MAT.PLAIN);
+  ring(56.05, -21.2, 40, 2.9, 42.4, 2.9, 12, cream, MAT.PLAIN, 0); dome(56.05, 42.4, -21.2, 2.9, 2.6, 14, 5, green, MAT.DOME);
+
+  const X = 84.25, Z = -40.75, ochre = [0.96, 0.76, 0.36], pale = [0.99, 0.92, 0.74];
+  const stage = (y0, y1, half, kind) => box(X - half, X + half, y0, y1, Z - half, Z + half, ochre, MAT.TOWER, kind);
+  const ledge = (y0, y1, half) => box(X - half, X + half, y0, y1, Z - half, Z + half, pale, MAT.PLAIN);
+  stage(13, 30.6, 4.75, 4); ledge(30.6, 31.3, 5.0);
+  stage(31.3, 44.6, 4.75, 2); ledge(44.6, 45.6, 5.35);
+  stage(45.6, 55.6, 4.45, 1); ledge(55.6, 56.6, 4.95);
+  stage(56.6, 64.9, 3.6, 5); ledge(64.9, 65.8, 4.0);
+  ring(X, Z, 65.8, 3.05, 70.9, 3.05, 8, ochre, MAT.TOWER, 1, Math.PI / 8); ring(X, Z, 70.9, 3.4, 71.7, 3.4, 8, pale, MAT.PLAIN, 0, Math.PI / 8); disc(X, Z, 71.7, 3.4, 8, pale, Math.PI / 8);
+  ring(X, Z, 71.7, 1.9, 73.0, 1.9, 8, ochre, MAT.PLAIN, 0, Math.PI / 8);
+  dome(X, 73.0, Z, 2.0, 2.4, 14, 5, [0.93, 0.66, 0.30], MAT.PLAIN);
+  box(X - 0.13, X + 0.13, 75.2, 80.0, Z - 0.13, Z + 0.13, [0.52, 0.36, 0.28], MAT.PLAIN); box(X - 1.0, X + 1.0, 78.1, 78.4, Z - 0.13, Z + 0.13, [0.52, 0.36, 0.28], MAT.PLAIN);
+  // the rail of the balcony round the belfry
+  for (const s of [-1, 1]) { box(X - 5.3, X + 5.3, 45.6, 46.8, Z + s * 5.3 - 0.08, Z + s * 5.3 + 0.08, [0.45, 0.40, 0.42], MAT.TOWER, 6); box(X + s * 5.3 - 0.08, X + s * 5.3 + 0.08, 45.6, 46.8, Z - 5.3, Z + 5.3, [0.45, 0.40, 0.42], MAT.TOWER, 6); }
+}
+
+// Trees: cypresses are cones, the rest are lumps.
+{
+  const r = rnd(11);
+  for (const t of DATA.trees) {
+    const [x, z, y, h, w] = t, tall = h / w > 1.7, col = tall ? mix3([0.20, 0.46, 0.30], [0.28, 0.54, 0.32], r()) : mix3([0.36, 0.62, 0.32], [0.55, 0.74, 0.38], r());
+    if (tall) ring(x, z, y, w * 0.5, y + h, 0.05, 7, col, MAT.LEAF, 0, r() * 6);
+    else { ring(x, z, y, w * 0.12, y + h * 0.35, w * 0.12, 5, [0.55, 0.42, 0.34], MAT.PLAIN, 0); blob(x, y + h * 0.62, z, w * 0.55, h * 0.45, col, MAT.LEAF, r); }
+  }
+}
+function blob(cx, cy, cz, rx, ry, col, mat, r, facets) {
+  const seg = facets ? 6 : 7, rows = facets ? 3 : 4, off = [];
+  for (let j = 0; j <= rows; j++) { off.push([]); for (let i = 0; i < seg; i++) off[j].push(facets ? 0.6 + r() * 0.7 : 0.78 + r() * 0.44); }
+  const p = (i, j) => { const a = (i % seg) / seg * Math.PI * 2, t = (j / rows - 0.5) * Math.PI, k = j === 0 || j === rows ? 1 : off[j][i % seg]; return [cx + Math.cos(a) * Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k, cz + Math.sin(a) * Math.cos(t) * rx * k]; };
+  const u = [0, 0, mat, 0];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) {
+    const a = p(i, j + 1), b = p(i + 1, j + 1), c = p(i + 1, j), d = p(i, j);
+    const nn = q => norm([(q[0] - cx) / rx, (q[1] - cy) / ry, (q[2] - cz) / rx]);
+    if (facets) { if (j < rows - 1) tri(a, b, c, col, u, u, u); if (j > 0) tri(a, c, d, col, u, u, u); }
+    else { triN(a, b, c, nn(a), nn(b), nn(c), col, u); triN(a, c, d, nn(a), nn(c), nn(d), col, u); }
+  }
+}
+// The rocks at the foot of the quay.
+{
+  const r = rnd(5);
+  for (const k of DATA.rocks) blob(k[0], k[1] - k[4] * 0.1, k[2], (k[3] + k[5]) * 0.62, k[4] * 1.15, mix3([0.70, 0.67, 0.70], [0.84, 0.79, 0.74], r()), MAT.ROCK, r, true);
+}
+// The beach umbrellas, in rows.
+{
+  const r = rnd(23), pal = [[0.96, 0.45, 0.25], [0.98, 0.62, 0.22], [0.30, 0.72, 0.66], [0.98, 0.80, 0.30], [0.93, 0.36, 0.30], [0.42, 0.74, 0.50]];
+  const inQuay = (x, z) => quays.some(q => inside(q.pts, x, z));
+  for (let row = 0; row < 11; row++) for (let c = 0; c < 15; c++) {
+    const x = -15 + c * 3.9 + row * 0.7, z = 14 + row * 4.0 - c * 0.75, y = groundAt(x, z);
+    if (y < 1.5 || y > 3.6 || inQuay(x, z) || inQuay(x, z - 3) || r() < 0.06) continue;
+    const band = Math.floor(c / 2.6 + row * 0.16), col = pal[r() < 0.8 ? band % pal.length : (r() * pal.length) | 0], tip = [x, y + 2.75, z];
+    for (let i = 0; i < 8; i++) {
+      const a0 = i / 8 * Math.PI * 2, a1 = (i + 1) / 8 * Math.PI * 2, rr = 1.75, u = [0, 0, MAT.PLAIN, 0];
+      const a = [x + Math.cos(a0) * rr, y + 2.2, z + Math.sin(a0) * rr], b = [x + Math.cos(a1) * rr, y + 2.2, z + Math.sin(a1) * rr];
+      let nr = norm(cross(sub(b, a), sub(tip, a))); if (nr[1] < 0) nr = nr.map(v => -v);
+      tri(a, b, tip, i % 2 ? col : mix3(col, [1, 1, 1], 0.25), u, u, u, nr);
+    }
+  }
+}
+// The ground itself and the sea.
+{
+  const u = (i, j) => [near[j * G.w + i], sand[j * G.w + i], MAT.GROUND, 0];
+  const p = (i, j) => [gx(i), gh[j * G.w + i], gz(j)];
+  for (let j = 0; j < G.h - 1; j++) for (let i = 0; i < G.w - 1; i++) {
+    const a = p(i, j), b = p(i + 1, j), c = p(i + 1, j + 1), d = p(i, j + 1);
+    if (Math.max(a[1], b[1], c[1], d[1]) < -3) continue;
+    const col = [0.93, 0.89, 0.83];
+    tri(a, c, b, col, u(i, j), u(i + 1, j + 1), u(i + 1, j)); tri(a, d, c, col, u(i, j), u(i, j + 1), u(i + 1, j + 1));
+  }
+  const s = [0, 0, MAT.SEA, 0], sea = [0.70, 0.81, 0.90];
+  quad([-900, 0, -500], [1100, 0, -500], [1100, 0, 900], [-900, 0, 900], sea, s, s, s, s, [0, 1, 0]);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// WebGL
+
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+if (!gl) { document.getElementById('fail').style.display = 'grid'; throw new Error('no webgl2'); }
+
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n'));
+    gl.attachShader(p, s);
+  }
+  for (const [i, n] of ['aPos', 'aNrm', 'aCol', 'aUv'].entries()) gl.bindAttribLocation(p, i, n);
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i), name = info.name.replace(/\[0\]$/, ''); u[name] = gl.getUniformLocation(p, name); }
+  return { p, u };
+}
+
+// Noise, made once: four tiling layers in one texture. R broad, G middle, B fine grain of the paper, A broad again.
+const NOISE = 256;
+const noiseTex = (() => {
+  const r = rnd(1234), data = new Uint8Array(NOISE * NOISE * 4);
+  const layer = (cells, octaves) => {
+    const out = new Float32Array(NOISE * NOISE); let amp = 1, total = 0;
+    for (let o = 0; o < octaves; o++, cells *= 2, amp *= 0.5) {
+      const lat = new Float32Array(cells * cells); for (let i = 0; i < lat.length; i++) lat[i] = r();
+      for (let y = 0; y < NOISE; y++) for (let x = 0; x < NOISE; x++) {
+        const fx = x / NOISE * cells, fy = y / NOISE * cells, x0 = fx | 0, y0 = fy | 0, x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+        let u = fx - x0, v = fy - y0; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+        out[y * NOISE + x] += amp * mix(mix(lat[y0 * cells + x0], lat[y0 * cells + x1], u), mix(lat[y1 * cells + x0], lat[y1 * cells + x1], u), v);
+      }
+      total += amp;
+    }
+    for (let i = 0; i < out.length; i++) out[i] /= total;
+    return out;
+  };
+  const L = [layer(4, 4), layer(16, 3), layer(64, 2), layer(6, 3)];
+  for (let i = 0; i < NOISE * NOISE; i++) for (let c = 0; c < 4; c++) data[i * 4 + c] = clamp(((L[c][i] - 0.5) * (c === 2 ? 1.5 : 1.9) + 0.5) * 255, 0, 255);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, NOISE, NOISE, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  return t;
+})();
+// The map of the ground: R near the houses, G distance from the shore.
+const mapTex = (() => {
+  const data = new Uint8Array(G.w * G.h * 4);
+  for (let i = 0; i < G.w * G.h; i++) { data[i * 4] = near[i] * 255; data[i * 4 + 1] = land[i] * 255; }
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, G.w, G.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+})();
+
+const VS = `#version 300 es
+in vec3 aPos; in vec3 aNrm; in vec3 aCol; in vec4 aUv;
+uniform mat4 uVP, uSunVP;
+out vec3 vPos, vNrm, vCol; out vec4 vUv; out vec3 vSh;
+void main() {
+  vPos = aPos; vNrm = aNrm; vCol = aCol; vUv = aUv;
+  vec4 s = uSunVP * vec4(aPos, 1.0); vSh = s.xyz * 0.5 + 0.5;
+  gl_Position = uVP * vec4(aPos, 1.0);
+}`;
+const ARCH_GLSL = `
+uniform vec4 uArch[${ARCH.length}]; uniform float uCrown[${ARCH.length}];
+bool inArch(vec3 p) {
+  for (int i = 0; i < ${ARCH.length}; i++) {
+    vec2 a = uArch[i].xy, b = uArch[i].zw, d = b - a; float L = length(d); d /= L;
+    float t = dot(p.xz - a, d) - L * 0.5, off = abs(dot(p.xz - a, vec2(d.y, -d.x)));
+    float h = L * 0.5, spring = uCrown[i] - h;
+    if (off < 3.2 && abs(t) < h && p.y < spring + sqrt(max(h * h - t * t, 0.0))) return true;
+  }
+  return false;
+}`;
+const FS = `#version 300 es
+precision highp float; precision highp sampler2DShadow;
+in vec3 vPos, vNrm, vCol; in vec4 vUv; in vec3 vSh;
+uniform sampler2D uNoise, uMap; uniform sampler2DShadow uShadow;
+uniform vec3 uSun, uEye; uniform float uTime; uniform vec4 uMapRect;
+out vec4 frag;
+${ARCH_GLSL}
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec4 nz(vec2 p) { return texture(uNoise, p); }
+// the same wash seen from three sides, so it does not stretch down a wall
+vec4 nz3(vec3 p, vec3 n) { vec3 w = abs(n); w /= w.x + w.y + w.z; return nz(p.yz) * w.x + nz(p.xz) * w.y + nz(p.xy) * w.z; }
+const vec3 PAPER = vec3(0.985, 0.972, 0.945);
+
+void main() {
+  int mat = int(vUv.z + 0.5);
+  vec3 n = normalize(vNrm), eye = normalize(uEye - vPos);
+  if (dot(n, eye) < 0.0 && mat != ${MAT.GROUND}) n = -n;
+  vec3 pig = vCol; float alpha = 1.0, lightK = 1.0, paperK = 1.0;
+  vec4 broad = nz3(vPos * 0.013, n), fine = nz3(vPos * 0.11, n);
+
+  if (mat == ${MAT.STONE}) {
+    if (inArch(vPos)) discard;
+    vec2 q = vec2(vUv.x, vPos.y) / vec2(1.5, 0.75); q.x += 0.5 * floor(q.y);
+    float h = hash(floor(q)); vec2 f = fract(q);
+    float joint = smoothstep(0.0, 0.07, f.x) * smoothstep(0.0, 0.14, f.y);
+    pig *= mix(0.82, 1.08, h); pig = mix(pig, vec3(0.74, 0.62, 0.56), 0.35 * step(0.72, h));
+    pig *= mix(0.80, 1.0, joint); lightK = 0.5; paperK = 0.3;
+  } else if (mat == ${MAT.WALL}) {
+    float L = vUv.w, cols = floor((L - 0.6) / 2.3);
+    if (cols >= 1.0) {
+      float cu = (vUv.x - (L - cols * 2.3) * 0.5) / 2.3, fv = (vUv.y - 0.75) / 3.0;
+      if (cu >= 0.0 && cu < cols && fv >= 0.0) {
+        float house = floor(L * 3.7);
+        vec2 id = vec2(floor(cu) + house, floor(fv)); float h = hash(id), h2 = hash(vec2(house, 3.0)), h3 = hash(id + 9.1);
+        float fu = fract(cu) - 0.5, ff = fract(fv);
+        float tall = step(0.55, hash(vec2(house, id.y)));                    // a storey of doors on balconies
+        float y0 = mix(0.30, 0.08, tall), y1 = 0.76;
+        float inY = smoothstep(y0, y0 + 0.025, ff) * (1.0 - smoothstep(y1, y1 + 0.025, ff));
+        float pane = (1.0 - smoothstep(0.125, 0.15, abs(fu))) * inY;
+        float leaf = (1.0 - smoothstep(0.33, 0.355, abs(fu))) * inY - pane;
+        float there = step(0.12, h);
+        // one colour of shutters a house, now and then a stray one
+        float pick = h3 < 0.85 ? h2 : h3;
+        vec3 shut = pick < 0.5 ? vec3(0.30, 0.62, 0.50) : pick < 0.78 ? vec3(0.36, 0.58, 0.64) : pick < 0.9 ? vec3(0.60, 0.44, 0.34) : vec3(0.46, 0.66, 0.42);
+        shut *= 0.9 + 0.2 * fine.r;
+        vec3 glass = mix(vec3(0.30, 0.36, 0.48), vec3(0.58, 0.67, 0.76), smoothstep(0.25, 0.8, ff + (fine.g - 0.5) * 0.6) * 0.6);
+        pig = mix(pig, glass, pane * there);
+        pig = mix(pig, shut, leaf * there * step(h, 0.93));
+        // the lintel's shade above, a sill of paper below
+        pig *= 1.0 - 0.22 * there * (1.0 - smoothstep(0.36, 0.38, abs(fu))) * smoothstep(y1, y1 + 0.02, ff) * (1.0 - smoothstep(y1 + 0.03, y1 + 0.07, ff));
+        pig = mix(pig, PAPER, 0.7 * there * (1.0 - smoothstep(0.37, 0.40, abs(fu))) * smoothstep(y0 - 0.05, y0 - 0.03, ff) * (1.0 - smoothstep(y0 - 0.012, y0, ff)));
+        // the rail of a balcony
+        pig = mix(pig, vec3(0.36, 0.34, 0.40), 0.55 * tall * there * (1.0 - smoothstep(0.40, 0.42, abs(fu))) * smoothstep(0.07, 0.08, ff) * (1.0 - smoothstep(0.30, 0.31, ff)) * step(0.5, fract(fu * 13.0)) * (1.0 - pane));
+      }
+    }
+    // a cornice of paper under the roof and its shade below it
+    pig = mix(pig, PAPER, 0.55 * (1.0 - smoothstep(0.28, 0.34, vUv.y)));
+    pig *= 1.0 - 0.16 * smoothstep(0.30, 0.36, vUv.y) * (1.0 - smoothstep(0.5, 1.3, vUv.y));
+    // a wash that runs down the wall: paler under the eaves, deeper at the foot
+    pig *= mix(1.04, 0.93, smoothstep(0.0, 14.0, vUv.y));
+  } else if (mat == ${MAT.TILE}) {
+    vec2 q = vUv.xy / vec2(0.55, 1.15); q.x += 0.5 * floor(q.y);
+    float h = hash(floor(q)); vec2 f = fract(q);
+    pig *= mix(0.86, 1.10, h);
+    pig = mix(pig, vec3(0.80, 0.34, 0.20), 0.55 * (1.0 - smoothstep(0.0, 0.16, f.y)));     // the shade under every row
+    pig = mix(pig, vec3(0.99, 0.72, 0.42), 0.35 * smoothstep(0.55, 0.95, f.y) * step(0.5, h));
+    pig *= mix(0.9, 1.0, smoothstep(0.0, 0.12, f.x));
+  } else if (mat == ${MAT.FLAT}) {
+    pig *= mix(0.94, 1.04, fine.g);
+  } else if (mat == ${MAT.GROUND}) {
+    float nearTown = vUv.x, isSand = smoothstep(0.3, 0.7, vUv.y);
+    vec3 stone = vec3(0.91, 0.855, 0.775), sandC = mix(vec3(0.955, 0.905, 0.80), vec3(0.93, 0.86, 0.74), fine.r);
+    pig = mix(stone, sandC, isSand);
+    // wet sand and the line of foam
+    float wet = 1.0 - smoothstep(0.1, 0.9, vPos.y);
+    pig = mix(pig, vec3(0.86, 0.84, 0.78), wet * 0.6 * isSand);
+    alpha = max(isSand * step(-0.3, vPos.y), smoothstep(0.25, 0.75, nearTown + (broad.g - 0.5) * 0.5));
+    lightK = 0.6;
+  } else if (mat == ${MAT.LEAF}) {
+    float d = nz3(vPos * 0.07, n).g;
+    pig = mix(pig * 0.82, pig * 1.12 + vec3(0.05, 0.05, 0.0), smoothstep(0.35, 0.65, d));
+    pig = mix(pig, vec3(0.20, 0.44, 0.30), 0.35 * step(0.62, fine.r));
+  } else if (mat == ${MAT.DOME}) {
+    // majolica: green scales with a yellow edge, laid in rings
+    vec3 c = vPos - vec3(70.0, 55.1, -13.6);
+    float ang = atan(c.z, c.x), up = asin(clamp(normalize(c).y, -1.0, 1.0));
+    vec2 q = vec2(ang * 9.0, up * 11.0); q.x += 0.5 * floor(q.y);
+    vec2 f = fract(q) - 0.5; float h = hash(floor(q));
+    float scale = smoothstep(0.50, 0.28, length(f * vec2(1.0, 1.25)));
+    pig = mix(vec3(0.62, 0.74, 0.36), mix(vec3(0.17, 0.56, 0.34), vec3(0.26, 0.66, 0.40), h), mix(1.0, scale, 0.22));
+  } else if (mat == ${MAT.ROCK}) {
+    pig *= mix(0.80, 1.06, fine.g); pig = mix(pig, vec3(0.60, 0.58, 0.68), 0.45 * smoothstep(0.45, 0.7, broad.a + fine.r * 0.4));
+  } else if (mat == ${MAT.TOWER}) {
+    int kind = int(vUv.w + 0.5); float u = vUv.x, v = vUv.y;
+    vec3 dark = vec3(0.44, 0.34, 0.40), trim = vec3(1.0, 0.95, 0.80);
+    if (kind == 6) { if (fract(u * 14.0) > 0.25 && v < 0.82) discard; }
+    else if (kind == 3) {                                // the drum of the dome: a window a side
+      float w = (1.0 - smoothstep(0.26, 0.30, abs(u))) * smoothstep(0.22, 0.25, v) * (1.0 - smoothstep(0.66, 0.70, v + 0.5 * u * u));
+      pig = mix(pig, vec3(0.50, 0.56, 0.66), w);
+    } else {
+      // corner pilasters and a frame, paler than the wall
+      pig = mix(pig, trim, 0.55 * smoothstep(0.80, 0.84, abs(u)));
+      float hw = kind == 1 ? 0.40 : kind == 2 ? 0.30 : kind == 5 ? 0.34 : 0.16;
+      float y0 = kind == 4 ? 0.74 : kind == 2 ? 0.22 : 0.16, y1 = kind == 4 ? 0.86 : kind == 2 ? 0.74 : 0.78;
+      float asp = kind == 4 ? 1.9 : kind == 2 ? 1.4 : kind == 1 ? 1.1 : 1.15;
+      float top = y1 - (hw - sqrt(max(hw * hw - u * u, 0.0))) / asp;         // a round head
+      float open = (1.0 - smoothstep(hw - 0.02, hw + 0.02, abs(u))) * smoothstep(y0 - 0.01, y0 + 0.01, v) * (1.0 - smoothstep(top - 0.01, top + 0.01, v));
+      float frame = (1.0 - smoothstep(hw + 0.07, hw + 0.11, abs(u))) * smoothstep(y0 - 0.03, y0 - 0.01, v) * (1.0 - smoothstep(top + 0.04, top + 0.07, v + 0.0));
+      pig = mix(pig, trim, 0.7 * frame);
+      pig = mix(pig, mix(dark, vec3(0.62, 0.50, 0.44), smoothstep(y0, y1, v) * 0.5), open);
+      if (kind == 5) {                                   // the clock above the opening
+        float d = length(vec2(u, (v - 0.9) * 1.15)); pig = mix(pig, trim, 1.0 - smoothstep(0.085, 0.10, d)); pig = mix(pig, dark, 0.8 * (1.0 - smoothstep(0.012, 0.02, abs(d - 0.07))));
+      }
+      if (kind == 1 && open > 0.5) pig = mix(pig, vec3(0.50, 0.40, 0.30), (1.0 - smoothstep(0.10, 0.13, length(vec2(u, (v - 0.5) * 1.6)))) * 0.9);   // the bell
+    }
+  } else if (mat == ${MAT.DARK}) {
+    pig = mix(pig, vec3(0.40, 0.30, 0.36), smoothstep(2.0, 11.0, vPos.y)); lightK = 0.0; paperK = 0.0;
+  }
+
+  if (mat == ${MAT.SEA}) {
+    vec2 muv = (vPos.xz - uMapRect.xy) / uMapRect.zw;
+    float d0 = texture(uMap, muv).g * 160.0;
+    vec3 c = mix(vec3(0.88, 0.94, 0.965), vec3(0.70, 0.82, 0.91), smoothstep(2.0, 34.0, d0));
+    c = mix(c, vec3(0.60, 0.745, 0.865), smoothstep(40.0, 150.0, d0 + (broad.r - 0.5) * 60.0));
+    // strokes of the brush lying across the water, drifting
+    vec2 p = vec2(vPos.x * 0.0113 + vPos.z * 0.0021, vPos.z * 0.083 - vPos.x * 0.0057) + vec2(uTime * 0.004, uTime * 0.006);
+    float s1 = nz(p).g, s2 = nz(p * vec2(2.3, 2.1) + vec2(0.31, -uTime * 0.004)).g, s3 = nz(vec2(vPos.x * 0.0031 + vPos.z * 0.0017, vPos.z * 0.0093 - vPos.x * 0.0023) + 0.37).r;
+    c *= mix(0.93, 1.05, smoothstep(0.3, 0.7, s3));
+    float glint = smoothstep(0.60, 0.68, s1 * 0.6 + s2 * 0.4 + (s3 - 0.5) * 0.12);
+    c = mix(c, PAPER, glint * 0.85 * smoothstep(3.0, 20.0, d0));
+    c = mix(c, vec3(0.50, 0.66, 0.81), 0.5 * smoothstep(0.60, 0.70, 1.0 - (s1 * 0.5 + s2 * 0.5)) * smoothstep(10.0, 60.0, d0));
+    // foam along the shore
+    float foam = (1.0 - smoothstep(0.6, 3.2 + 2.0 * fine.r, d0));
+    c = mix(c, PAPER, foam * 0.9);
+    // the coast that runs east behind the frame: the sea stops where the hill would stand
+    float x = vPos.x, coast = x < 108.0 ? -400.0 : x < 114.0 ? mix(-25.0, -90.0, (x - 108.0) / 6.0) : x < 160.0 ? mix(-90.0, -114.0, (x - 114.0) / 46.0) : x < 280.0 ? mix(-114.0, -183.0, (x - 160.0) / 120.0) : x < 370.0 ? -180.0 : mix(-180.0, -380.0, clamp((x - 370.0) / 40.0, 0.0, 1.0));
+    float shoreE = vPos.z - coast - (broad.g - 0.5) * 14.0;
+    c = mix(c, PAPER, 0.9 * (1.0 - smoothstep(0.0, 4.0, shoreE)) * step(108.0, x));
+    alpha = smoothstep(-5.0, 1.0, shoreE);
+    frag = vec4(c, alpha); return;
+  }
+
+  // light: the sun from the left, a shadow that is a violet glaze
+  float ndl = dot(n, uSun), sh = 0.0;
+  vec2 tx = vec2(1.0 / 2048.0);
+  float bias = 0.0016 + 0.004 * (1.0 - clamp(ndl, 0.0, 1.0));
+  for (int i = 0; i < 4; i++) { vec2 o = vec2(float(i % 2) - 0.5, float(i / 2) - 0.5) * 1.6 * tx; sh += texture(uShadow, vec3(vSh.xy + o, vSh.z - bias)); }
+  sh *= 0.25;
+  if (vSh.x < 0.0 || vSh.x > 1.0 || vSh.y < 0.0 || vSh.y > 1.0) sh = 1.0;
+  float lit = smoothstep(-0.05, 0.40, ndl) * sh;
+  lit = mix(1.0, lit, lightK);
+  // the hand: the wash is never even
+  float uneven = (broad.r - 0.5) * 0.9 + (fine.g - 0.5) * 0.35;
+  vec3 c = pig;
+  c = mix(c, PAPER, 0.13 * lit * (0.5 + 0.9 * broad.a) * (mat == ${MAT.TILE} ? 0.3 : 1.0) * paperK);                    // sunlit walls come close to the paper
+  vec3 glaze = mix(vec3(0.77, 0.73, 0.88), vec3(0.85, 0.77, 0.80), broad.g);
+  c *= mix(glaze * (0.92 + 0.16 * fine.r), vec3(1.0), lit);
+  c *= 1.0 + uneven * 0.16;
+  // warm where the sun turns the corner
+  c += vec3(0.05, 0.03, -0.02) * smoothstep(0.6, 1.0, ndl) * lit;
+  frag = vec4(clamp(c, 0.0, 1.0), alpha);
+}`;
+const DEPTH_VS = `#version 300 es
+in vec3 aPos; in vec4 aUv; uniform mat4 uVP; out vec3 vPos; out float vMat;
+void main() { vPos = aPos; vMat = aUv.z; gl_Position = uVP * vec4(aPos, 1.0); }`;
+const DEPTH_FS = `#version 300 es
+precision highp float; in vec3 vPos; in float vMat; out vec4 frag;
+${ARCH_GLSL}
+void main() { int m = int(vMat + 0.5); if (m == ${MAT.SEA} || m == ${MAT.GROUND}) discard; if (m == ${MAT.STONE} && inArch(vPos)) discard; frag = vec4(1.0); }`;
+
+const QUAD_VS = `#version 300 es
+out vec2 vUv; void main() { vec2 p = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0; vUv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+// A soft copy of the picture, a quarter of the size: what runs together when the paint is wet.
+const BLUR_FS = `#version 300 es
+precision highp float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uStep; out vec4 frag;
+void main() {
+  vec4 s = texture(uTex, vUv) * 0.227;
+  s += (texture(uTex, vUv + uStep * 1.385) + texture(uTex, vUv - uStep * 1.385)) * 0.316;
+  s += (texture(uTex, vUv + uStep * 3.231) + texture(uTex, vUv - uStep * 3.231)) * 0.0703;
+  frag = s;
+}`;
+// The sheet: paper, the wash of the mountain, wet edges, the tremble of the hand, grain.
+const POST_FS = `#version 300 es
+precision highp float; in vec2 vUv; out vec4 frag;
+uniform sampler2D uScene, uSoft, uNoise; uniform vec2 uRes, uTower; uniform float uScale;
+const vec3 PAPER = vec3(0.985, 0.972, 0.945);
+vec4 nz(vec2 p) { return texture(uNoise, p); }
+void main() {
+  vec2 px = 1.0 / uRes, asp = vec2(uRes.x / uRes.y, 1.0), sp = vUv * asp;          // sp: the sheet, height 1
+  float k = uScale;                                                                  // device pixels in one px of a 900 px sheet
+  // the hand trembles: every edge is a little off the ruler
+  vec2 w = (nz(sp * 1.3).rg - 0.5) * 3.0 + (nz(sp * 5.5 + 0.2).rg - 0.5) * 1.6;
+  vec2 uv = vUv + w * px * k;
+  vec4 s = texture(uScene, uv), soft = texture(uSoft, uv);
+  // paint spreads into the wet: here and there an edge is lost
+  float lost = smoothstep(0.52, 0.72, nz(sp * 0.9 + 0.5).a) * 0.75 + 0.12;
+  // far from the tower the brush is broader
+  float far = smoothstep(0.25, 0.9, distance(sp, uTower * asp));
+  lost = clamp(lost + far * 0.18, 0.0, 1.0);
+  vec4 c = mix(s, soft, lost * 0.32);
+  // where a wash dries, pigment gathers along its edge
+  float rim = length(s.rgb - soft.rgb) + abs(s.a - soft.a) * 0.5;
+  c.rgb *= 1.0 - smoothstep(0.03, 0.30, rim) * 0.26 * (0.5 + nz(sp * 2.1).g);
+  c.rgb = mix(c.rgb, c.rgb * vec3(0.80, 0.66, 0.56), smoothstep(0.10, 0.34, rim) * smoothstep(0.50, 0.66, nz(sp * 1.7 + 0.3).r) * 0.55);
+
+  // the mountain: one sage wash, deepest by the tower, thinning to the right, never an outline
+  vec2 t = (vUv - uTower) * asp;
+  float strength = mix(0.80, 1.0, smoothstep(-0.9, -0.1, t.x)) * mix(1.0, 0.16, smoothstep(0.0, 1.05, t.x));
+  strength *= mix(0.55, 1.0, smoothstep(-0.75, 0.15, t.y + 0.5 * t.x));                 // lighter toward the top corner
+  vec2 fall = vec2(0.84, -0.54);                                                     // strokes along the fall of the hill to the sea
+  vec2 q = vec2(dot(t, fall), dot(t, vec2(-fall.y, fall.x)));
+  q.y += 0.035 * sin(q.x * 3.1 + 1.3) + (nz(q * 0.7 + 0.2).a - 0.5) * 0.12;
+  float stroke = nz(q * vec2(0.35, 2.4) + 0.11).g, pool = nz(q * 0.55 + 0.4).r, shift = nz(q * vec2(0.5, 1.2) + 0.7).a;
+  float tone = strength * (0.84 + (stroke - 0.5) * 0.36 + (pool - 0.5) * 0.45);
+  vec3 sage = mix(vec3(0.60, 0.74, 0.60), vec3(0.72, 0.82, 0.62), smoothstep(0.35, 0.65, shift));
+  sage = mix(sage, vec3(0.56, 0.72, 0.70), smoothstep(0.55, 0.8, pool) * 0.6);
+  vec3 hill = mix(PAPER, sage, clamp(tone, 0.0, 1.0) * 0.66);
+  // the tip of the brush: a brown line along some of the edges, pressed harder here, lifted there
+  vec2 e1 = px * k * 1.1;
+  vec4 a1 = texture(uScene, uv + vec2(e1.x, 0.0)), a2 = texture(uScene, uv - vec2(e1.x, 0.0)), a3 = texture(uScene, uv + vec2(0.0, e1.y)), a4 = texture(uScene, uv - vec2(0.0, e1.y));
+  float line = max(length(a1.rgb - a2.rgb), length(a3.rgb - a4.rgb));
+  float press = smoothstep(0.38, 0.62, nz(sp * 2.6 + 0.6).r) * (1.0 - far * 0.6);
+  c.rgb = mix(c.rgb, c.rgb * vec3(0.66, 0.50, 0.42), smoothstep(0.10, 0.34, line) * press * 0.5 * c.a);
+  vec3 col = mix(hill, c.rgb, c.a);
+
+  // the left of the sheet stays paper: the town dissolves into it
+  float edge = vUv.x * asp.x + (nz(sp * 0.8).r - 0.5) * 0.09 + (nz(sp * 3.0).g - 0.5) * 0.04;
+  float keep = smoothstep(-0.03, 0.045, edge);
+  col = mix(mix(PAPER, hill, 0.75), col, mix(1.0, keep, c.a));
+  // pigment settles into the hollows of the paper
+  float tooth = nz(gl_FragCoord.xy / (256.0 * k) * 1.9).b, tooth2 = nz(gl_FragCoord.xy / (256.0 * k) * 0.7 + 0.3).b;
+  float depth = 1.0 - dot(col, vec3(0.3, 0.5, 0.2));
+  col *= 1.0 - (tooth - 0.5) * (0.03 + 0.16 * depth) - (tooth2 - 0.5) * 0.025;
+  col *= 0.995 + (nz(sp * 0.6).a - 0.5) * 0.03;
+  frag = vec4(col, 1.0);
+}`;
+
+const scene = program(VS, FS), depthP = program(DEPTH_VS, DEPTH_FS), blurP = program(QUAD_VS, BLUR_FS), postP = program(QUAD_VS, POST_FS);
+
+const vbuf = gl.createBuffer(), vao = gl.createVertexArray(), STRIDE = 13 * 4, COUNT = V.length / 13;
+gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW);
+[[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 4, 36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, STRIDE, o); });
+const emptyVao = gl.createVertexArray();
+
+// The shadows of the houses, cast once: the sun does not move.
+const SUN = norm([-0.682, 0.616, 0.394]), SHADOW = 2048;
+const sunVP = mul(ortho(-205, 205, -205, 205, 50, 900), lookAt([10 + SUN[0] * 450, 30 + SUN[1] * 450, -55 + SUN[2] * 450], [10, 30, -55], [0, 1, 0]));
+const shadowTex = gl.createTexture(), shadowFb = gl.createFramebuffer();
+gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW, SHADOW, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+const archFlat = new Float32Array(ARCH.length * 4), crowns = new Float32Array(ARCH.length);
+ARCH.forEach((a, i) => { archFlat.set(a.slice(0, 4), i * 4); crowns[i] = a[4]; });
+{
+  gl.viewport(0, 0, SHADOW, SHADOW); gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(depthP.p); gl.uniformMatrix4fv(depthP.u.uVP, false, sunVP); gl.uniform4fv(depthP.u.uArch, archFlat); gl.uniform1fv(depthP.u.uCrown, crowns);
+  gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, COUNT);
+}
+
+// Targets: the scene with 4 samples, its resolved copy, two small ones for the soft copy.
+let W = 0, H = 0, msFb, msColor, msDepth, sceneFb, sceneTex, softFb = [], softTex = [], samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+function target(w, h) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return [f, t];
+}
+let quality = 1;                                          // lowered when a frame takes too long
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2) * quality;
+  const w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
+  if (w === W && h === H) return;
+  W = canvas.width = w; H = canvas.height = h;
+  for (const t of [sceneTex, ...softTex]) if (t) gl.deleteTexture(t);
+  for (const f of [msFb, sceneFb, ...softFb]) if (f) gl.deleteFramebuffer(f);
+  for (const r of [msColor, msDepth]) if (r) gl.deleteRenderbuffer(r);
+  msFb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, msFb);
+  msColor = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, msColor); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, W, H);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, msColor);
+  msDepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, msDepth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, W, H);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, msDepth);
+  [sceneFb, sceneTex] = target(W, H);
+  const sw = Math.max(1, W >> 2), sh = Math.max(1, H >> 2);
+  for (let i = 0; i < 2; i++) [softFb[i], softTex[i]] = target(sw, sh);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The camera: the frame of the approved sheet, a slow swing round the bell tower, drag to look round.
+
+const VIEW = { target: [70.2, 36.2, -35.6], az: 12.2, el: 18.4, dist: 592, fov: 12 };
+const q = new URLSearchParams(location.search);
+const cam = { az: +(q.get('az') ?? VIEW.az), el: +(q.get('el') ?? VIEW.el), zoom: +(q.get('zoom') ?? 1), vaz: 0, vel: 0 };
+const still = q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+let dragging = false, lastX = 0, lastY = 0, idle = 0, swingT = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  cam.az = clamp(cam.az - (e.clientX - lastX) / canvas.clientWidth * 70, -40, 60); cam.el = clamp(cam.el + (e.clientY - lastY) / canvas.clientHeight * 40, 8, 55);
+  lastX = e.clientX; lastY = e.clientY; idle = 0;
+});
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { dragging = false; });
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * 0.0012), 0.45, 2.6); idle = 0; }, { passive: false });
+
+const fpsEl = document.getElementById('fps');
+let last = performance.now(), acc = 0, frames = 0, slow = 0, time = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
+  resize();
+  // a number for the corner, and a smaller sheet if the machine cannot keep up
+  acc += dt; frames++;
+  if (acc >= 1) {
+    const fps = frames / acc; fpsEl.textContent = Math.round(fps) + ' кадров/с · ' + W + '×' + H;
+    slow = fps < 50 ? slow + 1 : 0;
+    if (slow >= 2 && quality > 0.5) { quality = Math.max(0.5, quality - 0.25); slow = 0; }
+    acc = 0; frames = 0;
+  }
+  idle += dt;
+  if (!still && !dragging && idle > 2.5) swingT += dt;
+  const swing = still ? 0 : Math.sin(swingT * 0.11) * 7;
+  const aspect = W / H, az = (cam.az + swing) * Math.PI / 180, el = cam.el * Math.PI / 180;
+  // a narrow screen steps back until it sees the same width of town
+  const fit = Math.max(1, 1.45 / aspect), dist = VIEW.dist * fit / cam.zoom;
+  const T = [VIEW.target[0] - (fit - 1) * 14, VIEW.target[1] + (fit - 1) * 6, VIEW.target[2]];
+  const eye = [T[0] + dist * Math.sin(az) * Math.cos(el), T[1] + dist * Math.sin(el), T[2] + dist * Math.cos(az) * Math.cos(el)];
+  const VP = mul(perspective(VIEW.fov * Math.PI / 180, aspect, 20, 3000), lookAt(eye, T, [0, 1, 0]));
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, msFb); gl.viewport(0, 0, W, H);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  gl.useProgram(scene.p);
+  gl.uniformMatrix4fv(scene.u.uVP, false, VP); gl.uniformMatrix4fv(scene.u.uSunVP, false, sunVP);
+  gl.uniform3fv(scene.u.uSun, SUN); gl.uniform3fv(scene.u.uEye, eye); gl.uniform1f(scene.u.uTime, time);
+  gl.uniform4f(scene.u.uMapRect, G.x0, G.z0, G.w * G.cell, G.h * G.cell);
+  gl.uniform4fv(scene.u.uArch, archFlat); gl.uniform1fv(scene.u.uCrown, crowns);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseTex); gl.uniform1i(scene.u.uNoise, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mapTex); gl.uniform1i(scene.u.uMap, 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(scene.u.uShadow, 2);
+  gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, COUNT);
+
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msFb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sceneFb);
+  gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+
+  gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(emptyVao);
+  const sw = Math.max(1, W >> 2), sh = Math.max(1, H >> 2);
+  gl.useProgram(blurP.p); gl.viewport(0, 0, sw, sh); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(blurP.u.uTex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, softFb[0]); gl.bindTexture(gl.TEXTURE_2D, sceneTex); gl.uniform2f(blurP.u.uStep, 1 / sw, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, softFb[1]); gl.bindTexture(gl.TEXTURE_2D, softTex[0]); gl.uniform2f(blurP.u.uStep, 0, 1 / sh); gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(postP.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sceneTex); gl.uniform1i(postP.u.uScene, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, softTex[1]); gl.uniform1i(postP.u.uSoft, 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, noiseTex); gl.uniform1i(postP.u.uNoise, 2);
+  const tw = project(VP, [84.25, 58, -40.75]);
+  gl.uniform2f(postP.u.uRes, W, H); gl.uniform2f(postP.u.uTower, tw[0] * 0.5 + 0.5, tw[1] * 0.5 + 0.5); gl.uniform1f(postP.u.uScale, H / 900);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__atrani = { triangles: COUNT / 3, cam };
+</script>
+</body>
+</html>

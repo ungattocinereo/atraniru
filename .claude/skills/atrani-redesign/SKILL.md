@@ -19,7 +19,7 @@ open `/`, `/tours-car`, `/apartments` and `/weather` in the dev server and copy 
 
 `src/styles/night-tokens.css` is the only file with colour values; `tests/redesign-palette.test.mjs` enforces it.
 The names come from the previous design: `--night` is the ink, `--lantern` the accent (cobalt by day, pale blue at
-night), `--terracotta` / `--text-accent` the small labels, `--lemon` the tickets and the Telegram banner,
+night), `--terracotta` / `--text-accent` the small labels, `--lemon` the tickets,
 `--wash` the paper, `--print` the white border of photos, `--shade` the base of every shadow.
 
 ## Type
@@ -39,7 +39,12 @@ night), `--terracotta` / `--text-accent` the small labels, `--lemon` the tickets
 ## Pictures
 
 Generated watercolors live in `public/images/wc/`. Prompts name Atrani, never Amalfi, and say that the town has one
-bell tower and one majolica dome. Every picture needs a version, or a blend, that works on the dark ground.
+bell tower, one majolica dome and a dark grey beach. Compare each result with real photos. Every picture needs a version, or a blend, that works on the dark ground.
+
+- Pictures in a fixed frame are painted to all four edges (`travel-*`): the owner does not want empty paper at the sides.
+- The blot in the corner of a card (`blot-*`) is light and made of many small spots in the colours of the picture above it.
+- The Telegram banner hangs between two lemon branches (the channel is «Меж двух лимонов») over `lemon-sea-day/night`.
+- Every apartment has its own stamp picture, `stamp-<apartment id>.webp`; a new apartment needs one too.
 
 ## Motion
 

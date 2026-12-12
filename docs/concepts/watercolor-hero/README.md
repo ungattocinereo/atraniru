@@ -148,3 +148,4 @@ final идёт на его видеокарте. Сначала делаю draft
 - `detail-before-after.png` — крупно: церковь до и после.
 - `ref-render-day.png`, `ref-render-night.png` — чистые рендеры для Nano Banana (промпты 1 и 2).
 - `atlas.png` — запечённый атлас света (почему его нельзя просто перерисовать).
+- `blender/` — опорные кадры, инвентаризация сцены и черновой кадр, собранный в Blender: см. `blender/inventory.md`.

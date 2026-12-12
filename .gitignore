@@ -52,6 +52,7 @@ previous
 
 # Atrani Blender pipeline: scratch output and the rebuilt working copy
 build/atrani-blender/
+build/watercolor/
 blender/Atrani-web.blend
 blender/Atrani-web.blend1
 

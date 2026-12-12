@@ -11,12 +11,13 @@ const want = job => !jobs.length || jobs.includes(job);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 
-async function open(query, { width = 1600, height = 900, scale = 1, dark = false } = {}) {
+async function open(query, { width = 1600, height = 900, scale = 1, dark = false, pixels } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, isMobile: width < 600, hasTouch: width < 600 });
   const page = await context.newPage();
   page.problems = [];
   page.on('console', m => { if (m.type() === 'error' || /WebGL/.test(m.text())) page.problems.push(m.text().slice(0, 300)); });
   page.on('pageerror', e => page.problems.push(String(e)));
+  if (pixels) await page.addInitScript(n => { window.__atraniPixels = n; }, pixels);
   await page.addInitScript(dark => {
     window.__atraniHoldCamera = true;
     if (dark) localStorage.setItem('atrani-theme', 'dark');
@@ -117,6 +118,25 @@ if (want('mountain')) {
     for (const [name, az] of [['1', 0], ['2', -25], ['3', 30]]) await still(page, `mt-${mt}-wide-${name}`, { az, zoom: 0 });
     await done(page);
   }
+}
+// Every zoom step at the limits of the orbit and of the pan path, small: for a contact sheet. SURVEY=night for the dark theme.
+if (jobs.includes('survey')) {
+  const dark = process.env.SURVEY === 'night', page = await open('?wc=a', { width: 960, height: 540, dark });
+  await handTime(page);
+  for (const zoom of [0, 1, 2]) for (const q of zoom ? [-0.78, 0, 0.7] : [0]) for (const pol of [12, 20, 55]) for (const az of [-40, 0, 55]) {
+    await still(page, `survey-${dark ? 'night' : 'day'}-z${zoom}-q${q}-p${pol}-a${az}`, { az, pol, zoom, q, seconds: 0.7 });
+  }
+  await done(page);
+}
+// The approved start view without any page around it, 2880 x 1620.
+if (jobs.includes('clean')) {
+  const page = await open('?wc=a', { width: 1440, height: 810, scale: 2, pixels: 2880 * 1620 });
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: join(out, 'hero-page.png') });
+  await handTime(page);
+  await still(page, 'hero-clean', { seconds: 1 });
+  console.log(await page.evaluate(() => { const c = document.querySelector('canvas[data-blender-canvas]'); return `${c.width}x${c.height}`; }));
+  await done(page);
 }
 if (want('film')) {
   const page = await open('?wc=a', { width: 1280, height: 720 }), frames = join(out, 'frames'), seconds = 18, rate = 30;

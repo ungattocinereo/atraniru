@@ -635,7 +635,7 @@ function townMap(meshes: THREE.Mesh[]): THREE.DataTexture {
   return texture;
 }
 
-export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mountain = 'soft', fade = 2, texture = 1): WatercolorA {
+export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mountain = 'soft', fade = 2, texture = 2): WatercolorA {
   const noise = createNoise();
   // strength, end of the fade
   const uSoft = { value: new THREE.Vector3(...([[0.80, 1.00], [1.10, 1.14], [1.45, 1.30]][Math.min(3, Math.max(1, fade)) - 1] as [number, number]), 0.6) };

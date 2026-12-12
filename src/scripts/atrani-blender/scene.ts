@@ -116,7 +116,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   // ?wc=a is the painted look with its own atlases (watercolor-a.ts).
   // &mt=full|paper|wash|line|soft is the mountain, soft by default; &fade=1|2|3 is the strength of soft, &tex=0|1|2 its texture.
   const option = (name: string) => new URLSearchParams(location.search).get(name) ?? undefined;
-  const painted = wcParam === 'a' ? createWatercolorA(renderer, option('mt') as Mountain | undefined, Number(option('fade')) || 2, Number(option('tex') ?? 1)) : undefined;
+  const painted = wcParam === 'a' ? createWatercolorA(renderer, option('mt') as Mountain | undefined, Number(option('fade')) || 2, Number(option('tex') ?? 2)) : undefined;
   const watercolor: Watercolor | undefined = painted ?? (watercolorRequested() ? createWatercolor(renderer, { paper: wcParam === 'paper', ink: wcParam === 'ink' }) : undefined);
   if (watercolor) (window as unknown as { __atraniWatercolor?: Watercolor }).__atraniWatercolor = watercolor;
   const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);
@@ -195,7 +195,9 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     if (!w || !h) return;
     // Round 3: the camera moves by itself now, and thin geometry (railings, mullions) crawls on a 1x screen; a floor of
     // 1.5 (supersampling, still inside the 3.2 Mpx budget) calms it. Retina screens keep their own ratio.
-    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, MIN_PIXEL_RATIO), 2, Math.sqrt(3_200_000 / (w * h))));
+    // The capture script asks for more pixels than a visitor gets.
+    const pixelBudget = (window as unknown as { __atraniPixels?: number }).__atraniPixels ?? 3_200_000;
+    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, MIN_PIXEL_RATIO), 2, Math.sqrt(pixelBudget / (w * h))));
     renderer.setSize(w, h, false);
     if (watercolor) { const b = renderer.getDrawingBufferSize(new THREE.Vector2()); watercolor.setSize(b.x, b.y); }
     camera.aspect = w / h;

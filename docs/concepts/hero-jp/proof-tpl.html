@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Атрани — живой hero, проба</title>
+<style>
+@font-face{font-family:'Atrani Title';font-weight:300 600;src:url(data:font/woff2;base64,__FONT__) format('woff2');}
+html,body{margin:0;height:100%;background:#f3eee3;overflow:hidden}
+.hero{position:fixed;inset:0;overflow:hidden;background:#f3eee3}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gulls{position:absolute;inset:0;pointer-events:none}
+.gull{position:absolute;width:26px;height:10px;will-change:transform}
+.gull path{fill:none;stroke:#1b2433;stroke-width:1.6;stroke-linecap:round}
+.cap{position:absolute;left:clamp(20px,4vw,64px);bottom:clamp(24px,6vh,64px);color:#14203A;z-index:2}
+.cap h1{margin:0;font:400 clamp(64px,9vw,150px)/.9 'Atrani Title',serif;font-stretch:72%;letter-spacing:-.01em;display:flex;align-items:flex-start;gap:.12em}
+.seal{display:inline-grid;place-items:center;flex:none;width:clamp(26px,2.6vw,40px);height:clamp(26px,2.6vw,40px);margin-top:.12em;background:#b8352a;color:#f6efe2;border-radius:3px;font:500 clamp(16px,1.7vw,26px)/1 'Atrani Title',serif;font-style:normal;transform:rotate(-4deg)}
+.wash{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 70% at 0% 100%,#f3eee3 0%,#f3eee3f0 28%,#f3eee300 55%)}
+.cap p{margin:.35em 0 0;font:400 clamp(17px,1.6vw,26px)/1.3 'Atrani Title',serif;color:#2b3443}
+</style></head><body>
+<div class="hero">
+<canvas id="c"></canvas>
+<div class="gulls" id="gulls"></div>
+<div class="wash"></div>
+<div class="cap"><h1>Атрани<i class="seal" aria-hidden="true">А</i></h1><p>самый маленький город Италии</p></div>
+</div>
+<script>
+const IMG='data:image/jpeg;base64,__IMG__', SEA='data:image/png;base64,__SEA__', SPL='data:image/png;base64,__SPL__';
+const cv=document.getElementById('c'), gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});
+const vs=`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}`;
+const fs=`precision highp float;varying vec2 v;
+uniform sampler2D T,S,P;uniform float t;uniform vec2 res,img;uniform vec3 cam;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int k=0;k<5;k++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
+void main(){
+  // cover-fit, then a slow camera drift: everything below is in IMAGE space, so nothing slides against the picture
+  vec2 sc=res/img; float k=max(sc.x,sc.y)*cam.z; vec2 uv=(v*res-res*.5)/(img*k)+.5+cam.xy; uv.y=1.-uv.y;
+  vec2 px=1./img;
+  float sea=texture2D(S,uv).r, spl=texture2D(P,uv).r;
+  // sea: two slow wave trains, 1-2 px of displacement
+  vec2 w=vec2(sin(uv.y*140.+t*1.1+sin(uv.x*30.+t*.4)*2.),cos(uv.x*90.-t*.8+uv.y*40.))*px*1.6*sea;
+  // paint cloud: slow curl-like flow, it breathes and drifts
+  float a1=fb(uv*5.+vec2(t*.03,-t*.02))*6.283;
+  vec2 f=vec2(cos(a1),sin(a1))*px*5.*spl;
+  vec3 c=texture2D(T,uv+w+f).rgb;
+  // glints on the water, drawn in image space
+  float g=smoothstep(.78,.95,n(vec2(uv.x*260.+t*.6,uv.y*90.-t*.25)))*sea;
+  c=mix(c,vec3(1.),g*.35);
+  // morning mist rolling over the mountains, image space
+  float band=smoothstep(.42,.0,uv.y)*(1.-smoothstep(.62,.95,uv.x)*.4);
+  float m=fb(vec2(uv.x*3.-t*.012,uv.y*6.)+fb(uv*4.+t*.02))*band;
+  c=mix(c,vec3(.955,.94,.905),smoothstep(.3,.75,m)*.8);
+  // the sheet edges fade into paper
+  float e=smoothstep(0.,.03,uv.x)*smoothstep(1.,.97,uv.x)*smoothstep(0.,.03,uv.y);
+  c=mix(vec3(.953,.933,.89),c,e);
+  gl_FragColor=vec4(c,1.);}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s;}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const L=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(L);gl.vertexAttribPointer(L,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n);
+function tex(src,unit,name){return new Promise(r=>{const i=new Image();i.onload=()=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,x);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+gl.uniform1i(U(name),unit);r(i);};i.src=src;});}
+// pointer parallax, eased; time-based, so a slow frame never jumps
+let tx=0,ty=0,cx=0,cy=0;addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*.012;ty=(e.clientY/innerHeight-.5)*.008;});
+function size(){const d=Math.min(devicePixelRatio,2);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);gl.viewport(0,0,cv.width,cv.height);}
+addEventListener('resize',size);size();
+// ink gulls: CSS transforms only, on the compositor
+const G=document.getElementById('gulls');const gulls=[0,1,2].map(i=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 26 10');s.classList.add('gull');s.innerHTML='<path d="M1 6 Q7 0 13 6 Q19 0 25 6"/>';G.append(s);return{s,ph:i*2.1,y:.18+i*.07,sp:.018+i*.004,sz:.7+i*.25};});
+let last=performance.now(),T0=last;const start=parseFloat(new URLSearchParams(location.search).get('t')||0);
+Promise.all([tex(IMG,0,'T'),tex(SEA,1,'S'),tex(SPL,2,'P')]).then(([im])=>{gl.uniform2f(U('img'),im.width,im.height);requestAnimationFrame(loop);});
+function loop(now){const dt=Math.min((now-last)/1000,.1);last=now;const t=(now-T0)/1000+start;
+  const ease=1-Math.exp(-dt*2.5);cx+=(tx-cx)*ease;cy+=(ty-cy)*ease;
+  const dx=Math.sin(t*.05)*.012+cx, dy=Math.cos(t*.037)*.006+cy;
+  gl.uniform1f(U('t'),t);gl.uniform2f(U('res'),cv.width,cv.height);gl.uniform3f(U('cam'),dx,dy,1.06+Math.sin(t*.03)*.01);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  for(const g of gulls){const p=((t*g.sp+g.ph*.3)%1.2)-.1;const x=p*innerWidth, y=(g.y+Math.sin(t*.7+g.ph)*.015)*innerHeight;const flap=.75+Math.sin(t*6+g.ph)*.25;
+    g.s.style.transform=`translate3d(${x}px,${y}px,0) scale(${g.sz},${g.sz*flap})`;}
+  requestAnimationFrame(loop);}
+</script></body></html>

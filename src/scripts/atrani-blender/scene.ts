@@ -226,7 +226,9 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     // 1.5 (supersampling, still inside the 3.2 Mpx budget) calms it. Retina screens keep their own ratio.
     // The capture script asks for more pixels than a visitor gets.
     // The painted sheet costs twice a plain frame and has no hard edges: it gets fewer pixels, and fewer still on a slow device.
-    const pixelBudget = (window as unknown as { __atraniPixels?: number }).__atraniPixels ?? (painted ? 2_300_000 * pace.quality : 3_200_000);
+    // The sheet of ink and wash is made of thin lines and has no brush pass to pay for: it gets every pixel of a retina
+    // window (up to 5.6 Mpx) and still steps down on a device that cannot keep the pace.
+    const pixelBudget = (window as unknown as { __atraniPixels?: number }).__atraniPixels ?? (painted ? (jp ? 5_600_000 : 2_300_000) * pace.quality : 3_200_000);
     renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, MIN_PIXEL_RATIO), 2, Math.sqrt(pixelBudget / (w * h))));
     renderer.setSize(w, h, false);
     if (watercolor) { const b = renderer.getDrawingBufferSize(new THREE.Vector2()); watercolor.setSize(b.x, b.y); }

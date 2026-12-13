@@ -457,7 +457,7 @@ const VIEW_GLSL = /* glsl */ `
 // Kuwahara filter with eight petals, weighted by how calm they are: flat touches with clean edges.
 const STROKES = /* glsl */ `
   ${VIEW_GLSL}
-  uniform float uNear;
+  uniform float uNear, uJp;
   const vec2 DIRS[8] = vec2[8](vec2(1.0, 0.0), vec2(0.7071, 0.7071), vec2(0.0, 1.0), vec2(-0.7071, 0.7071),
     vec2(-1.0, 0.0), vec2(-0.7071, -0.7071), vec2(0.0, -1.0), vec2(0.7071, -0.7071));
   void main() {
@@ -467,7 +467,8 @@ const STROKES = /* glsl */ `
     vec4 c0 = texture2D(tScene, uv);
     float town = smoothstep(0.7, 0.9, c0.a);
     // Sea and mountain are painted broadly already, and paper needs no brush: only the town pays for the filter.
-    if (c0.a < 0.65) {
+    // The sheet of ink has no brush at all: its washes are flat in the bake, and the filter would eat windows and tiles.
+    if (c0.a < 0.65 || uJp > 0.5) {
       gl_FragColor = vec4(sqrt(clamp(c0.rgb, 0.0, 4.0)), c0.a);
       return;
     }
@@ -542,9 +543,12 @@ const EDGES = /* glsl */ `
     float c = depthAt(vUv);
     if (c >= 1.0) { gl_FragColor = vec4(0.0); return; }
     // 1 / z is linear on a plane of the picture, so its second difference only answers to edges.
-    vec2 o = uTexel * max(1.0, floor(1.5 * uK + 0.5));
-    float h = abs(depthAt(vUv + vec2(o.x, 0.0)) + depthAt(vUv - vec2(o.x, 0.0)) - 2.0 * c);
-    float v = abs(depthAt(vUv + vec2(0.0, o.y)) + depthAt(vUv - vec2(0.0, o.y)) - 2.0 * c);
+    // The pen of the ink sheet is one pixel wide: neighbouring pixels, and only the side of the edge that is in front
+    // (the second difference is positive there), so a silhouette is one line and not two.
+    vec2 o = uTexel * (uJp > 0.5 ? 1.0 : max(1.0, floor(1.5 * uK + 0.5)));
+    float h = depthAt(vUv + vec2(o.x, 0.0)) + depthAt(vUv - vec2(o.x, 0.0)) - 2.0 * c;
+    float v = depthAt(vUv + vec2(0.0, o.y)) + depthAt(vUv - vec2(0.0, o.y)) - 2.0 * c;
+    if (uJp < 0.5) { h = abs(h); v = abs(v); } else { h = max(h, -0.4 * h); v = max(v, -0.4 * v); }   // behind the edge: a breath, the soft side of the stroke
     float z = 1.0 / max(1.0 - c, 1e-6), edge = max(h, v) * uNear * z * z;      // in metres
     // The sheet of ink also follows the borders of the paint: a shutter, a window, the eaves of a roof.
     float drawn = 0.0;
@@ -623,7 +627,8 @@ const SHEET = /* glsl */ `
   }
   // An edge jumps from pixel to pixel when the camera moves. The touch is a little wider than that, so it glides.
   vec4 edgeAt(vec2 uv) {
-    vec2 o = uTexel * 1.1;
+    // The pen of the ink sheet is thin, so it only gets the part of a pixel that takes the steps out of a slanted line.
+    vec2 o = uTexel * mix(1.1, 0.7, uJp);
     return texture2D(tEdge, uv) * 0.25
       + (texture2D(tEdge, uv + vec2(o.x, 0.0)) + texture2D(tEdge, uv - vec2(o.x, 0.0)) + texture2D(tEdge, uv + vec2(0.0, o.y)) + texture2D(tEdge, uv - vec2(0.0, o.y))) * 0.125
       + (texture2D(tEdge, uv + o) + texture2D(tEdge, uv - o) + texture2D(tEdge, uv + vec2(o.x, -o.y)) + texture2D(tEdge, uv + vec2(-o.x, o.y))) * 0.0625;
@@ -652,12 +657,13 @@ const SHEET = /* glsl */ `
     // Borders between close values get lost, in some patches neighbouring washes run together.
     float free = (1.0 - church) * (1.0 - 0.5 * front) * (1.0 - 0.9 * sea) * (1.0 - bare);
     float lost = (1.0 - smoothstep(0.018, 0.055, abs(tone - softTone))) * clamp(0.7 + 0.4 * nFbm(place, 8.0), 0.0, 1.0);
-    D = mix(D, soft, clamp(free * 0.27 * lost, 0.0, 0.9));
+    // Ink and wash: the borders stay where the pen put them, and no wash runs into its neighbour.
+    D = mix(D, soft, clamp(free * 0.27 * lost * (1.0 - 0.8 * uJp), 0.0, 0.9));
     vec2 away = vec2(nFbm(place, 3.0), nFbm2(place, 3.0)) * 5.0 * uK * uTexel;
     vec3 run = -log(clamp(texture2D(tPaint, vUv + away).rgb, 0.03, 1.0));
     vec3 halo = vec3(0.0);
     float starlight = 0.0;
-    D = mix(D, 0.35 * soft + 0.65 * run, clamp(free * 0.34 * smoothstep(0.55, 1.05, nFbm2(place + 9.0, 11.0)), 0.0, 0.9));
+    D = mix(D, 0.35 * soft + 0.65 * run, clamp(free * 0.34 * (1.0 - uJp) * smoothstep(0.55, 1.05, nFbm2(place + 9.0, 11.0)), 0.0, 0.9));
     // On the mountain the brush is ten times broader: a path or a single cypress is only a change of tone there.
     vec4 mid = texture2D(tMid, vUv);
     float hill = (1.0 - town) * (1.0 - sea) * (1.0 - bare) * smoothstep(12.0, 30.0, w.y) * (1.0 - smoothstep(0.02, 0.25, mid.a));
@@ -950,13 +956,14 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
   const strokes = pass(STROKES, shared), edges = pass(EDGES, shared);
   // Both passes keep their last picture, see STEADY.
   const steadied = (town: string, type: THREE.TextureDataType) => {
+    const uKeep = { value: 0 };
     const raw = new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
     const kept = [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false }));
     const material = pass(STEADY.replace('TOWN_AT', town), {
       tNow: { value: raw.texture }, tBefore: { value: null }, tDepth: shared.tDepth, uInverse: shared.uInverse, uBefore, uKeep, uNowTexel: { value: new THREE.Vector2(1, 1) },
     });
     return {
-      raw, all: [raw, ...kept], material,
+      raw, all: [raw, ...kept], material, uKeep,
       // Mixes the last picture in and returns the new one.
       settle() {
         kept.reverse();
@@ -964,10 +971,15 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
         draw(material, kept[0]);
         return kept[0];
       },
-      setSize(w: number, h: number) { for (const t of [raw, ...kept]) t.setSize(w, h); material.uniforms.uNowTexel.value.set(1 / w, 1 / h); },
+      // `keeps` false: the pass is not steadied, so the two kept pictures stay one pixel large.
+      setSize(w: number, h: number, keeps = true) { for (const t of keeps ? [raw, ...kept] : [raw]) t.setSize(w, h); material.uniforms.uNowTexel.value.set(1 / w, 1 / h); },
     };
   };
-  const uBefore = { value: new THREE.Matrix4() }, uKeep = { value: 0 };
+  const uBefore = { value: new THREE.Matrix4() };
+  // How much of the last frame stays. The ink sheet keeps nothing: its paint is not filtered, so nothing blinks, and a
+  // kept frame is looked up between pixels, which blurs it a little more every frame; a pen line one pixel wide is
+  // missed by that lookup half of the time, so the line would break into dots as soon as the camera drifts.
+  const KEEP_PAINT = jp ? 0 : 0.8, KEEP_EDGE = jp ? 0 : 0.8, brushScale = jp ? 1 : BRUSH_SCALE;
   let fresh = true;                             // nothing to look back to: the first frame, or a new size
   const edge = steadied('now.b', THREE.UnsignedByteType), paint = steadied('now.a', THREE.HalfFloatType);
   const soften = pass(SOFTEN, { tFrom: { value: null }, uStep: { value: new THREE.Vector2() }, uFirst: { value: 0 } });
@@ -1052,6 +1064,8 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     },
     paintTown(materials, a) {
       sun.value.copy(sunDirection(a.sun[0], a.sun[1]));
+      // Roofs and the road are seen at a flat angle: without this their paint is read from a mip level that is too small.
+      a.near.anisotropy = a.shade.anisotropy = renderer.capabilities.getMaxAnisotropy();
       const flash = { uFlashColor: materials.shared.uFlashColor, uFlashPos: materials.shared.uFlashPos, uFlashStrength: materials.shared.uFlashStrength };
       overpaint(materials.near, {
         head: `${PIGMENT_GLSL}\n${JP_HEAD}\n  uniform sampler2D uWcNear, uWcShade;\n  uniform float uHill;\n${CHURCH_HEAD}`, paint: NEAR_PAINT, mask: TOWN, night: CHURCH_NIGHT,
@@ -1156,12 +1170,13 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
         lit = false;
       }
       renderer.setClearColor(clear, alpha);
-      uKeep.value = fresh ? 0 : 0.8;
+      paint.uKeep.value = fresh ? 0 : KEEP_PAINT;
+      edge.uKeep.value = fresh ? 0 : KEEP_EDGE;
       fresh = false;
       draw(strokes, paint.raw);
-      const paintRT = paint.settle();
+      const paintRT = KEEP_PAINT ? paint.settle() : paint.raw;
       draw(edges, edge.raw);
-      sheet.uniforms.tEdge.value = edge.settle().texture;
+      sheet.uniforms.tEdge.value = (KEEP_EDGE ? edge.settle() : edge.raw).texture;
       sheet.uniforms.tPaint.value = glow.uniforms.tPaint.value = paintRT.texture;
       uBefore.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
       blur(paintRT, softRT, true);
@@ -1177,9 +1192,9 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     },
     setSize(w, h) {
       sceneRT.setSize(w, h);
-      edge.setSize(w, h);
+      edge.setSize(w, h, !!KEEP_EDGE);
       fresh = true;
-      paint.setSize(Math.round(w * BRUSH_SCALE), Math.round(h * BRUSH_SCALE));
+      paint.setSize(Math.round(w * brushScale), Math.round(h * brushScale), !!KEEP_PAINT);
       softRT.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
       midRT.setSize(Math.ceil(w / 12), Math.ceil(h / 12));
       wideRT.setSize(Math.ceil(w / 36), Math.ceil(h / 36));

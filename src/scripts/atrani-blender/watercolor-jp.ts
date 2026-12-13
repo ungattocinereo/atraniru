@@ -29,6 +29,10 @@ export const JP_HEAD = /* glsl */ `
     // Greens lean to the cool green of the shutters of the sheet.
     float leaf = smoothstep(0.02, 0.10, v.g - max(v.r, v.b * 0.96));
     v = mix(v, v * vec3(0.90, 1.0, 0.95), leaf);
+    // Grey darks (the bake's shadow under the arches, soot on plaster) are mottled at the size of a texel of the atlas.
+    // On this sheet they are one flat pale wash of slate; the pen says the rest.
+    float top2 = max(v.r, max(v.g, v.b)), grey2 = 1.0 - smoothstep(0.10, 0.24, (top2 - min(v.r, min(v.g, v.b))) / max(top2, 0.01));
+    v = mix(v, max(v, vec3(0.735, 0.752, 0.785) + 0.22 * (v - 0.5)), 0.9 * grey2);
     return v;
   }
 `;
@@ -75,10 +79,11 @@ export const JP_SEA = /* glsl */ `
 export const JP_LINES = /* glsl */ `
       float pressure = 0.50 + 0.50 * smoothstep(-0.9, 0.9, nFbm(place + 40.0, 6.0));
       float lifts = smoothstep(-1.75, -0.85, nOne(place + 13.0, 2.2)) * (0.72 + 0.28 * smoothstep(-0.6, 0.6, nOne(place, 0.7)));
-      float pen = max(max(edge.g * 0.86, edge.r * 0.74), edge.a * 0.50);
+      // The line is thin (EDGES, edgeAt), so it is laid at nearly full strength.
+      float pen = max(max(edge.g * 1.25, edge.r * 1.05), edge.a * 0.62);
       pen *= pressure * lifts * (1.0 - 0.35 * dark) * (1.0 - 0.45 * dusk) * smoothstep(0.1, 0.6, area) * edge.b * uLines;
       pen *= smoothstep(8.0, 60.0, min(rimPx.x, rimPx.y));
-      col *= 1.0 - min(pen, 0.9) * (1.0 - mix(vec3(0.33, 0.39, 0.47), vec3(0.50, 0.58, 0.72), dusk));`;
+      col *= 1.0 - min(pen, 0.94) * (1.0 - mix(vec3(0.21, 0.25, 0.33), vec3(0.50, 0.58, 0.72), dusk));`;
 
 // The frame of the concept: from the sea, well above the town, the road with its arches across the middle, church and
 // bell tower at the right, the beach in front. Degrees and the numbers of PAINTED_VIEW (watercolor-a.ts).

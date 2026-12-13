@@ -18,6 +18,7 @@ import { createSeaTrafficLayer } from './seatraffic';
 import { createWatercolor, type Watercolor } from './watercolor';
 import { createWatercolorA, PAINTED_VIEW, type Mountain } from './watercolor-a';
 import { setJpView } from './watercolor-jp';
+import { createJpLayer } from './jp';
 
 export type Layer = {
   update(dt: number, time: number): void;
@@ -467,6 +468,8 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       layers.push(layer);
       if (make === createDayNight) earlyNightAtlas = undefined;
     }
+    // The sumi-e hero (`?wc=jp`; `?jp=1` lays it over any other look): mist, paint bloom, beach, pastel life (jp.ts).
+    if (wcParam === 'jp' || option('jp') === '1') layers.push(createJpLayer(ctx));
     painted?.paintScene(ctx);
     dbg.shoreDistance = (x: number, z: number) => ctx.shore?.distance(x, z);
     resize();

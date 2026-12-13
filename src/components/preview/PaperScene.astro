@@ -43,20 +43,7 @@ const siteLight = 'Включить светлую тему сайта';
   </div>
   <div class="paper-scrim" aria-hidden="true"></div>
   {home && <div class="paper-scene-caption">
-    <!-- The word is the painted lettering: day or night by the theme of the site, one file is loaded. -->
-    <script is:inline>
-      (() => {
-        const name = '/images/wc/atrani-lettering-' + (document.documentElement.dataset.theme === 'dark' ? 'night' : 'day');
-        const link = document.createElement('link');
-        link.rel = 'preload';
-        link.as = 'image';
-        link.type = 'image/avif';
-        link.fetchPriority = 'high';
-        link.imageSrcset = name + '-900.avif 1x, ' + name + '-1600.avif 2x';
-        document.head.append(link);
-      })();
-    </script>
-    <h1 id="panorama-heading"><span class="paper-visually-hidden">Атрани</span><span class="paper-scene-lettering" aria-hidden="true"></span></h1>
+    <h1 id="panorama-heading" class="paper-scene-title">Атрани<i class="paper-scene-seal" aria-hidden="true">А</i></h1>
     <p>самый маленький город Италии</p>
   </div>}
   <span id={helpId} class="paper-visually-hidden">{copy.help}</span>

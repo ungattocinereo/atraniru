@@ -89,8 +89,12 @@ export const JP_LINES = /* glsl */ `
 // bell tower at the right, the beach in front. Degrees and the numbers of PAINTED_VIEW (watercolor-a.ts).
 export const JP_START = { azimuthDeg: 19, polarDeg: 23 };
 export const JP_VIEW = {
-  towerX: 0.80, wideStep: 1.2, wideRise: -2, deskRise: 10,
-  width: 116, phoneDrop: 2,                    // a phone sees the church with the road and the rocks under it
+  // A wide screen: the camera stands well back and looks lower, and the lens is shifted so that the town is the right
+  // and upper part of the sheet (houses from a third of the width, bell tower at 87 %, clear of the header). The left
+  // third is paper and hill wash, the lower quarter open sea: the title stands there at the left, the controls at the
+  // right, on one line (paper-scene.css, `data-sheet="jp"`). The breakwater starts to the right of the title.
+  towerX: 0.875, wideStep: 1.5, wideRise: -32, deskRise: 10,
+  width: 116, phoneDrop: -3,                   // a phone sees the church with the road and the rocks under it, below the title
   // The idle drift: a slow swing about the tower and back.
   travel: { dq: 0, dazDeg: 9, dpolDeg: 2, polEndDeg: 0 },
 };

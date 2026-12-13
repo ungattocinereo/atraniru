@@ -19,6 +19,9 @@ const siteLight = 'Включить светлую тему сайта';
         (() => {
           const view = document.currentScript.parentElement;
           view.dataset.state = 'loading';
+          // The sheet (`?wc=jp`: ink and wash) has its own layout of the title and the controls, known before the model loads.
+          const sheet = new URLSearchParams(location.search).get('wc');
+          if (sheet === 'jp') view.closest('.paper-scene').dataset.sheet = sheet;
           // Only the home panorama loads with the page. Further down a page the poster
           // shows until the model arrives, with no introductory overlay on top of it.
           if (!view.closest('[data-paper-scene="home"]')) return;

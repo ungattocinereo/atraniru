@@ -355,3 +355,24 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
 .paper-scene-title { display: inline-flex; align-items: flex-start; gap: .1em; margin: 0; color: var(--text); font: 400 clamp(60px, min(8.4vw, 15vh), 150px)/.9 var(--font-title); font-stretch: 72%; letter-spacing: -.01em; }
 .paper-scene-seal { display: inline-grid; place-items: center; flex: none; width: 1.5em; height: 1.5em; margin-top: .7em; border-radius: 3px; background: #B8352A; color: #F6EFE2; font: 500 .2em/1 var(--font-title); font-style: normal; transform: rotate(-4deg); }
 [data-theme="dark"] .paper-scene-seal { background: #D0503F; color: #FBF5EA; }
+
+/* Ink and wash (`?wc=jp`): one composition. The town is the upper part of the sheet (JP_VIEW in watercolor-jp.ts),
+   the open sea under it carries the title at the left and the controls at the right. Both stand on one line
+   (`--hero-foot` from the edge) and inside the gutter of the header, so logo, title, menu and controls share two verticals. */
+.paper-scene[data-sheet="jp"] { --hero-foot: clamp(36px, 6.9vh, 64px); }
+@media (min-width: 900px) and (min-aspect-ratio: 23/20) {
+  [data-sheet="jp"] .paper-scene-caption { bottom: var(--hero-foot); }
+  [data-sheet="jp"] .paper-scene-title { font-size: clamp(56px, min(6.6vw, 12.5vh), 160px); }
+  [data-sheet="jp"] .paper-scene-caption p { margin-top: .5em; font-size: clamp(17px, min(1.5vw, 2.8vh), 34px); line-height: 1.2; }
+  [data-sheet="jp"] .paper-scene-edge { padding-bottom: max(var(--hero-foot), env(safe-area-inset-bottom)); }
+  [data-sheet="jp"] .paper-dock { margin-bottom: 0; }
+}
+/* An upright sheet: one central axis. The title stands in the sky, the town under it, the controls on the sea. */
+@media (min-width: 600px) and (max-aspect-ratio: 23/20) {
+  [data-sheet="jp"] .paper-scene-title { font-size: clamp(72px, 11vw, 150px); }
+  [data-sheet="jp"] .paper-scene-caption p { font-size: clamp(22px, 2.9vw, 34px); }
+}
+@media (min-width: 900px) and (max-aspect-ratio: 23/20) {
+  [data-sheet="jp"] .paper-scene-edge { justify-content: center; padding-bottom: max(var(--hero-foot), env(safe-area-inset-bottom)); }
+  [data-sheet="jp"] .paper-dock { margin-bottom: 0; }
+}

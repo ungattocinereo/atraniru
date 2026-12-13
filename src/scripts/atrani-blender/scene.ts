@@ -17,6 +17,7 @@ import { createTrafficLayer } from './traffic';
 import { createSeaTrafficLayer } from './seatraffic';
 import { createWatercolor, type Watercolor } from './watercolor';
 import { createWatercolorA, PAINTED_VIEW, type Mountain } from './watercolor-a';
+import { setJpView } from './watercolor-jp';
 
 export type Layer = {
   update(dt: number, time: number): void;
@@ -41,6 +42,8 @@ export type SceneContext = {
   motion: { reduced: boolean };
   // `?wc=a`: the layers are drawn on a watercolour sheet.
   painted?: boolean;
+  // Which sheet: 'a' the watercolour, 'jp' ink and wash (`?wc=jp`, watercolor-jp.ts). Undefined without a sheet.
+  style?: 'a' | 'jp';
   signal: AbortSignal;
   // Camera rig: azimuth 0 of the orbit is the start view (framing.ts START_VIEW), so the real azimuth about +Z is
   // baseAzimuth + orbit.azimuth; polar is the real elevation above the horizon.
@@ -119,7 +122,10 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   // ?wc=a is the painted look with its own atlases (watercolor-a.ts).
   // &mt=full|paper|wash|line|soft is the mountain, soft by default; &fade=1|2|3 is the strength of soft, &tex=0|1|2 its texture.
   const option = (name: string) => new URLSearchParams(location.search).get(name) ?? undefined;
-  const painted = wcParam === 'a' ? createWatercolorA(renderer, option('mt') as Mountain | undefined, Number(option('fade')) || 2, Number(option('tex') ?? 2)) : undefined;
+  // ?wc=jp is the same sheet in ink and wash, with its own start view (watercolor-jp.ts).
+  const jp = wcParam === 'jp';
+  setJpView(jp, START_VIEW, PAINTED_VIEW);
+  const painted = wcParam === 'a' || jp ? createWatercolorA(renderer, option('mt') as Mountain | undefined, Number(option('fade')) || 2, Number(option('tex') ?? 2), jp) : undefined;
   const watercolor: Watercolor | undefined = painted ?? (wcParam !== 'photo' ? createWatercolor(renderer, { paper: wcParam === 'paper', ink: wcParam === 'ink' }) : undefined);
   if (watercolor) (window as unknown as { __atraniWatercolor?: Watercolor }).__atraniWatercolor = watercolor;
   const camera = new THREE.PerspectiveCamera(START_VIEW.fovDeg, 1.8, 40, 4000);
@@ -452,7 +458,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     applyTownMaterials(town, materials);
     scene.add(town);
     const surface = createSurface(town);
-    const ctx: SceneContext = { surface, viewport, canvas, renderer, scene, camera, town, manifest, materials, small, motion, painted: !!painted, signal, orbit, limits, baseAzimuth, cam, view, nightAtlas, wake };
+    const ctx: SceneContext = { surface, viewport, canvas, renderer, scene, camera, town, manifest, materials, small, motion, painted: !!painted, style: painted ? (jp ? 'jp' : 'a') : undefined, signal, orbit, limits, baseAzimuth, cam, view, nightAtlas, wake };
     // Check scripts read the scene graph and the shore map from here.
     Object.assign(debug, { scene, town, camera, surface });
     for (const make of layerFactories) {

@@ -6,6 +6,7 @@ import type { SceneContext } from './scene';
 import { MAX_ARCHES, type TownMaterials } from './materials';
 import { FAR_RANGE, SIGNED_MIN, SIGNED_RANGE } from './shore-map';
 import type { Watercolor } from './watercolor';
+import { JP_GLASS, JP_HEAD, JP_LINES, JP_MOUNTAIN, JP_NEAR, JP_SEA } from './watercolor-jp';
 
 // `?wc=a`: the whole town in the approved watercolour v8-30 (docs/concepts/watercolor-hero/blender/draft-v8.md).
 //
@@ -205,7 +206,7 @@ const NEAR_PAINT = /* glsl */ `
         v = mix(v, vec3(1.0), smoothstep(86.0, 90.0, vWorld.x) * smoothstep(90.0, 112.0, -vWorld.z) * 0.92);
       }
       if (vWorld.x > 97.0 && vWorld.z < -123.0 && vWorld.y > 24.0) {
-        v = mix(v, vec3(0.70, 0.77, 0.76), 0.7); alpha = LAND_MASK; }
+        v = mix(v, vec3(0.70, 0.77, 0.76), 0.7); alpha = LAND_MASK; }${JP_NEAR}
       colour = v * v;`.replace('LAND_MASK', LAND);
 
 // `&mt=paper|wash|line|soft`: the mountain is only hinted. What lies at the feet of the houses and the beach stay painted,
@@ -260,7 +261,8 @@ const HINT_PAINT = /* glsl */ `
         // and the beach is sand up to its edge.
         v = mix(v, vec3(0.915, 0.868, 0.815), (1.0 - smoothstep(6.0, 9.0, vWorld.y)) * smoothstep(-0.02, 0.02, v.g - v.r));
         vec3 hint = vec3(1.0);
-        if (uHill < 1.5 || uHill > 3.5) {
+        if (uJp > 0.5) {${JP_MOUNTAIN}
+        } else if (uHill < 1.5 || uHill > 3.5) {
           // Loose greens: touches of the brush that get rarer away from the houses.
           float far = away / 26.0;
           float touch = nOne(place / vec2(1.8, 1.0), 1.5) * 0.8 + nFbm(place, 8.0) * 0.5;
@@ -306,13 +308,14 @@ const FAR_PAINT = /* glsl */ `
         vec3 b = wcDisplay(vColor);
         v = mix(vec3(0.70, 0.77, 0.73), b, 0.22) * wcGlaze(wcForm(vWorld) * 0.6, 0.0, 0.0);
       }
+      if (uJp > 0.5) v = jpWash(v);
       ${HINT_PAINT}`;
 
 const GLASS_PAINT = /* glsl */ `
       // A dab of the brush: cool grey-blue, every window a little different.
       if (vWorld.x > 91.0 && vWorld.z < -115.5) discard;   // their house is not painted, see NEAR_PAINT
       vec3 v = mix(vec3(0.42, 0.51, 0.59), vec3(0.64, 0.71, 0.74), smoothstep(0.1, 0.9, fract(vPhase * 7.31)));
-      if (vWorld.y < 14.0) v *= 0.62;              // under the arches of the road
+      if (vWorld.y < 14.0) v *= 0.62;              // under the arches of the road${JP_GLASS}
       colour = v * v;`;
 
 // ---------------------------------------------------------------------------------------------
@@ -333,7 +336,7 @@ const SEA_PAINT = /* glsl */ `
       float dist = mix(signedD < 22.0 ? max(signedD, 0.0) : max(s.g * ${FAR_RANGE.toFixed(1)}, 22.0), 160.0, open);
       float d0 = dist + nFbm(p, 40.0) * 6.0;
       vec3 v = mix(vec3(0.851, 0.910, 0.941), vec3(0.651, 0.784, 0.878), smoothstep(1.0, 30.0, d0));
-      v = mix(v, vec3(0.580, 0.730, 0.850), smoothstep(40.0, 130.0, d0));
+      v = mix(v, vec3(0.580, 0.730, 0.850), smoothstep(40.0, 130.0, d0));${JP_SEA}
       vec4 w = wcWaves(p, uTime);
       vec3 D = -log(v);
       D *= clamp(1.0 + 0.20 * w.x + 0.17 * w.y + 0.14 * nFbm2(p + uTime * 0.35, 70.0), 0.2, 1.9);
@@ -397,6 +400,7 @@ const SEA_NIGHT = /* glsl */ `
 
 const SEA_HEAD = /* glsl */ `
   ${NOISE_GLSL}
+  uniform float uJp;
   uniform vec2 uWcTurn;                       // camera azimuth in steps of 15 degrees: whole step, share of the next one
   // x: broad swell, y: streaks, z: short touches. Strokes lie across the view, like a hand working along the sheet,
   // but stay where they are on the water: two sets, 15 degrees apart, hand over while the camera turns.
@@ -530,9 +534,10 @@ const SOFTEN = /* glsl */ `
 const EDGES = /* glsl */ `
   uniform sampler2D tScene, tDepth;
   uniform vec2 uTexel;
-  uniform float uK, uNear;
+  uniform float uK, uNear, uJp;
   varying vec2 vUv;
   float depthAt(vec2 uv) { return texture2D(tDepth, uv).x; }
+  float toneAt(vec2 uv) { return sqrt(dot(texture2D(tScene, uv).rgb, vec3(0.30, 0.56, 0.14))); }
   void main() {
     float c = depthAt(vUv);
     if (c >= 1.0) { gl_FragColor = vec4(0.0); return; }
@@ -541,7 +546,13 @@ const EDGES = /* glsl */ `
     float h = abs(depthAt(vUv + vec2(o.x, 0.0)) + depthAt(vUv - vec2(o.x, 0.0)) - 2.0 * c);
     float v = abs(depthAt(vUv + vec2(0.0, o.y)) + depthAt(vUv - vec2(0.0, o.y)) - 2.0 * c);
     float z = 1.0 / max(1.0 - c, 1e-6), edge = max(h, v) * uNear * z * z;      // in metres
-    gl_FragColor = vec4(smoothstep(0.35, 0.95, edge), smoothstep(1.4, 3.2, edge), smoothstep(0.8, 0.95, texture2D(tScene, vUv).a), 1.0);
+    // The sheet of ink also follows the borders of the paint: a shutter, a window, the eaves of a roof.
+    float drawn = 0.0;
+    if (uJp > 0.5) {
+      vec2 g = vec2(toneAt(vUv + vec2(uTexel.x, 0.0)) - toneAt(vUv - vec2(uTexel.x, 0.0)), toneAt(vUv + vec2(0.0, uTexel.y)) - toneAt(vUv - vec2(0.0, uTexel.y)));
+      drawn = smoothstep(0.07, 0.24, length(g));
+    }
+    gl_FragColor = vec4(smoothstep(0.35, 0.95, edge), smoothstep(1.4, 3.2, edge), smoothstep(0.8, 0.95, texture2D(tScene, vUv).a), drawn);
   }
 `;
 
@@ -598,7 +609,7 @@ const SHEET = /* glsl */ `
   uniform sampler2D tPaint, tSoft, tMid, tWide, tPaper, tEdge;
   uniform vec2 uSize;
   uniform sampler2D tWet, tLight, tGlow1, tGlow2, tGlow3;
-  uniform float uGlow, uNight, uNear, uLines, uHold, uHill, uTex, uWet, uClock;
+  uniform float uGlow, uNight, uNear, uLines, uHold, uHill, uTex, uWet, uClock, uJp;
   uniform vec2 uTower;                        // tower on the sheet, pixels of the draft
   uniform vec4 uLens;                         // half the size of the sheet behind the town, shift of the lens
   uniform vec2 uSlide;
@@ -611,11 +622,11 @@ const SHEET = /* glsl */ `
     return vec2(p.x, -p.y) * uLens.xy + uSlide;
   }
   // An edge jumps from pixel to pixel when the camera moves. The touch is a little wider than that, so it glides.
-  vec3 edgeAt(vec2 uv) {
+  vec4 edgeAt(vec2 uv) {
     vec2 o = uTexel * 1.1;
-    return texture2D(tEdge, uv).rgb * 0.25
-      + (texture2D(tEdge, uv + vec2(o.x, 0.0)).rgb + texture2D(tEdge, uv - vec2(o.x, 0.0)).rgb + texture2D(tEdge, uv + vec2(0.0, o.y)).rgb + texture2D(tEdge, uv - vec2(0.0, o.y)).rgb) * 0.125
-      + (texture2D(tEdge, uv + o).rgb + texture2D(tEdge, uv - o).rgb + texture2D(tEdge, uv + vec2(o.x, -o.y)).rgb + texture2D(tEdge, uv + vec2(-o.x, o.y)).rgb) * 0.0625;
+    return texture2D(tEdge, uv) * 0.25
+      + (texture2D(tEdge, uv + vec2(o.x, 0.0)) + texture2D(tEdge, uv - vec2(o.x, 0.0)) + texture2D(tEdge, uv + vec2(0.0, o.y)) + texture2D(tEdge, uv - vec2(0.0, o.y))) * 0.125
+      + (texture2D(tEdge, uv + o) + texture2D(tEdge, uv - o) + texture2D(tEdge, uv + vec2(o.x, -o.y)) + texture2D(tEdge, uv + vec2(-o.x, o.y))) * 0.0625;
   }
   void main() {
     vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uSize / uK;       // pixels of the draft, from the top left
@@ -625,7 +636,7 @@ const SHEET = /* glsl */ `
     if (c.a > 0.7) {
       // Dry detail on top of the wash: tiles, mortar, glazing bars. The brush itself works on a smaller sheet.
       vec4 dry = texture2D(tScene, vUv + (depth < 1.0 ? tremble(w) : vec2(0.0)));
-      c.rgb = mix(c.rgb, sqrt(clamp(dry.rgb, 0.0, 4.0)), mix(0.30, 0.45, max(churchAt(w), 0.5 * frontAt(w))) * smoothstep(0.7, 0.9, dry.a) * smoothstep(0.7, 0.9, c.a));
+      c.rgb = mix(c.rgb, sqrt(clamp(dry.rgb, 0.0, 4.0)), mix(0.30 + 0.22 * uJp, 0.45 + 0.20 * uJp, max(churchAt(w), 0.5 * frontAt(w))) * smoothstep(0.7, 0.9, dry.a) * smoothstep(0.7, 0.9, c.a));
     }
     vec3 v = clamp(c.rgb, 0.03, 1.0);
     float town = smoothstep(0.7, 0.9, c.a), sea = (1.0 - smoothstep(0.38, 0.5, c.a)) * smoothstep(0.08, 0.2, c.a);
@@ -818,7 +829,9 @@ const SHEET = /* glsl */ `
 
     // A few brown touches of the brush tip, never a full outline: pressure is fixed to the place.
     if (uLines > 0.0 && depth < 1.0) {
-      vec3 edge = edgeAt(vUv + tremble(w));
+      vec4 edge = edgeAt(vUv + tremble(w));
+      if (uJp > 0.5) {${JP_LINES}
+      } else {
       float step1 = edge.r, step2 = edge.g;
       float press1 = smoothstep(-0.15, 0.75, nFbm(place + 40.0, 7.0) + 0.5 * church);
       float press2 = smoothstep(0.15, 1.05, nFbm2(place + 80.0, 7.0) + 0.5 * church);
@@ -827,6 +840,7 @@ const SHEET = /* glsl */ `
       line *= brush * (1.0 - 0.45 * dark) * (1.0 - 0.5 * dusk) * smoothstep(0.1, 0.6, area) * edge.b * uLines;
       if (uHill > 0.5) line *= smoothstep(8.0, 60.0, min(rimPx.x, rimPx.y));
       col *= 1.0 - line * (1.0 - INK);
+      }
     }
     float above = smoothstep(0.6, 1.05, 1.0 - xy.y + nFbm(px, 160.0) * 0.06) * smoothstep(-1.0, 1.8, nFbm2(px * vec2(0.62, 1.0), 190.0)) * step(uHill, 0.5);
     col *= pow(SKY, vec3(0.30 * above * (1.0 - clamp(area * 1.3, 0.0, 1.0))));
@@ -906,10 +920,12 @@ function townMap(meshes: THREE.Mesh[]): THREE.DataTexture {
   return texture;
 }
 
-export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mountain = 'soft', fade = 2, texture = 2): WatercolorA {
-  const noise = createNoise();
+// `jp`: the sheet of ink and wash of watercolor-jp.ts (`?wc=jp`).
+export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mountain = 'soft', fade = 2, texture = 2, jp = false): WatercolorA {
+  const noise = createNoise(), uJp = { value: jp ? 1 : 0 };
   // strength, end of the fade
   const uSoft = { value: new THREE.Vector3(...([[0.80, 1.00], [1.10, 1.14], [1.45, 1.30]][Math.min(3, Math.max(1, fade)) - 1] as [number, number]), 0.6) };
+  if (jp) uSoft.value.x *= 0.38;                 // the mountain is painted on the relief, the sheet only keeps a breath of tone
   const tower = new THREE.Vector3(), uTower = { value: new THREE.Vector2() }, uLens = { value: new THREE.Vector4(1, 1, 0, 0) }, uSlide = { value: new THREE.Vector2() }, uWet = { value: 0 }, sun = { value: new THREE.Vector3(0, 1, 0) };
   let uClock: THREE.IUniform<number> = { value: 0 }, sparks: THREE.Mesh | undefined;
   const uHill = { value: MOUNTAINS.indexOf(MOUNTAINS.includes(mountain) ? mountain : 'soft') }, uTownMap: { value: THREE.Texture | null } = { value: null };
@@ -927,7 +943,7 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
 
   const shared = {
     uNoise: { value: noise }, tScene: { value: sceneRT.texture }, tDepth: { value: sceneRT.depthTexture as THREE.Texture },
-    uInverse: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2(1, 1) }, uK: { value: 1 }, uNight: { value: 0 }, uNear: { value: 1 },
+    uInverse: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2(1, 1) }, uK: { value: 1 }, uNight: { value: 0 }, uNear: { value: 1 }, uJp,
   };
   const pass = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>) =>
     new THREE.ShaderMaterial({ vertexShader: SHEET_VERTEX, fragmentShader, uniforms, depthTest: false, depthWrite: false });
@@ -1038,19 +1054,19 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
       sun.value.copy(sunDirection(a.sun[0], a.sun[1]));
       const flash = { uFlashColor: materials.shared.uFlashColor, uFlashPos: materials.shared.uFlashPos, uFlashStrength: materials.shared.uFlashStrength };
       overpaint(materials.near, {
-        head: `${PIGMENT_GLSL}\n  uniform sampler2D uWcNear, uWcShade;\n  uniform float uHill;\n${CHURCH_HEAD}`, paint: NEAR_PAINT, mask: TOWN, night: CHURCH_NIGHT,
-        uniforms: { uWcSun: sun, uHill, uWcNear: { value: a.near }, uWcShade: { value: a.shade } },
+        head: `${PIGMENT_GLSL}\n${JP_HEAD}\n  uniform sampler2D uWcNear, uWcShade;\n  uniform float uHill;\n${CHURCH_HEAD}`, paint: NEAR_PAINT, mask: TOWN, night: CHURCH_NIGHT,
+        uniforms: { uWcSun: sun, uHill, uJp, uWcNear: { value: a.near }, uWcShade: { value: a.shade } },
       });
       // The authored terrain reads its light per vertex; the painted one needs the coordinate itself.
       materials.far.vertexShader = materials.far.vertexShader
         .replace('  void main() {', '  varying vec2 vWcUv;\n  void main() {\n    vWcUv = uv;');
       overpaint(materials.far, {
-        head: `${PIGMENT_GLSL}\n  uniform sampler2D uWcFar;\n  varying vec2 vWcUv;\n${HINT_HEAD}`, paint: FAR_PAINT, mask: LAND,
-        uniforms: { uWcSun: sun, uHill, uTownMap, uNoise: { value: noise }, uWcFar: { value: a.far } },
+        head: `${PIGMENT_GLSL}\n${JP_HEAD}\n  uniform sampler2D uWcFar;\n  varying vec2 vWcUv;\n${HINT_HEAD}`, paint: FAR_PAINT, mask: LAND,
+        uniforms: { uWcSun: sun, uHill, uJp, uTownMap, uNoise: { value: noise }, uWcFar: { value: a.far } },
       });
       materials.far.transparent = false;
       overpaint(materials.glass, {
-        head: 'uniform vec3 uFlashColor; uniform vec4 uFlashPos; uniform float uFlashStrength;', paint: GLASS_PAINT, mask: TOWN, uniforms: flash,
+        head: 'uniform vec3 uFlashColor; uniform vec4 uFlashPos; uniform float uFlashStrength; uniform float uJp;', paint: GLASS_PAINT, mask: TOWN, uniforms: { ...flash, uJp },
       });
     },
     paintScene(ctx) {
@@ -1068,7 +1084,7 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
         overpaint(material, {
           head: SEA_HEAD, paint: SEA_PAINT, mask: SEA, night: SEA_NIGHT,
           flash: ['uBurstColour', 'uBurstWorld', 'uBurstStrength'],
-          uniforms: { uNoise: { value: noise }, uWcTurn: { value: turn } },
+          uniforms: { uNoise: { value: noise }, uWcTurn: { value: turn }, uJp },
         });
         material.transparent = false;
         // The sheet is cut by the frame, so the water must reach every edge of it.

@@ -36,6 +36,20 @@ export function stepTheme(
   return { changed: s.mix !== before, needNight };
 }
 
+// The evening has two parts, one after the other on the same line 0 (day) .. 1 (night):
+//   shade  the light of the sky goes: paper, washes, walls and water darken together, slowly at both ends;
+//   lit    then the lamps come on one by one (each has its own moment, see LIGHT_GLSL in glow-shaders.ts).
+// The morning runs the same line back: the lamps go out one by one, then the day rises.
+export const DUSK_SHARE = 0.52;   // of the line; the rest belongs to the lamps
+export const NIGHTFALL_SECONDS = 6.0;
+export const DAYBREAK_SECONDS = 5.2;
+
+export function duskStages(mix: number): { shade: number; lit: number } {
+  const t = clamp01(mix / DUSK_SHARE);
+  // The shaders ease this themselves (smoothstep(0.0, 0.85, uMix)), so it is close to a straight line that ends at 1.
+  return { shade: 0.85 * t + 0.15 * t ** 4, lit: clamp01((mix - DUSK_SHARE) / (1 - DUSK_SHARE)) };
+}
+
 export function lampGlow(mix: number, phase: number, height01: number): number {
   const threshold = 0.15 + 0.6 * height01 + 0.1 * phase;
   if (mix <= threshold) return 0;

@@ -6,6 +6,14 @@ type ThemeTransition = { ready: Promise<void>; finished: Promise<void>; skipTran
 const themeDocument = document as Document & { startViewTransition?: (update: () => void) => ThemeTransition };
 let activeTransition: ThemeTransition | undefined;
 let switching = false;
+let evening = 0;
+// The evening of the 3D town (atrani-blender/theme.ts): how long the dusk takes, and how long the lamps take to go out
+// before the day rises. Keep in step with DUSK_SHARE, NIGHTFALL_SECONDS and DAYBREAK_SECONDS there.
+const DUSK_MS = 3120, LAMPS_OUT_MS = 2500, DAWN_MS = 2700;
+const liveScene = () => [...document.querySelectorAll('[data-blender-viewport][data-state="ready"]')].some(view => {
+  const box = view.getBoundingClientRect();
+  return box.bottom > 0 && box.top < window.innerHeight;
+});
 
 const applyTheme = (preference: string) => {
   root.dataset.themePreference = preference;
@@ -27,6 +35,24 @@ const changeTheme = async (preference: string, origin?: HTMLButtonElement) => {
     applyTheme(preference);
     return;
   }
+  if (liveScene()) {
+    // The town on screen turns to night slowly, and the page goes with it: no reveal, no snapshot of the page (the
+    // snapshot stood still while the town went on moving, and cost a long frame). The buttons stay usable.
+    const turn = ++evening, wait = dark ? 0 : LAMPS_OUT_MS, time = dark ? DUSK_MS : DAWN_MS;
+    root.style.setProperty('--theme-evening-wait', `${wait}ms`);
+    root.style.setProperty('--theme-evening-time', `${time}ms`);
+    root.dataset.themeTransition = dark ? 'dusk' : 'dawn';
+    root.getBoundingClientRect();
+    applyTheme(preference);
+    window.setTimeout(() => {
+      if (turn !== evening) return;
+      delete root.dataset.themeTransition;
+      root.style.removeProperty('--theme-evening-wait');
+      root.style.removeProperty('--theme-evening-time');
+    }, wait + time + 80);
+    return;
+  }
+  evening++;
   switching = true;
   buttons.forEach(button => button.setAttribute('aria-busy', 'true'));
   try {

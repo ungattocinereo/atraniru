@@ -1,5 +1,5 @@
 // Windows and lamps: emissive at night, switched on in a wave from the waterfront upward.
-// lampGlow() of theme.ts, in GLSL: threshold = 0.15 + 0.6 * height01 + 0.1 * phase, ramp 0.12.
+// Each one has its own moment of `uLit` (LIGHT_GLSL): the evening lights them one by one.
 export const glowVertex = /* glsl */ `
   attribute float _phase;
   uniform vec2 uHeightRange;
@@ -35,6 +35,21 @@ export const glowVertex = /* glsl */ `
     vGlow = _glow;
     #endif
     gl_Position = projectionMatrix * mv;
+  }
+`;
+
+// When a light comes on, 0 .. 1 of `uLit`. The evening climbs the town from the waterfront in slow drifts, and every
+// light has a moment of its own inside its drift (`seed` 0 .. 1), so they come on one by one. The same place gives the
+// same moment in every shader: a lamp, its window and the pool of light on the wall next to it belong together.
+export const LIGHT_GLSL = /* glsl */ `
+  float lightAt(vec3 w) {
+    float up = clamp((w.y - 2.0) / 78.0, 0.0, 1.0);
+    float drift = 0.5 + 0.25 * sin(w.x * 0.047 + w.z * 0.029 + 1.7) + 0.25 * sin(w.x * 0.021 - w.z * 0.058);
+    return 0.40 * up + 0.22 * drift;
+  }
+  // One light: a quick soft start. Everything is on at 0.90; the stars of the sheet take the rest.
+  float lightOn(float lit, vec3 w, float seed) {
+    return smoothstep(0.0, 0.07, lit - lightAt(w) - 0.21 * seed);
   }
 `;
 
@@ -119,7 +134,8 @@ const FESTIVAL_GLSL = /* glsl */ `
 `;
 
 export const glowFragment = (glint: string) => /* glsl */ `
-  uniform float uMix, uTime, uBlink;
+  uniform float uMix, uLit, uTime, uBlink;
+  ${LIGHT_GLSL}
   varying vec3 vColor;
   varying float vPhase;
   varying float vHeight;
@@ -152,13 +168,8 @@ export const glowFragment = (glint: string) => /* glsl */ `
   }
   #endif
 
-  float glow(float mixV, float phase, float h) {
-    float threshold = 0.15 + 0.6 * h + 0.1 * phase;
-    return clamp((mixV - threshold) / 0.12, 0.0, 1.0);
-  }
-
   void main() {
-    float on = glow(uMix, vPhase, vHeight);
+    float on = lightOn(uLit, vWorld, fract(vPhase * 37.0));
     vec3 colour;
     #ifdef GLASS
     // Day: dark glass. Night: dark blue-grey, and about three windows in ten are lit (v2 festival:
@@ -178,7 +189,11 @@ export const glowFragment = (glint: string) => /* glsl */ `
     float kind = floor(vGlow.a * 10.0 + 0.5);
     if (kind > 0.5) {
       // festival piece: absent by day, dissolves in with the night
-      float fon = glow(uMix, fract(vPhase * 37.0), vHeight);
+      // A cord comes on bead after bead, the tree dot after dot, a star or a figure at once.
+      float seed = fract(vPhase * 37.0);
+      if (kind > 1.5 && kind < 2.5) seed = fhash(vec2(floor(vPhase * 100.0 / 0.45), 1.3));
+      else if (kind > 2.5 && kind < 3.5) seed = fhash(floor(vWorld.xy / 0.48) + floor(vWorld.z / 0.48) * 7.0);
+      float fon = lightOn(uLit, vWorld, seed);
       if (fon < 0.999 && fhash(floor(gl_FragCoord.xy)) >= fon) discard;
       colour = festivalGlow(kind, vGlow.rgb, vPhase);
     } else {

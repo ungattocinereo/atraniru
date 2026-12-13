@@ -143,7 +143,7 @@ export function createFestival(manifest: Manifest, shared: SharedUniforms, scene
   return {
     dispose() { scene?.remove(halo); halo.geometry.dispose(); haloMat.dispose(); },
     update(time, reduced) {
-      const m = shared.uMix.value;
+      const m = shared.uLit.value;
       halo.visible = m > 0.3;
       haloMat.uniforms.uStrength.value = 0.25 * Math.min(1, (m - 0.3) / 0.6);
       const sc = reduced ? { tint: [1, 1, 1] as [number, number, number], w: 0 } : sceneAt(time);

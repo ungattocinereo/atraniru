@@ -162,7 +162,8 @@ const PAINT_FRAGMENT = /* glsl */ `
 export type Watercolor = {
   render(scene: THREE.Scene, camera: THREE.Camera): void;
   setSize(w: number, h: number): void;
-  setNight(n: number): void;
+  // `lamps`: the part of the evening that belongs to the lights (theme.ts duskStages); the same as `n` when left out.
+  setNight(n: number, lamps?: number): void;
   dispose(): void;
   uniforms: Record<string, THREE.IUniform>;
 };

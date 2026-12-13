@@ -279,7 +279,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       placeCamera();
       renderer.info.reset();
       if (watercolor) {
-        if (materials) watercolor.setNight(materials.shared.uMix.value);
+        if (materials) watercolor.setNight(materials.shared.uMix.value, materials.shared.uLit.value);
         watercolor.render(scene, camera);
       } else renderer.render(scene, camera);
     } catch (error) {

@@ -1,6 +1,6 @@
 /* The live 3D watercolor of Atrani: the home hero and the strip on /about.
    Home: the sheet starts under the header, the lettering «Atrani» stands at the lower left of a wide screen and in the sky above the town on a phone, and the
-   painting melts into the paper of the page at the top and at the foot. The controls are small round
+   painting melts into the paper of the page at the top; at the foot it is cut clean. The controls are small round
    buttons in the lower right corner: zoom, fireworks, the camera travel and day/night. */
 .paper-scene {
   --blender-night: 0;
@@ -69,15 +69,22 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
 .paper-viewport[data-state="ready"] .paper-poster { visibility: hidden; transition: visibility 0s .35s; }
 .paper-scene canvas:focus-visible { outline: 3px solid var(--lantern); outline-offset: -6px; }
 
-/* The sheet melts into the page: above under the title, below into the next section. */
+/* The sheet melts into the page above, under the header. At the foot of the home page it is simply cut: the sea runs
+   sharp to the edge, with no fade and no blur. The paper is a plain colour behind a mask, not a gradient of colours,
+   so it follows the slow change of the theme (theme-transition.css) instead of jumping. */
 .paper-scrim {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 60%, transparent) 14%, transparent 32%, transparent 84%, var(--ground) 100%);
+  background-color: var(--ground);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / .6) 14%, transparent 32%);
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / .6) 14%, transparent 32%);
 }
-[data-paper-scene="about"] .paper-scrim { background: linear-gradient(180deg, var(--ground), transparent 14%, transparent 86%, var(--ground)); }
+[data-paper-scene="about"] .paper-scrim {
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 14%, transparent 86%, #000);
+  mask-image: linear-gradient(180deg, #000, transparent 14%, transparent 86%, #000);
+}
 
 .paper-scene-edge {
   position: absolute;

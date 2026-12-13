@@ -3,14 +3,15 @@ import { blenderCopy as copy } from './copy';
 import { disposeAtlas, loadLight } from './load';
 import { setAtlas } from './materials';
 import type { Layer, SceneContext } from './scene';
-import { createTheme, setTarget, stepTheme } from './theme';
+import { createTheme, DAYBREAK_SECONDS, duskStages, NIGHTFALL_SECONDS, setTarget, stepTheme } from './theme';
 
 const IDLE_NIGHT_LOAD_MS = 2000;
-const DURATION = 1.1; // close to the colour change of the page, so the title never stands on the other theme's sky for long
 const NIGHT_RETRY_MS = 1500;
 
-// Day and night: follows the site theme (data-theme on <html>), cross-fades the two baked
-// light sets, switches windows and lamps on in a wave, and tints the hero "sky".
+// Day and night: follows the site theme (data-theme on <html>). The evening has two parts (theme.ts duskStages): first
+// the dusk falls, the two baked light sets cross-fade and the hero "sky" darkens (`uMix`, in step with the colours of
+// the page, see theme.ts of the site); then windows, lamps, garlands and stars come on one by one (`uLit`).
+// The morning runs back: the lights go out one by one, then the day rises.
 export function createDayNight(ctx: SceneContext): Layer {
   const root = document.documentElement;
   const siteNight = (): 0 | 1 => (root.dataset.theme === 'dark' ? 1 : 0);
@@ -101,13 +102,17 @@ export function createDayNight(ctx: SceneContext): Layer {
   syncBusy();
 
   function apply(time: number, reduced: boolean) {
-    ctx.materials.shared.uMix.value = theme.mix;
+    const debug = (window as unknown as { __atraniBlender?: { mix?: number; lit?: number; evening?: number; pinEvening?: number } }).__atraniBlender;
+    // Check scripts hold the evening at a point of its line (0 day .. 1 night) to measure it.
+    if (typeof debug?.pinEvening === 'number') theme.mix = debug.pinEvening;
+    const { shade, lit } = duskStages(theme.mix);
+    ctx.materials.shared.uMix.value = shade;
+    ctx.materials.shared.uLit.value = lit;
     ctx.materials.glow.uTime.value = time;
     ctx.materials.glow.uBlink.value = reduced ? 0 : 1;
     festival.update(time, reduced);
-    sky.style.setProperty('--blender-night', theme.mix.toFixed(4));
-    const debug = (window as unknown as { __atraniBlender?: { mix?: number } }).__atraniBlender;
-    if (debug) debug.mix = theme.mix;
+    sky.style.setProperty('--blender-night', shade.toFixed(4));
+    if (debug) { debug.mix = shade; debug.lit = lit; debug.evening = theme.mix; }
   }
   apply(0, ctx.motion.reduced);
 
@@ -115,7 +120,7 @@ export function createDayNight(ctx: SceneContext): Layer {
     update(dt, time) {
       const reduced = ctx.motion.reduced;
       setTarget(theme, siteNight());
-      const step = stepTheme(theme, dt, reduced ? 1e-4 : DURATION);
+      const step = stepTheme(theme, dt, reduced ? 1e-4 : theme.target ? NIGHTFALL_SECONDS : DAYBREAK_SECONDS);
       moving = step.changed;
       if (step.needNight) void loadNight();
       syncBusy();
@@ -125,7 +130,7 @@ export function createDayNight(ctx: SceneContext): Layer {
     // the festival colours drift; silent otherwise (and always silent with reduced motion).
     active() {
       if (moving) return true;
-      return !ctx.motion.reduced && theme.mix > 0.2 ? 'low' : false;
+      return !ctx.motion.reduced && theme.mix > 0.1 ? 'low' : false;
     },
     dispose() {
       disposed = true;

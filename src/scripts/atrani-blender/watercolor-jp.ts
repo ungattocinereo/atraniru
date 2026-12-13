@@ -89,8 +89,8 @@ export const JP_LINES = /* glsl */ `
 // bell tower at the right, the beach in front. Degrees and the numbers of PAINTED_VIEW (watercolor-a.ts).
 export const JP_START = { azimuthDeg: 19, polarDeg: 23 };
 export const JP_VIEW = {
-  towerX: 0.80, wideStep: 1.4, wideRise: -2, deskRise: 10,
-  width: 132, phoneDrop: 2,                    // a phone sees the church with the road and the rocks under it
+  towerX: 0.80, wideStep: 1.2, wideRise: -2, deskRise: 10,
+  width: 116, phoneDrop: 2,                    // a phone sees the church with the road and the rocks under it
   // The idle drift: a slow swing about the tower and back.
   travel: { dq: 0, dazDeg: 9, dpolDeg: 2, polEndDeg: 0 },
 };

@@ -84,7 +84,9 @@ const vertex = /* glsl */ `
     float wink = p > 0.83 ? smoothstep(0.1, 0.5, 0.5 + 0.5 * sin(uTime * (1.6 + 2.0 * p) + p * 90.0)) : 1.0;
     float level = mix(1.0, (0.74 + 0.26 * slow) * wink, uBlink);
     // the garlands come on one after another while the night falls
-    level *= smoothstep(0.0, 0.16, uOn - 0.35 - 0.45 * p);
+    // the bulbs come on one by one, garland after garland up the town (uOn is the lamps' part of the evening)
+    float turn = 0.34 * clamp((position.y - 2.0) / 78.0, 0.0, 1.0) + 0.14 * (0.5 + 0.5 * sin(position.x * 0.047 + position.z * 0.029 + 1.7));
+    level *= smoothstep(0.0, 0.06, uOn - 0.04 - turn - 0.34 * fract(p * 37.0));
     vColour = aColour.rgb * level * min(1.0, px / uPixel + 0.35);
   }
 `;

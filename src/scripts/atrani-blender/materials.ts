@@ -8,6 +8,8 @@ type Uniform<T> = THREE.IUniform<T>;
 // Uniforms shared by every material of the town, so a layer changes them once.
 export type SharedUniforms = {
   uMix: Uniform<number>;
+  // 0 .. 1: the lamps come on one by one after the dusk (theme.ts duskStages, glow-shaders.ts LIGHT_GLSL).
+  uLit: Uniform<number>;
   uLightScale: Uniform<number>;
   uNightScale: Uniform<number>;
   // Sun glint (Task 8, sunglint.ts drives them): the band is a tilted sheet of light whose
@@ -73,6 +75,7 @@ export const MAX_ARCHES = 16;
 export function createSharedUniforms(lightScale = 1, nightScale = 1): SharedUniforms {
   return {
     uMix: { value: 0 },
+    uLit: { value: 0 },
     uLightScale: { value: lightScale },
     uNightScale: { value: nightScale },
     uGlintDir: { value: new THREE.Vector3(0, 0, 1) },
@@ -557,7 +560,7 @@ export function createGlowMaterial(
     : {};
   const tree: Record<string, THREE.IUniform> = kind === 'lamps' ? { uTree: shared.uTree, uTreeR: shared.uTreeR } : {};
   return new THREE.ShaderMaterial({
-    uniforms: { uMix: shared.uMix, ...glow, ...glint, ...tree },
+    uniforms: { uMix: shared.uMix, uLit: shared.uLit, ...glow, ...glint, ...tree },
     vertexShader: glowVertex,
     fragmentShader: glowFragment(GLINT_GLSL),
     vertexColors: true,

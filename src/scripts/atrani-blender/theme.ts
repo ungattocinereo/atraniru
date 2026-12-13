@@ -40,9 +40,11 @@ export function stepTheme(
 //   shade  the light of the sky goes: paper, washes, walls and water darken together, slowly at both ends;
 //   lit    then the lamps come on one by one (each has its own moment, see LIGHT_GLSL in glow-shaders.ts).
 // The morning runs the same line back: the lamps go out one by one, then the day rises.
-export const DUSK_SHARE = 0.52;   // of the line; the rest belongs to the lamps
-export const NIGHTFALL_SECONDS = 6.0;
-export const DAYBREAK_SECONDS = 5.2;
+// The dusk takes about three seconds, as the day does when it rises; the lamps take four to come on one by one and
+// three and a half to go out. Keep DUSK_MS, LAMPS_OUT_MS and DAWN_MS of the site's theme.ts in step.
+export const DUSK_SHARE = 0.42;   // of the line; the rest belongs to the lamps
+export const NIGHTFALL_SECONDS = 7.4;
+export const DAYBREAK_SECONDS = 6.4;
 
 export function duskStages(mix: number): { shade: number; lit: number } {
   const t = clamp01(mix / DUSK_SHARE);

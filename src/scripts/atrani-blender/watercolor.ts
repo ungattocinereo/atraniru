@@ -164,6 +164,8 @@ export type Watercolor = {
   setSize(w: number, h: number): void;
   // `lamps`: the part of the evening that belongs to the lights (theme.ts duskStages); the same as `n` when left out.
   setNight(n: number, lamps?: number): void;
+  // Builds the programs of everything in the scene, also of what is not shown yet (lanterns, halos, the moon path).
+  prewarm?(scene: THREE.Scene, camera: THREE.Camera): void;
   dispose(): void;
   uniforms: Record<string, THREE.IUniform>;
 };

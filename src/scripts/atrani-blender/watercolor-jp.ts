@@ -55,6 +55,9 @@ export const JP_MOUNTAIN = /* glsl */ `
           float reach = (1.0 - smoothstep(0.62, 1.12, length(from) + 0.13 * broad + 0.05 * pool))
             * (1.0 - smoothstep(110.0, 215.0, vWorld.y + 20.0 * broad + 8.0 * pool))
             * smoothstep(1.5, 9.0, vWorld.y + 1.5 * pool);
+          // East of the coast road the low ground is not part of the sheet (HINT_PAINT cuts the model there): the wash
+          // runs out before that line, in tongues, like it does at the left of the town.
+          reach *= mix(1.0 - smoothstep(98.0, 120.0, vWorld.x + 9.0 * broad + 5.0 * pool), 1.0, smoothstep(30.0, 48.0, vWorld.y + 5.0 * pool));
           // Wet in wet: the wash runs in tongues, and leaves the paper bare where the brush was lifted.
           float lifted = smoothstep(0.75, 1.55, nFbm(place * vec2(0.55, 1.0) + 900.0, 60.0) + 0.35 * pool);
           float body = (0.30 + 0.52 * form + 0.24 * smoothstep(-0.4, 1.3, pool) + 0.16 * broad) * (1.0 - 0.72 * lifted);
@@ -79,8 +82,8 @@ export const JP_SEA = /* glsl */ `
 export const JP_LINES = /* glsl */ `
       float pressure = 0.50 + 0.50 * smoothstep(-0.9, 0.9, nFbm(place + 40.0, 6.0));
       float lifts = smoothstep(-1.75, -0.85, nOne(place + 13.0, 2.2)) * (0.72 + 0.28 * smoothstep(-0.6, 0.6, nOne(place, 0.7)));
-      // The line is thin (EDGES, edgeAt), so it is laid at nearly full strength.
-      float pen = max(max(edge.g * 1.25, edge.r * 1.05), edge.a * 0.62);
+      // The line comes finished from INK_PASS (watercolor-a.ts): one pixel and a half wide, with its coverage.
+      float pen = max(max(edge.g * 0.84, edge.r * 0.72), edge.a * 0.44);
       pen *= pressure * lifts * (1.0 - 0.35 * dark) * (1.0 - 0.45 * dusk) * smoothstep(0.1, 0.6, area) * edge.b * uLines;
       pen *= smoothstep(8.0, 60.0, min(rimPx.x, rimPx.y));
       col *= 1.0 - min(pen, 0.94) * (1.0 - mix(vec3(0.21, 0.25, 0.33), vec3(0.50, 0.58, 0.72), dusk));`;

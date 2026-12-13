@@ -5,6 +5,9 @@
 :root {
   /* Palette */
   --night: #12161D;
+  /* Ink of the two themes under one name each: a title over the live town takes its side from the light of the scene. */
+  --text-day: #12161D;
+  --text-night: #EEF1F6;
   --night-sea: #1B222D;
   --night-deep: #0A0D12;
   --lantern: #1E5D8C;

@@ -21,7 +21,11 @@
 }
 /* A live panorama is on screen: the page takes the theme the way the town does (atrani-blender/theme.ts duskStages).
    Evening: the colours of the page darken with the dusk, then the lamps of the town come on.
-   Morning: the lamps go out first, then the page brightens with the day. The times are set by scripts/theme.ts. */
+   Morning: the lamps go out first, then the page brightens with the day. The times are set by scripts/theme.ts.
+   Grounds, borders and shadows move slowly with the light. Ink (text, icons) does not: a grey letter on a grey ground
+   cannot be read, so it changes sides quickly at the moment the ground under it is half way (--theme-ink-wait).
+   Ink is inherited: once the change is under way scripts/theme.ts sets its two times to zero, so that a child follows
+   its parent at once. Otherwise every level of the page would wait its own turn after the level above it. */
 :root[data-theme-transition='dusk'] body,
 :root[data-theme-transition='dusk'] body *,
 :root[data-theme-transition='dusk'] body *::before,
@@ -30,8 +34,10 @@
 :root[data-theme-transition='dawn'] body *,
 :root[data-theme-transition='dawn'] body *::before,
 :root[data-theme-transition='dawn'] body *::after {
-  transition-property: background-color, color, border-color, outline-color, fill, stroke, box-shadow !important;
-  transition-duration: var(--theme-evening-time, 3s) !important;
+  --theme-slow: var(--theme-evening-time, 3s);
+  --theme-slow-wait: var(--theme-evening-wait, 0s);
+  transition-property: background-color, border-color, outline-color, box-shadow, color, fill, stroke !important;
+  transition-duration: var(--theme-slow), var(--theme-slow), var(--theme-slow), var(--theme-slow), var(--theme-ink-time, .24s), var(--theme-ink-time, .24s), var(--theme-ink-time, .24s) !important;
   transition-timing-function: cubic-bezier(.45, 0, .55, 1) !important;
-  transition-delay: var(--theme-evening-wait, 0s) !important;
+  transition-delay: var(--theme-slow-wait), var(--theme-slow-wait), var(--theme-slow-wait), var(--theme-slow-wait), var(--theme-ink-wait, 0s), var(--theme-ink-wait, 0s), var(--theme-ink-wait, 0s) !important;
 }

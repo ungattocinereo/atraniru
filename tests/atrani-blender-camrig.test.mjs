@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  PAN_LIMITS, PAN_UNIT, TRAVEL, ZOOM_LEVELS, ZOOM_SECONDS, createTravel, createZoom, cycleAt, cycleTimeFor, interrupt,
+  JP_ZOOM_LEVELS, PAN_LIMITS, PAN_UNIT, TRAVEL, ZOOM_LEVELS, ZOOM_SECONDS, createTravel, createZoom, cycleAt, cycleTimeFor, interrupt,
   pathOffset, setTravelOn, tickTravel, travelPose, zoomStep, zoomTo, zoomValue,
 } from '../src/scripts/atrani-blender/camrig.ts';
 import { START_VIEW, TOWN_CORE_POINTS, TOWER_TOP, VIEW_LIMITS, fitStart, projectPoints, rigPlacement } from '../src/scripts/atrani-blender/framing.ts';
@@ -216,4 +216,13 @@ test('limits: azimuth and elevation windows are sane for the close view', () => 
   const travelAz = TRAVEL.dazDeg;
   assert.ok(travelAz <= VIEW_LIMITS.azimuthDeg[1]);
   assert.ok(START_VIEW.polarDeg + TRAVEL.dpolDeg + TRAVEL.polEndDeg < VIEW_LIMITS.polarDeg[1]);
+});
+
+test('the ink sheet starts at the second level and goes three steps closer', () => {
+  const zoom = createZoom(1, JP_ZOOM_LEVELS);
+  let steps = 0;
+  while (zoomTo(zoom, zoom.index + 1)) { zoom.t = 1; steps++; }
+  assert.equal(steps, 3);
+  assert.deepEqual(JP_ZOOM_LEVELS.slice(0, 3), ZOOM_LEVELS);
+  assert.equal(createZoom(0).levels, ZOOM_LEVELS);
 });

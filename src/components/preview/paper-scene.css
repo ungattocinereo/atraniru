@@ -367,6 +367,13 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
   [data-sheet="jp"] .paper-scene-edge { padding-bottom: max(var(--hero-foot), env(safe-area-inset-bottom)); }
   [data-sheet="jp"] .paper-dock { margin-bottom: 0; }
 }
+/* The title stands on the sea of the live sheet, which darkens with --blender-night (daynight.ts). Its ink follows the
+   same number, not the clock of the page: dark until the water under it is half way, then light within a few frames,
+   so it never sinks into the ground in between. */
+[data-sheet="jp"] .paper-scene-caption { --title-night: clamp(0, (var(--blender-night) - .36) * 10, 1); }
+[data-sheet="jp"] .paper-scene-title,
+[data-sheet="jp"] .paper-scene-caption p { color: color-mix(in srgb, var(--text-night) calc(var(--title-night) * 100%), var(--text-day)); }
+
 /* An upright sheet: one central axis. The title stands in the sky, the town under it, the controls on the sea. */
 @media (min-width: 600px) and (max-aspect-ratio: 23/20) {
   [data-sheet="jp"] .paper-scene-title { font-size: clamp(72px, 11vw, 150px); }

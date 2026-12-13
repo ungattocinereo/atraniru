@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createClock } from './clock';
 import { disposeAtlas, loadLight, loadManifest, loadTown, type LightAtlas, type Manifest } from './load';
 import { createControls, type CamState } from './controls';
-import { PAN_LIMITS, PAN_UNIT, ZOOM_LEVELS, createZoom, pathOffset, zoomValue } from './camrig';
+import { JP_ZOOM_LEVELS, PAN_LIMITS, PAN_UNIT, ZOOM_LEVELS, createZoom, pathOffset, zoomValue } from './camrig';
 import { createDayNight } from './daynight';
 import { fitStart, rigPlacement, ZOOM_LIFT, START_VIEW, VIEW_LIMITS, type Vec3 } from './framing';
 import { createPace } from './pace';
@@ -137,7 +137,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
   let materials: TownMaterials | undefined;
   let town: THREE.Group | undefined;
   let frame = 0, lowRate = false, lastRender = 0, dirty = true, visible = false, disposed = false, lastNow = 0;
-  let initialized = false;
+  let initialized = false, prewarmed = false;
   let contextLost = false;
   let dayAtlas: LightAtlas | undefined;
   let earlyNightAtlas: LightAtlas | undefined;
@@ -249,8 +249,16 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     if (!frame && canRender()) frame = requestAnimationFrame(tick);
   }
 
+  // Frames of the load, of a theme switch and of a new size say nothing about the device: pace.ts does not judge them.
+  const EVENING_GRACE_MS = 10_000, LOAD_GRACE_MS = 4000, RESIZE_GRACE_MS = 1500;
+  const themeMoving = () => !!document.documentElement.dataset.themeTransition;
+  const themeWatch = new MutationObserver(() => pace.hold(performance.now(), EVENING_GRACE_MS));
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  signal.addEventListener('abort', () => themeWatch.disconnect());
+
   function syncRendering() {
     if (canRender()) {
+      pace.hold(performance.now(), initialized && debug.state === 'ready' ? RESIZE_GRACE_MS : LOAD_GRACE_MS);
       clock.resume(performance.now());
       wake();
     } else {
@@ -269,7 +277,8 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     pace.refresh(now);
     const rest = lowRate && !dirty && (small || !painted) ? 30 : painted && pace.fast ? 13 : 0;
     if (now - lastRender < rest) { frame = requestAnimationFrame(tick); return; }
-    if (painted && pace.drawn(now - lastRender)) resize();
+    // The size follows the pace of the device, but not while the evening falls, a zoom runs or the page was just resized.
+    if (painted && pace.drawn(now - lastRender, now, !themeMoving())) resize();
     lastRender = now;
     dirty = false;
     const dt = clock.tick(now);
@@ -293,6 +302,12 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     if (lastNow && now > lastNow) debug.fps = debug.fps ? debug.fps * 0.9 + (1000 / (now - lastNow)) * 0.1 : 1000 / (now - lastNow);
     lastNow = now;
     if (debug.state === 'starting') setState('ready');
+    // Once the first picture is up and the page is idle: build the programs of the night, so the first evening has no long frames.
+    if (!prewarmed) {
+      prewarmed = true;
+      const warm = () => { if (disposed || contextLost) return; pace.hold(performance.now(), RESIZE_GRACE_MS); watercolor?.prewarm?.(scene, camera); };
+      if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1200);
+    }
     const wants = layers.map(l => l.active?.() ?? true);
     lowRate = !dirty && !wants.includes(true) && wants.includes('low');
     // wake() marks the frame dirty, which would defeat the low rate: schedule directly.
@@ -364,7 +379,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     resize();
     syncRendering();
   }, { signal });
-  const ro = new ResizeObserver(resize);
+  const ro = new ResizeObserver(() => { pace.hold(performance.now(), RESIZE_GRACE_MS); resize(); });
   ro.observe(viewport);
   const io = new IntersectionObserver(entries => {
     visible = entries[entries.length - 1].isIntersecting;
@@ -418,7 +433,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     const baseAzimuth = START_VIEW.azimuthDeg * DEG;
     orbit = createOrbit({ azimuth: 0, polar: START_VIEW.polarDeg * DEG });
     cam = painted
-      ? { orbit, pan: createOrbit({ azimuth: PAINTED_VIEW.q, polar: 0 }), zoom: createZoom(PAINTED_VIEW.zoom), view, home: PAINTED_VIEW.zoom, path: PAINTED_VIEW.travel }
+      ? { orbit, pan: createOrbit({ azimuth: PAINTED_VIEW.q, polar: 0 }), zoom: createZoom(PAINTED_VIEW.zoom, jp ? JP_ZOOM_LEVELS : ZOOM_LEVELS), view, home: PAINTED_VIEW.zoom, path: PAINTED_VIEW.travel }
       : { orbit, pan: createOrbit({ azimuth: START_VIEW.startQ, polar: 0 }), zoom: createZoom(0), view };
     const dbg = debug as typeof debug & Record<string, unknown>;
     dbg.startPolar = START_VIEW.polarDeg;
@@ -463,7 +478,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     const surface = createSurface(town);
     const ctx: SceneContext = { surface, viewport, canvas, renderer, scene, camera, town, manifest, materials, small, motion, painted: !!painted, style: painted ? (jp ? 'jp' : 'a') : undefined, signal, orbit, limits, baseAzimuth, cam, view, nightAtlas, wake };
     // Check scripts read the scene graph and the shore map from here.
-    Object.assign(debug, { scene, town, camera, surface });
+    Object.assign(debug, { scene, town, camera, surface, renderer, pace });
     for (const make of layerFactories) {
       const layer = await make(ctx);
       if (disposed) { layer.dispose(); return dispose; }

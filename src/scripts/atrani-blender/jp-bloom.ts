@@ -65,6 +65,8 @@ const bloomVertex = /* glsl */ `
 `;
 const bloomFragment = /* glsl */ `
   uniform sampler2D tWash;
+  // The paint cloud belongs to the day: it is gone before the town is dark (over the hill the night wash is not laid
+  // on top of it, so what was left of it stood out as bright spots).
   uniform float uMix, uStrength;
   varying vec2 vUv;
   varying vec4 vPigment;
@@ -89,7 +91,7 @@ const bloomFragment = /* glsl */ `
     vec3 colour = vPigment.rgb * (1.0 - 0.20 * rim) * mix(1.0, 0.94, grain);
     // Outside the border the wet paper carried a little colour further: a faint halo with no edge.
     float bleed = 0.22 * smoothstep(border - 0.20, border, field) * (1.0 - body);
-    float alpha = (body * load + bleed) * life.y * vPigment.a * uStrength * mix(1.0, 0.30, uMix);
+    float alpha = (body * load + bleed) * life.y * vPigment.a * uStrength * (1.0 - smoothstep(0.0, 0.55, uMix));
     if (alpha < 0.004) discard;
     gl_FragColor = vec4(colour * colour, alpha);
     #include <colorspace_fragment>
@@ -131,7 +133,7 @@ const dotFragment = /* glsl */ `
     float r = length(vUv) + 0.28 * wobble;
     float body = 1.0 - smoothstep(0.80, 0.92, r);
     float rim = smoothstep(0.50, 0.82, r) * body;
-    float alpha = body * (0.55 + 0.35 * rim) * vThere.x * uStrength * mix(1.0, 0.30, uMix);
+    float alpha = body * (0.55 + 0.35 * rim) * vThere.x * uStrength * (1.0 - smoothstep(0.0, 0.55, uMix));
     if (alpha < 0.004) discard;
     vec3 colour = vPigment * (1.0 - 0.18 * rim);
     gl_FragColor = vec4(colour * colour, alpha);

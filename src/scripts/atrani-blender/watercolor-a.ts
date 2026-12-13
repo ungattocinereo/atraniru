@@ -141,7 +141,7 @@ function overpaint(material: Shader, o: { head: string; paint: string; mask: str
 }
 
 // The pool of light on a wall comes up with the lamps of its place, softly and a little unevenly.
-const WALL_GATE = 'smoothstep(0.0, 0.16, uLit - lightAt(vWorld) - 0.21 * (0.5 + 0.5 * sin(vWorld.x * 0.23 + 1.3 * sin(vWorld.z * 0.19))))';
+const WALL_GATE = 'smoothstep(0.0, 0.18, uLit - lightAt(vWorld) - 0.39 * (0.5 + 0.5 * sin(vWorld.x * 0.23 + 1.3 * sin(vWorld.z * 0.19))))';
 const NIGHT_PAINT = /* glsl */ `
       vec3 shine = pow(max(lamp, vec3(0.0)), vec3(0.4545));
       float top = max(shine.r, max(shine.g, shine.b));
@@ -555,20 +555,57 @@ const EDGES = /* glsl */ `
     float c = depthAt(vUv);
     if (c >= 1.0) { gl_FragColor = vec4(0.0); return; }
     // 1 / z is linear on a plane of the picture, so its second difference only answers to edges.
-    // The pen of the ink sheet is one pixel wide: neighbouring pixels, and only the side of the edge that is in front
-    // (the second difference is positive there), so a silhouette is one line and not two.
     vec2 o = uTexel * (uJp > 0.5 ? 1.0 : max(1.0, floor(1.5 * uK + 0.5)));
     float h = depthAt(vUv + vec2(o.x, 0.0)) + depthAt(vUv - vec2(o.x, 0.0)) - 2.0 * c;
     float v = depthAt(vUv + vec2(0.0, o.y)) + depthAt(vUv - vec2(0.0, o.y)) - 2.0 * c;
-    if (uJp < 0.5) { h = abs(h); v = abs(v); } else { h = max(h, -0.4 * h); v = max(v, -0.4 * v); }   // behind the edge: a breath, the soft side of the stroke
-    float z = 1.0 / max(1.0 - c, 1e-6), edge = max(h, v) * uNear * z * z;      // in metres
-    // The sheet of ink also follows the borders of the paint: a shutter, a window, the eaves of a roof.
-    float drawn = 0.0;
-    if (uJp > 0.5) {
-      vec2 g = vec2(toneAt(vUv + vec2(uTexel.x, 0.0)) - toneAt(vUv - vec2(uTexel.x, 0.0)), toneAt(vUv + vec2(0.0, uTexel.y)) - toneAt(vUv - vec2(0.0, uTexel.y)));
-      drawn = smoothstep(0.07, 0.24, length(g));
+    float z = 1.0 / max(1.0 - c, 1e-6), drawn = 0.0, edge;
+    if (uJp < 0.5) edge = max(abs(h), abs(v)) * uNear * z * z;      // in metres
+    else {
+      // The pen of the ink sheet. Only the side of an edge that is in front (the second difference is positive there):
+      // a silhouette is one line, with nothing behind it. The two diagonals are asked as well (their step is longer,
+      // so half of it counts): without them a slanted line answers on one pixel and not on the next, and breaks into dots.
+      float d1 = depthAt(vUv + o) + depthAt(vUv - o) - 2.0 * c, d2 = depthAt(vUv + vec2(o.x, -o.y)) + depthAt(vUv + vec2(-o.x, o.y)) - 2.0 * c;
+      edge = max(max(max(h, v), 0.5 * max(d1, d2)), 0.0) * uNear * z * z;
+      // It also follows the borders of the paint: a shutter, a window, the eaves of a roof. The slope is taken over
+      // three rows (Sobel), which is a low-pass across the line: tiles that are as small as a pixel no longer sparkle.
+      float a = toneAt(vUv + vec2(-o.x, o.y)), b = toneAt(vUv + vec2(0.0, o.y)), e = toneAt(vUv + o);
+      float l = toneAt(vUv - vec2(o.x, 0.0)), r = toneAt(vUv + vec2(o.x, 0.0));
+      float f = toneAt(vUv - o), g = toneAt(vUv - vec2(0.0, o.y)), k = toneAt(vUv + vec2(o.x, -o.y));
+      vec2 slope = vec2((e + 2.0 * r + k) - (a + 2.0 * l + f), (a + 2.0 * b + e) - (f + 2.0 * g + k)) * 0.25;
+      // Paint that changes on every pixel has no border to draw: the slope must stand out from the unrest around it.
+      float unrest = (abs(a - b) + abs(b - e) + abs(f - g) + abs(g - k) + abs(a - l) + abs(l - f) + abs(e - r) + abs(r - k)) * 0.125;
+      // (a clean border has an unrest of a quarter of its slope)
+      drawn = smoothstep(0.08, 0.26, length(slope) - 1.2 * max(unrest - 0.25 * length(slope), 0.0));
     }
     gl_FragColor = vec4(smoothstep(0.35, 0.95, edge), smoothstep(1.4, 3.2, edge), smoothstep(0.8, 0.95, texture2D(tScene, vUv).a), drawn);
+  }
+`;
+
+// The pen of the ink sheet, second step: EDGES answers per pixel, which leaves single dots (a railing post, a crack
+// between two meshes) that come and go with every frame, and steps along a slanted line.
+//   - A pixel only keeps its line when at least two of its eight neighbours carry one too: a line goes on, a dot does not.
+//   - The line is then spread over its neighbours (a tent three pixels wide) and tightened again, so that a step of one
+//     pixel becomes a slope of grey: the coverage a pen of a pixel and a half would leave. Nothing is kept from the
+//     frame before, so nothing blurs when the camera moves.
+const INK_PASS = /* glsl */ `
+  uniform sampler2D tNow;
+  uniform vec2 uNowTexel;
+  varying vec2 vUv;
+  void main() {
+    vec2 o = uNowTexel;
+    vec4 c = texture2D(tNow, vUv);
+    vec4 e1 = texture2D(tNow, vUv + vec2(o.x, 0.0)), e2 = texture2D(tNow, vUv - vec2(o.x, 0.0)), e3 = texture2D(tNow, vUv + vec2(0.0, o.y)), e4 = texture2D(tNow, vUv - vec2(0.0, o.y));
+    vec4 k1 = texture2D(tNow, vUv + o), k2 = texture2D(tNow, vUv - o), k3 = texture2D(tNow, vUv + vec2(o.x, -o.y)), k4 = texture2D(tNow, vUv + vec2(-o.x, o.y));
+    const vec3 ON = vec3(0.3);
+    vec3 near = step(ON, e1.rga) + step(ON, e2.rga) + step(ON, e3.rga) + step(ON, e4.rga) + step(ON, k1.rga) + step(ON, k2.rga) + step(ON, k3.rga) + step(ON, k4.rga);
+    // any kind of line next to it counts: a contour often goes on as the border of the paint
+    float company = max(near.x, max(near.y, near.z));
+    vec3 own = c.rga * step(1.5, company);
+    vec3 spread = own * 0.25 + (e1.rga + e2.rga + e3.rga + e4.rga) * 0.125 + (k1.rga + k2.rga + k3.rga + k4.rga) * 0.0625;
+    // what a lone dot gives its neighbours (an eighth) stays under the lower bound
+    vec3 line = smoothstep(vec3(0.14), vec3(0.44), spread);
+    float town = c.b * 0.5 + (e1.b + e2.b + e3.b + e4.b) * 0.125;
+    gl_FragColor = vec4(line.x, line.y, town, line.z);
   }
 `;
 
@@ -639,8 +676,9 @@ const SHEET = /* glsl */ `
   }
   // An edge jumps from pixel to pixel when the camera moves. The touch is a little wider than that, so it glides.
   vec4 edgeAt(vec2 uv) {
-    // The pen of the ink sheet is thin, so it only gets the part of a pixel that takes the steps out of a slanted line.
-    vec2 o = uTexel * mix(1.1, 0.7, uJp);
+    // The pen of the ink sheet comes finished from INK_PASS.
+    if (uJp > 0.5) return texture2D(tEdge, uv);
+    vec2 o = uTexel * 1.1;
     return texture2D(tEdge, uv) * 0.25
       + (texture2D(tEdge, uv + vec2(o.x, 0.0)) + texture2D(tEdge, uv - vec2(o.x, 0.0)) + texture2D(tEdge, uv + vec2(0.0, o.y)) + texture2D(tEdge, uv - vec2(0.0, o.y))) * 0.125
       + (texture2D(tEdge, uv + o) + texture2D(tEdge, uv - o) + texture2D(tEdge, uv + vec2(o.x, -o.y)) + texture2D(tEdge, uv + vec2(-o.x, o.y))) * 0.0625;
@@ -994,6 +1032,9 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
   const KEEP_PAINT = jp ? 0 : 0.8, KEEP_EDGE = jp ? 0 : 0.8, brushScale = jp ? 1 : BRUSH_SCALE;
   let fresh = true;                             // nothing to look back to: the first frame, or a new size
   const edge = steadied('now.b', THREE.UnsignedByteType), paint = steadied('now.a', THREE.HalfFloatType);
+  // The finished pen of the ink sheet (INK).
+  const inkRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: false });
+  const ink = pass(INK_PASS, { tNow: { value: edge.raw.texture }, uNowTexel: { value: new THREE.Vector2(1, 1) } });
   const soften = pass(SOFTEN, { tFrom: { value: null }, uStep: { value: new THREE.Vector2() }, uFirst: { value: 0 } });
   const sheet = pass(SHEET, {
     ...shared, tPaint: { value: null }, tSoft: { value: softRT.texture }, tMid: { value: midRT.texture }, tWide: { value: wideRT.texture }, tPaper: { value: blank }, tEdge: { value: null },
@@ -1027,7 +1068,8 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     float pool = nFbm(vWcAt.zy + vWcAt.xx * 0.7, 1.6);
     vec3 wet = D * 0.74 * mix(1.12, 0.58, smoothstep(0.35, 0.9, abs(n.y))) * clamp(1.0 + 0.30 * pool - 0.10 * (vWcAt.y - 1.0), 0.45, 1.5);
     wet -= log(wcGlaze(wcForm(vWcWorld) * 0.8, 0.0, 0.0));
-    vec3 dim = min(D, vec3(1.95, 1.55, 0.92)) * clamp(1.0 + 0.10 * pool, 0.7, 1.3);
+    // By night a toy is as dark as the glaze over the walls, also half way through the dusk: a pale bus must not stay bright.
+    vec3 dim = max(min(D, vec3(1.95, 1.55, 0.92)), vec3(1.80, 1.43, 0.85)) * clamp(1.0 + 0.10 * pool, 0.7, 1.3);
     gl_FragColor = vec4(exp(-2.0 * mix(wet, dim, smoothstep(0.0, 0.85, uWcMix))), 1.0);`);
     shader.uniforms.uWcMix = shared.uNight;
     shader.uniforms.uNoise = shared.uNoise;
@@ -1188,7 +1230,8 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
       draw(strokes, paint.raw);
       const paintRT = KEEP_PAINT ? paint.settle() : paint.raw;
       draw(edges, edge.raw);
-      sheet.uniforms.tEdge.value = (KEEP_EDGE ? edge.settle() : edge.raw).texture;
+      if (jp) draw(ink, inkRT);
+      sheet.uniforms.tEdge.value = (jp ? inkRT : KEEP_EDGE ? edge.settle() : edge.raw).texture;
       sheet.uniforms.tPaint.value = glow.uniforms.tPaint.value = paintRT.texture;
       uBefore.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
       blur(paintRT, softRT, true);
@@ -1207,6 +1250,7 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     setSize(w, h) {
       sceneRT.setSize(w, h);
       edge.setSize(w, h, !!KEEP_EDGE);
+      if (jp) { inkRT.setSize(w, h); ink.uniforms.uNowTexel.value.set(1 / w, 1 / h); }
       fresh = true;
       paint.setSize(Math.round(w * brushScale), Math.round(h * brushScale), !!KEEP_PAINT);
       softRT.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
@@ -1223,9 +1267,19 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
       shared.uK.value = Math.max(0.5, Math.min(h / 1440, w / 1300));
     },
     setNight(n, lamps = n) { shared.uNight.value = n; shared.uLit.value = lamps; },
+    // What only shows at night (boat lanterns, glows, the halo of the festival, the moon path) is hidden by day, so
+    // its programs were built in the middle of the first evening, one long frame each. They are built here instead,
+    // for the target they will be drawn into.
+    prewarm(scene, camera) {
+      const previous = renderer.getRenderTarget();
+      keepMask(scene);
+      renderer.setRenderTarget(sceneRT);
+      renderer.compile(scene, camera);
+      renderer.setRenderTarget(previous);
+    },
     dispose() {
-      for (const t of [sceneRT, ...paint.all, ...edge.all, softRT, midRT, wideRT, wetRT, lightRT, ...glowRTs, noise, blank]) t.dispose();
-      for (const m of [strokes, edges, paint.material, edge.material, soften, glow, sheet]) m.dispose();
+      for (const t of [sceneRT, inkRT, ...paint.all, ...edge.all, softRT, midRT, wideRT, wetRT, lightRT, ...glowRTs, noise, blank]) t.dispose();
+      for (const m of [strokes, edges, ink, paint.material, edge.material, soften, glow, sheet]) m.dispose();
       uTownMap.value?.dispose();
       atlas?.near.dispose(); atlas?.far.dispose(); atlas?.shade.dispose(); atlas?.paper.dispose();
       quad.geometry.dispose();

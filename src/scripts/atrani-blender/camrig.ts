@@ -16,13 +16,16 @@ const DEG = Math.PI / 180;
 // Default, "closer" (the central part of the town large), "close". Distance = base distance / level.
 // 2.4 is the closest level at which the baked light maps still look clean (see the v3 camera report).
 export const ZOOM_LEVELS = [1, 1.6, 2.4];
+// The sheet of ink and wash (`?wc=jp`) starts at the second level and is drawn in line, which stays clean up close:
+// it goes two steps closer than the baked light of the other looks allows.
+export const JP_ZOOM_LEVELS = [...ZOOM_LEVELS, 3.4, 4.6];
 export const ZOOM_SECONDS = 0.6;
 
-export type Zoom = { index: number; from: number; to: number; t: number };
+export type Zoom = { index: number; from: number; to: number; t: number; levels: readonly number[] };
 
-export function createZoom(index = 0): Zoom {
-  const v = ZOOM_LEVELS[index];
-  return { index, from: v, to: v, t: 1 };
+export function createZoom(index = 0, levels: readonly number[] = ZOOM_LEVELS): Zoom {
+  const v = levels[index];
+  return { index, from: v, to: v, t: 1, levels };
 }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -35,10 +38,10 @@ export function zoomValue(z: Zoom): number {
 
 // Moves to another level (clamped to the available ones); returns false when nothing changes.
 export function zoomTo(z: Zoom, index: number): boolean {
-  const i = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, index));
+  const i = Math.max(0, Math.min(z.levels.length - 1, index));
   if (i === z.index && z.t >= 1) return false;
   z.from = zoomValue(z);
-  z.to = ZOOM_LEVELS[i];
+  z.to = z.levels[i];
   z.index = i;
   z.t = 0;
   return true;

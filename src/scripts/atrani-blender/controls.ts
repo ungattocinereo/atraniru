@@ -109,8 +109,8 @@ export function createControls(
 
   function setZoom(index: number) {
     if (reducedMotion) {
-      const i = clamp(index, 0, ZOOM_LEVELS.length - 1);
-      zoom.index = i; zoom.from = zoom.to = ZOOM_LEVELS[i]; zoom.t = 1;
+      const i = clamp(index, 0, zoom.levels.length - 1);
+      zoom.index = i; zoom.from = zoom.to = zoom.levels[i]; zoom.t = 1;
       wake();
     } else if (!zoomTo(zoom, index)) return;
     moving = true;
@@ -158,7 +158,7 @@ export function createControls(
   // Button states: zoom ends, travel toggle, and the wording of the left/right buttons.
   function syncButtons() {
     for (const b of zoomButtons) {
-      const atEnd = b.dataset.zoom === 'in' ? zoom.index >= ZOOM_LEVELS.length - 1 : zoom.index <= 0;
+      const atEnd = b.dataset.zoom === 'in' ? zoom.index >= zoom.levels.length - 1 : zoom.index <= 0;
       b.setAttribute('aria-disabled', String(atEnd));
     }
     for (const b of travelButtons) {
@@ -245,14 +245,14 @@ export function createControls(
     hold(on: boolean) {
       holdFlag = on;
       travel.disabled = on || reducedMotion;
-      if (on) { tween = null; zoom.index = home; zoom.t = 1; zoom.from = zoom.to = ZOOM_LEVELS[home]; goToNow(start.azimuth, start.polar, start.q); }
+      if (on) { tween = null; zoom.index = home; zoom.t = 1; zoom.from = zoom.to = zoom.levels[home]; goToNow(start.azimuth, start.polar, start.q); }
       else { travel.tau = -0.5; travel.mode = 'run'; travel.blend = 1; travel.off = { q: 0, az: 0, pol: 0 }; }
       syncButtons();
       wake();
     },
     travelState: () => ({ mode: travel.mode, tau: travel.tau, idle: travel.idle, userPaused: travel.userPaused, disabled: travel.disabled, traveling }),
     setPan(q: number) { pan.azimuth = q; pan.va = 0; wake(); },
-    setZoom(i: number) { zoom.index = clamp(i, 0, ZOOM_LEVELS.length - 1); zoom.from = zoom.to = ZOOM_LEVELS[zoom.index]; zoom.t = 1; syncButtons(); wake(); },
+    setZoom(i: number) { zoom.index = clamp(i, 0, zoom.levels.length - 1); zoom.from = zoom.to = zoom.levels[zoom.index]; zoom.t = 1; syncButtons(); wake(); },
   };
   function goToNow(az: number, pol: number, q: number) {
     orbit.azimuth = az; orbit.polar = pol; pan.azimuth = q; orbit.va = orbit.vp = pan.va = 0; moving = false;

@@ -9,7 +9,9 @@ let switching = false;
 let evening = 0;
 // The evening of the 3D town (atrani-blender/theme.ts): how long the dusk takes, and how long the lamps take to go out
 // before the day rises. Keep in step with DUSK_SHARE, NIGHTFALL_SECONDS and DAYBREAK_SECONDS there.
-const DUSK_MS = 3120, LAMPS_OUT_MS = 2500, DAWN_MS = 2700;
+const DUSK_MS = 3108, LAMPS_OUT_MS = 3712, DAWN_MS = 2688;
+// Ink (text and icons) changes sides when the dusk is this far (the sea and the paper are then half way), in this time.
+const INK_AT = 0.47, INK_MS = 240;
 const liveScene = () => [...document.querySelectorAll('[data-blender-viewport][data-state="ready"]')].some(view => {
   const box = view.getBoundingClientRect();
   return box.bottom > 0 && box.top < window.innerHeight;
@@ -39,16 +41,25 @@ const changeTheme = async (preference: string, origin?: HTMLButtonElement) => {
     // The town on screen turns to night slowly, and the page goes with it: no reveal, no snapshot of the page (the
     // snapshot stood still while the town went on moving, and cost a long frame). The buttons stay usable.
     const turn = ++evening, wait = dark ? 0 : LAMPS_OUT_MS, time = dark ? DUSK_MS : DAWN_MS;
+    const ink = Math.round(wait + time * (dark ? INK_AT : 1 - INK_AT));
     root.style.setProperty('--theme-evening-wait', `${wait}ms`);
     root.style.setProperty('--theme-evening-time', `${time}ms`);
+    root.style.setProperty('--theme-ink-wait', `${ink}ms`);
+    root.style.setProperty('--theme-ink-time', `${INK_MS}ms`);
     root.dataset.themeTransition = dark ? 'dusk' : 'dawn';
     root.getBoundingClientRect();
     applyTheme(preference);
+    // Every element with a colour of its own now waits for the moment of the ink. What only inherits a colour must
+    // not wait a second time after its parent (theme-transition.css): from the frame after next it follows at once.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (turn !== evening) return;
+      root.style.setProperty('--theme-ink-wait', '0ms');
+      root.style.setProperty('--theme-ink-time', '0ms');
+    }));
     window.setTimeout(() => {
       if (turn !== evening) return;
       delete root.dataset.themeTransition;
-      root.style.removeProperty('--theme-evening-wait');
-      root.style.removeProperty('--theme-evening-time');
+      for (const name of ['--theme-evening-wait', '--theme-evening-time', '--theme-ink-wait', '--theme-ink-time']) root.style.removeProperty(name);
     }, wait + time + 80);
     return;
   }

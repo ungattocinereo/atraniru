@@ -45,11 +45,13 @@ export const LIGHT_GLSL = /* glsl */ `
   float lightAt(vec3 w) {
     float up = clamp((w.y - 2.0) / 78.0, 0.0, 1.0);
     float drift = 0.5 + 0.25 * sin(w.x * 0.047 + w.z * 0.029 + 1.7) + 0.25 * sin(w.x * 0.021 - w.z * 0.058);
-    return 0.40 * up + 0.22 * drift;
+    return 0.26 * up + 0.14 * drift;
   }
-  // One light: a quick soft start. Everything is on at 0.90; the stars of the sheet take the rest.
+  // One light: it comes up gently (a tenth of the lamps' time, eased at both ends). Its own moment weighs as much as
+  // its place, so the town does not light up in a front: single lights come on all the way through, the last at 0.90;
+  // the stars of the sheet take the rest.
   float lightOn(float lit, vec3 w, float seed) {
-    return smoothstep(0.0, 0.07, lit - lightAt(w) - 0.21 * seed);
+    return smoothstep(0.0, 0.11, lit - lightAt(w) - 0.39 * seed);
   }
 `;
 

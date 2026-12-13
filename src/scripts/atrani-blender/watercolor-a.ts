@@ -28,6 +28,8 @@ import { JP_GLASS, JP_HEAD, JP_LINES, JP_MOUNTAIN, JP_NEAR, JP_SEA } from './wat
 // Fireworks and smoke are a wet layer of their own (tWet, fireworks.ts): the sheet turns their thickness into pigment.
 
 const TOWN = '1.0', LAND = '0.6', SEA = '0.3';
+// Cars, boats, umbrellas, gulls (paintToy): town for every mask, and told apart from the walls by the pen (EDGES).
+const TOY = '0.985';
 // The scene target is cleared to clean paper by day and to a plain night wash, as density, by night: a contour mixes with
 // what lies behind it, so it must not be white. The sheet takes this wash off again and lays its own.
 const NIGHT_GROUND = [2.0, 1.6, 0.9];
@@ -550,7 +552,12 @@ const EDGES = /* glsl */ `
   uniform float uK, uNear, uJp;
   varying vec2 vUv;
   float depthAt(vec2 uv) { return texture2D(tDepth, uv).x; }
-  float toneAt(vec2 uv) { return sqrt(dot(texture2D(tScene, uv).rgb, vec3(0.30, 0.56, 0.14))); }
+  float toy = 0.0;
+  float toneAt(vec2 uv) {
+    vec4 s = texture2D(tScene, uv);
+    toy = max(toy, step(0.975, s.a) * step(s.a, 0.993));
+    return sqrt(dot(s.rgb, vec3(0.30, 0.56, 0.14)));
+  }
   void main() {
     float c = depthAt(vUv);
     if (c >= 1.0) { gl_FragColor = vec4(0.0); return; }
@@ -576,35 +583,40 @@ const EDGES = /* glsl */ `
       float unrest = (abs(a - b) + abs(b - e) + abs(f - g) + abs(g - k) + abs(a - l) + abs(l - f) + abs(e - r) + abs(r - k)) * 0.125;
       // (a clean border has an unrest of a quarter of its slope)
       drawn = smoothstep(0.08, 0.26, length(slope) - 1.2 * max(unrest - 0.25 * length(slope), 0.0));
+      // A car, a boat, an umbrella is a few pixels large: the border of its paint next to the line of its shape reads
+      // as a double contour, and its own creases as scratches. On it and right beside it only the outline is drawn.
+      toneAt(vUv);
+      if (toy > 0.5) { drawn = 0.0; edge *= smoothstep(0.9, 1.5, edge); }
     }
     gl_FragColor = vec4(smoothstep(0.35, 0.95, edge), smoothstep(1.4, 3.2, edge), smoothstep(0.8, 0.95, texture2D(tScene, vUv).a), drawn);
   }
 `;
 
-// The pen of the ink sheet, second step: EDGES answers per pixel, which leaves single dots (a railing post, a crack
-// between two meshes) that come and go with every frame, and steps along a slanted line.
-//   - A pixel only keeps its line when at least two of its eight neighbours carry one too: a line goes on, a dot does not.
-//   - The line is then spread over its neighbours (a tent three pixels wide) and tightened again, so that a step of one
-//     pixel becomes a slope of grey: the coverage a pen of a pixel and a half would leave. Nothing is kept from the
-//     frame before, so nothing blurs when the camera moves.
+// The pen of the ink sheet, second step: EDGES answers per pixel and from one sample of the depth, which leaves single
+// dots (a railing post, a crack between two meshes), rows of dots where a thin rail is hit on every third pixel, and
+// steps along a slanted line (the "rope" at the side of an arch).
+//   - The line is averaged along itself only: five pixels in each of eight directions, the best direction counts.
+//     Along the line a gap of a pixel or two closes and a step becomes a slope of grey, which is the coverage of a
+//     slanted pen line; across the line nothing is added, so it stays as thin as it was.
+//   - A lone dot has no direction in which it goes on: it gets a quarter and stays under the lower bound.
+// Nothing is kept from the frame before, so nothing blurs when the camera moves.
 const INK_PASS = /* glsl */ `
   uniform sampler2D tNow;
   uniform vec2 uNowTexel;
   varying vec2 vUv;
+  vec3 along(vec3 own, vec2 d) {
+    d *= uNowTexel;
+    return own * 0.25 + (texture2D(tNow, vUv + d).rga + texture2D(tNow, vUv - d).rga) * 0.25
+      + (texture2D(tNow, vUv + 2.0 * d).rga + texture2D(tNow, vUv - 2.0 * d).rga) * 0.125;
+  }
   void main() {
-    vec2 o = uNowTexel;
     vec4 c = texture2D(tNow, vUv);
-    vec4 e1 = texture2D(tNow, vUv + vec2(o.x, 0.0)), e2 = texture2D(tNow, vUv - vec2(o.x, 0.0)), e3 = texture2D(tNow, vUv + vec2(0.0, o.y)), e4 = texture2D(tNow, vUv - vec2(0.0, o.y));
-    vec4 k1 = texture2D(tNow, vUv + o), k2 = texture2D(tNow, vUv - o), k3 = texture2D(tNow, vUv + vec2(o.x, -o.y)), k4 = texture2D(tNow, vUv + vec2(-o.x, o.y));
-    const vec3 ON = vec3(0.3);
-    vec3 near = step(ON, e1.rga) + step(ON, e2.rga) + step(ON, e3.rga) + step(ON, e4.rga) + step(ON, k1.rga) + step(ON, k2.rga) + step(ON, k3.rga) + step(ON, k4.rga);
-    // any kind of line next to it counts: a contour often goes on as the border of the paint
-    float company = max(near.x, max(near.y, near.z));
-    vec3 own = c.rga * step(1.5, company);
-    vec3 spread = own * 0.25 + (e1.rga + e2.rga + e3.rga + e4.rga) * 0.125 + (k1.rga + k2.rga + k3.rga + k4.rga) * 0.0625;
-    // what a lone dot gives its neighbours (an eighth) stays under the lower bound
-    vec3 line = smoothstep(vec3(0.14), vec3(0.44), spread);
-    float town = c.b * 0.5 + (e1.b + e2.b + e3.b + e4.b) * 0.125;
+    // The slanted directions fall between two rows: the lookup is linear, so it reads both.
+    vec3 best = max(max(along(c.rga, vec2(1.0, 0.0)), along(c.rga, vec2(0.0, 1.0))), max(along(c.rga, vec2(1.0, 1.0)), along(c.rga, vec2(1.0, -1.0))));
+    best = max(best, max(max(along(c.rga, vec2(1.0, 0.5)), along(c.rga, vec2(1.0, -0.5))), max(along(c.rga, vec2(0.5, 1.0)), along(c.rga, vec2(0.5, -1.0)))));
+    vec3 line = smoothstep(vec3(0.30), vec3(0.72), best);
+    vec2 o = uNowTexel;
+    float town = c.b * 0.5 + (texture2D(tNow, vUv + vec2(o.x, 0.0)).b + texture2D(tNow, vUv - vec2(o.x, 0.0)).b + texture2D(tNow, vUv + vec2(0.0, o.y)).b + texture2D(tNow, vUv - vec2(0.0, o.y)).b) * 0.125;
     gl_FragColor = vec4(line.x, line.y, town, line.z);
   }
 `;
@@ -930,6 +942,8 @@ export const PAINTED_VIEW = {
   wideStep: 1.25, wideRise: -17,               // there the camera steps back and looks lower: the town fills the sheet up to the header, the beach and the water lie under it
   deskRise: 19,                                // a wide screen looks higher, so the bell tower stands under the page title
   travel: { dq: 0, dazDeg: 18, dpolDeg: 3, polEndDeg: 0 },
+  // Only the ink sheet (watercolor-jp.ts): a wide screen looks from this many degrees further round, with its own drift.
+  wideAzDeg: 0, wideTravel: undefined as { dq: number; dazDeg: number; dpolDeg: number; polEndDeg: number } | undefined,
 };
 
 export type WatercolorA = Watercolor & {
@@ -1058,7 +1072,7 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     const place = /gl_Position = projectionMatrix \* viewMatrix \* modelMatrix \* instanceMatrix \* vec4\((\w+), 1\.0\);/;
     shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vWcAt, vWcWorld;\n  void main() {')
       .replace(place, '$&\n    vWcAt = $1; vWcWorld = (modelMatrix * instanceMatrix * vec4($1, 1.0)).xyz;');
-    shader.fragmentShader = shader.fragmentShader.replace('void main() {', `uniform float uWcMix;
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', `uniform float uWcMix, uWcLit;
   varying vec3 vWcAt, vWcWorld;
   ${NOISE_GLSL}
   ${PIGMENT_GLSL}
@@ -1070,8 +1084,12 @@ export function createWatercolorA(renderer: THREE.WebGLRenderer, mountain: Mount
     wet -= log(wcGlaze(wcForm(vWcWorld) * 0.8, 0.0, 0.0));
     // By night a toy is as dark as the glaze over the walls, also half way through the dusk: a pale bus must not stay bright.
     vec3 dim = max(min(D, vec3(1.95, 1.55, 0.92)), vec3(1.80, 1.43, 0.85)) * clamp(1.0 + 0.10 * pool, 0.7, 1.3);
-    gl_FragColor = vec4(exp(-2.0 * mix(wet, dim, smoothstep(0.0, 0.85, uWcMix))), 1.0);`);
+    // What shines stays lit: the windows of the ship, a headlight. Everything else of a toy is nearly black by then
+    // (toyNight), so the brightness of its own colour tells the two apart; it comes on with the lamps of the town.
+    float lamp = smoothstep(0.30, 0.55, max(vCol.r, vCol.g)) * uWcLit;
+    gl_FragColor = vec4(exp(-2.0 * mix(mix(wet, dim, smoothstep(0.0, 0.85, uWcMix)), 0.30 * D, lamp)), ${TOY});`);
     shader.uniforms.uWcMix = shared.uNight;
+    shader.uniforms.uWcLit = shared.uLit;
     shader.uniforms.uNoise = shared.uNoise;
     shader.uniforms.uWcSun = sun;
     shader.needsUpdate = true;

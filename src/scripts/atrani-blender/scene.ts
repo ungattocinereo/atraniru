@@ -188,7 +188,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     if (!rig || !orbit || !cam) return;
     const z = zoomValue(cam.zoom);
     const zoomMax = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
-    let { pivot0, distance0 } = rig, q = cam.pan.azimuth;
+    let { pivot0, distance0 } = rig, q = cam.pan.azimuth, wideAz = 0;
     if (painted) {
       // From the whole town (the site's frame) to the bell tower between the first and the second zoom level.
       const near = ZOOM_LEVELS[PAINTED_VIEW.zoom], t = THREE.MathUtils.clamp(Math.log(z) / Math.log(near), 0, 1), k = t * t * (3 - 2 * t);
@@ -203,9 +203,10 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
       distance0 = mix(distance0, close * near, k);
       q = mix(START_VIEW.startQ, q, k);
       shiftFrame(k * wide);
+      wideAz = PAINTED_VIEW.wideAzDeg * DEG * k * wide;
     }
     const { pivot, distance, azimuth, eye } = rigPlacement({
-      pivot0, distance0, baseAzimuth: rig.baseAzimuth, q, az: orbit.azimuth, pol: orbit.polar, zoom: z, zoomMax,
+      pivot0, distance0, baseAzimuth: rig.baseAzimuth + wideAz, q, az: orbit.azimuth, pol: orbit.polar, zoom: z, zoomMax,
     });
     const [x, y, z2] = eye;
     camera.position.set(x, y, z2);
@@ -433,7 +434,7 @@ export async function mount(viewport: HTMLElement, visit: AbortSignal): Promise<
     const baseAzimuth = START_VIEW.azimuthDeg * DEG;
     orbit = createOrbit({ azimuth: 0, polar: START_VIEW.polarDeg * DEG });
     cam = painted
-      ? { orbit, pan: createOrbit({ azimuth: PAINTED_VIEW.q, polar: 0 }), zoom: createZoom(PAINTED_VIEW.zoom, jp ? JP_ZOOM_LEVELS : ZOOM_LEVELS), view, home: PAINTED_VIEW.zoom, path: PAINTED_VIEW.travel }
+      ? { orbit, pan: createOrbit({ azimuth: PAINTED_VIEW.q, polar: 0 }), zoom: createZoom(PAINTED_VIEW.zoom, jp ? JP_ZOOM_LEVELS : ZOOM_LEVELS), view, home: PAINTED_VIEW.zoom, path: (wideHome && innerWidth > 1.16 * innerHeight && PAINTED_VIEW.wideTravel) || PAINTED_VIEW.travel }
       : { orbit, pan: createOrbit({ azimuth: START_VIEW.startQ, polar: 0 }), zoom: createZoom(0), view };
     const dbg = debug as typeof debug & Record<string, unknown>;
     dbg.startPolar = START_VIEW.polarDeg;

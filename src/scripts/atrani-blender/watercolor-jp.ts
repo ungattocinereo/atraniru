@@ -95,8 +95,12 @@ export const JP_VIEW = {
   // A wide screen: the camera stands well back and looks lower, and the lens is shifted so that the town is the right
   // and upper part of the sheet (houses from a third of the width, bell tower at 87 %, clear of the header). The left
   // third is paper and hill wash, the lower quarter open sea: the title stands there at the left, the controls at the
-  // right, on one line (paper-scene.css, `data-sheet="jp"`). The breakwater starts to the right of the title.
-  towerX: 0.875, wideStep: 1.5, wideRise: -32, deskRise: 10,
+  // right, on one line (paper-scene.css, `data-sheet="jp"`).
+  // The town is seven tenths of the width. At that size the breakwater would lie under the title, so the wide view
+  // looks from 14 degrees further south: the breakwater then lies right of the seal and below it, in open water, and
+  // the drift swings the other way, which takes it further from the title, not across it.
+  towerX: 0.875, wideStep: 1.25, wideRise: -42, deskRise: 10,
+  wideAzDeg: -14, wideTravel: { dq: 0, dazDeg: -3, dpolDeg: 2, polEndDeg: 0 },
   width: 116, phoneDrop: -3,                   // a phone sees the church with the road and the rocks under it, below the title
   // The idle drift: a slow swing about the tower and back.
   travel: { dq: 0, dazDeg: 9, dpolDeg: 2, polEndDeg: 0 },

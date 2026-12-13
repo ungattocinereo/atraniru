@@ -371,6 +371,11 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
    same number, not the clock of the page: dark until the water under it is half way, then light within a few frames,
    so it never sinks into the ground in between. */
 [data-sheet="jp"] .paper-scene-caption { --title-night: clamp(0, (var(--blender-night) - .36) * 10, 1); }
+/* Zoomed in, the beach and the houses come down to the foot of the sheet: the title slides down and out of the way,
+   and comes back with the start view (`data-zoomed` is set by controls.ts). */
+[data-sheet="jp"] .paper-scene-caption { transition: opacity .36s var(--ease-out), transform .36s var(--ease-out), visibility 0s; }
+[data-sheet="jp"][data-zoomed] .paper-scene-caption { opacity: 0; transform: translateY(28px); visibility: hidden; transition: opacity .36s var(--ease-out), transform .36s var(--ease-out), visibility 0s .36s; }
+@media (prefers-reduced-motion: reduce) { [data-sheet="jp"] .paper-scene-caption { transition: none; } }
 [data-sheet="jp"] .paper-scene-title,
 [data-sheet="jp"] .paper-scene-caption p { color: color-mix(in srgb, var(--text-night) calc(var(--title-night) * 100%), var(--text-day)); }
 

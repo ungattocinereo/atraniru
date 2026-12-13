@@ -168,6 +168,8 @@ export function createControls(
       b.title = on ? copy.travelPause : copy.travelPlay;
     }
     const z = zoomed();
+    // The page moves what would lie over the town out of the way (paper-scene.css, the caption of the ink sheet).
+    if (scope instanceof HTMLElement) scope.toggleAttribute('data-zoomed', z);
     for (const b of turnButtons) {
       if (b.dataset.turn === 'left') { b.setAttribute('aria-label', z ? copy.panLeft : copy.turnLeft); b.title = z ? copy.panLeft : copy.turnLeft; }
       if (b.dataset.turn === 'right') { b.setAttribute('aria-label', z ? copy.panRight : copy.turnRight); b.title = z ? copy.panRight : copy.turnRight; }

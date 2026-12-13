@@ -346,5 +346,5 @@ main:has(> [data-paper-scene="home"] [data-state="ready"]) { --panorama-tools-he
 
 /* «Атрани» set in the title face, with a small vermilion seal, as on a sumi-e sheet. */
 .paper-scene-title { display: inline-flex; align-items: flex-start; gap: .1em; margin: 0; color: var(--text); font: 400 clamp(60px, min(8.4vw, 15vh), 150px)/.9 var(--font-title); font-stretch: 72%; letter-spacing: -.01em; }
-.paper-scene-seal { display: inline-grid; place-items: center; flex: none; width: .3em; height: .3em; margin-top: .14em; border-radius: 3px; background: #B8352A; color: #F6EFE2; font: 500 .2em/1 var(--font-title); font-style: normal; transform: rotate(-4deg); }
+.paper-scene-seal { display: inline-grid; place-items: center; flex: none; width: 1.5em; height: 1.5em; margin-top: .7em; border-radius: 3px; background: #B8352A; color: #F6EFE2; font: 500 .2em/1 var(--font-title); font-style: normal; transform: rotate(-4deg); }
 [data-theme="dark"] .paper-scene-seal { background: #D0503F; color: #FBF5EA; }

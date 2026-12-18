@@ -133,10 +133,64 @@ def pier_comet():
                       and mx[1] < -5.4 and mn[2] > 7.8 and mx[2] < 13.2, 'R1 comet on the bastion pier')
 
 
+def deck_leftovers():
+    """Round 3: two cars on the SS163 deck (near x -17 and x 13) lost their bodies in the old pipeline; the eight
+    wheels (`props`) and four headlights (`lamps`) that were left lie loose on the road."""
+    def on_deck(mn, mx):
+        c = (mn + mx) / 2
+        return (-21.5 < c[0] < -13.0 and -5.0 < c[1] < 0.5) or (11.5 < c[0] < 17.5 and 5.5 < c[1] < 10.0)
+    gk.delete_islands(bpy.data.objects['props'], lambda n, mn, mx: n == 34 and mn[2] > 13.4 and mx[2] < 14.3
+                      and on_deck(mn, mx), 'R3 loose car wheels on SS163')
+    gk.delete_islands(bpy.data.objects['lamps'], lambda n, mn, mx: n == 6 and mn[2] > 14.0 and mx[2] < 14.4
+                      and (mx[0] - mn[0]) < 0.2 and on_deck(mn, mx), 'R3 loose headlights on SS163')
+
+
+def west_bay_wedges():
+    """Round 3: big terrain triangles rise from the plaza level towards the hill and poke through the dark back walls
+    of west arcade bays 1-5 as pale pyramids on the bay floors. Every terrain face that is above the floor (z > 3.3)
+    somewhere inside the bays (facade line to 3.3 m behind it) is deleted; gk_west_plaza is the floor there."""
+    import t_west
+    foot = [np.array(q, float) for q in t_west.ARCADE_FOOT]
+
+    def off(d):
+        out = []
+        for k in range(len(foot)):
+            a = foot[max(k - 1, 0)]; b = foot[min(k + 1, len(foot) - 1)]
+            t = (b - a) / np.linalg.norm(b - a)
+            nv = np.array([t[1], -t[0]])
+            if nv[0] < 0:
+                nv = -nv                                   # towards the sea
+            out.append(foot[k] + nv * d)
+        return out
+    poly = [tuple(q) for q in off(0.3)] + [tuple(q) for q in reversed(off(-3.3))]
+    ter = bpy.data.objects['terrain']
+    bm = bmesh.new(); bm.from_mesh(ter.data)
+    kill = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if not (-75.0 < c.x < -30.0 and -60.0 < c.y < 0.0):
+            continue
+        vs = [v.co for v in f.verts]
+        pts = [c] + vs + [(a + b) / 2 for a, b in zip(vs, vs[1:] + vs[:1])] + [(c + v) / 2 for v in vs]
+        P = np.array([[q.x, q.y] for q in pts])
+        ins = U.inside_poly(P, poly)
+        if any(i and q.z > 3.3 for i, q in zip(ins, pts)):
+            kill.append(f)
+    n = len(kill)
+    bmesh.ops.delete(bm, geom=kill, context='FACES')
+    lv = [v for v in bm.verts if not v.link_faces]
+    bmesh.ops.delete(bm, geom=lv, context='VERTS')
+    bm.to_mesh(ter.data); bm.free(); ter.data.update()
+    gk.forget('terrain')
+    gk.log(f'R3 west bays: {n} terrain faces above the bay floors deleted')
+
+
 def run():
     cut_bump()
     cypresses(gk.coll())
     pier_comet()
     lower_spikes()
     piazza_paving()
+    deck_leftovers()
+    west_bay_wedges()
     gk.forget()

@@ -1,4 +1,8 @@
-"""T9 church: one dome only, bell tower 3 square + 2 octagonal tiers, no clock."""
+"""T9 church: one dome only, bell tower 3 square + 2 octagonal tiers, no clock.
+
+Round 1 (realism-sheet.md): tier 4 = octagon with 8 arches standing inside the balustrade, tier 5 = octagon with
+8 oculi and a flat cap. One opening per face on every tier.
+"""
 import math
 
 import bpy
@@ -28,104 +32,154 @@ def delete_old_tiers(ob):
                       and mn[2] > 65.6 and mx[2] < 80.5, 'T9 old tower tiers 4-5')
 
 
-def arch_frame(p, R, k, z0, z1, hw, proud):
-    """Arched frame ring (voussoir band) proud of octagon face k; face plane normal angle = 45*k deg."""
-    a = math.radians(45.0 * k)
-    nx, ny = math.cos(a), math.sin(a)
-    ux, uy = -ny, nx
-    ap = R * math.cos(math.radians(22.5))
-    pts_o, pts_i = [], []
-    spring = z0 + (z1 - z0) - hw          # arch top = z1, semicircle radius hw (outer hw+0.22)
-    w_o = hw + 0.22
-    for i in range(0, 11):
-        t = math.pi * i / 10
-        for (hw_, lst, up) in ((w_o, pts_o, 0.22), (hw, pts_i, 0.0)):
-            s = hw_ * math.cos(math.pi - t)
-            z = spring + hw_ * math.sin(math.pi - t) if False else spring + hw_ * math.sin(t)
-            lst.append((s, z))
-    # outer ring starts at left bottom, goes over the top to the right bottom; same for inner
-    cx, cy = AX[0] + ap * nx, AX[1] + ap * ny
+# --- tower tiers above the belfry (realism-sheet.md section 1) --------------------------------------------------
+# Model below this: square shaft z 24.3-44.6 (string course at 35.5), belfry z 45.5-55.7 with one arch per face,
+# platform slab z 56.2-56.6 with the balustrade (posts z 56.6-58.0). The balustrade stays: in life it stands at the
+# foot of the octagon. The old narrower square tier z 56.6-65.8 is replaced by the octagonal tier 4.
+T4 = dict(R=3.55, z0=56.58, z1=65.3, hw=0.95, base=58.3, top=63.6)      # 8 round arches, one per face
+T5 = dict(R=2.85, z0=65.8, z1=72.4, r=0.62, zc=69.3)                    # 8 round oculi, one per face
+POCKET = 0.6                                                           # real depth of every opening
+DARK = 'gaku_dark_tower'                                               # back of the openings ('dark' -> class DARK)
 
-    def P(s, z, d):
-        return (cx + s * ux + d * nx, cy + s * uy + d * ny, z)
-    # left jamb, arch, right jamb as quads between outer and inner polylines
+
+def delete_square_tier3(ob):
+    gk.delete_islands(ob, lambda n, mn, mx: mn[0] > 80.5 and mx[0] < 88.75 and mn[1] > 36.3 and mx[1] < 44.55
+                      and mn[2] > 56.5 and mx[2] < 66.0, 'R1 old square tier 3 (z 56.6-65.8)')
+
+
+def face_frame(k):
+    """Octagon face k: outward normal and tangent (plan unit vectors)."""
+    a = math.radians(45.0 * k)
+    return (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+
+
+def fp(c, n, u, s, z, d):
+    """Point on a face: plan centre c, normal n, tangent u; s along the face, d out of the wall."""
+    return (c[0] + s * u[0] + d * n[0], c[1] + s * u[1] + d * n[1], z)
+
+
+def arch_band(p, c, n, u, z0, z1, hw, proud, w=0.22):
+    """Arched frame (jambs + voussoir band) proud of the wall; opening half width hw, sill z0, crown z1."""
+    spring = z1 - hw
+    w_o = hw + w
     outer = [(-w_o, z0)] + [(-w_o * math.cos(math.pi * i / 10), spring + w_o * math.sin(math.pi * i / 10)) for i in range(11)] + [(w_o, z0)]
     inner = [(-hw, z0)] + [(-hw * math.cos(math.pi * i / 10), spring + hw * math.sin(math.pi * i / 10)) for i in range(11)] + [(hw, z0)]
     for j in range(len(outer) - 1):
-        a0, a1 = outer[j], outer[j + 1]
-        b0, b1 = inner[j], inner[j + 1]
-        # front face of the frame (proud) and the two side reveals
-        p.quad(P(*a0, proud), P(*a1, proud), P(*b1, proud), P(*b0, proud))
-        p.quad(P(*a1, 0), P(*a0, 0), P(*a0, proud), P(*a1, proud))        # outer reveal
-        p.quad(P(*b0, 0), P(*b1, 0), P(*b1, proud), P(*b0, proud))        # inner reveal
-    # sill block under the opening
-    p.quad(P(-w_o, z0, 0), P(w_o, z0, 0), P(w_o, z0, proud), P(-w_o, z0, proud))
+        a0, a1, b0, b1 = outer[j], outer[j + 1], inner[j], inner[j + 1]
+        p.quad(fp(c, n, u, *a0, proud), fp(c, n, u, *a1, proud), fp(c, n, u, *b1, proud), fp(c, n, u, *b0, proud))
+        p.quad(fp(c, n, u, *a1, 0), fp(c, n, u, *a0, 0), fp(c, n, u, *a0, proud), fp(c, n, u, *a1, proud))
+        p.quad(fp(c, n, u, *b0, 0), fp(c, n, u, *b1, 0), fp(c, n, u, *b1, proud), fp(c, n, u, *b0, proud))
+    p.quad(fp(c, n, u, -w_o, z0, 0), fp(c, n, u, w_o, z0, 0), fp(c, n, u, w_o, z0, proud), fp(c, n, u, -w_o, z0, proud))
 
 
-def build_tier4(coll, m):
-    R, z0, z1 = 3.1, 65.9, 71.0
+def arch_plate(p, c, n, u, z0, z1, hw, d):
+    """Flat arch-shaped plate at depth d (negative = inside the wall): the dark back of an opening."""
+    spring = z1 - hw
+    pts = [(-hw, z0)] + [(-hw * math.cos(math.pi * i / 10), spring + hw * math.sin(math.pi * i / 10)) for i in range(11)] + [(hw, z0)]
+    s = p.add([fp(c, n, u, x, z, d) for x, z in pts])
+    p.face([s + i for i in range(len(pts))])
+
+
+def ring_band(p, c, n, u, zc, r, proud, w=0.2, seg=16):
+    """Round frame (annulus) proud of the wall around an oculus of radius r centred at height zc."""
+    for i in range(seg):
+        a0, a1 = 2 * math.pi * i / seg, 2 * math.pi * (i + 1) / seg
+        o0, o1 = ((r + w) * math.cos(a0), zc + (r + w) * math.sin(a0)), ((r + w) * math.cos(a1), zc + (r + w) * math.sin(a1))
+        i0, i1 = (r * math.cos(a0), zc + r * math.sin(a0)), (r * math.cos(a1), zc + r * math.sin(a1))
+        p.quad(fp(c, n, u, *o0, proud), fp(c, n, u, *o1, proud), fp(c, n, u, *i1, proud), fp(c, n, u, *i0, proud))
+        p.quad(fp(c, n, u, *o1, 0), fp(c, n, u, *o0, 0), fp(c, n, u, *o0, proud), fp(c, n, u, *o1, proud))
+        p.quad(fp(c, n, u, *i0, 0), fp(c, n, u, *i1, 0), fp(c, n, u, *i1, proud), fp(c, n, u, *i0, proud))
+
+
+def disc_plate(p, c, n, u, zc, r, d, seg=16):
+    s = p.add([fp(c, n, u, r * math.cos(2 * math.pi * i / seg), zc + r * math.sin(2 * math.pi * i / seg), d) for i in range(seg)])
+    p.face([s + i for i in range(seg)])
+
+
+def disc_cutter(c, n, u, zc, r, d0, d1, seg=16):
+    """Round prism through the wall from depth d0 to d1 along the normal."""
+    p = Part()
+    ring_ = [(r * math.cos(2 * math.pi * i / seg), zc + r * math.sin(2 * math.pi * i / seg)) for i in range(seg)]
+    s = p.add([fp(c, n, u, x, z, d1) for x, z in ring_] + [fp(c, n, u, x, z, d0) for x, z in ring_])
+    p.face([s + i for i in range(seg)])
+    p.face([s + seg + i for i in reversed(range(seg))])
+    for i in range(seg):
+        j = (i + 1) % seg
+        p.face((s + j, s + i, s + seg + i, s + seg + j))
+    return p
+
+
+def build_tier4(coll, m, dark):
+    R, z0, z1, hw, base, top = (T4[k] for k in ('R', 'z0', 'z1', 'hw', 'base', 'top'))
     p = Part()
     p.prism(ring(R), z0, z1, 0)
     ob = p.to_object('gk_tower_t4', coll, [m])
-    # pocket 0.04 deep in each face (the check wants radial ratio <= 1.10 at z 68, so the arch reads by its frame)
     ap = R * math.cos(math.radians(22.5))
     cuts = []
+    fr, dk = Part(), Part()
     for k in range(8):
-        a = math.radians(45.0 * k)
-        nx, ny = math.cos(a), math.sin(a)
-        c = (AX[0] + (ap + 0.5 - 0.04) * nx, AX[1] + (ap + 0.5 - 0.04) * ny)
-        cuts.append(arch_cutter(c, (-ny, nx), 0.62, 67.6, 66.7, 0.5, name='t4cut'))
+        n, u = face_frame(k)
+        c = (AX[0] + ap * n[0], AX[1] + ap * n[1])
+        cc = (AX[0] + (ap + 0.5 - POCKET) * n[0], AX[1] + (ap + 0.5 - POCKET) * n[1])
+        cuts.append(arch_cutter(cc, u, hw, top - hw, base, 0.5, name='t4cut'))
+        arch_band(fr, c, n, u, base, top, hw, 0.12)
+        fr.obox((c[0] - 0.08 * n[0], c[1] - 0.08 * n[1]), u, 2 * hw, 0.1, base, base + 0.95, 0)      # little balustrade in the opening
+        arch_plate(dk, c, n, u, base, top, hw - 0.02, -POCKET + 0.03)
     boolean_cut(ob, cuts, coll)
-    fr = Part()
-    for k in range(8):
-        arch_frame(fr, R, k, 66.7, 70.0, 0.62, 0.12)
     fo = fr.to_object('gk_tower_t4_frames', coll, [m])
-    # tier-4 cornice (plate with a drip below) closing the tier
+    do = dk.to_object('gk_belfry_dark_t4', coll, [dark])
     c = Part()
-    c.prism(ring(3.45), 71.0, 71.5, 0)
-    c.prism(ring(3.25), 70.7, 71.0, 0)
-    c.prism(ring(3.35), 65.9, 66.3, 0)        # base string course
+    c.prism(ring(R + 0.2), z0, z0 + 0.4, 0)             # base string course on the platform
+    c.prism(ring(R + 0.15), z1 - 0.3, z1, 0)            # drip
+    c.prism(ring(R + 0.38), z1, z1 + 0.5, 0)            # cornice plate; tier 5 starts on it
     co = c.to_object('gk_tower_t4_cornice', coll, [m])
-    return ob, fo, co
+    gk.log(f'R1 tower tier 4: octagon R {R}, z {z0}-{z1}, 8 arches hw {hw} z {base}-{top}, pocket {POCKET}')
+    return ob, fo, co, do
 
 
-def build_tier5(coll, m):
+def build_tier5(coll, m, dark):
+    R, z0, z1, r, zc = (T5[k] for k in ('R', 'z0', 'z1', 'r', 'zc'))
     p = Part()
-    p.prism(ring(2.3), 71.5, 76.0, 0)                       # drum
-    p.prism(ring(2.62), 76.0, 76.3, 0)                      # eave slab
-    # ribbed cap: 16-gon rings, 8 ribs at the octagon vertices proud of the web
-    steps = 7
-    rings = []
-    for i in range(steps + 1):
-        t = math.radians(80.0 * i / steps)
-        z = 76.3 + 2.2 * math.sin(t)
-        r = 2.4 * math.cos(t)
-        rings.append((z, r))
-    prev = None
-    for z, r in rings:
-        pts = []
-        for j in range(16):
-            rr = r * (1.0 if j % 2 == 0 else 0.93)
-            ang = math.radians(22.5 + 22.5 * j)
-            pts.append((AX[0] + rr * math.cos(ang), AX[1] + rr * math.sin(ang), z))
-        if prev is not None:
-            s = len(p.v); p.v.extend(pts)
-            for j in range(16):
-                jj = (j + 1) % 16
-                p.face((s - 16 + j, s - 16 + jj, s + jj, s + j))
-        else:
-            s = len(p.v); p.v.extend(pts)
-        prev = pts
-    # close the top
-    s = len(p.v) - 16
-    p.face([s + i for i in range(16)])
-    # lantern ball + cross
-    zc = rings[-1][0]
-    p.box(AX[0] - 0.18, AX[1] - 0.18, zc, AX[0] + 0.18, AX[1] + 0.18, zc + 0.36)
-    p.box(AX[0] - 0.06, AX[1] - 0.06, zc + 0.36, AX[0] + 0.06, AX[1] + 0.06, 80.0)
-    p.box(AX[0] - 0.4, AX[1] - 0.05, 79.2, AX[0] + 0.4, AX[1] + 0.05, 79.4)
-    # plain openings-as-blind-arches would break the 1.10 radial rule: tier 5 stays a clean drum
-    return p.to_object('gk_tower_t5', coll, [m])
+    p.prism(ring(R), z0, z1, 0)
+    ob = p.to_object('gk_tower_t5', coll, [m])
+    ap = R * math.cos(math.radians(22.5))
+    cuts = []
+    fr, dk = Part(), Part()
+    for k in range(8):
+        n, u = face_frame(k)
+        c = (AX[0] + ap * n[0], AX[1] + ap * n[1])
+        cuts.append(disc_cutter(c, n, u, zc, r, -POCKET, 0.5))
+        ring_band(fr, c, n, u, zc, r, 0.1)
+        disc_plate(dk, c, n, u, zc, r - 0.02, -POCKET + 0.03)
+    boolean_cut(ob, cuts, coll)
+    fr.to_object('gk_tower_t5_frames', coll, [m])
+    dk.to_object('gk_belfry_dark_t5', coll, [dark])
+    # flat cap: drip, cornice plate, very low octagonal roof, thin iron cross. No dome, no ball.
+    c = Part()
+    c.prism(ring(R + 0.15), z1 - 0.3, z1, 0)
+    c.prism(ring(R + 0.42), z1, z1 + 0.5, 0)
+    zr = z1 + 0.5
+    base = ring(R + 0.1)
+    s = c.add([(x, y, zr) for x, y in base] + [(AX[0], AX[1], zr + 0.9)])
+    for i in range(8):
+        c.face((s + i, s + (i + 1) % 8, s + 8))
+    zt = zr + 0.9
+    c.box(AX[0] - 0.07, AX[1] - 0.07, zt - 0.2, AX[0] + 0.07, AX[1] + 0.07, zt + 4.2)
+    c.box(AX[0] - 0.55, AX[1] - 0.06, zt + 3.1, AX[0] + 0.55, AX[1] + 0.06, zt + 3.24)
+    c.to_object('gk_tower_t5_cap', coll, [m])
+    gk.log(f'R1 tower tier 5: octagon R {R}, z {z0}-{z1}, 8 oculi r {r} at z {zc}; flat cap to z {zt:.1f}, cross to {zt + 4.2:.1f}')
+    return ob
+
+
+def build_shaft_arches(coll, m, dark):
+    """Upper storey of the square shaft (z 35.8-44.6): the mesh has small windows on the east and north faces only.
+    One framed arch on the south and west faces, the two that K1-K3 see."""
+    fr, dk = Part(), Part()
+    for n, u, c in (((0.0, -1.0), (1.0, 0.0), (AX[0], 36.06)), ((-1.0, 0.0), (0.0, -1.0), (80.26, AX[1]))):
+        arch_band(fr, c, n, u, 40.6, 43.9, 0.9, 0.12)
+        arch_plate(dk, c, n, u, 40.6, 43.9, 0.88, 0.03)
+    fr.to_object('gk_tower_t2_frames', coll, [m])
+    dk.to_object('gk_belfry_dark_t2', coll, [dark])
 
 
 def patch_turret_hole(coll, m):
@@ -162,10 +216,13 @@ def run():
     scale_dome(ob, getattr(gk, 'DOME_MODE', 'half'))
     delete_second_dome(ob)
     delete_old_tiers(ob)
+    delete_square_tier3(ob)
     gk.forget()
     coll = gk.coll()
     m = gk.mat(WALL)
-    build_tier4(coll, m)
-    build_tier5(coll, m)
+    dark = gk.mat(DARK, (0.16, 0.2, 0.36))
+    build_tier4(coll, m, dark)
+    build_tier5(coll, m, dark)
+    build_shaft_arches(coll, m, dark)
     patch_turret_hole(coll, m)
     gk.forget()

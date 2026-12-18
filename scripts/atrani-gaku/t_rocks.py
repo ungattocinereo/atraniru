@@ -136,3 +136,55 @@ def run():
     P.to_object('gk_platform', coll, [conc, metal, bed])
     gz = gk.ground_z(76, -21, names=('shore',), default=None)
     gk.log(f'platform: top z {ztop}, sand/terrain below at centre: {gz}')
+    anchor_rock(coll, rg, rockm)
+
+
+# Round 1 (realism-sheet.md section 5): the pale rock in front of the pier between bastion arches 1 and 2,
+# with the rusty anchor standing on it. Owner's photos _CNR2096, _CNR2172.
+ANCHOR_AT = (49.0, -9.6)          # plan point, 2.4 m out from the face of the pier (49, -6.3); the rock leans on it
+ANCHOR_SCALE = 1.5                # drawn 1.5 times life size so it reads in K1 (shank 3.2 m)
+
+
+def _beam(P, a, b, t, mat=0):
+    """Square bar of side t between 3D points a and b."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    ref = Vector((0, 1, 0)) if abs(d.y) < 0.9 else Vector((1, 0, 0))
+    e1 = d.cross(ref).normalized() * (t / 2); e2 = d.cross(e1).normalized() * (t / 2)
+    s = P.add([tuple(q + sa * e1 + sb * e2) for q in (a, b) for sa, sb in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for q in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+        P.face([s + i for i in q], mat)
+
+
+def anchor_rock(coll, rg, rockm):
+    ax, ay = ANCHOR_AT
+    # the rock: one tall pale outcrop (crest 6.6) with two lower shoulders; the niches behind stay open
+    bm = bmesh.new()
+    for dx, dy, crest, rx, ry in ((0.0, 0.0, 6.6, 2.7, 2.3), (-2.2, -1.2, 4.6, 2.4, 2.0), (2.0, -1.6, 4.2, 2.2, 1.9), (0.6, 1.6, 5.4, 2.0, 1.6)):
+        rz = (crest - 1.0) / 2
+        lkit.add_rock(bm, (ax + dx, ay + dy, crest - rz), (rx, ry, rz), rg, n=16, bottom=1.0)
+    lkit.bm_to_obj(bm, 'gk_anchor_rock', coll, [rockm])
+    # the anchor: old pattern, upright, crown down, arms spread east-west (the plane K1-K3 look at)
+    rust = gk.mat('gaku_anchor_rust', (0.71, 0.33, 0.23))
+    k = ANCHOR_SCALE
+    z0 = 6.3                                             # crown sits 0.3 into the rock
+    P = Part()
+    t = 0.2 * k
+    top = z0 + 2.15 * k
+    _beam(P, (ax, ay, z0), (ax, ay, top), t)                                  # shank
+    _beam(P, (ax, ay - 0.55 * k, top - 0.3 * k), (ax, ay + 0.55 * k, top - 0.3 * k), t * 0.8)   # stock, square to the arms
+    r = 0.17 * k                                                             # ring on top
+    ring = [(ax + r * math.cos(math.radians(45 * i)), ay, top + r * 0.9 + r * math.sin(math.radians(45 * i))) for i in range(8)]
+    for i in range(8):
+        _beam(P, ring[i], ring[(i + 1) % 8], t * 0.5)
+    for sgn in (-1, 1):                                                      # arms curving up from the crown
+        pts = [(ax, ay, z0 + 0.02), (ax + sgn * 0.32 * k, ay, z0 + 0.06 * k), (ax + sgn * 0.6 * k, ay, z0 + 0.24 * k), (ax + sgn * 0.78 * k, ay, z0 + 0.52 * k)]
+        for a, b in zip(pts, pts[1:]):
+            _beam(P, a, b, t)
+        fx, fz = ax + sgn * 0.78 * k, z0 + 0.52 * k                          # fluke: flat triangular palm
+        s = P.add([(fx - sgn * 0.26 * k, ay - 0.04, fz - 0.14 * k), (fx + sgn * 0.05 * k, ay - 0.04, fz + 0.3 * k), (fx + sgn * 0.2 * k, ay - 0.04, fz - 0.2 * k),
+                   (fx - sgn * 0.26 * k, ay + 0.04, fz - 0.14 * k), (fx + sgn * 0.05 * k, ay + 0.04, fz + 0.3 * k), (fx + sgn * 0.2 * k, ay + 0.04, fz - 0.2 * k)])
+        for q in ((0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)):
+            P.face([s + i for i in q])
+    P.to_object('gk_anchor', coll, [rust])
+    gk.log(f'R1 anchor: at ({ax}, {ay}), rock crest 6.6, anchor z {z0}-{top + 2 * r:.1f} (x{k} life)')

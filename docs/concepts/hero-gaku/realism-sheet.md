@@ -112,7 +112,7 @@ Render counts read from K1. "Real" column filled only where the house could be f
 | 1 | 1580-1760, 770-910 church base house | cream, 2 rows x ~5 balcony doors | white, 2 rows x 5, green shutters | H |
 | 2 | 1224-1416, 460-556 long block with salmon roof, north-west of the church | cream-pink, 3 storeys x ~8 columns, salmon roof | pink palazzo: **pink** walls, 3 storeys + recessed attic, **7-8 columns**, flat grey terrace roof | H |
 | 3 | 1480-1500, 520-640 thin white slab beside the palazzo | reads as a second tower | real: a white house, 5 storeys x 3 columns, as wide as it is deep | M |
-| 4 | 1250-1330, 820-880 house between the two arcades | ochre, 3 storeys x 4 columns | white, 2 storeys x ~7 columns, flat roof | H |
+| 4 | 945-1025, 870-945 house between the two arcades (`gk_white_house`) | ochre; mesh has 2 storeys x 7 columns | white, 2 storeys x ~7 columns, flat roof | H |
 | 5 | 1540-1640, 600-690 ochre block left of the church roof | ochre, 3 storeys x 4 | white-cream tall house, 4-5 storeys | M |
 | 6 | 1290-1470, 690-760 long yellow-pink row above the arcade (clock gable in front) | pink top, yellow below, 2-3 storeys x 8-9 | seafront row: low, 2-3 storeys; one **red** house (2 columns x 3 storeys) at the east end, cream and pale yellow others | M |
 | 7 | 1130-1180, 700-800 clock gable | present, with a clock | white gable, clock, 1 bell arch | H |
@@ -147,7 +147,7 @@ Checked on K1, K2, K3, CHURCH in `build/atrani-gaku/review/style2/` and `build/a
 | 9 | No anchor | rusty anchor on the rock between bastion arches 1 and 2 | new small mesh in `t_rocks.py` (near x 48-50, y -6, on the rock top); a rust-red accent material in `style2.py`. Draw it about 1.5 times life size so it reads in K1 |
 | 10 | Bastion arches read low and pale; no rock inside them in K1 | tall arches, red-brick rims, dark wall, pale rock in arches 1-2 | `t_bastion.py` `NICHES` (crown, `frac`), wall and rim tint in `style2.py` `stone_tint()` |
 | 11 | No rock cliff behind the church and tower; green terraces everywhere | bare ochre-grey cliff behind the tower and on the west side | `style2.py` `slope_tint()` / `build_land()`: rock class on steep faces |
-| 12 | House 4 (between the arcades) ochre, 3 storeys x 4 | white, 2 storeys x 7, flat roof | `t_west.py` / `t_town.py` geometry; colour and columns in `style2.py` `facade()` via `gk_seed` |
+| 12 | House 4 (between the arcades) painted ochre; its mesh is already 2 storeys x 7 | white, 2 storeys x 7, flat roof | colour only: `style2.py` `facade()` / wall colour for `gk_white_house` |
 | 13 | Thin white slab beside the pink palazzo reads as a second tower (K1, CHURCH) | an ordinary white house | `t_town.py` (widen or lower it) |
 | 14 | Pink palazzo: cream walls, salmon roof | pink walls, flat pale roof, 7-8 columns | `style2.py` `facade()` / wall and roof class for this body |
 | 15 | Central arcade: 9 arches (last one narrow) | 8 | `t_roads.py` / `kit_arch.py` call for the central arcade. Low priority, 7-8 is within doubt |

@@ -75,7 +75,68 @@ def cut_bump():
     gk.forget('terrain')
 
 
+# --- round 1 realism fixes (docs/concepts/hero-gaku/realism-sheet.md, section 7) ---------------------------------
+# Two thin shafts in `town` stand far above the roofs next to them and read as extra towers (one beside the pink
+# palazzo, one at the top of the valley). Photos show nothing there. Each is pressed down to a stair-head box.
+SPIKES = [  # plan box of the island (x0, y0, x1, y1), roof level beside it, new top
+    ((16.5, 97.5, 21.4, 101.3), 40.9, 43.4),
+    ((-28.3, 167.7, -20.6, 173.4), 88.3, 90.6),
+]
+
+
+def lower_spikes():
+    town = bpy.data.objects['town']
+    boxes, labels = gk.island_boxes(town)
+    co = np.empty(len(town.data.vertices) * 3); town.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+    for (x0, y0, x1, y1), zr, znew in SPIKES:
+        hit = [(i, mx[2]) for i, n, mn, mx in boxes if mn[0] >= x0 and mx[0] <= x1 and mn[1] >= y0 and mx[1] <= y1
+               and mx[2] > znew + 2.0 and mn[2] < zr]
+        for i, top in hit:
+            m = (labels == i) & (co[:, 2] > zr)
+            co[m, 2] = zr + (co[m, 2] - zr) * (znew - zr) / (top - zr)
+            gk.log(f'R1 spike: town island {i} top {top:.1f} -> {znew} ({int(m.sum())} verts)')
+        if not hit:
+            gk.log(f'R1 spike: nothing found in {(x0, y0, x1, y1)}')
+        # windows and details of other objects left hanging above the new top
+        for name in ('glass', 'props', 'lamps'):
+            ob = bpy.data.objects.get(name)
+            if ob is not None:
+                gk.delete_islands(ob, lambda n, mn, mx: mn[0] >= x0 - 0.5 and mx[0] <= x1 + 0.5 and mn[1] >= y0 - 0.5
+                                  and mx[1] <= y1 + 0.5 and mn[2] > znew - 0.3, f'R1 spike leftovers in {name}')
+    town.data.vertices.foreach_set('co', co.reshape(-1)); town.data.update()
+
+
+def piazza_paving():
+    """Piazza Umberto I (x -30..6, y 12..34, z 5.6) is paved in `town`, but terrain triangles with the hillside
+    material show at its north-east corner and under the clock-gable stairs. They get the lane paving material."""
+    ter = bpy.data.objects['terrain']
+    names = [m.name if m else '' for m in ter.data.materials]
+    src = [i for i, n in enumerate(names) if n.startswith('Monte')]
+    dst = [i for i, n in enumerate(names) if n.startswith('Pietra dei vicoli')]
+    if not src or not dst:
+        gk.log('R1 piazza: materials not found', names); return
+    k = 0
+    M = ter.matrix_world
+    for p in ter.data.polygons:
+        if p.material_index in src:
+            c = M @ p.center
+            if -36.0 < c.x < 8.0 and 10.0 < c.y < 46.0 and c.z < 13.0:
+                p.material_index = dst[0]; k += 1
+    ter.data.update()
+    gk.log(f'R1 piazza: {k} terrain faces hillside -> paving')
+
+
+def pier_comet():
+    """A Christmas comet (star with three tails) hangs on the bastion pier between niches 1 and 2, right behind the
+    anchor rock. It is not in the photos."""
+    gk.delete_islands(bpy.data.objects['lamps'], lambda n, mn, mx: mn[0] > 47.5 and mx[0] < 51.8 and mn[1] > -9.2
+                      and mx[1] < -5.4 and mn[2] > 7.8 and mx[2] < 13.2, 'R1 comet on the bastion pier')
+
+
 def run():
     cut_bump()
     cypresses(gk.coll())
+    pier_comet()
+    lower_spikes()
+    piazza_paving()
     gk.forget()

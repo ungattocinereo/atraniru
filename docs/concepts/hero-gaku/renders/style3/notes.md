@@ -24,3 +24,13 @@ Next round:
 - no ink on hidden houses in K3;
 - a calmer apse at the CHURCH zoom;
 - a rock cliff behind the tower.
+
+## Round 3
+
+- Brighter: the saturation median is 0.32–0.34, up from 0.25, and the slopes are green instead of hazy.
+- The line in the town centre is about 13 % thinner, with short strokes and small loops removed.
+- K3 no longer has empty outlines of hidden houses.
+- The apse in CHURCH is calm cream, and the pink sides of the nave are stronger.
+- There is a limestone cliff behind the tower and on the western headland.
+- The anchor has a thin navy line, and the yellow field of the dome dominates.
+- Geometry r4 (Judge R): dark arches in the belfry, and more paving on the piazza.

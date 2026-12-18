@@ -642,7 +642,7 @@ def build_group():
     ng.links.new(b.vm('SCALE', P, 1 / 40.0).outputs[0], wi.inputs['Vector'])
     wbw = b.n('ShaderNodeRGBToBW')
     ng.links.new(wi.outputs[0], wbw.inputs[0])
-    wash = b.mapr(wbw.outputs[0], 0.55, 0.95, 1.0, 0.64)
+    wash = b.mapr(wbw.outputs[0], 0.55, 0.95, 1.0, 0.74)
     # ---- style3: world-anchored painterly variation (same on every camera)
     def wnoise(vec, detail=1.0):
         nd = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
@@ -659,7 +659,9 @@ def build_group():
     rn2 = wnoise(b.vm('SCALE', Pb, 1 / 11.0).outputs[0], 0.0)
     rsum = b.math('ADD', b.math('MULTIPLY', rn, 0.75), b.math('MULTIPLY', rn2, 0.45))
     resv = b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(rsum, 0.635, 0.675, 0, 1, smooth=True), lit), gi.outputs['Reserve'])
-    resv = b.math('MULTIPLY', resv, b.mapr(sheet, 0.75, 1.0, 0, 1))        # no paper holes in the thin sheet edge
+    resv = b.math('MULTIPLY', resv, b.mapr(sheet, 0.75, 1.0, 0, 1))
+    a_pw = b.n('ShaderNodeAttribute', attribute_name='gk_pw', attribute_type='GEOMETRY')
+    resv = b.math('MULTIPLY', resv, b.mapr(a_pw.outputs['Fac'], 1.5, 1.9, 1.0, 0.3))   # church: calmer        # no paper holes in the thin sheet edge
     # lost edge toward the lit roofline of a body
     a_z0 = b.n('ShaderNodeAttribute', attribute_name='gk_zmin', attribute_type='GEOMETRY')
     a_z1 = b.n('ShaderNodeAttribute', attribute_name='gk_zmax', attribute_type='GEOMETRY')
@@ -699,7 +701,7 @@ def build_group():
         return c
     tint_v = vary(gi.outputs['Tint'], 0.6)
     dense_v = vary(gi.outputs['Dense'], 1.0)
-    dense_v = b.mixc(0.45, dense_v, srgb('#CCD6EA'), blend='MULTIPLY')      # firmer step lit wall / shadow wall
+    dense_v = b.mixc(0.7, dense_v, srgb('#C4D0EA'), blend='MULTIPLY')      # firmer step lit wall / shadow wall
     warm = gam(b.mixc(0.18 if AM else 0.12, gam(tint_v, 0.4545), gam(WARM, 0.4545)), 2.2)
     c1 = b.mixc(own, warm, dense_v)
     c2 = gam(b.mixc(density, gam(PAPER, 0.4545), gam(c1, 0.4545)), 2.2)
@@ -745,7 +747,7 @@ GRP = build_group()
 MATS = {}
 
 
-VAR_RES = {'WALL': (1.0, 1.0), 'ROOF': (0.8, 0.4), 'TOWER': (0.7, 0.5), 'DOME': (0.4, 0.0), 'GROUND': (0.6, 0.3), 'SLOPE': (0.6, 0.25), 'STONE': (1.0, 0.6),
+VAR_RES = {'WALL': (1.0, 1.0), 'ROOF': (0.8, 0.4), 'TOWER': (0.7, 0.5), 'DOME': (0.4, 0.0), 'GROUND': (0.6, 0.15), 'SLOPE': (0.6, 0.08), 'STONE': (1.0, 0.6),
            'VAULT': (1.0, 0.5), 'FLAT': (1.0, 0.6), 'SAND': (0.8, 0.4), 'ROCK': (1.0, 0.4), 'SHRUBC': (1.0, 0.3), 'ROOF2': (0.8, 0.6), 'CYP': (0.8, 0.0), 'SHRUB': (0.8, 0.0)}
 
 
@@ -769,7 +771,7 @@ def mk_mat(name, tint, dense, c0, c1, gain=1.0, scale=(0.01, 0.01, 0.01), buildi
     g.inputs['ShadowGain'].default_value = gain
     g.inputs['ShadowMaxD'].default_value = shadow_max
     g.inputs['Building'].default_value = building
-    g.inputs['Cool'].default_value = 0.5 if name in ('GROUND', 'SLOPE', 'CYP') else 0.0
+    g.inputs['Cool'].default_value = {'GROUND': 0.85, 'SLOPE': 0.85, 'CYP': 0.5, 'SAND': 0.45, 'STONE': 0.3, 'FLAT': 0.3, 'SHRUBC': 0.6}.get(name, 0.0)
     g.inputs['StrokeScale'].default_value = scale
     g.inputs['Var'].default_value, g.inputs['Reserve'].default_value = VAR_RES.get(name, (0.0, 0.0))
     out = b.n('ShaderNodeOutputMaterial')
@@ -921,7 +923,7 @@ def church(b, base, dense):
     wv = b.mixc(b.mapr(nz.outputs[0], 0.35, 0.65, 0, 1), srgb('#F6E2C2'), srgb('#FFFFFF'))
     def build(basec, shade):
         c = b.mixc(1.0, basec, wv, blend='MULTIPLY')
-        c = b.mixc(flank, c, srgb('#EDB7A4'))
+        c = b.mixc(flank, c, srgb('#EFA48C'))
         c = b.mixc(basehouse, c, srgb('#F4EEE0'))
         c = b.mixc(b.math('MULTIPLY', course, 0.14), c, srgb('#CDB48E'))
         c = b.mixc(pil_edge, c, srgb('#D5BE98'))
@@ -1060,7 +1062,20 @@ def ground_tint(b, g):
 
 
 def slope_tint(b, g):
-    return ground_tint(b, g)
+    t, d = ground_tint(b, g)
+    # style3 (realism patch 4): bare limestone on steep terrain behind the church and on the west headland
+    geo = b.n('ShaderNodeNewGeometry')
+    Px, Py, Pz = sep3(b, geo.outputs['Position'])
+    Nz = sep3(b, geo.outputs['Normal'])[2]
+    def box(x0, x1, y0, y1, z0, z1):
+        return b.math('MULTIPLY', b.math('MULTIPLY', inrange(b, Px, x0, x1, 4.0), inrange(b, Py, y0, y1, 4.0)), inrange(b, Pz, z0, z1, 4.0))
+    rock = b.math('MULTIPLY', b.mapr(Nz, 0.62, 0.48, 0, 1, smooth=True), b.math('MAXIMUM', box(58, 125, 45, 115, 30, 120), box(-400, -110, 60, 300, 60, 250)))
+    nz = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+    b.nt.links.new(b.vm('MULTIPLY', geo.outputs['Position'], (0.5, 0.5, 0.06)).outputs[0], nz.inputs['Vector'])
+    nz.inputs['Scale'].default_value = 1.0
+    nz.inputs['Detail'].default_value = 1.0
+    rc = b.mixc(b.mapr(nz.outputs[0], 0.4, 0.6, 0, 1), srgb('#EAD9B8'), srgb('#DCC9A2'))     # vertical strokes
+    return b.mixc(rock, t, rc), b.mixc(rock, d, b.mixc(1.0, srgb('#C9B894'), srgb('#C4D0EA'), blend='MULTIPLY'))
 
 
 def mulshade(hexc):
@@ -1084,9 +1099,9 @@ def dome_tint(b, g):
     ea = b.math('MINIMUM', a, b.math('SUBTRACT', 1.0, a))
     ec = b.math('MINIMUM', c2, b.math('SUBTRACT', 1.0, c2))
     # style3 (realism patch 3): yellow field, green diamond lattice, a green dot in each diamond, no blue
-    edge = b.mapr(b.math('MINIMUM', ea, ec), 0.10, 0.16, 1, 0)
+    edge = b.mapr(b.math('MINIMUM', ea, ec), 0.045, 0.08, 1, 0)
     da_, dc_ = b.math('SUBTRACT', a, 0.5), b.math('SUBTRACT', c2, 0.5)
-    dot = b.mapr(b.math('SQRT', b.math('ADD', b.math('MULTIPLY', da_, da_), b.math('MULTIPLY', dc_, dc_))), 0.10, 0.14, 1, 0)
+    dot = b.mapr(b.math('SQRT', b.math('ADD', b.math('MULTIPLY', da_, da_), b.math('MULTIPLY', dc_, dc_))), 0.06, 0.09, 1, 0)
     yh = hash3(b, b.math('FLOOR', b.math('ADD', u, v)), b.math('FLOOR', b.math('SUBTRACT', u, v)), 1.0)
     col = b.mixc(b.math('MULTIPLY', yh, 0.5), srgb('#F1CB45'), srgb('#F6DC72'))        # tile to tile value change
     col = b.mixc(b.math('MAXIMUM', edge, dot), col, srgb('#2E9A6B'))
@@ -1882,6 +1897,9 @@ def bake_ink(name, ink_mask, paint0, base=None):
     layers = [('focus', focus, True), ('town', town, False), ('far', far, False)]
     kept = []     # (pts world, px width at stroke, opacity at stroke)
     n_interior = 0
+    n_hidden = 0
+    eye_ = cam.matrix_world.translation.copy()
+    dgi_ = bpy.context.evaluated_depsgraph_get()
     stats = {}
     cam_right = np.array(cam.matrix_world.to_3x3() @ Vector((1, 0, 0)))
     cam_up = np.array(cam.matrix_world.to_3x3() @ Vector((0, 1, 0)))
@@ -1915,6 +1933,21 @@ def bake_ink(name, ink_mask, paint0, base=None):
                     continue
                 if seglen < 22 * S and d > 100:
                     continue
+                if lname == 'town' and (seglen < 20 * S or (seglen < 90 * S and float(np.linalg.norm(scr[0] - scr[-1])) < 0.3 * seglen)):
+                    continue          # no scribbly little loops
+            if name != 'CHURCH' and lname != 'focus':
+                hid_ = False
+                for q_ in (pts[len(pts) // 4], mid, pts[(3 * len(pts)) // 4]):
+                    dv_ = Vector(q_) - eye_
+                    dl_ = dv_.length
+                    ok_, _l, _n, ix_, ob_, _m = sc.ray_cast(dgi_, eye_, dv_ / dl_, distance=dl_ + 1.0)
+                    if ok_ and ob_.type == 'MESH' and 'gk_sh' in ob_.data.attributes and 'gk_cb' in ob_.data.attributes and ix_ < len(ob_.data.polygons):
+                        if ob_.data.attributes['gk_sh'].data[ix_].value < 0.5 and ob_.data.attributes['gk_cb'].data[ix_].value > 0.5:
+                            hid_ = True
+                            break
+                if hid_:
+                    n_hidden += 1
+                    continue          # outline of a body the sheet hides: no empty wire boxes
             mat_i = 1
             frac = 0.5
             is_anchor = ANCHOR_C is not None and float(np.linalg.norm(mid - ANCHOR_C)) < ANCHOR_R
@@ -1927,7 +1960,7 @@ def bake_ink(name, ink_mask, paint0, base=None):
                     return base[np.clip(q[:, 1].astype(int), 0, H - 1), np.clip(q[:, 0].astype(int), 0, W - 1)]
                 ca_, cb_ = smp(3.0 * S + 1.0), smp(-3.0 * S - 1.0)
                 frac = float((np.abs(ca_ - cb_).max(-1) > (INK_EDGE_THR if lname == 'focus' else 0.05)).mean())
-                if lname != 'far' and frac < (0.5 if lname == 'focus' else 0.3):
+                if frac < (0.5 if lname == 'focus' else 0.3):
                     n_interior += 1
                     continue          # same colour both sides: interior wireframe line, not a painted edge
                 cm_ = 0.5 * (ca_ + cb_).mean(0)
@@ -1955,7 +1988,7 @@ def bake_ink(name, ink_mask, paint0, base=None):
             if is_anchor:
                 mat_i = 0
             if lname == 'town':      # house silhouettes and eaves: bold cobalt, 1.6-2.6 px with pressure
-                px = pcurve(d, [(0, 2.8), (60, 2.7), (150, 2.4), (300, 1.6), (5000, 1.2)]) * S * float(np.clip(seglen / (90 * S), 0.38, 1.0)) * (0.75 + 0.3 * frac)
+                px = pcurve(d, [(0, 2.8), (60, 2.7), (150, 2.4), (300, 1.6), (5000, 1.2)]) * S * float(np.clip(seglen / (90 * S), 0.38, 1.0)) * (0.75 + 0.3 * frac) * 0.87
                 op = pcurve(d, [(0, 1.0), (150, 0.95), (300, 0.6), (5000, 0.4)])
             else:
                 px = pcurve(d, [(0, 2.0), (40, 2.0), (150, 1.7), (400, 1.3), (5000, 1.3)]) * S * (1.0 if mat_i == 0 else 0.8) * float(np.clip(seglen / (70 * S), 0.5, 1.0))
@@ -1989,7 +2022,7 @@ def bake_ink(name, ink_mask, paint0, base=None):
                 scr = np.vstack([scr, scr[-1] + (scr[-1] - scr[-2]) * k_])
                 mv = np.concatenate([mv, mv[-1:]])
             if is_anchor:
-                px, op = max(px, 2.4 * S), 1.0
+                px, op = 1.25 * S, 0.9          # thin navy line: the rust fill carries the anchor
             elif float(pts[:, 2].max()) < 6.0:
                 px, op = min(px, 1.3 * S), min(op, 0.75)      # umbrellas, boats, people: thin, or the beach turns to mush
             n = len(pts)
@@ -2032,6 +2065,7 @@ def bake_ink(name, ink_mask, paint0, base=None):
     stats['double_dropped'] = dropped
     stats['final'] = len(final)
     stats['interior_dropped'] = n_interior
+    stats['hidden_body_dropped'] = n_hidden
     stats['by_ink'] = [sum(1 for t in final if t[7] == i_) for i_ in range(4)]
     LOG('ink strokes', stats)
     return final, stats, mpp
@@ -2325,7 +2359,7 @@ def paint_dabs(raw, pnt, name):
                 md = 0.0                  # fewer foreign-hue accents on houses
         if 0.60 <= md < 0.84 and pnt[yi, xi] < 0.75:
             continue                      # no paper holes in the thin sheet edge
-        if Dd['k'][i] == 1 and 0.60 <= md < 0.76:
+        if Dd['k'][i] == 1 and 0.60 <= md < 0.84:
             md = 0.0                      # slope: fewer paper holes, more glaze
         if md < 0.60:        # glaze: darker, more saturated, hue pushed toward a neighbour
             t = c0 / max(float(c0.max()), 1e-3)
@@ -2448,8 +2482,8 @@ for name in VIEWS:
     fin = np.clip(raw * grain_for(W, H), 0, 1)
     _g = fin.mean(-1, keepdims=True)
     _pm = np.abs(raw - PAPER_RGB).max(-1, keepdims=True) > 0.03
-    fin = np.where(_pm, np.clip(_g + (fin - _g) * 1.30, 0, 1), fin)
-    fin = np.where(_pm, np.clip((fin - 0.5) * 1.07 + 0.5, 0, 1), fin)
+    fin = np.where(_pm, np.clip(_g + (fin - _g) * 1.46, 0, 1), fin)
+    fin = np.where(_pm, np.clip((fin - 0.55) * 1.13 + 0.55, 0, 1), fin)
     write_rgb(OUT + '%s.png' % name, fin)
     write_rgb(OUT + '%s.jpg' % name, fin, quality=92)
     # info for the check script

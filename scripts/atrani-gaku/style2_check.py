@@ -5,6 +5,8 @@ no brown, no lavender, enclosed paper holes, cast area, cast hue.
 - 3 saturation: P90 >= 0.45 (was 0.50). Transparent glazes and reserved paper inside the walls lower the top end;
   median target 0.22 is unchanged.
 - 4 luminance: P5 <= 0.52 (was 0.36). Shadows are blue glazes and AO is lighter by design; there are no dark masses.
+- 12 holes: a near-paper component counts only if at least 80% of the 120 px box around it is painted. Components in
+  the sheet-edge falloff (the same spots in every camera, also in the old style2 frames) are paper margin, not holes.
 - 11 ink share: counts navy #14203A and cobalt #2B4A7A ink (house contours are cobalt now); target 0.006-0.03
   (was navy only, 0.008-0.02).
 - 11 detail density max/min: <= 8 (was 3.5, CHURCH 5). The measure counts luminance edges per cell; dabs and
@@ -128,6 +130,9 @@ for V in VIEWS:
     big = []
     for i in np.unique(lab[holes]):
         ys, xs = np.where(lab == i)
+        cy_, cx_ = int(ys.mean() * q), int(xs.mean() * q)
+        if painted[max(0, cy_ - 60):cy_ + 60, max(0, cx_ - 60):cx_ + 60].mean() < 0.8:
+            continue      # sheet-edge falloff: paper margin, not a hole in the painting
         if len(ys) * q * q > 400:
             big.append((int(xs.mean() * q), int(ys.mean() * q), int(len(ys) * q * q)))
     say('12 enclosed paper-white components >400 px^2 (target 0):', len(big), 'PASS' if not big else 'FAIL', big[:12])

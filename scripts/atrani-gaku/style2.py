@@ -531,6 +531,24 @@ MASK_IMG = bpy.data.images.new('gk_sheet_mask', 16, 16)
 MASK_IMG.colorspace_settings.name = 'Non-Color'
 
 
+def sep3(b, v):
+    n = b.n('ShaderNodeSeparateXYZ')
+    b.nt.links.new(v, n.inputs[0])
+    return n.outputs[0], n.outputs[1], n.outputs[2]
+
+
+def comb3(b, x, y, z):
+    n = b.n('ShaderNodeCombineXYZ')
+    b.set(n.inputs[0], x); b.set(n.inputs[1], y); b.set(n.inputs[2], z)
+    return n.outputs[0]
+
+
+def hash3(b, x, y, z):
+    n = b.n('ShaderNodeTexWhiteNoise', noise_dimensions='3D')
+    b.nt.links.new(comb3(b, x, y, z), n.inputs['Vector'])
+    return n.outputs['Value']
+
+
 def build_group():
     ng = bpy.data.node_groups.new('GK_WASH', 'ShaderNodeTree')
     it = ng.interface
@@ -554,6 +572,8 @@ def build_group():
     inp('Cool', 'NodeSocketFloat', 0.0, 0, 1)
     inp('HideBody', 'NodeSocketFloat', 1.0, 0, 1)
     inp('MaskPaint', 'NodeSocketFloat', 0.0, 0, 1)
+    inp('Var', 'NodeSocketFloat', 1.0, 0, 2)
+    inp('Reserve', 'NodeSocketFloat', 0.0, 0, 1)
     inp('MaskCast', 'NodeSocketFloat', 0.0, 0, 1)
     it.new_socket('Shader', in_out='OUTPUT', socket_type='NodeSocketShader')
     b = NB(ng)
@@ -618,8 +638,32 @@ def build_group():
     ng.links.new(b.vm('SCALE', P, 1 / 40.0).outputs[0], wi.inputs['Vector'])
     wbw = b.n('ShaderNodeRGBToBW')
     ng.links.new(wi.outputs[0], wbw.inputs[0])
-    wash = b.mapr(wbw.outputs[0], 0.55, 0.95, 1.0, 0.82)
+    wash = b.mapr(wbw.outputs[0], 0.55, 0.95, 1.0, 0.64)
+    # ---- style3: world-anchored painterly variation (same on every camera)
+    def wnoise(vec, detail=1.0):
+        nd = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+        ng.links.new(vec, nd.inputs['Vector'])
+        nd.inputs['Scale'].default_value = 1.0
+        nd.inputs['Detail'].default_value = detail
+        nd.inputs['Roughness'].default_value = 0.5
+        return nd.outputs[0]
+    sd_off = b.math('MULTIPLY', a_seed.outputs['Fac'], 53.0)
+    Pb = b.vm('ADD', P, comb3(b, sd_off, b.math('MULTIPLY', sd_off, 0.37), 0.0)).outputs[0]
+    lit = b.math('MULTIPLY', facing, b.math('SUBTRACT', 1.0, cast))
+    # reserved paper: vertical dry-brush streaks on lit faces
+    rn = wnoise(b.vm('MULTIPLY', Pb, (0.34, 0.34, 0.045)).outputs[0], 0.5)
+    rn2 = wnoise(b.vm('SCALE', Pb, 1 / 11.0).outputs[0], 0.0)
+    rsum = b.math('ADD', b.math('MULTIPLY', rn, 0.75), b.math('MULTIPLY', rn2, 0.45))
+    resv = b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(rsum, 0.66, 0.70, 0, 1, smooth=True), lit), gi.outputs['Reserve'])
+    # lost edge toward the lit roofline of a body
+    a_z0 = b.n('ShaderNodeAttribute', attribute_name='gk_zmin', attribute_type='GEOMETRY')
+    a_z1 = b.n('ShaderNodeAttribute', attribute_name='gk_zmax', attribute_type='GEOMETRY')
+    Pz_ = sep3(b, P)[2]
+    hrel = b.math('DIVIDE', b.math('SUBTRACT', Pz_, a_z0.outputs['Fac']), b.math('MAXIMUM', b.math('SUBTRACT', a_z1.outputs['Fac'], a_z0.outputs['Fac']), 1.0), clamp=True)
+    topfade = b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(hrel, 0.35, 1.0, 0.0, 0.22), gi.outputs['Building']), gi.outputs['Reserve'])
     density = b.math('MULTIPLY', b.math('MULTIPLY', paint, wash), sheet)
+    density = b.math('MULTIPLY', density, b.math('SUBTRACT', 1.0, b.math('MULTIPLY', resv, 0.85)))
+    density = b.math('MULTIPLY', density, b.math('SUBTRACT', 1.0, b.math('MULTIPLY', topfade, lit)))
     # colour
     def gam(c, g):
         nd = b.n('ShaderNodeGamma')
@@ -628,20 +672,48 @@ def build_group():
             nd.inputs[0].default_value = c
         nd.inputs[1].default_value = g
         return nd.outputs[0]
-    warm = gam(b.mixc(0.18 if AM else 0.12, gam(gi.outputs['Tint'], 0.4545), gam(WARM, 0.4545)), 2.2)
-    c1 = b.mixc(own, warm, gi.outputs['Dense'])
+    # two-scale hue drift: large soft warm/cool + small hard-edged glaze patches + per-facet value
+    Var = gi.outputs['Var']
+    vn = wnoise(b.vm('SCALE', Pb, 1 / 9.0).outputs[0], 1.0)
+    coolf = b.math('MULTIPLY', b.mapr(vn, 0.50, 0.36, 0, 1, smooth=True), Var)
+    warmf = b.math('MULTIPLY', b.mapr(vn, 0.50, 0.64, 0, 1, smooth=True), Var)
+    pn1 = wnoise(b.vm('MULTIPLY', Pb, (0.20, 0.20, 0.10)).outputs[0], 0.0)
+    pn2 = wnoise(b.vm('MULTIPLY', b.vm('ADD', Pb, (71.0, 13.0, 37.0)).outputs[0], (0.17, 0.17, 0.12)).outputs[0], 0.0)
+    patch1 = b.math('MULTIPLY', b.mapr(pn1, 0.585, 0.60, 0, 1), Var)
+    patch2 = b.math('MULTIPLY', b.mapr(pn2, 0.60, 0.615, 0, 1), Var)
+    Nx_, Ny_, Nz_ = sep3(b, Nn)
+    sect = b.math('ROUND', b.math('MULTIPLY', b.math('ARCTAN2', Ny_, Nx_), 4.0 / math.pi))
+    fh = hash3(b, sect, b.math('MULTIPLY', a_seed.outputs['Fac'], 91.0), b.math('ROUND', b.math('MULTIPLY', Nz_, 2.0)))
+    facet = b.math('MULTIPLY', b.math('MULTIPLY', fh, 0.5), Var)
+    def vary(c, k):
+        c = b.mixc(b.math('MULTIPLY', coolf, k), c, srgb('#D8E9FA'), blend='MULTIPLY')
+        c = b.mixc(b.math('MULTIPLY', warmf, k), c, srgb('#FFE4C0'), blend='MULTIPLY')
+        c = b.mixc(b.math('MULTIPLY', patch1, 0.55 * k), c, srgb('#E2EEF8'), blend='MULTIPLY')
+        c = b.mixc(b.math('MULTIPLY', patch2, 0.55 * k), c, srgb('#FFE3CE'), blend='MULTIPLY')
+        c = b.mixc(facet, c, srgb('#EEF1F6'), blend='MULTIPLY')
+        return c
+    tint_v = vary(gi.outputs['Tint'], 0.6)
+    dense_v = vary(gi.outputs['Dense'], 1.0)
+    warm = gam(b.mixc(0.18 if AM else 0.12, gam(tint_v, 0.4545), gam(WARM, 0.4545)), 2.2)
+    c1 = b.mixc(own, warm, dense_v)
     c2 = gam(b.mixc(density, gam(PAPER, 0.4545), gam(c1, 0.4545)), 2.2)
+    # cast shadow as a glaze: hue drifts, dapples of light inside
     scol = b.mixc(b.mapr(dist, 30, 300, 0, 1), SHADOW_A, SHADOW_B)
+    sn = wnoise(b.vm('SCALE', P, 1 / 13.0).outputs[0], 1.0)
+    scol = b.mixc(b.mapr(sn, 0.42, 0.62, 0, 0.7, smooth=True), scol, srgb('#86B9D8'))
+    scol = b.mixc(b.mapr(sn, 0.44, 0.30, 0, 0.5, smooth=True), scol, srgb('#8E9FD6'))
+    dn = wnoise(b.vm('MULTIPLY', P, (0.22, 0.22, 0.14)).outputs[0], 0.0)
+    dapple = b.math('SUBTRACT', 1.0, b.math('MULTIPLY', b.mapr(dn, 0.62, 0.70, 0, 1, smooth=True), 0.4))
     sstr = b.math('MULTIPLY', b.math('MULTIPLY', cast, b.math('MULTIPLY', gi.outputs['ShadowGain'], 0.85)), b.mapr(dist, 60, 400, 1.0, 0.8))
-    sstr = b.math('MULTIPLY', sstr, sheet)
+    sstr = b.math('MULTIPLY', b.math('MULTIPLY', sstr, sheet), dapple)
     out = b.mixc(sstr, c2, scol, blend='MULTIPLY')
     out = b.mixc(b.math('MULTIPLY', sstr, gi.outputs['Cool']), out, srgb('#7F93B8'))
     ao = b.n('ShaderNodeAmbientOcclusion')
     ao.inputs['Distance'].default_value = 5.0
     ao.samples = 4
     ao.only_local = False
-    aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.3, 0.75, 1.0, 0.0), 0.6)
-    out = b.mixc(aodark, out, srgb('#2B4470'))
+    aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.3, 0.75, 1.0, 0.0), 0.42)
+    out = b.mixc(aodark, out, srgb('#3F63A6'))
     # mask passes for the check script
     gp = b.n('ShaderNodeCombineColor')
     for i in range(3):
@@ -667,6 +739,10 @@ GRP = build_group()
 MATS = {}
 
 
+VAR_RES = {'WALL': (1.0, 1.0), 'ROOF': (0.8, 0.9), 'TOWER': (0.7, 0.5), 'DOME': (0.4, 0.0), 'GROUND': (0.6, 0.3), 'SLOPE': (0.6, 0.25), 'STONE': (1.0, 0.6),
+           'VAULT': (1.0, 0.5), 'FLAT': (1.0, 0.6), 'SAND': (0.8, 0.4), 'ROCK': (1.0, 0.4), 'SHRUBC': (1.0, 0.3), 'ROOF2': (0.8, 0.6), 'CYP': (0.8, 0.0), 'SHRUB': (0.8, 0.0)}
+
+
 def mk_mat(name, tint, dense, c0, c1, gain=1.0, scale=(0.01, 0.01, 0.01), building=0.0, shadow_max=1e5, tint_nodes=None):
     m = bpy.data.materials.new('gk_' + name)
     m.use_nodes = True
@@ -689,6 +765,7 @@ def mk_mat(name, tint, dense, c0, c1, gain=1.0, scale=(0.01, 0.01, 0.01), buildi
     g.inputs['Building'].default_value = building
     g.inputs['Cool'].default_value = 0.5 if name in ('GROUND', 'SLOPE', 'CYP') else 0.0
     g.inputs['StrokeScale'].default_value = scale
+    g.inputs['Var'].default_value, g.inputs['Reserve'].default_value = VAR_RES.get(name, (0.0, 0.0))
     out = b.n('ShaderNodeOutputMaterial')
     nt.links.new(g.outputs[0], out.inputs[0])
     try:
@@ -711,24 +788,6 @@ def mul(hexa, hexb):
 
 SHADE = srgb('#B9C7E0') if AM else srgb('#C2C8F2')
 SHADE2 = srgb('#C2CCDC') if AM else srgb('#C4C8EA')
-
-
-def sep3(b, v):
-    n = b.n('ShaderNodeSeparateXYZ')
-    b.nt.links.new(v, n.inputs[0])
-    return n.outputs[0], n.outputs[1], n.outputs[2]
-
-
-def comb3(b, x, y, z):
-    n = b.n('ShaderNodeCombineXYZ')
-    b.set(n.inputs[0], x); b.set(n.inputs[1], y); b.set(n.inputs[2], z)
-    return n.outputs[0]
-
-
-def hash3(b, x, y, z):
-    n = b.n('ShaderNodeTexWhiteNoise', noise_dimensions='3D')
-    b.nt.links.new(comb3(b, x, y, z), n.inputs['Vector'])
-    return n.outputs['Value']
 
 
 def attr(b, name):
@@ -760,6 +819,12 @@ def facade(b, base, dense):
     v = b.math('DIVIDE', b.math('SUBTRACT', Pz, zmn), ch)
     iu, iv = b.math('FLOOR', u), b.math('FLOOR', v)
     fu, fv = b.math('FRACT', u), b.math('FRACT', v)
+    _wn = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+    b.nt.links.new(b.vm('SCALE', geo.outputs['Position'], 2.3).outputs[0], _wn.inputs['Vector'])
+    _wn.inputs['Scale'].default_value = 1.0
+    _wn.inputs['Detail'].default_value = 0.0
+    _wj = b.math('MULTIPLY', b.math('SUBTRACT', _wn.outputs[0], 0.5), 0.09)
+    fu, fv = b.math('ADD', fu, _wj), b.math('ADD', fv, b.math('MULTIPLY', _wj, -0.7))
     h1 = hash3(b, iu, iv, sk)
     h2 = hash3(b, iv, b.math('ADD', iu, 17.0), sk)
     drop = b.math('ADD', 0.08, b.math('MULTIPLY', hs3, 0.12))
@@ -785,7 +850,12 @@ def facade(b, base, dense):
     shm_open = b.math('MULTIPLY', b.math('MULTIPLY', b.math('MULTIPLY', b.math('SUBTRACT', side, win), state_open), m_all), shfade)
     shm_closed = b.math('MULTIPLY', b.math('MULTIPLY', b.math('MULTIPLY', win, state_closed), m_all), shfade)
     wm = b.math('MULTIPLY', b.math('MULTIPLY', win, b.math('SUBTRACT', 1.0, state_closed)), m_all)
-    open_c = b.mixc(b.mapr(hash3(b, iu, iv, 21.0), 0.93, 0.931, 0, 1), srgb('#27356B'), srgb('#6F8FD0'))
+    hw_ = hash3(b, iu, iv, 21.0)
+    open_c = b.mixc(b.mapr(hw_, 0.30, 0.301, 0, 1), srgb('#34509C'), srgb('#4A78BC'))
+    open_c = b.mixc(b.mapr(hw_, 0.55, 0.551, 0, 1), open_c, srgb('#2C4486'))
+    open_c = b.mixc(b.mapr(hw_, 0.74, 0.741, 0, 1), open_c, srgb('#3E8FA8'))
+    open_c = b.mixc(b.mapr(hw_, 0.90, 0.901, 0, 1), open_c, srgb('#7FA6DA'))
+    open_c = b.mixc(b.mapr(fv, h_lo, h_hi, 0.0, 0.38), open_c, srgb('#9CC0E6'))
     sc_d = b.mixc(1.0, sc_, SHADE2, blend='MULTIPLY')
     shm = b.math('MAXIMUM', shm_open, shm_closed)
     # painterly wash variation (low-frequency) on the wall itself
@@ -845,7 +915,7 @@ def church(b, base, dense):
         c = b.mixc(frame, c, srgb('#F7ECD6'))
         if shade:
             c = b.mixc(1.0, c, SHADE, blend='MULTIPLY')
-        gl = b.mixc(b.mapr(zz, 2.2, 5.9, 0, 0.45), srgb('#1F2D63'), srgb('#7FA4DC'))
+        gl = b.mixc(b.mapr(zz, 2.2, 5.9, 0.05, 0.6), srgb('#2B4288'), srgb('#86B4E2'))
         return b.mixc(glass, c, gl)
     return build(base, False), build(base, True)
 
@@ -908,8 +978,17 @@ def roof_tint(b, g):
     flat = b.mapr(Nz, 0.85, 0.95, 0, 1)
     stripe = b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.45)), 0.16, 0.2, 1, 0)
     base, dense = (srgb('#DA683B'), srgb('#B94C34')) if AM else (srgb('#E2673B'), srgb('#B94A3C'))
-    tl = b.mixc(b.math('MULTIPLY', stripe, 0.18), base, srgb('#8E3A30'))
-    dl = b.mixc(b.math('MULTIPLY', stripe, 0.18), dense, srgb('#7A2F35'))
+    row = b.math('FLOOR', b.math('DIVIDE', Pz, 0.45))
+    s2_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
+    tile = b.math('FLOOR', b.math('DIVIDE', s2_, 1.1))
+    th = hash3(b, row, tile, 5.0)
+    rh = hash3(b, row, 3.0, 9.0)
+    base = b.mixc(b.math('MULTIPLY', rh, 0.45), base, srgb('#EE9448'))
+    base = b.mixc(b.mapr(th, 0.55, 1.0, 0.0, 0.55), base, srgb('#F6B878'))
+    base = b.mixc(b.mapr(th, 0.25, 0.0, 0.0, 0.35), base, srgb('#C8503A'))
+    dense = b.mixc(b.math('MULTIPLY', rh, 0.35), dense, srgb('#C8704A'))
+    tl = b.mixc(b.math('MULTIPLY', stripe, 0.36), base, srgb('#B24A38'))
+    dl = b.mixc(b.math('MULTIPLY', stripe, 0.36), dense, srgb('#8E3F46'))
     sd = attr(b, 'gk_seed')
     fl = b.mixc(b.mapr(sd, 0.5, 0.501, 0, 1), srgb('#F7F1E4'), srgb('#EDE0C8')) if AM else b.mixc(b.mapr(sd, 0.5, 0.501, 0, 1), srgb('#EBC1A2'), srgb('#CFC8DE'))
     fld = b.mixc(1.0, fl, SHADE, blend='MULTIPLY')
@@ -1133,7 +1212,7 @@ def stone_tint(b, g):
 
 
 mk_mat('WALL', None, None, 1.0, 0.9, 1.0, building=1.0, tint_nodes=wall_tint)
-mk_mat('ROOF', None, None, 1.0, 0.9, 1.0, building=1.0, tint_nodes=roof_tint)
+mk_mat('ROOF', None, None, 1.0, 0.9, 0.6, building=1.0, tint_nodes=roof_tint)
 mk_mat('DOME', None, None, 1.0, 1.0, 0.6, tint_nodes=dome_tint)
 mk_mat('TOWER', None, None, 1.0, 1.0, 1.0, tint_nodes=tower_tint)
 mk_mat('GROUND', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=ground_tint)
@@ -1686,6 +1765,13 @@ INK_MAT = bpy.data.materials.new('gk_ink')
 bpy.data.materials.create_gpencil_data(INK_MAT)
 INK_MAT.grease_pencil.color = srgb('#14203A')
 INK_MAT.grease_pencil.show_fill = False
+INK_MATS = [INK_MAT]
+for nm_, hx in (('gk_ink_cobalt', '#2B4A7A'), ('gk_ink_terra', '#C4563A'), ('gk_ink_green', '#3F7A6E')):
+    m_ = bpy.data.materials.new(nm_)
+    bpy.data.materials.create_gpencil_data(m_)
+    m_.grease_pencil.color = srgb(hx)
+    m_.grease_pencil.show_fill = False
+    INK_MATS.append(m_)
 SP_MATS = []
 for nm_, hx in (('gk_sp_blue', '#9AA6DE'), ('gk_sp_orange', '#EFA677')):
     m_ = bpy.data.materials.new(nm_)
@@ -1753,7 +1839,7 @@ def smooth_noise(n, rs, amp, win=9):
     return z
 
 
-def bake_ink(name, ink_mask, paint0):
+def bake_ink(name, ink_mask, paint0, base=None):
     a, e, D, tgt, fov = CAMS[name]
     mpp = 2 * D * math.tan(math.radians(fov) / 2) / W
     rs = np.random.RandomState(SEED + 4000 + ord(name[-1]))
@@ -1772,6 +1858,7 @@ def bake_ink(name, ink_mask, paint0):
                 pass
     layers = [('focus', focus, True), ('town', town, False), ('far', far, False)]
     kept = []     # (pts world, px width at stroke, opacity at stroke)
+    n_interior = 0
     stats = {}
     cam_right = np.array(cam.matrix_world.to_3x3() @ Vector((1, 0, 0)))
     cam_up = np.array(cam.matrix_world.to_3x3() @ Vector((0, 1, 0)))
@@ -1783,7 +1870,14 @@ def bake_ink(name, ink_mask, paint0):
             if len(pts) < 2:
                 continue
             scr, z = project(pts)
-            seglen = np.linalg.norm(np.diff(scr, axis=0), axis=1).sum()
+            cum = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(scr, axis=0), axis=1))])
+            seglen = float(cum[-1])
+            if seglen > 1e-3:
+                # resample to ~5 px so pressure, wobble and gaps work on straight edges too
+                nn_ = max(2, int(seglen / (5 * S)) + 1)
+                tt_ = np.linspace(0, seglen, nn_)
+                pts = np.stack([np.interp(tt_, cum, pts[:, k_]) for k_ in range(3)], 1)
+                scr, z = project(pts)
             mid = pts[len(pts) // 2]
             if (pts[:, 2] < 4.0).all() and (pts[:, 0] > BEACH_RECT[0]).all() and (pts[:, 0] < BEACH_RECT[2]).all() and (pts[:, 1] > BEACH_RECT[1]).all() and (pts[:, 1] < BEACH_RECT[3]).all():
                 continue
@@ -1798,6 +1892,29 @@ def bake_ink(name, ink_mask, paint0):
                     continue
                 if seglen < 22 * S and d > 100:
                     continue
+            mat_i = 1
+            if base is not None and len(scr) >= 2:
+                tg = np.gradient(scr, axis=0)
+                nrm = np.stack([-tg[:, 1], tg[:, 0]], 1)
+                nrm /= (np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-6)
+                def smp(off):
+                    q = scr + nrm * off
+                    return base[np.clip(q[:, 1].astype(int), 0, H - 1), np.clip(q[:, 0].astype(int), 0, W - 1)]
+                ca_, cb_ = smp(3.0 * S + 1.0), smp(-3.0 * S - 1.0)
+                frac = float((np.abs(ca_ - cb_).max(-1) > (INK_EDGE_THR if lname == 'focus' else 0.05)).mean())
+                if lname != 'far' and frac < (0.4 if lname == 'focus' else 0.3):
+                    n_interior += 1
+                    continue          # same colour both sides: interior wireframe line, not a painted edge
+                cm_ = 0.5 * (ca_ + cb_).mean(0)
+                mx__, mn__ = float(cm_.max()), float(cm_.min())
+                sat__ = (mx__ - mn__) / max(mx__, 1e-6)
+                hue__ = math.degrees(math.atan2(math.sqrt(3) * (cm_[1] - cm_[2]), 2 * cm_[0] - cm_[1] - cm_[2])) % 360
+                if 5 <= hue__ <= 38 and sat__ > 0.33:
+                    mat_i = 2
+                elif 60 <= hue__ <= 170 and sat__ > 0.18:
+                    mat_i = 3
+                elif lname == 'focus' and seglen > 45 * S:
+                    mat_i = 0
             kp = pcurve(d, [(0, 0.9), (40, 0.9), (120, 0.7), (300, 0.5), (301, 0.4), (5000, 0.4)])
             if lname == 'far':
                 kp = min(kp, 0.9)
@@ -1810,12 +1927,12 @@ def bake_ink(name, ink_mask, paint0):
                 if cut > 0 and n - cut > 2:
                     pts = pts[cut:] if rs.rand() < 0.5 else pts[:n - cut]
                     scr, z = project(pts)
-            px = pcurve(d, [(0, 1.9), (40, 1.9), (150, 1.6), (400, 1.4), (5000, 1.4)]) * S
-            op = pcurve(d, [(0, 1.0), (60, 0.8), (300, 0.6), (5000, 0.6)])
+            px = pcurve(d, [(0, 2.0), (40, 2.0), (150, 1.7), (400, 1.3), (5000, 1.3)]) * S * (1.0 if mat_i == 0 else 0.85) * float(np.clip(seglen / (70 * S), 0.5, 1.0))
+            op = pcurve(d, [(0, 0.95), (60, 0.85), (300, 0.6), (5000, 0.6)])
             # jitter, smoothed along the stroke
             n = len(pts)
-            jx = smooth_noise(n, rs, 0.5 * S)
-            jy = smooth_noise(n, rs, 0.5 * S)
+            jx = smooth_noise(n, rs, 0.7 * S, win=25)
+            jy = smooth_noise(n, rs, 0.7 * S, win=25)
             pts = pts + (jx[:, None] * cam_right + jy[:, None] * cam_up) * mpp * (z[:, None] / D)
             scr, z = project(pts)
             # sheet mask on ink
@@ -1833,7 +1950,30 @@ def bake_ink(name, ink_mask, paint0):
             pts, scr, mv = pts[good[0]:good[-1] + 1], scr[good[0]:good[-1] + 1], mv[good[0]:good[-1] + 1]
             if mv.mean() < 0.1:
                 continue
-            out.append((pts, scr, px, op, mv, seglen))
+            if len(pts) >= 3 and rs.rand() < 0.25:      # overshoot past the corner
+                k_ = rs.uniform(0.4, 0.9)
+                pts = np.vstack([pts, pts[-1] + (pts[-1] - pts[-2]) * k_])
+                scr = np.vstack([scr, scr[-1] + (scr[-1] - scr[-2]) * k_])
+                mv = np.concatenate([mv, mv[-1:]])
+            n = len(pts)
+            tt_ = np.linspace(0, 1, n)
+            prof = 0.32 + 0.68 * np.sin(np.pi * tt_) ** 0.6           # taper at both ends
+            prof = prof * (1.0 + smooth_noise(n, rs, 0.45, win=15))  # slow pressure change
+            if rs.rand() < 0.5:
+                prof = prof * (1.0 + 0.45 * np.exp(-((tt_ - rs.choice([0.1, 0.9])) / 0.09) ** 2))   # swell near one end
+            prof = np.clip(prof, 0.25, 1.4)
+            pieces = [(0, n)]
+            if seglen > 80 * S and n > 18 and rs.rand() < 0.55:        # a lost stretch
+                g0 = int(rs.randint(5, n - 9))
+                gl = int(rs.randint(2, 5))
+                pieces = [(0, g0), (g0 + gl, n)]
+            for a0, a1 in pieces:
+                if a1 - a0 < 2:
+                    continue
+                pf = prof[a0:a1].copy()
+                pf[0] *= 0.5
+                pf[-1] *= 0.5
+                out.append((pts[a0:a1], scr[a0:a1], px, op, mv[a0:a1], seglen * (a1 - a0) / n, mat_i, pf))
         stats[lname] = [cnt0, len(out)]
         kept += [(lname,) + x for x in out]
     # double lines: grid 3 px, longest first
@@ -1841,12 +1981,12 @@ def bake_ink(name, ink_mask, paint0):
     taken = {}
     final = []
     dropped = 0
-    cell = 3 * S
+    cell = 4 * S
     for t in kept:
         scr = t[2]
         cells = set(map(tuple, (scr // cell).astype(int)))
         hit = sum(1 for c in cells if c in taken)
-        if hit > 0.6 * len(cells):
+        if hit > 0.5 * len(cells):
             dropped += 1
             continue
         for c in cells:
@@ -1854,20 +1994,17 @@ def bake_ink(name, ink_mask, paint0):
         final.append(t)
     stats['double_dropped'] = dropped
     stats['final'] = len(final)
+    stats['interior_dropped'] = n_interior
+    stats['by_ink'] = [sum(1 for t in final if t[7] == i_) for i_ in range(4)]
     LOG('ink strokes', stats)
     return final, stats, mpp
 
 
+INK_EDGE_THR = 0.075
+
+
 def _rad(t, mpp):
-    lname, pts, scr, px, op, mv, seglen = t
-    n = len(pts)
-    rad = np.full(n, px * mpp / 2)
-    rad[0] *= 0.4
-    rad[-1] *= 0.4
-    if n > 4:
-        rad[1] *= 0.7
-        rad[-2] *= 0.7
-    return rad
+    return t[3] * mpp / 2 * t[8]
 
 
 def set_points(dr, P, R, O):
@@ -1884,7 +2021,8 @@ def build_ink_object(final, mpp):
     gd = bpy.data.grease_pencils.new('gk_ink')
     gp = bpy.data.objects.new('gk_ink', gd)
     sc.collection.objects.link(gp)
-    gd.materials.append(INK_MAT)
+    for m_ in INK_MATS:
+        gd.materials.append(m_)
     ly = gd.layers.new('ink')
     dr = ly.frames.new(1).drawing
     sizes = [len(t[1]) for t in final]
@@ -1894,6 +2032,9 @@ def build_ink_object(final, mpp):
     R = np.concatenate([_rad(t, mpp) for t in final]) if final else np.zeros(0)
     O = np.concatenate([np.clip(t[4] * t[5], 0, 1) for t in final]) if final else np.zeros(0)
     set_points(dr, P, R, O)
+    if sizes:
+        mi_ = dr.attributes.get('material_index') or dr.attributes.new('material_index', 'INT', 'CURVE')
+        mi_.data.foreach_set('value', np.array([t[7] for t in final], dtype=np.int32))
     gp.show_in_front = True
     gp.use_grease_pencil_lights = False
     return gp
@@ -1929,6 +2070,8 @@ def add_spatters(name, gp, ink_dr_gp):
             continue
         pos.append(p)
     gd = gp.data
+    sp0 = len(gd.materials) - 1
+    mats = [m__ + sp0 if m__ else 0 for m__ in mats]
     for mm in SP_MATS:
         gd.materials.append(mm)
     ly = gd.layers.new('spatter')
@@ -2025,6 +2168,130 @@ def grain_for(w, h):
     return 1.0 + 0.7 * (g - 1.0)
 
 
+
+# ---------------------------------------------------------------- style3: transparent multicolour dabs (numpy)
+ACCENTS = np.array([[int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)] for h in
+                    ('#5FA8D3', '#49B6B0', '#F6D860', '#F3B08A', '#EE8C6E', '#E77FA0', '#8DB86B', '#7FA6DA')])
+_DAB = {}
+
+
+def dab_points():
+    """World-anchored dab seeds (same set for every camera): area-weighted points on the classed meshes."""
+    if 'p' in _DAB:
+        return _DAB
+    rs = np.random.RandomState(SEED + 777)
+    P_, K_ = [], []
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or o.name not in FACE_CLASS or o.name == 'gk_sea' or o.get('gk_lineonly'):
+            continue
+        me = o.data
+        npoly = len(me.polygons)
+        if npoly == 0:
+            continue
+        ar = np.empty(npoly)
+        me.polygons.foreach_get('area', ar)
+        v, pc, lv, ls = mesh_arrays(o)
+        tot = float(ar.sum())
+        terr = o.name == 'terrain'
+        n = int(min(9000 if terr else 14000, tot / (60.0 if terr else 9.0)))
+        if n < 1:
+            continue
+        idx = rs.choice(npoly, n, p=ar / tot)
+        a_, b_, c_ = v[lv[ls[idx]]], v[lv[ls[idx] + 1]], v[lv[ls[idx] + 2]]
+        r1, r2 = rs.rand(n, 1), rs.rand(n, 1)
+        fl = (r1 + r2) > 1
+        r1, r2 = np.where(fl, 1 - r1, r1), np.where(fl, 1 - r2, r2)
+        q = a_ + (b_ - a_) * r1 + (c_ - a_) * r2
+        mw = np.array(o.matrix_world)
+        q = q @ mw[:3, :3].T + mw[:3, 3]
+        P_.append(q)
+        K_.append(np.full(n, 1 if terr else 0))
+    p = np.concatenate(P_)
+    k = np.concatenate(K_)
+    n = len(p)
+    _DAB.update(p=p, k=k, L=np.where(k == 1, rs.uniform(5, 13, n), rs.uniform(2.2, 6.0, n)), asp=rs.uniform(2.4, 4.2, n),
+                mode=rs.rand(n), alpha=rs.rand(n), acc=rs.randint(0, len(ACCENTS), n), dang=rs.randn(n) * 0.28,
+                keep=rs.rand(n), br=rs.rand(n, 12), ph=rs.rand(n, 2))
+    LOG('dab seeds', n)
+    return _DAB
+
+
+def paint_dabs(raw, pnt, name):
+    Dd = dab_points()
+    a, e, D, tgt, fov = CAMS[name]
+    mpp = 2 * D * math.tan(math.radians(fov) / 2) / W
+    scr, z = project(Dd['p'])
+    eye = cam.matrix_world.translation
+    dgx = bpy.context.evaluated_depsgraph_get()
+    lum = raw @ np.array([0.2126, 0.7152, 0.0722])
+    gy, gx = np.gradient(blur(lum, 2.0 * S))
+    Jxx, Jyy, Jxy = blur(gx * gx, 7 * S), blur(gy * gy, 7 * S), blur(gx * gy, 7 * S)
+    ang_f = 0.5 * np.arctan2(2 * Jxy, Jxx - Jyy) + math.pi / 2          # along the local edge
+    coh = np.sqrt((Jxx - Jyy) ** 2 + 4 * Jxy ** 2) / (Jxx + Jyy + 1e-9)
+    out = raw.copy()
+    fdist = np.linalg.norm(Dd['p'] - np.array(FOCUS), axis=1)
+    cnt = [0, 0, 0]
+    order = np.argsort(-z)
+    for i in order:
+        x, y = scr[i]
+        if not (4 <= x < W - 4 and 4 <= y < H - 4):
+            continue
+        if Dd['keep'][i] > np.interp(fdist[i], [0, 150, 400], [0.62, 0.52, 0.34]):
+            continue
+        xi, yi = int(x), int(y)
+        if pnt[yi, xi] < 0.3 or lum[yi, xi] < 0.32:
+            continue
+        pw_ = Vector(Dd['p'][i])
+        dv = pw_ - eye
+        dl = dv.length
+        ok_, loc_, _n, _ix, _ob, _mt = sc.ray_cast(dgx, eye, dv / dl, distance=dl + 2.0)
+        if ok_ and (loc_ - eye).length < dl - 1.2:
+            continue                                   # hidden behind something
+        Lp = float(np.clip(Dd['L'][i] / (mpp * z[i] / D), 12 * S, 95 * S))
+        Wp = max(4.0 * S, Lp / Dd['asp'][i])
+        th = (ang_f[yi, xi] if coh[yi, xi] > 0.25 else (math.pi / 2 if Dd['k'][i] == 0 else 0.15)) + Dd['dang'][i]
+        hw = int(Lp / 2 + 3)
+        x0, x1, y0, y1 = max(0, xi - hw), min(W, xi + hw + 1), max(0, yi - hw), min(H, yi + hw + 1)
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        dx, dy = xx - x, yy - y
+        u = dx * math.cos(th) + dy * math.sin(th)
+        v_ = -dx * math.sin(th) + dy * math.cos(th)
+        vn = np.clip((v_ / Wp + 0.5), 0, 0.999)
+        bidx = (vn * 12).astype(int)
+        bristle = Dd['br'][i][bidx]                                         # dry-brush streaks along the dab
+        endl = Lp / 2 * (0.72 + 0.28 * bristle) + 2.0 * S * np.sin(v_ * 1.3 / S + 6.28 * Dd['ph'][i, 0])
+        m = np.clip((Wp / 2 - np.abs(v_)) / (1.2 * S) + 0.5, 0, 1) * np.clip((endl - np.abs(u)) / (1.5 * S) + 0.5, 0, 1)
+        m = m * (0.55 + 0.45 * (bristle > 0.22))
+        sub = out[y0:y1, x0:x1]
+        c0 = raw[max(0, yi - 1):yi + 2, max(0, xi - 1):xi + 2].reshape(-1, 3).mean(0)
+        sim = np.exp(-((raw[y0:y1, x0:x1] - c0) ** 2).sum(-1) / (2 * 0.075 ** 2))   # stay inside the colour shape
+        m = m * sim * np.clip(pnt[y0:y1, x0:x1] * 2.0, 0, 1)
+        md = Dd['mode'][i]
+        if Dd['k'][i] == 0:
+            m = m * 0.7                   # town: keep the houses firm
+            if 0.60 <= md < 0.84 and (lum[yi, xi] < 0.72 or Dd['alpha'][i] > 0.6):
+                md = 0.0                  # lift only on lit pale walls, and less often
+        if Dd['k'][i] == 1 and 0.60 <= md < 0.76:
+            md = 0.0                      # slope: fewer paper holes, more glaze
+        if md < 0.60:        # glaze: darker, more saturated, hue pushed toward a neighbour
+            t = c0 / max(float(c0.max()), 1e-3)
+            t = 0.72 * t ** 1.6 + 0.28 * ACCENTS[Dd['acc'][i]]
+            al = (0.20 + 0.26 * Dd['alpha'][i]) * m
+            out[y0:y1, x0:x1] = sub * (1 - al[..., None] * (1 - t))
+            cnt[0] += 1
+        elif md < 0.84:      # lift: paper comes back
+            al = (0.18 + 0.30 * Dd['alpha'][i]) * m
+            out[y0:y1, x0:x1] = sub + (PAPER_RGB - sub) * al[..., None]
+            cnt[1] += 1
+        else:                # accent: a pure neighbour hue, thin
+            t = ACCENTS[Dd['acc'][i]]
+            al = (0.16 + 0.20 * Dd['alpha'][i]) * m
+            out[y0:y1, x0:x1] = sub * (1 - al[..., None] * (1 - t))
+            cnt[2] += 1
+    LOG('dabs glaze/lift/accent', cnt)
+    return np.clip(out, 0, 1)
+
+
 # ---------------------------------------------------------------- main
 vis_state(False)
 info = {}
@@ -2080,7 +2347,12 @@ for name in VIEWS:
     write_gray_png(OUT + '%s-paint.png' % name, a[:, :, 0] * a[:, :, 3])
     os.remove(OUT + '.tmp-%s-paint.png' % name)
     set_mask_mode(0, 0)
-    final, stats, mpp = bake_ink(name, imask, paint0)
+    vis_state(False)
+    render_to(OUT + '.tmp-%s-base.png' % name, samples=min(SAMPLES, 16))
+    a = read_img(OUT + '.tmp-%s-base.png' % name)
+    base_rgb = (a[:, :, :3] * a[:, :, 3:4] + PAPER_RGB * (1 - a[:, :, 3:4])).astype(np.float32)
+    os.remove(OUT + '.tmp-%s-base.png' % name)
+    final, stats, mpp = bake_ink(name, imask, paint0, base_rgb)
     gp = build_ink_object(final, mpp)
     add_spatters(name, gp, None)
     # masks first (no ink)
@@ -2117,11 +2389,12 @@ for name in VIEWS:
     LOG('brown fringe px fixed', int(brown_.sum()))
     pnt[er] = 0
     write_gray_png(OUT + '%s-paint.png' % name, pnt)
+    raw = paint_dabs(raw, pnt, name)
     write_rgb(OUT + '%s-raw.png' % name, raw)
     fin = np.clip(raw * grain_for(W, H), 0, 1)
     _g = fin.mean(-1, keepdims=True)
     _pm = np.abs(raw - PAPER_RGB).max(-1, keepdims=True) > 0.03
-    fin = np.where(_pm, np.clip(_g + (fin - _g) * 1.15, 0, 1), fin)
+    fin = np.where(_pm, np.clip(_g + (fin - _g) * 1.30, 0, 1), fin)
     fin = np.where(_pm, np.clip((fin - 0.5) * 1.07 + 0.5, 0, 1), fin)
     write_rgb(OUT + '%s.png' % name, fin)
     write_rgb(OUT + '%s.jpg' % name, fin, quality=92)

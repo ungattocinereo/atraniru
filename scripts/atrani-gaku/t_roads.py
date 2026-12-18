@@ -479,4 +479,6 @@ def run():
     build_quay(C, [m_wall], rnd)
     west_junction(west, C, [m_wall])
     clean_west_terrain(terrain, LOWER_ROAD)
+    import t_west
+    t_west.west_plaza(terrain, C, m_road)
     gk.forget()

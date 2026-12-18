@@ -16,8 +16,21 @@ AX = (B - A) / np.linalg.norm(B - A)          # flow direction (south, 12.3 deg 
 SD = np.array([-AX[1], AX[0]])                 # side vector (east-ish)
 BLEN = float(np.linalg.norm(B - A))
 
-RIDGE_W = ((-2.6, -58.0), (1.4, -78.0))
-RIDGE_E = ((4.4, -58.0), (8.4, -78.0))
+# two boulder ridges forming a funnel: from the culvert head (u 7, v -/+ 5.2) to the water (u 60, v -/+ 9.8)
+RIDGE_U0, RIDGE_U1 = 0.0, 60.0
+RIDGE_V0, RIDGE_V1 = 4.7, 9.8
+
+
+def _ridge(sgn):
+    out = []
+    for u, v in ((RIDGE_U0, RIDGE_V0), (RIDGE_U1, RIDGE_V1)):
+        p = A + AX * u + SD * (sgn * v)
+        out.append((float(p[0]), float(p[1])))
+    return tuple(out)
+
+
+RIDGE_W = _ridge(-1)
+RIDGE_E = _ridge(1)
 
 
 def bed_z(u):
@@ -52,8 +65,8 @@ def shape_surface(co, mask_sand, flat_ok=True):
     av = np.abs(v)
     inb = mask_sand & (u > -1.2) & (u < BLEN + 6) & (z < 3.0)
     flat = np.where(av <= 2.0, zb, z)
-    bank = np.where((av > 2.0) & (av < 5.2),
-                    zb * (1 - U.smoothstep((av - 2.0) / 3.2)) + z * U.smoothstep((av - 2.0) / 3.2), z)
+    bank = np.where((av > 2.0) & (av < 3.8),
+                    zb * (1 - U.smoothstep((av - 2.0) / 1.8)) + z * U.smoothstep((av - 2.0) / 1.8), z)   # clear banks
     zc = np.where(av <= 2.0, np.minimum(z, flat), np.minimum(z, bank))
     z = np.where(inb, zc, z)
     # 3. sea and beach slope
@@ -244,7 +257,7 @@ def run():
     # boulders
     gk.forget()
     bm = bmesh.new()
-    n_each = (16, 15)
+    n_each = (34, 34)
     for (pa, pb_), nb_, tag in ((RIDGE_W, n_each[0], 'W'), (RIDGE_E, n_each[1], 'E')):
         pa = np.array(pa); pb_ = np.array(pb_)
         for k in range(nb_):
@@ -255,9 +268,9 @@ def run():
             pos = pos + SD * side * rnd.uniform(-0.1, 0.9) + AX * rnd.uniform(-0.3, 0.3)
             gz = gk.ground_z(float(pos[0]), float(pos[1]), ('shore', 'terrain'), default=-1.0)
             gz = max(gz, -1.2)
-            size = rnd.uniform(1.2, 2.5)
+            size = rnd.uniform(1.8, 3.0)
             base = gz - 0.15
-            crest = rnd.uniform(1.5, 2.8)
+            crest = max(gz + 0.9, rnd.uniform(1.4, 2.4))
             szv = max(0.55, (crest - base) / 1.55)
             flat = min(1.25, max(0.4, 2 * szv / size))
             add_c = (float(pos[0]), float(pos[1]), base + 0.55 * szv)
@@ -272,13 +285,14 @@ def run():
     flatten_west_beach(terrain, shore)
 
 
-BEACH_BOX = (-26.0, -9.0, -57.0, -30.0)      # x0, x1, y0, y1: sand west of the stream bank
+BEACH_BOX = (-38.0, -9.5, -64.0, -28.0)      # x0, x1, y0, y1: sand west of the stream bank
 
 
 def flatten_west_beach(terrain, shore):
     """Remove the raised strip and the lumps left on the sand west of the stream: fit a plane to the sand
     in the box and pull every sand vertex onto it, feathered towards the box edges."""
     x0, x1, y0, y1 = BEACH_BOX
+    gk.forget('terrain')
     boxes, labels = gk.island_boxes(shore)
     sand = [i for i, n, mn, mx in boxes if n > 1500 and mn[1] < -40]
     for ob, only in ((shore, np.isin(labels, sand)), (terrain, None)):
@@ -291,14 +305,24 @@ def flatten_west_beach(terrain, shore):
             continue
         X = np.stack([np.ones(int(m.sum())), co[m, 0], co[m, 1]], axis=1)
         zz = co[m, 2]
-        keep = np.ones(len(zz), bool)
+        dW = U.dist_polyline(co[m, :2], U.W_LINE)
+        keep = dW > 9.0                      # fit the plane on the dry sand only
         for _ in range(4):
             coef, *_r = np.linalg.lstsq(X[keep], zz[keep], rcond=None)
             res = zz - X @ coef
-            keep = np.abs(res) < 0.45
-        w = (U.smoothstep((co[m, 0] - x0) / 2.5) * U.smoothstep((x1 - co[m, 0]) / 2.5) *
-             U.smoothstep((co[m, 1] - y0) / 2.5) * U.smoothstep((y1 - co[m, 1]) / 3.0))
-        co[m, 2] = zz * (1 - w) + (X @ coef) * w
+            keep = (np.abs(res) < 0.45) & (dW > 9.0)
+        # target: the fitted plane, but never above the beach slope that rises from the waterline (no raised plate near the sea)
+        tgt = np.minimum(X @ coef, np.maximum(0.0, dW) / 3.0)
+        if ob is terrain:
+            tgt = np.minimum(tgt, zz)        # terrain below the sand: only ever cut down
+        else:
+            # the sand island hovers 0.3-0.6 m over the terrain at its west edge (the hard-edged plate): sit on the terrain
+            tz = np.array([gk.ground_z(float(x), float(y), ('terrain',), default=99.0) for x, y in co[m, :2]])
+            tz = np.where(tz > 0.8, tz, 99.0)      # holes / sea floor in the terrain: ignore
+            tgt = np.minimum(tgt, tz + 0.03)
+        w = (U.smoothstep((co[m, 0] - x0) / 8.0) * U.smoothstep((x1 - co[m, 0]) / 4.0) *
+             U.smoothstep((co[m, 1] - y0) / 6.0) * U.smoothstep((y1 - co[m, 1]) / 8.0))
+        co[m, 2] = zz * (1 - w) + tgt * w
         U.set_co(ob, co)
         if ob.data.has_custom_normals:
             # the old lumpy surface left stored split normals; they would still shade the flat sand as blotches

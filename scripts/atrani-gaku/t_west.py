@@ -27,23 +27,14 @@ def close_bay5(coll, m):
     shore = bpy.data.objects['shore']
     gk.delete_islands(shore, lambda n, mn, mx: n == 30 and abs(mn[0] + 45.16) < 0.3 and abs(mn[1] + 16.59) < 0.3
                       and mx[0] < -39.8, 'T1 bay 5 arch head')
-    a, b = (-44.96, -16.29), (-40.39, -12.27)
-    u = unit(b[0] - a[0], b[1] - a[1])
-    n = (-u[1], u[0])                    # into the wall (north-west)
-    if n[0] > 0:
-        n = (-n[0], -n[1])
-    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-    w = math.hypot(b[0] - a[0], b[1] - a[1]) + 0.5
-    p = Part()
-    c = (mid[0] + n[0] * 0.4, mid[1] + n[1] * 0.4)
-    p.obox(c, u, w, 0.8, -0.62, 12.72, 0)
-    return p.to_object('gk_west_bay5_wall', coll, [m])
+    # (stage 1b: the wall that closed bay 5 is gone, the bay is open and dark like bays 1-4)
 
 
 def white_house(coll, m):
-    L, Dp = 8.4, 6.0
-    back0 = (-45.0, -16.3)                       # first pier east of bay 4, on the bay 5 facade line
+    L, Dp = 12.0, 6.0
     e = unit(0.7525, 0.6587)                     # along the facade
+    # 12 m long: starts 2 m before bay 5 (on the bay 5 facade line), runs 4 m past it; may hide part of bay 5 from the sea
+    back0 = (-45.0 - 2.0 * e[0], -16.3 - 2.0 * e[1])
     nout = (e[1], -e[0])                         # towards the sea (east-south-east)
     z_base, z_roof = 2.4, 14.0
     p = Part()
@@ -64,12 +55,12 @@ def white_house(coll, m):
     ka.lbox(p, c0, u, nin, -0.2, -0.2 + pt, -0.28, Dp, 14.0, 14.9)
     ka.lbox(p, c0, u, nin, L + 0.2 - pt, L + 0.2, -0.28, Dp, 14.0, 14.9)
     # five window axes per storey, door at the centre of the ground floor, balcony above it
-    axes = [0.9 + 1.65 * k for k in range(5)]
+    axes = [1.05 + 1.65 * k for k in range(7)]
     for i, s in enumerate(axes):
-        if i != 2:
+        if i != 3:
             ka.window(p, c0, u, nin, s, 4.5, 6.9, 0.95, 0.0)
-        ka.window(p, c0, u, nin, s, 9.9 if i != 2 else 9.8, 12.3, 0.95 if i != 2 else 1.1, 0.0)
-    s = axes[2]
+        ka.window(p, c0, u, nin, s, 9.9 if i != 3 else 9.8, 12.3, 0.95 if i != 3 else 1.1, 0.0)
+    s = axes[3]
     ka.lbox(p, c0, u, nin, s - 0.75, s - 0.62, -0.14, 0.0, z_base, 5.6)      # door frame
     ka.lbox(p, c0, u, nin, s + 0.62, s + 0.75, -0.14, 0.0, z_base, 5.6)
     ka.lbox(p, c0, u, nin, s - 0.75, s + 0.75, -0.14, 0.0, 5.45, 5.7)
@@ -125,12 +116,15 @@ def bay0(coll, m_arch):
 
 
 BAYS = [((-60.04, -46.25), (-58.14, -39.37)), ((-57.65, -37.73), (-55.45, -31.10)),
-        ((-54.86, -29.61), (-51.62, -24.29)), ((-50.60, -22.97), (-46.08, -17.57))]
+        ((-54.86, -29.61), (-51.62, -24.29)), ((-50.60, -22.97), (-46.08, -17.57)),
+        ((-44.96, -16.29), (-40.39, -12.27))]
+SPRING, CROWN, FACE_TOP = 5.3, 8.1, 14.45     # the lowered arches (stage 1b): wide and low instead of narrow and tall
+BACK_D = 3.4                                  # dark back wall this far behind the facade
 
 
-def bay_backs(coll, m):
-    """Plain masonry back wall 2 m behind each open bay 1-4, so the openings show a clean recess and never the
-    terrain slope behind them."""
+def bay_backs(coll, m_dark):
+    """Dark back wall BACK_D behind each bay 1-5, and a dark soffit tunnel under the lowered arch, so the openings read as
+    deep and open."""
     p = Part()
     for a, b in BAYS:
         u = unit(b[0] - a[0], b[1] - a[1])
@@ -139,8 +133,90 @@ def bay_backs(coll, m):
             n = (-n[0], -n[1])
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         w = math.hypot(b[0] - a[0], b[1] - a[1]) + 0.8
-        p.obox((mid[0] + n[0] * 2.2, mid[1] + n[1] * 2.2), u, w, 0.4, 2.0, 13.0, 0)
-    return p.to_object('gk_west_bay_backs', coll, [m])
+        p.obox((mid[0] + n[0] * BACK_D, mid[1] + n[1] * BACK_D), u, w, 0.4, 2.0, 13.0, 0)
+        # soffit: arch surface from the lintel back to the back wall
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        hw = L / 2
+        pc = ka.prof(hw, 3.0, SPRING, CROWN, 14)[1:-1]
+        for (s0, z0), (s1, z1) in zip(pc, pc[1:]):
+            p.quad(ka.P(mid, u, n, s0, 0.4, z0), ka.P(mid, u, n, s1, 0.4, z1),
+                   ka.P(mid, u, n, s1, BACK_D, z1), ka.P(mid, u, n, s0, BACK_D, z0), 0)
+    return p.to_object('gk_west_bay_backs', coll, [m_dark])
+
+
+def lowered_arches(coll, m):
+    """Infill above a new low segmental arch in each of the five bays: opening wide and low (spring 5.3, crown 8.1 m),
+    old tall opening hidden behind the face."""
+    p = Part()
+    for a, b in BAYS:
+        u = unit(b[0] - a[0], b[1] - a[1])
+        n = (-u[1], u[0])
+        if n[0] > 0:
+            n = (-n[0], -n[1])
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        hw = L / 2
+        pc = ka.prof(hw, 3.0, SPRING, CROWN, 14)[1:-1]
+        outline = [(-hw - 0.4, SPRING)] + pc + [(hw + 0.4, SPRING), (hw + 0.4, FACE_TOP), (-hw - 0.4, FACE_TOP)]
+        ka.slab(p, mid, u, n, outline, -0.22, 0.45, 0)
+        ka.band(p, mid, u, n, hw, 3.2, SPRING, CROWN, 0.4, -0.22, 0.16, 0)
+        ka.lbox(p, mid, u, n, -hw - 0.5, hw + 0.5, -0.5, 0.2, FACE_TOP - 0.1, FACE_TOP + 0.55, 0)   # cornice above the arches
+    return p.to_object('gk_west_lowered_arches', coll, [m])
+
+
+ARCADE_FOOT = [(-60.04, -46.25), (-58.14, -39.37), (-57.65, -37.73), (-55.45, -31.10), (-54.86, -29.61),
+               (-51.62, -24.29), (-50.60, -22.97), (-46.08, -17.57), (-44.96, -16.29), (-40.39, -12.27)]
+
+
+def west_plaza(terrain, coll, m_sand):
+    """A flat platform (z 3.15 at the arcade foot, 2.85 at its sea edge) in front of and inside bays 1-5, replacing the
+    lumpy terrain there: terrain faces fully inside the footprint are deleted, verts partly inside are clamped."""
+    import numpy as np
+    import bmesh
+    import t45util as U
+    foot = [np.array(q, float) for q in ARCADE_FOOT]
+    t0 = foot[0] - foot[1]; t0 /= np.linalg.norm(t0)
+    t1 = foot[-1] - foot[-2]; t1 /= np.linalg.norm(t1)
+    foot = [foot[0] + t0 * 1.0] + foot + [foot[-1] + t1 * 2.5]
+    nrm = []
+    for k in range(len(foot)):
+        a = foot[max(k - 1, 0)]; b = foot[min(k + 1, len(foot) - 1)]
+        t = b - a; t /= np.linalg.norm(t)
+        nv = np.array([t[1], -t[0]])            # towards the sea (east side)
+        if nv[0] < 0:
+            nv = -nv
+        nrm.append(nv)
+    IN, OUT = -9.0, 7.0
+    inner = [f + nv * IN for f, nv in zip(foot, nrm)]
+    outer = [f + nv * OUT for f, nv in zip(foot, nrm)]
+    poly = inner + list(reversed(outer))
+    co = U.get_co(terrain)
+    P = co[:, :2]
+    inside = U.inside_poly(P, [tuple(q) for q in poly])
+    bm = bmesh.new(); bm.from_mesh(terrain.data); bm.verts.ensure_lookup_table()
+    kill = [f for f in bm.faces if all(inside[v.index] for v in f.verts)]
+    bmesh.ops.delete(bm, geom=kill, context='FACES_ONLY')
+    lone = [v for v in bm.verts if not v.link_faces]
+    bmesh.ops.delete(bm, geom=lone, context='VERTS')
+    bm.to_mesh(terrain.data); bm.free(); terrain.data.update()
+    co = U.get_co(terrain)
+    inside = U.inside_poly(co[:, :2], [tuple(q) for q in poly])
+    clamp = inside & (co[:, 2] > 3.1) & (co[:, 2] < 14.0)
+    co[clamp, 2] = 3.1
+    U.set_co(terrain, co)
+    # the platform
+    p = Part()
+    top_in = [(q[0], q[1], 3.15) for q in inner]
+    top_mid = [(f[0], f[1], 3.15) for f in foot]
+    top_out = [(q[0], q[1], 2.85) for q in outer]
+    bot_out = [(q[0], q[1], 1.0) for q in outer]
+    p.strip(top_in, top_mid)
+    p.strip(top_mid, top_out)
+    p.strip(top_out, bot_out)
+    ob = p.to_object('gk_west_plaza', coll, [m_sand])
+    gk.log(f'T1 west plaza: {len(kill)} terrain faces replaced, {int(clamp.sum())} verts clamped')
+    gk.forget('terrain')
+    return ob
 
 
 def clean_old_ramps():
@@ -157,6 +233,7 @@ def run():
     close_bay5(coll, m)
     white_house(coll, m)
     bay0(coll, ma)
-    bay_backs(coll, ma)
+    bay_backs(coll, gk.mat('gaku_dark_west', (0.16, 0.16, 0.17)))
+    lowered_arches(coll, ma)
     clean_old_ramps()
     gk.forget()

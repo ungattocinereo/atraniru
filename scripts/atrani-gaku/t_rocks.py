@@ -27,6 +27,12 @@ def run():
     def east_row(n, mn, mx):
         return 30 <= n <= 45 and mn[0] > 84.0 and mx[0] < 106 and -20 < mn[1] and mx[1] < -5 and mx[2] < 6
     gk.delete_islands(shore, east_row, 'east row of equal blocks')
+    # the big rounded rock mass 14-25 m in front of niches 2-3: it hid niches 1-2 from the sea. Removed here; a low faceted
+    # group (2-3 m) is built further south-west below.
+    def front_mass(n, mn, mx):
+        cx, cy = (mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2
+        return 30 <= n <= 50 and 49.0 < cx < 71.0 and -39.0 < cy < -21.0 and mx[2] < 9.0 and mn[1] > -40.0
+    gk.delete_islands(shore, front_mass, 'front rock mass')
     gk.forget('shore')
 
     # --- rocks joining the big rock mass to the bastion (niches 2 and 3)
@@ -46,9 +52,23 @@ def run():
         (51.0, -9.5, 2.8, 3.0, 2.6),
     ]
     for x, y, crest, rx, ry in join:
+        crest = min(crest, 2.8)               # low heaps at the niche feet, niches stay open
         rz = max(2.0, (crest + 1.5) / 2)
         lkit.add_rock(bm, (x, y, crest - rz), (rx, ry, rz), rg, n=14, bottom=-1.5)
     lkit.bm_to_obj(bm, 'gk_rocks_join', coll, [rockm])
+
+    # --- low faceted group south-west of the niches (crest 1.6-2.8 m), where the big mass stood
+    bm = bmesh.new()
+    nlow = 0
+    for k in range(16):
+        x = rg.uniform(45.0, 63.0); y = rg.uniform(-37.0, -26.0)
+        crest = rg.uniform(1.6, 2.8)
+        rx = rg.uniform(2.2, 4.2); ry = rg.uniform(1.8, 3.4)
+        rz = (crest + 1.8) / 2
+        lkit.add_rock(bm, (x, y, crest - rz), (rx, ry, rz), rg, n=16, bottom=-1.8)
+        nlow += 1
+    lkit.bm_to_obj(bm, 'gk_rocks_front', coll, [rockm])
+    gk.log('rocks: front group', nlow, 'low rocks, crest <= 2.8')
 
     # --- spit: 12 boulders from (53,-32) to (38,-42)
     bm = bmesh.new()

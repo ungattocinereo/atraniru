@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gk  # noqa: E402
 
+# Christmas decorations (lettering, tree, sleigh, garland) are moved to a hidden collection; False leaves them in place
+HIDE_FESTIVAL = True
 ORDER = ['t_church', 't_west', 't_bastion', 't_shore', 't_roads', 't_left', 't_rocks', 't_town']
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -28,6 +30,10 @@ for name in mods:
     m = importlib.import_module(name)
     gk.log(f'=== {name}')
     m.run()
+    gk.forget()
+if HIDE_FESTIVAL:
+    gk.log('=== t_festival')
+    importlib.import_module('t_festival').run()
     gk.forget()
 bpy.ops.wm.save_as_mainfile(filepath=str(out))
 (Path(str(out) + '.log')).write_text('\n'.join(gk.LOG))

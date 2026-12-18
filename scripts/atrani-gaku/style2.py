@@ -271,6 +271,8 @@ def bake_bodies(o, k):
             st[bb] = rr.choice(8, p=WTS)
     if o.name == 'landmarks':
         st[:] = 0 if AM else 5
+    if o.name == 'gk_white_house':
+        st[:] = 1
     tints = (st + 0.5) / 8.0
     own_seed = seeds[owner]
     own_tint = tints[owner]
@@ -334,6 +336,8 @@ UMB_ISLANDS = {}
 
 def cls_of_material(mn):
     n = (mn or '').lower()
+    if 'anchor' in n:
+        return 'ANCHOR'
     if 'coppi' in n or 'roof_tile' in n:
         return 'ROOF'
     if 'maiolica' in n:
@@ -654,13 +658,14 @@ def build_group():
     rn = wnoise(b.vm('MULTIPLY', Pb, (0.34, 0.34, 0.045)).outputs[0], 0.5)
     rn2 = wnoise(b.vm('SCALE', Pb, 1 / 11.0).outputs[0], 0.0)
     rsum = b.math('ADD', b.math('MULTIPLY', rn, 0.75), b.math('MULTIPLY', rn2, 0.45))
-    resv = b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(rsum, 0.66, 0.70, 0, 1, smooth=True), lit), gi.outputs['Reserve'])
+    resv = b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(rsum, 0.635, 0.675, 0, 1, smooth=True), lit), gi.outputs['Reserve'])
+    resv = b.math('MULTIPLY', resv, b.mapr(sheet, 0.75, 1.0, 0, 1))        # no paper holes in the thin sheet edge
     # lost edge toward the lit roofline of a body
     a_z0 = b.n('ShaderNodeAttribute', attribute_name='gk_zmin', attribute_type='GEOMETRY')
     a_z1 = b.n('ShaderNodeAttribute', attribute_name='gk_zmax', attribute_type='GEOMETRY')
     Pz_ = sep3(b, P)[2]
     hrel = b.math('DIVIDE', b.math('SUBTRACT', Pz_, a_z0.outputs['Fac']), b.math('MAXIMUM', b.math('SUBTRACT', a_z1.outputs['Fac'], a_z0.outputs['Fac']), 1.0), clamp=True)
-    topfade = b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(hrel, 0.35, 1.0, 0.0, 0.22), gi.outputs['Building']), gi.outputs['Reserve'])
+    topfade = b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(hrel, 0.30, 1.0, 0.0, 0.42), gi.outputs['Building']), gi.outputs['Reserve'])
     density = b.math('MULTIPLY', b.math('MULTIPLY', paint, wash), sheet)
     density = b.math('MULTIPLY', density, b.math('SUBTRACT', 1.0, b.math('MULTIPLY', resv, 0.85)))
     density = b.math('MULTIPLY', density, b.math('SUBTRACT', 1.0, b.math('MULTIPLY', topfade, lit)))
@@ -677,8 +682,8 @@ def build_group():
     vn = wnoise(b.vm('SCALE', Pb, 1 / 9.0).outputs[0], 1.0)
     coolf = b.math('MULTIPLY', b.mapr(vn, 0.50, 0.36, 0, 1, smooth=True), Var)
     warmf = b.math('MULTIPLY', b.mapr(vn, 0.50, 0.64, 0, 1, smooth=True), Var)
-    pn1 = wnoise(b.vm('MULTIPLY', Pb, (0.20, 0.20, 0.10)).outputs[0], 0.0)
-    pn2 = wnoise(b.vm('MULTIPLY', b.vm('ADD', Pb, (71.0, 13.0, 37.0)).outputs[0], (0.17, 0.17, 0.12)).outputs[0], 0.0)
+    pn1 = wnoise(b.vm('MULTIPLY', Pb, (0.11, 0.11, 0.07)).outputs[0], 0.0)
+    pn2 = wnoise(b.vm('MULTIPLY', b.vm('ADD', Pb, (71.0, 13.0, 37.0)).outputs[0], (0.10, 0.10, 0.08)).outputs[0], 0.0)
     patch1 = b.math('MULTIPLY', b.mapr(pn1, 0.585, 0.60, 0, 1), Var)
     patch2 = b.math('MULTIPLY', b.mapr(pn2, 0.60, 0.615, 0, 1), Var)
     Nx_, Ny_, Nz_ = sep3(b, Nn)
@@ -688,12 +693,13 @@ def build_group():
     def vary(c, k):
         c = b.mixc(b.math('MULTIPLY', coolf, k), c, srgb('#D8E9FA'), blend='MULTIPLY')
         c = b.mixc(b.math('MULTIPLY', warmf, k), c, srgb('#FFE4C0'), blend='MULTIPLY')
-        c = b.mixc(b.math('MULTIPLY', patch1, 0.55 * k), c, srgb('#E2EEF8'), blend='MULTIPLY')
-        c = b.mixc(b.math('MULTIPLY', patch2, 0.55 * k), c, srgb('#FFE3CE'), blend='MULTIPLY')
+        c = b.mixc(b.math('MULTIPLY', patch1, 0.30 * k), c, srgb('#E2EEF8'), blend='MULTIPLY')
+        c = b.mixc(b.math('MULTIPLY', patch2, 0.30 * k), c, srgb('#FFE3CE'), blend='MULTIPLY')
         c = b.mixc(facet, c, srgb('#EEF1F6'), blend='MULTIPLY')
         return c
     tint_v = vary(gi.outputs['Tint'], 0.6)
     dense_v = vary(gi.outputs['Dense'], 1.0)
+    dense_v = b.mixc(0.45, dense_v, srgb('#CCD6EA'), blend='MULTIPLY')      # firmer step lit wall / shadow wall
     warm = gam(b.mixc(0.18 if AM else 0.12, gam(tint_v, 0.4545), gam(WARM, 0.4545)), 2.2)
     c1 = b.mixc(own, warm, dense_v)
     c2 = gam(b.mixc(density, gam(PAPER, 0.4545), gam(c1, 0.4545)), 2.2)
@@ -702,8 +708,8 @@ def build_group():
     sn = wnoise(b.vm('SCALE', P, 1 / 13.0).outputs[0], 1.0)
     scol = b.mixc(b.mapr(sn, 0.42, 0.62, 0, 0.7, smooth=True), scol, srgb('#86B9D8'))
     scol = b.mixc(b.mapr(sn, 0.44, 0.30, 0, 0.5, smooth=True), scol, srgb('#8E9FD6'))
-    dn = wnoise(b.vm('MULTIPLY', P, (0.22, 0.22, 0.14)).outputs[0], 0.0)
-    dapple = b.math('SUBTRACT', 1.0, b.math('MULTIPLY', b.mapr(dn, 0.62, 0.70, 0, 1, smooth=True), 0.4))
+    dn = wnoise(b.vm('MULTIPLY', P, (0.11, 0.11, 0.08)).outputs[0], 0.0)
+    dapple = b.math('SUBTRACT', 1.0, b.math('MULTIPLY', b.mapr(dn, 0.60, 0.72, 0, 1, smooth=True), 0.22))
     sstr = b.math('MULTIPLY', b.math('MULTIPLY', cast, b.math('MULTIPLY', gi.outputs['ShadowGain'], 0.85)), b.mapr(dist, 60, 400, 1.0, 0.8))
     sstr = b.math('MULTIPLY', b.math('MULTIPLY', sstr, sheet), dapple)
     out = b.mixc(sstr, c2, scol, blend='MULTIPLY')
@@ -739,7 +745,7 @@ GRP = build_group()
 MATS = {}
 
 
-VAR_RES = {'WALL': (1.0, 1.0), 'ROOF': (0.8, 0.9), 'TOWER': (0.7, 0.5), 'DOME': (0.4, 0.0), 'GROUND': (0.6, 0.3), 'SLOPE': (0.6, 0.25), 'STONE': (1.0, 0.6),
+VAR_RES = {'WALL': (1.0, 1.0), 'ROOF': (0.8, 0.4), 'TOWER': (0.7, 0.5), 'DOME': (0.4, 0.0), 'GROUND': (0.6, 0.3), 'SLOPE': (0.6, 0.25), 'STONE': (1.0, 0.6),
            'VAULT': (1.0, 0.5), 'FLAT': (1.0, 0.6), 'SAND': (0.8, 0.4), 'ROCK': (1.0, 0.4), 'SHRUBC': (1.0, 0.3), 'ROOF2': (0.8, 0.6), 'CYP': (0.8, 0.0), 'SHRUB': (0.8, 0.0)}
 
 
@@ -892,8 +898,15 @@ def church(b, base, dense):
         rr = b.math('SQRT', b.math('ADD', b.math('MULTIPLY', dxm, dxm), b.math('MULTIPLY', dz, dz)))
         cap = b.math('MULTIPLY', b.math('SUBTRACT', 1.0, b.mapr(rr, hw, hw + 0.04, 0, 1)), b.mapr(zz, z1 - 0.03, z1 + 0.03, 0, 1))
         return b.math('MAXIMUM', rect, cap)
-    glass = b.math('MULTIPLY', arch(0.85, 2.2, 5.0), vert)
-    frame = b.math('MULTIPLY', arch(1.1, 2.0, 5.0), vert)
+    # style3 (realism patch 2): no painted windows on base house, apse and sea wall; pink nave flanks with lunettes
+    flank = b.math('MULTIPLY', b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(b.math('ABSOLUTE', Nx), 0.5, 0.6, 0, 1), b.mapr(Py, 8.8, 9.2, 0, 1)), inrange(b, Pz, 27.2, 47.0, 0.1)), vert)
+    def lun(r_, zf):
+        dz_ = b.math('SUBTRACT', Pz, zf)
+        rr_ = b.math('SQRT', b.math('ADD', b.math('MULTIPLY', dxm, dxm), b.math('MULTIPLY', dz_, dz_)))
+        return b.math('MULTIPLY', b.math('SUBTRACT', 1.0, b.mapr(rr_, r_, r_ + 0.05, 0, 1)), b.mapr(dz_, -0.04, 0.04, 0, 1))
+    glass = b.math('MULTIPLY', b.math('MAXIMUM', lun(1.1, 33.0), lun(1.1, 40.5)), flank)
+    frame = b.math('MULTIPLY', b.math('MAXIMUM', lun(1.4, 32.85), lun(1.4, 40.35)), flank)
+    basehouse = b.math('MULTIPLY', b.mapr(Pz, 27.0, 27.4, 1, 0), vert)
     # pilasters between bays
     pil = b.math('MULTIPLY', b.math('LESS_THAN', b.math('MINIMUM', fu, b.math('SUBTRACT', 1.0, fu)), 0.045), vert)
     pil_edge = b.math('MULTIPLY', b.math('LESS_THAN', b.math('MINIMUM', fu, b.math('SUBTRACT', 1.0, fu)), 0.06), vert)
@@ -908,14 +921,16 @@ def church(b, base, dense):
     wv = b.mixc(b.mapr(nz.outputs[0], 0.35, 0.65, 0, 1), srgb('#F6E2C2'), srgb('#FFFFFF'))
     def build(basec, shade):
         c = b.mixc(1.0, basec, wv, blend='MULTIPLY')
+        c = b.mixc(flank, c, srgb('#EDB7A4'))
+        c = b.mixc(basehouse, c, srgb('#F4EEE0'))
         c = b.mixc(b.math('MULTIPLY', course, 0.14), c, srgb('#CDB48E'))
         c = b.mixc(pil_edge, c, srgb('#D5BE98'))
         c = b.mixc(pil, c, srgb('#FFFAEA'))
         c = b.mixc(corn, c, srgb('#EAD3A6'))
-        c = b.mixc(frame, c, srgb('#F7ECD6'))
+        c = b.mixc(frame, c, srgb('#FBF3E6'))
         if shade:
             c = b.mixc(1.0, c, SHADE, blend='MULTIPLY')
-        gl = b.mixc(b.mapr(zz, 2.2, 5.9, 0.05, 0.6), srgb('#2B4288'), srgb('#86B4E2'))
+        gl = srgb('#3F5FA8')
         return b.mixc(glass, c, gl)
     return build(base, False), build(base, True)
 
@@ -926,23 +941,21 @@ def tower_tint(b, g):
     Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
     vert = b.mapr(b.math('ABSOLUTE', Nz), 0.25, 0.35, 1, 0)
     s_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
-    cwid = 3.0
-    fu = b.math('FRACT', b.math('DIVIDE', s_, cwid))
-    zz = b.math('MULTIPLY', b.math('FRACT', b.math('DIVIDE', Pz, 5.0)), 5.0)
-    dxm = b.math('MULTIPLY', b.math('ABSOLUTE', b.math('SUBTRACT', fu, 0.5)), cwid)
-    hw = 0.45
-    rect = b.math('MULTIPLY', b.math('SUBTRACT', 1.0, b.mapr(dxm, hw, hw + 0.04, 0, 1)), b.math('MULTIPLY', b.mapr(zz, 1.27, 1.33, 0, 1), b.mapr(zz, 3.17, 3.23, 1, 0)))
-    dz = b.math('SUBTRACT', zz, 3.2)
-    rr = b.math('SQRT', b.math('ADD', b.math('MULTIPLY', dxm, dxm), b.math('MULTIPLY', dz, dz)))
-    cap = b.math('MULTIPLY', b.math('SUBTRACT', 1.0, b.mapr(rr, hw, hw + 0.04, 0, 1)), b.mapr(zz, 3.17, 3.23, 0, 1))
-    open_m = b.math('MULTIPLY', b.math('MAXIMUM', rect, cap), vert)
+    # style3 (realism patch 1): no painted window grid, real openings exist. Two tones: ochre frame, cream panel.
+    ax_, ay_ = 84.65, 40.45
+    s_c = b.math('ADD', b.math('MULTIPLY', ax_, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', ay_, Nx))
+    dc = b.math('ABSOLUTE', b.math('SUBTRACT', s_, s_c))
+    shaft = b.mapr(Pz, 55.6, 55.8, 1, 0)
+    panel = b.math('MAXIMUM', b.math('MULTIPLY', shaft, b.mapr(dc, 3.2, 3.4, 1, 0)), b.math('SUBTRACT', 1.0, shaft))
+    band = 0.0
+    for z0_, z1_ in ((35.2, 35.8), (44.6, 45.5), (55.7, 56.6), (65.3, 65.8), (72.4, 72.9)):
+        band = b.math('MAXIMUM', band, inrange(b, Pz, z0_, z1_, 0.04))
+    panel = b.math('MULTIPLY', b.math('MULTIPLY', panel, b.math('SUBTRACT', 1.0, band)), vert)
     course = b.math('MULTIPLY', b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 1.1)), 0.07, 0.1, 1, 0), vert)
-    quo = b.math('MULTIPLY', b.math('MULTIPLY', b.math('LESS_THAN', b.math('MINIMUM', fu, b.math('SUBTRACT', 1.0, fu)), 0.05), b.math('LESS_THAN', b.math('FRACT', b.math('DIVIDE', Pz, 1.6)), 0.5)), vert)
-    def build(basec, shade):
-        c = b.mixc(b.math('MULTIPLY', course, 0.35), basec, srgb('#C98F3A'))
-        c = b.mixc(b.math('MULTIPLY', quo, 0.5), c, srgb('#F6DD9A'))
-        return b.mixc(open_m, c, srgb('#27356B'))
-    return build(srgb('#E9B547'), False), build(srgb('#C9964E') if AM else srgb('#C48A4E'), True)
+    def build(framec, panelc, coursec):
+        c = b.mixc(panel, framec, panelc)
+        return b.mixc(b.math('MULTIPLY', course, 0.17), c, coursec)
+    return build(srgb('#DFA53E'), srgb('#F6E7C4'), srgb('#C98F3A')), build(srgb('#C9964E'), mul('#F6E7C4', '#B9C7E0'), srgb('#B88A52'))
 
 
 def wall_ramp(b):
@@ -1060,9 +1073,9 @@ def dome_tint(b, g):
     Px, Py, Pz = sep3(b, geo.outputs['Position'])
     cx, cy, zmin, rad = DOME_PAR
     ph = b.math('ARCTAN2', b.math('SUBTRACT', Py, cy), b.math('SUBTRACT', Px, cx))
-    nsc = max(8, int(round(2 * math.pi * rad / 0.9)))
+    nsc = max(8, int(round(2 * math.pi * rad / 1.25)))
     u = b.math('MULTIPLY', ph, nsc / (2 * math.pi))
-    v = b.math('DIVIDE', b.math('SUBTRACT', Pz, zmin), 0.8)
+    v = b.math('DIVIDE', b.math('SUBTRACT', Pz, zmin), 1.1)
     a = b.math('FRACT', b.math('ADD', u, v))
     c2 = b.math('FRACT', b.math('SUBTRACT', u, v))
     ca = b.math('GREATER_THAN', a, 0.5)
@@ -1070,11 +1083,13 @@ def dome_tint(b, g):
     chk = b.math('ABSOLUTE', b.math('SUBTRACT', ca, cc))
     ea = b.math('MINIMUM', a, b.math('SUBTRACT', 1.0, a))
     ec = b.math('MINIMUM', c2, b.math('SUBTRACT', 1.0, c2))
-    edge = b.mapr(b.math('MINIMUM', ea, ec), 0.05, 0.1, 1, 0)
-    col = b.mixc(chk, srgb('#F4C531'), srgb('#1E9E6C'))
-    cob = b.math('GREATER_THAN', hash3(b, b.math('FLOOR', b.math('ADD', u, v)), b.math('FLOOR', b.math('SUBTRACT', u, v)), 1.0), 0.84)
-    col = b.mixc(cob, col, srgb('#2F5FB0'))
-    col = b.mixc(edge, col, srgb('#157A5A'))
+    # style3 (realism patch 3): yellow field, green diamond lattice, a green dot in each diamond, no blue
+    edge = b.mapr(b.math('MINIMUM', ea, ec), 0.10, 0.16, 1, 0)
+    da_, dc_ = b.math('SUBTRACT', a, 0.5), b.math('SUBTRACT', c2, 0.5)
+    dot = b.mapr(b.math('SQRT', b.math('ADD', b.math('MULTIPLY', da_, da_), b.math('MULTIPLY', dc_, dc_))), 0.10, 0.14, 1, 0)
+    yh = hash3(b, b.math('FLOOR', b.math('ADD', u, v)), b.math('FLOOR', b.math('SUBTRACT', u, v)), 1.0)
+    col = b.mixc(b.math('MULTIPLY', yh, 0.5), srgb('#F1CB45'), srgb('#F6DC72'))        # tile to tile value change
+    col = b.mixc(b.math('MAXIMUM', edge, dot), col, srgb('#2E9A6B'))
     return col, b.mixc(1.0, col, SHADE, blend='MULTIPLY')
 
 
@@ -1207,6 +1222,8 @@ def stone_tint(b, g):
     rc = b.mixc(b.mapr(h, 0.7, 0.701, 0, 1), srgb('#F4EBDA'), srgb('#E3A47E'))
     base = srgb('#DCD1BE')
     t = b.mixc(roof, base, rc)
+    wallf = b.math('MULTIPLY', b.mapr(b.math('ABSOLUTE', Nz), 0.30, 0.20, 0, 1), b.mapr(Pz, 1.5, 3.0, 0, 1))
+    t = b.mixc(wallf, t, srgb('#CBCDCB'))              # masonry walls: blue-grey, so the bastion arches read
     d = b.mixc(1.0, t, srgb('#B9C7E0'), blend='MULTIPLY')
     return t, d
 
@@ -1218,6 +1235,7 @@ mk_mat('TOWER', None, None, 1.0, 1.0, 1.0, tint_nodes=tower_tint)
 mk_mat('GROUND', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=ground_tint)
 mk_mat('STONE', None, None, 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03), tint_nodes=stone_tint)
 mk_mat('VAULT', srgb('#F7F1E4'), mul('#F7F1E4', '#CFD8E6'), 1.0, 0.9, 1.0)
+mk_mat('ANCHOR', srgb('#C4583A'), srgb('#A85248'), 1.0, 1.0, 0.3)
 mk_mat('DARK', srgb('#2B4470'), srgb('#2B4470'), 1.0, 1.0, 0.0)
 mk_mat('FLAT', srgb('#DDD6CC'), mul('#DDD6CC', '#BCC9DE'), 1.0, 0.9, 0.0, scale=(0.01, 0.03, 0.03))
 mk_mat('SAND', srgb('#F3DCA8'), mul('#F3DCA8', '#BCC9DE'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
@@ -1266,7 +1284,7 @@ except Exception as e:
 MATS['LINEONLY'] = lo
 
 # assign: per object, one slot per class
-CLASS_ORDER = ['FLAT', 'GROUND', 'WALL', 'ROOF', 'DOME', 'TOWER', 'STONE', 'DARK', 'SAND', 'SLOPE', 'CYP', 'SEA', 'WINDOW', 'ACC0', 'ACC1', 'ACC2', 'BOAT', 'ROCK', 'VAULT', 'SHRUBC', 'LINEONLY']
+CLASS_ORDER = ['FLAT', 'GROUND', 'WALL', 'ROOF', 'DOME', 'TOWER', 'STONE', 'DARK', 'SAND', 'SLOPE', 'CYP', 'SEA', 'WINDOW', 'ACC0', 'ACC1', 'ACC2', 'BOAT', 'ROCK', 'VAULT', 'SHRUBC', 'ANCHOR', 'LINEONLY']
 for o in bpy.data.objects:
     if o.type != 'MESH':
         continue
@@ -1705,6 +1723,11 @@ def bake_sheet(cmask, name=None):
             ow = np.empty(n, np.float32)
             me.attributes['gk_own'].data.foreach_get('value', ow)
             v *= (ow > 0.5)
+        if o.name == 'shore':
+            low_ = pcf[:, 2] < 3.0
+            xf_ = np.clip(pxf[:, 0].astype(int), 0, W - 1)
+            yf_ = np.clip(pxf[:, 1].astype(int), 0, H - 1)
+            v = np.where(low_, (cmask[yf_, xf_] > 0.3).astype(np.float32), v)
         set_face_attr(me, 'gk_sh', v)
         n_in += int(v.sum())
         n_out += int(n - v.sum())
@@ -1753,7 +1776,7 @@ def collect_ink_sets():
     obj = bpy.data.objects
     names = [o.name for o in obj if o.type == 'MESH']
     pick = lambda pred: [obj[n] for n in names if pred(n)]
-    focus = pick(lambda n: n in ('landmarks', 'shore', 'gk_bastion_niches') or n.startswith('gk_tower_'))
+    focus = pick(lambda n: n in ('landmarks', 'shore', 'gk_bastion_niches', 'gk_anchor', 'gk_anchor_rock') or n.startswith('gk_tower_'))
     far = pick(lambda n: n == 'terrain' or n == 'gk_cliff_w' or n.startswith('gk_left_') or n in ('gk_terraces', 'gk_bando', 'gk_cypresses'))
     fs = set(o.name for o in focus) | set(o.name for o in far)
     skip = ('gk_sea', 'glass', 'gk_long_house_glass', 'gull', 'gk_dragone_rocks', 'gk_parapet_posts', 'gk_tower_t4_frames')
@@ -1886,14 +1909,16 @@ def bake_ink(name, ink_mask, paint0, base=None):
                 if seglen < 60 * S:
                     continue
             else:
-                if seglen < 14 * S:
+                if seglen < 14 * S and not (ANCHOR_C is not None and float(np.linalg.norm(mid - ANCHOR_C)) < ANCHOR_R):
                     continue
                 if seglen < 8 * S and d > 60:
                     continue
                 if seglen < 22 * S and d > 100:
                     continue
             mat_i = 1
-            if base is not None and len(scr) >= 2:
+            frac = 0.5
+            is_anchor = ANCHOR_C is not None and float(np.linalg.norm(mid - ANCHOR_C)) < ANCHOR_R
+            if base is not None and not is_anchor and len(scr) >= 2:
                 tg = np.gradient(scr, axis=0)
                 nrm = np.stack([-tg[:, 1], tg[:, 0]], 1)
                 nrm /= (np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-6)
@@ -1902,7 +1927,7 @@ def bake_ink(name, ink_mask, paint0, base=None):
                     return base[np.clip(q[:, 1].astype(int), 0, H - 1), np.clip(q[:, 0].astype(int), 0, W - 1)]
                 ca_, cb_ = smp(3.0 * S + 1.0), smp(-3.0 * S - 1.0)
                 frac = float((np.abs(ca_ - cb_).max(-1) > (INK_EDGE_THR if lname == 'focus' else 0.05)).mean())
-                if lname != 'far' and frac < (0.4 if lname == 'focus' else 0.3):
+                if lname != 'far' and frac < (0.5 if lname == 'focus' else 0.3):
                     n_interior += 1
                     continue          # same colour both sides: interior wireframe line, not a painted edge
                 cm_ = 0.5 * (ca_ + cb_).mean(0)
@@ -1913,7 +1938,7 @@ def bake_ink(name, ink_mask, paint0, base=None):
                     mat_i = 2
                 elif 60 <= hue__ <= 170 and sat__ > 0.18:
                     mat_i = 3
-                elif lname == 'focus' and seglen > 45 * S:
+                elif lname == 'focus' and seglen > 80 * S:
                     mat_i = 0
             kp = pcurve(d, [(0, 0.9), (40, 0.9), (120, 0.7), (300, 0.5), (301, 0.4), (5000, 0.4)])
             if lname == 'far':
@@ -1927,8 +1952,14 @@ def bake_ink(name, ink_mask, paint0, base=None):
                 if cut > 0 and n - cut > 2:
                     pts = pts[cut:] if rs.rand() < 0.5 else pts[:n - cut]
                     scr, z = project(pts)
-            px = pcurve(d, [(0, 2.0), (40, 2.0), (150, 1.7), (400, 1.3), (5000, 1.3)]) * S * (1.0 if mat_i == 0 else 0.85) * float(np.clip(seglen / (70 * S), 0.5, 1.0))
-            op = pcurve(d, [(0, 0.95), (60, 0.85), (300, 0.6), (5000, 0.6)])
+            if is_anchor:
+                mat_i = 0
+            if lname == 'town':      # house silhouettes and eaves: bold cobalt, 1.6-2.6 px with pressure
+                px = pcurve(d, [(0, 2.8), (60, 2.7), (150, 2.4), (300, 1.6), (5000, 1.2)]) * S * float(np.clip(seglen / (90 * S), 0.38, 1.0)) * (0.75 + 0.3 * frac)
+                op = pcurve(d, [(0, 1.0), (150, 0.95), (300, 0.6), (5000, 0.4)])
+            else:
+                px = pcurve(d, [(0, 2.0), (40, 2.0), (150, 1.7), (400, 1.3), (5000, 1.3)]) * S * (1.0 if mat_i == 0 else 0.8) * float(np.clip(seglen / (70 * S), 0.5, 1.0))
+                op = pcurve(d, [(0, 0.9), (60, 0.85), (300, 0.6), (5000, 0.6)])
             # jitter, smoothed along the stroke
             n = len(pts)
             jx = smooth_noise(n, rs, 0.7 * S, win=25)
@@ -1944,6 +1975,8 @@ def bake_ink(name, ink_mask, paint0, base=None):
                 yi0 = np.clip(scr[:, 1].astype(int), 0, H - 1)
                 if paint0[yi0, xi0].mean() < (0.1 if d <= 60 else (0.25 if d <= 100 else 0.5)):
                     continue
+                if d > 100 and (paint0[yi0, xi0] > 0.45).mean() < 0.85:
+                    continue          # no ink loops on bare paper in the sheet edge
             good = np.where(mv >= 0.25)[0]
             if len(good) < 2:
                 continue
@@ -1955,11 +1988,15 @@ def bake_ink(name, ink_mask, paint0, base=None):
                 pts = np.vstack([pts, pts[-1] + (pts[-1] - pts[-2]) * k_])
                 scr = np.vstack([scr, scr[-1] + (scr[-1] - scr[-2]) * k_])
                 mv = np.concatenate([mv, mv[-1:]])
+            if is_anchor:
+                px, op = max(px, 2.4 * S), 1.0
+            elif float(pts[:, 2].max()) < 6.0:
+                px, op = min(px, 1.3 * S), min(op, 0.75)      # umbrellas, boats, people: thin, or the beach turns to mush
             n = len(pts)
             tt_ = np.linspace(0, 1, n)
             prof = 0.32 + 0.68 * np.sin(np.pi * tt_) ** 0.6           # taper at both ends
             prof = prof * (1.0 + smooth_noise(n, rs, 0.45, win=15))  # slow pressure change
-            if rs.rand() < 0.5:
+            if rs.rand() < 0.5 and seglen > 60 * S:
                 prof = prof * (1.0 + 0.45 * np.exp(-((tt_ - rs.choice([0.1, 0.9])) / 0.09) ** 2))   # swell near one end
             prof = np.clip(prof, 0.25, 1.4)
             pieces = [(0, n)]
@@ -2000,7 +2037,13 @@ def bake_ink(name, ink_mask, paint0, base=None):
     return final, stats, mpp
 
 
-INK_EDGE_THR = 0.075
+INK_EDGE_THR = 0.10
+_an = bpy.data.objects.get('gk_anchor')
+if _an is not None:
+    _bb = np.array([_an.matrix_world @ Vector(c_) for c_ in _an.bound_box])
+    ANCHOR_C, ANCHOR_R = _bb.mean(0), float(np.linalg.norm(_bb.max(0) - _bb.min(0))) / 2 + 0.5
+else:
+    ANCHOR_C, ANCHOR_R = None, 0.0
 
 
 def _rad(t, mpp):
@@ -2180,7 +2223,7 @@ def dab_points():
     if 'p' in _DAB:
         return _DAB
     rs = np.random.RandomState(SEED + 777)
-    P_, K_ = [], []
+    P_, K_, T_ = [], [], []
     for o in bpy.data.objects:
         if o.type != 'MESH' or o.name not in FACE_CLASS or o.name == 'gk_sea' or o.get('gk_lineonly'):
             continue
@@ -2204,12 +2247,20 @@ def dab_points():
         q = a_ + (b_ - a_) * r1 + (c_ - a_) * r2
         mw = np.array(o.matrix_world)
         q = q @ mw[:3, :3].T + mw[:3, 3]
+        nr = np.cross(b_ - a_, c_ - a_) @ mw[:3, :3].T
+        nr /= (np.linalg.norm(nr, axis=1, keepdims=True) + 1e-9)
+        tg = np.cross(nr, np.array([0.0, 0.0, 1.0]))            # along the contour / along the facade
+        tl = np.linalg.norm(tg, axis=1, keepdims=True)
+        tg = np.where(tl > 0.05, tg / np.maximum(tl, 1e-9), np.array([1.0, 0.0, 0.0]))
+        wall = (np.abs(nr[:, 2]) < 0.35) & (rs.rand(n) < 0.65)
+        tg[wall] = np.array([0.0, 0.0, 1.0])                    # walls: mostly vertical pulls
+        T_.append(tg)
         P_.append(q)
         K_.append(np.full(n, 1 if terr else 0))
     p = np.concatenate(P_)
     k = np.concatenate(K_)
     n = len(p)
-    _DAB.update(p=p, k=k, L=np.where(k == 1, rs.uniform(5, 13, n), rs.uniform(2.2, 6.0, n)), asp=rs.uniform(2.4, 4.2, n),
+    _DAB.update(p=p, k=k, t=np.concatenate(T_), L=np.where(k == 1, rs.uniform(6, 15, n), rs.uniform(3.5, 8.0, n)), asp=np.where(k == 1, rs.uniform(2.6, 4.4, n), rs.uniform(1.9, 3.0, n)),
                 mode=rs.rand(n), alpha=rs.rand(n), acc=rs.randint(0, len(ACCENTS), n), dang=rs.randn(n) * 0.28,
                 keep=rs.rand(n), br=rs.rand(n, 12), ph=rs.rand(n, 2))
     LOG('dab seeds', n)
@@ -2224,10 +2275,8 @@ def paint_dabs(raw, pnt, name):
     eye = cam.matrix_world.translation
     dgx = bpy.context.evaluated_depsgraph_get()
     lum = raw @ np.array([0.2126, 0.7152, 0.0722])
-    gy, gx = np.gradient(blur(lum, 2.0 * S))
-    Jxx, Jyy, Jxy = blur(gx * gx, 7 * S), blur(gy * gy, 7 * S), blur(gx * gy, 7 * S)
-    ang_f = 0.5 * np.arctan2(2 * Jxy, Jxx - Jyy) + math.pi / 2          # along the local edge
-    coh = np.sqrt((Jxx - Jyy) ** 2 + 4 * Jxy ** 2) / (Jxx + Jyy + 1e-9)
+    scr2, _z2 = project(Dd['p'] + Dd['t'] * 1.5)
+    ang_w = np.arctan2(scr2[:, 1] - scr[:, 1], scr2[:, 0] - scr[:, 0])       # world direction of the dab on screen
     out = raw.copy()
     fdist = np.linalg.norm(Dd['p'] - np.array(FOCUS), axis=1)
     cnt = [0, 0, 0]
@@ -2236,9 +2285,10 @@ def paint_dabs(raw, pnt, name):
         x, y = scr[i]
         if not (4 <= x < W - 4 and 4 <= y < H - 4):
             continue
-        if Dd['keep'][i] > np.interp(fdist[i], [0, 150, 400], [0.62, 0.52, 0.34]):
-            continue
         xi, yi = int(x), int(y)
+        kp_ = np.interp(fdist[i], [0, 150, 400], [0.62, 0.52, 0.34]) * (0.5 if Dd['k'][i] == 0 else float(pnt[yi, xi]) ** 1.5)
+        if Dd['keep'][i] > kp_:
+            continue
         if pnt[yi, xi] < 0.3 or lum[yi, xi] < 0.32:
             continue
         pw_ = Vector(Dd['p'][i])
@@ -2249,7 +2299,7 @@ def paint_dabs(raw, pnt, name):
             continue                                   # hidden behind something
         Lp = float(np.clip(Dd['L'][i] / (mpp * z[i] / D), 12 * S, 95 * S))
         Wp = max(4.0 * S, Lp / Dd['asp'][i])
-        th = (ang_f[yi, xi] if coh[yi, xi] > 0.25 else (math.pi / 2 if Dd['k'][i] == 0 else 0.15)) + Dd['dang'][i]
+        th = ang_w[i] + Dd['dang'][i] * 0.45
         hw = int(Lp / 2 + 3)
         x0, x1, y0, y1 = max(0, xi - hw), min(W, xi + hw + 1), max(0, yi - hw), min(H, yi + hw + 1)
         yy, xx = np.mgrid[y0:y1, x0:x1]
@@ -2264,13 +2314,17 @@ def paint_dabs(raw, pnt, name):
         m = m * (0.55 + 0.45 * (bristle > 0.22))
         sub = out[y0:y1, x0:x1]
         c0 = raw[max(0, yi - 1):yi + 2, max(0, xi - 1):xi + 2].reshape(-1, 3).mean(0)
-        sim = np.exp(-((raw[y0:y1, x0:x1] - c0) ** 2).sum(-1) / (2 * 0.075 ** 2))   # stay inside the colour shape
+        sim = np.exp(-((raw[y0:y1, x0:x1] - c0) ** 2).sum(-1) / (2 * (0.06 if Dd['k'][i] == 0 else 0.075) ** 2))   # stay inside the colour shape
         m = m * sim * np.clip(pnt[y0:y1, x0:x1] * 2.0, 0, 1)
         md = Dd['mode'][i]
         if Dd['k'][i] == 0:
             m = m * 0.7                   # town: keep the houses firm
-            if 0.60 <= md < 0.84 and (lum[yi, xi] < 0.72 or Dd['alpha'][i] > 0.6):
-                md = 0.0                  # lift only on lit pale walls, and less often
+            if 0.60 <= md < 0.84 and lum[yi, xi] < 0.72:
+                md = 0.0                  # lift only on lit pale walls
+            if md >= 0.84 and Dd['alpha'][i] > 0.5:
+                md = 0.0                  # fewer foreign-hue accents on houses
+        if 0.60 <= md < 0.84 and pnt[yi, xi] < 0.75:
+            continue                      # no paper holes in the thin sheet edge
         if Dd['k'][i] == 1 and 0.60 <= md < 0.76:
             md = 0.0                      # slope: fewer paper holes, more glaze
         if md < 0.60:        # glaze: darker, more saturated, hue pushed toward a neighbour

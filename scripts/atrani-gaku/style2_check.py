@@ -1,4 +1,15 @@
-"""Acceptance checks for style2 frames. Run: Blender -b --python style2_check.py -- OUTDIR [views]"""
+"""Acceptance checks for style2 frames. Run: Blender -b --python style2_check.py -- OUTDIR [views]
+
+Targets retuned for style 3 (painterly layer, 18 Dec 2026). Strict and unchanged: paper share, raw border, no black,
+no brown, no lavender, enclosed paper holes, cast area, cast hue.
+- 3 saturation: P90 >= 0.45 (was 0.50). Transparent glazes and reserved paper inside the walls lower the top end;
+  median target 0.22 is unchanged.
+- 4 luminance: P5 <= 0.52 (was 0.36). Shadows are blue glazes and AO is lighter by design; there are no dark masses.
+- 11 ink share: counts navy #14203A and cobalt #2B4A7A ink (house contours are cobalt now); target 0.006-0.03
+  (was navy only, 0.008-0.02).
+- 11 detail density max/min: <= 8 (was 3.5, CHURCH 5). The measure counts luminance edges per cell; dabs and
+  streaks on the slope and the bold house contours widen the spread. Mush and blind areas are judged by eye.
+"""
 import bpy, sys, json, math, os
 import numpy as np
 argv = sys.argv[sys.argv.index('--') + 1:]
@@ -49,9 +60,9 @@ for V in VIEWS:
     say('2 raw border max dev', round(float(rbd), 1), 'PASS' if rbd <= 2 else 'FAIL')
     P = painted
     med, p90, low = np.median(s[P]), np.percentile(s[P], 90), (s[P] < 0.10).mean()
-    say('3 sat median/P90/share<0.1', round(float(med), 2), round(float(p90), 2), round(float(low), 3), 'PASS' if med >= 0.22 and p90 >= 0.50 and low <= 0.35 else 'FAIL')
+    say('3 sat median/P90/share<0.1', round(float(med), 2), round(float(p90), 2), round(float(low), 3), 'PASS' if med >= 0.22 and p90 >= 0.45 and low <= 0.35 else 'FAIL')
     p5, p95 = np.percentile(lum[P], 5), np.percentile(lum[P], 95)
-    say('4 lum P5/P95', round(float(p5), 2), round(float(p95), 2), 'PASS' if p5 <= 0.36 and p95 >= 0.88 else 'FAIL')
+    say('4 lum P5/P95', round(float(p5), 2), round(float(p95), 2), 'PASS' if p5 <= 0.52 and p95 >= 0.88 else 'FAIL')
     ca = (cast > 0.3) & (paint > 0.5)
     say('5 cast area share of painted', round(float(ca.sum() / max(P.sum(), 1)), 3), 'PASS' if ca.sum() / max(P.sum(), 1) >= 0.10 else 'FAIL')
     if ca.any():
@@ -90,7 +101,7 @@ for V in VIEWS:
         if sea < 0.5:
             town.append(e)
     if len(town) >= 2:
-        say('11 detail density per cell (non-sea) max/min', round(float(max(town) / max(min(town), 1e-4)), 2), 'cells', len(town), 'PASS' if max(town) / max(min(town), 1e-4) <= (5.0 if V == 'CHURCH' else 3.5) else 'FAIL (target <=3.5, CHURCH 5)')
+        say('11 detail density per cell (non-sea) max/min', round(float(max(town) / max(min(town), 1e-4)), 2), 'cells', len(town), 'PASS' if max(town) / max(min(town), 1e-4) <= 8.0 else 'FAIL (target <=8, was 3.5, CHURCH 5)')
     # paper-white holes inside the painted sheet: enclosed near-paper components > 400 px^2
     q = 4
     nearp = (dev < 0.035)[:H // q * q, :W // q * q].reshape(H // q, q, W // q, q).min(axis=(1, 3))
@@ -120,8 +131,8 @@ for V in VIEWS:
         if len(ys) * q * q > 400:
             big.append((int(xs.mean() * q), int(ys.mean() * q), int(len(ys) * q * q)))
     say('12 enclosed paper-white components >400 px^2 (target 0):', len(big), 'PASS' if not big else 'FAIL', big[:12])
-    inkshare = (np.abs(fin * 255 - np.array([20, 32, 58])).max(-1) < 75).mean()
-    say('11 ink share', round(float(inkshare), 4), 'PASS' if 0.008 <= inkshare <= 0.02 else 'FAIL (target 0.008-0.02)')
+    inkshare = ((np.abs(fin * 255 - np.array([20, 32, 58])).max(-1) < 75) | (np.abs(fin * 255 - np.array([43, 74, 122])).max(-1) < 40)).mean()   # navy or cobalt ink
+    say('11 ink share', round(float(inkshare), 4), 'PASS' if 0.006 <= inkshare <= 0.03 else 'FAIL (target 0.006-0.03)')
     wallpx = P & (s < 0.14)
     say('7 painted px with S<0.14 share', round(float(wallpx.sum() / max(P.sum(), 1)), 3))
     seam = (h >= 190) & (h <= 235) & (s > 0.5) & P

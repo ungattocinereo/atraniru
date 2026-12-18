@@ -38,9 +38,11 @@ SUN_AZ, SUN_EL = 240.0, 30.0
 # colour test variants (cumulative), default '' = signed-off style3 unchanged:
 # A light and shadow (low side sun, three value steps), B + warm light / cobalt shadow, C + depth, detail protection, occlusion
 GK_VARIANT = os.environ.get('GK_VARIANT', '').upper()
-VLV = {'': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 4}[GK_VARIANT]      # D = C + broken colour (optical mixing)
+VLV = {'': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 3, 'CD': 3}[GK_VARIANT]
+# broken colour (optical mixing) strength: D full, CD half (style4 recommended mix)
+BROKEN = {'D': 1.0, 'CD': 0.5}.get(GK_VARIANT, 0.0)
 if VLV:
-    SUN_AZ, SUN_EL = 252.0, 30.0
+    SUN_AZ, SUN_EL = 215.0, 30.0       # one sun for all cameras: 252 put the town in own shadow from K1-K3
 
 
 def srgb(h):
@@ -714,7 +716,7 @@ def build_group():
     warm = gam(b.mixc(0.18 if AM else 0.12, gam(tint_v, 0.4545), gam(WARM, 0.4545)), 2.2)
     if VLV >= 1:
         # A: the shadow wall is clearly darker and never bare paper; lit walls take a half-tone by their angle to the sun
-        dense_v = b.mixc(0.6, dense_v, srgb('#B4C3E6') if VLV < 2 else srgb('#A3BCF2'), blend='MULTIPLY')
+        dense_v = b.mixc(b.mapr(gi.outputs['Building'], 0, 1, 0.15, 0.55), dense_v, srgb('#B4C3E6') if VLV < 2 else srgb('#A3BCF2'), blend='MULTIPLY')
         half = b.math('MULTIPLY', b.mapr(ns, 0.14, 0.62, 0.50, 0.0, smooth=True), facing)
         mid = b.mixc(1.0, tint_v, srgb('#DCE3F0') if VLV < 2 else srgb('#D3E0F6'), blend='MULTIPLY')
         warm = b.mixc(half, warm, mid)
@@ -722,7 +724,7 @@ def build_group():
             # B: transparent golden glaze where the sun hits full
             gold = b.math('MULTIPLY', b.mapr(ns, 0.35, 0.8, 0.0, 0.55, smooth=True), b.math('SUBTRACT', 1.0, cast))
             warm = b.mixc(gold, warm, srgb('#FFE7B0'), blend='MULTIPLY')
-        density = b.math('MAXIMUM', density, b.math('MULTIPLY', b.math('MULTIPLY', b.math('MAXIMUM', own, b.math('MULTIPLY', half, 1.4)), sheet), 0.96))
+        density = b.math('MAXIMUM', density, b.math('MULTIPLY', b.math('MULTIPLY', b.math('MAXIMUM', own, b.math('MULTIPLY', half, 1.4)), sheet), b.math('MULTIPLY', b.mapr(paint, 0.05, 0.35, 0, 0.96), sep.outputs[0])))   # never outside the painted sheet
     c1 = b.mixc(own, warm, dense_v)
     c2 = gam(b.mixc(density, gam(PAPER, 0.4545), gam(c1, 0.4545)), 2.2)
     # cast shadow as a glaze: hue drifts, dapples of light inside
@@ -734,7 +736,7 @@ def build_group():
     dapple = b.math('SUBTRACT', 1.0, b.math('MULTIPLY', b.mapr(dn, 0.60, 0.72, 0, 1, smooth=True), 0.22))
     sstr = b.math('MULTIPLY', b.math('MULTIPLY', cast, b.math('MULTIPLY', gi.outputs['ShadowGain'], 0.85)), b.mapr(dist, 60, 400, 1.0, 0.8))
     sstr = b.math('MULTIPLY', b.math('MULTIPLY', sstr, sheet), dapple)
-    if VLV >= 4:
+    if BROKEN:
         # D: broken colour. The target colour is split into stroke layers of about the same value with the hue pushed
         # to both sides (cream = lemon + peach, terracotta = orange + rose, green = lemon-green + blue-green) and a
         # sparse pale cobalt touch; equal cover on both sides keeps the mean at the target. Strokes are world-anchored,
@@ -747,6 +749,7 @@ def build_group():
             mx_ = b.n('ShaderNodeMix', data_type='VECTOR')
             ng.links.new(flat_, mx_.inputs[0]); ng.links.new(pv, mx_.inputs[4]); ng.links.new(pf, mx_.inputs[5])
             kk = b.math('MULTIPLY', b.mapr(density, 0.25, 0.7, 0, 1), b.math('SUBTRACT', 1.0, b.math('MULTIPLY', own, 0.6)))   # paper stays paper; shadow walls stay blue
+            kk = b.math('MULTIPLY', kk, sep.outputs[2])     # blue channel of the mask image: detail protection (written after the base render)
             return b.math('MULTIPLY', b.mapr(wnoise(mx_.outputs[1], 1.0), lo, hi, 0, 1, smooth=True), kk)
         def hshift(c, dh, sat_):
             hs_ = b.n('ShaderNodeHueSaturation')
@@ -758,10 +761,16 @@ def build_group():
         m2 = strokes((31.0, 57.0, 13.0), (0.36, 0.42, 0.10), (0.12, 0.34, 0.4), 0.50, 0.58)
         m3 = strokes((83.0, 19.0, 41.0), (0.30, 0.30, 0.14), (0.16, 0.30, 0.4), 0.60, 0.68)
         m4 = strokes((17.0, 91.0, 67.0), (0.26, 0.30, 0.16), (0.20, 0.26, 0.4), 0.61, 0.69)
-        c2 = b.mixc(b.math('MULTIPLY', m1, 0.5), c2, hshift(c2, 0.05, 1.25))       # toward lemon / orange / lemon-green
-        c2 = b.mixc(b.math('MULTIPLY', m2, 0.5), c2, hshift(c2, -0.05, 1.25))      # toward peach-rose / rose / blue-green
-        c2 = b.mixc(b.math('MULTIPLY', m3, 0.30), c2, srgb('#C9D8F6'), blend='MULTIPLY')    # pale cobalt touch
-        c2 = b.mixc(b.math('MULTIPLY', m4, 0.30), c2, srgb('#FFE2D2'), blend='MULTIPLY')    # pale rose touch
+        k_ = 0.5 + 0.5 * BROKEN            # CD: hue shift and opacity each go down, together about half
+        hsv_ = b.n('ShaderNodeSeparateColor', mode='HSV')
+        ng.links.new(c2, hsv_.inputs[0])
+        # terracotta (orange, strong chroma) never goes toward lemon
+        terr = b.math('MULTIPLY', b.mapr(hsv_.outputs[0], 0.10, 0.13, 1, 0), b.mapr(hsv_.outputs[1], 0.40, 0.55, 0, 1))
+        m1 = b.math('MULTIPLY', m1, b.math('SUBTRACT', 1.0, terr))
+        c2 = b.mixc(b.math('MULTIPLY', m1, 0.5 * k_), c2, hshift(c2, 0.05 * k_, 1.0 + 0.25 * k_))       # toward lemon / lemon-green
+        c2 = b.mixc(b.math('MULTIPLY', m2, 0.5 * k_), c2, hshift(c2, -0.05 * k_, 1.0 + 0.25 * k_))      # toward peach-rose / rose / blue-green
+        c2 = b.mixc(b.math('MULTIPLY', m3, 0.30 * k_), c2, srgb('#C9D8F6'), blend='MULTIPLY')    # pale cobalt touch
+        c2 = b.mixc(b.math('MULTIPLY', m4, 0.30 * k_), c2, srgb('#FFE2D2'), blend='MULTIPLY')    # pale rose touch
     if VLV >= 1:
         sstr = b.math('MULTIPLY', sstr, 1.25, clamp=True)
     if VLV >= 2:
@@ -780,17 +789,18 @@ def build_group():
         ao2.inputs['Distance'].default_value = 1.4
         ao2.samples = 8
         ao2.only_local = False
-        out = b.mixc(b.math('MULTIPLY', b.mapr(ao2.outputs['AO'], 0.35, 0.85, 1.0, 0.0), 0.38), out, srgb('#34529C'))
+        onp = b.mapr(density, 0.02, 0.3, 0, 1)       # only on paint: the paper margin stays paper
+        out = b.mixc(b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(ao2.outputs['AO'], 0.35, 0.85, 1.0, 0.0), 0.38), onp), out, srgb('#34529C'))
         # C: aerial perspective by distance from the camera: lighter, bluer, less chroma
         cdn = b.n('ShaderNodeCameraData')
         vd = cdn.outputs['View Distance']
         aer = b.mapr(b.math('DIVIDE', vd, gi.outputs['AerD']), 1.08, 1.7, 0.0, 0.34, smooth=True)
-        out = b.mixc(aer, out, srgb('#CFE0F4'))
+        out = b.mixc(b.math('MULTIPLY', aer, onp), out, srgb('#CFE0F4'))
         near = b.mapr(b.math('DIVIDE', vd, gi.outputs['AerD']), 1.02, 0.94, 0.0, 0.22, smooth=True)
         hs = b.n('ShaderNodeHueSaturation')
         hs.inputs['Saturation'].default_value = 1.25
         ng.links.new(out, hs.inputs['Color'])
-        out = b.mixc(near, out, hs.outputs[0])
+        out = b.mixc(b.math('MULTIPLY', near, onp), out, hs.outputs[0])
     # mask passes for the check script
     gp = b.n('ShaderNodeCombineColor')
     for i in range(3):
@@ -2599,7 +2609,7 @@ for name in VIEWS:
         tm = np.zeros((H, W), np.float32)
         tm[np.clip(tpx[:, 1].astype(int), 0, H - 1), np.clip(tpx[:, 0].astype(int), 0, W - 1)] = 1
         imask = np.maximum(imask, (blur(tm, 25 * S) > 0.01).astype(np.float32))
-    write_rgb(OUT + 'sheet-mask-%s.png' % name, np.stack([cmask, edge_ramp(), cmask], 2))
+    write_rgb(OUT + 'sheet-mask-%s.png' % name, np.stack([cmask, edge_ramp(), cmask * (0.0 if BROKEN else 1.0)], 2))
     MASK_IMG.source = 'FILE'
     MASK_IMG.filepath = OUT + 'sheet-mask-%s.png' % name
     MASK_IMG.reload()
@@ -2622,6 +2632,14 @@ for name in VIEWS:
     base_rgb = (a[:, :, :3] * a[:, :, 3:4] + PAPER_RGB * (1 - a[:, :, 3:4])).astype(np.float32)
     os.remove(OUT + '.tmp-%s-base.png' % name)
     final, stats, mpp = bake_ink(name, imask, paint0, base_rgb)
+    if BROKEN:
+        # detail protection for the broken-colour strokes: the base render above has none (blue channel 0); now the
+        # blue channel carries 1 - 0.8 * edge density, so strokes calm down on windows, pilasters, cornices, dense facades
+        lb_ = base_rgb @ np.array([0.2126, 0.7152, 0.0722])
+        gxb = np.abs(np.diff(lb_, axis=1, prepend=lb_[:, :1])); gyb = np.abs(np.diff(lb_, axis=0, prepend=lb_[:1]))
+        detb = np.clip((blur(((gxb + gyb) > 0.035).astype(np.float32), 7.0 * S) - 0.05) / 0.15, 0, 1)
+        write_rgb(OUT + 'sheet-mask-%s.png' % name, np.stack([cmask, edge_ramp(), 1.0 - 0.8 * detb], 2))
+        MASK_IMG.reload()
     gp = build_ink_object(final, mpp)
     add_spatters(name, gp, None)
     # masks first (no ink)
@@ -2668,14 +2686,23 @@ for name in VIEWS:
     # style3 round 4: only thin fringes go to navy; a brown mass (cast shadow on terracotta) becomes a rose shadow
     mass_ = brown_ & (blur(brown_.astype(np.float32), 3.0 * S) > 0.5)
     fr_ = brown_ & ~mass_
-    raw[fr_] = 0.5 * raw[fr_] + 0.5 * np.array([20, 32, 58]) / 255.0     # AA fringe of ink over yellow
     if VLV:
-        # variants: soft-edged recolour, the binary one speckles on a roof in own shadow
-        wb_ = np.clip(blur(brown_.astype(np.float32), 2.5 * S) * 1.6, 0, 1)[:, :, None]
-        tw_ = (hue_ < 26)[:, :, None]
-        tgt_ = np.where(tw_, np.array([0.80, 0.50, 0.52]), np.array([0.62, 0.64, 0.74]))
-        raw = raw + (tgt_ - raw) * 0.6 * wb_ * blur(mass_.astype(np.float32), 2.0 * S)[:, :, None]
+        # variants: a shadow on terracotta or ochre is a clean soft-edged glaze. Soft membership instead of a hard
+        # threshold (no ragged edge), hue replaced and the tile pattern kept through luminance; only truly thin
+        # fringes go to navy (the hard rule drew a dotted outline around the patch).
+        bs_ = np.clip((hue_ - 4) / 8, 0, 1) * np.clip((52 - hue_) / 8, 0, 1) * np.clip((sat_ - 0.26) / 0.14, 0, 1) * np.clip((0.76 - mx_) / 0.10, 0, 1)
+        mw_ = np.clip(blur(bs_.astype(np.float32), 4.0 * S) * 2.5 - 0.25, 0, 1)
+        fr_ = brown_ & (mw_ < 0.05)
+        raw[fr_] = 0.5 * raw[fr_] + 0.5 * np.array([20, 32, 58]) / 255.0
+        lw_ = raw @ np.array([0.2126, 0.7152, 0.0722])
+        tw_ = np.clip((30 - hue_) / 8, 0, 1)[:, :, None]
+        col_ = tw_ * np.array([0.74, 0.50, 0.58]) + (1 - tw_) * np.array([0.58, 0.63, 0.80])      # cobalt-rose on tile, cobalt on ochre
+        tgt_ = np.clip(col_ * (lw_ * 1.12 / (col_ @ np.array([0.2126, 0.7152, 0.0722])))[:, :, None], 0, 1)
+        w_ = blur((bs_ * mw_).astype(np.float32), 1.5 * S)[:, :, None]
+        raw = raw + (tgt_ - raw) * np.clip(w_ * 1.3, 0, 1) * 0.8
         mass_ = mass_ & False
+    else:
+        raw[fr_] = 0.5 * raw[fr_] + 0.5 * np.array([20, 32, 58]) / 255.0     # AA fringe of ink over yellow
     terr_ = mass_ & (hue_ < 26)
     raw[terr_] = 0.4 * raw[terr_] + 0.6 * np.array([0.80, 0.50, 0.52])
     och_ = mass_ & ~terr_

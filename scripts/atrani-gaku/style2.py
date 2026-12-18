@@ -1,0 +1,1608 @@
+"""Style stage: watercolour + ink finished frames of Atrani (spec blender-tz.md 5-7, 10; work order style1-task.md).
+
+Run:
+  Blender -b blender/Atrani-gaku.blend --python .gaku-worktree/scripts/atrani-gaku/style1.py -- OUTDIR [views] [width]
+Opens the file, changes it in memory only. Never saves blender/Atrani*.blend (a copy may go to Atrani-gaku-style.blend).
+Pipeline per camera: sheet mask -> camera -> baked ink (Line Art -> static GP) -> EEVEE render (fills, Emission only)
+-> numpy: alpha over paper, K-raw, grain, jpg. Extra passes for the check script: paint and cast masks.
+"""
+import bpy, math, sys, time, json, os, subprocess
+import numpy as np
+from mathutils import Vector
+
+SEED = 20261218
+COVER_FAR = 230.0
+ROOT = '/Users/greg/Documents/Code/Atraniru/'
+TEX = ROOT + '3dTextures/Generated Image December 12, 2026 - '
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT = argv[0] if argv else ROOT + 'build/atrani-gaku/review/style2'
+VIEWS = argv[1].split(',') if len(argv) > 1 and argv[1] not in ('', 'all') else ['K1']
+W = int(argv[2]) if len(argv) > 2 else 2560
+H = W * 9 // 16
+S = W / 2560.0                       # all pixel sizes scale with this
+SAMPLES = int(os.environ.get('GK_SAMPLES', '128' if W >= 2000 else '16'))
+OUT = OUT.rstrip('/') + '/'
+os.makedirs(OUT, exist_ok=True)
+MAGICK = '/opt/homebrew/bin/magick'
+T0 = time.time()
+LOG = lambda *a: print('STYLE2', *a, flush=True)
+
+# name: (azimuth, elevation, distance, target, fov)   (copied from clay.py VIEWS)
+CAMS = {
+    'K1': (14.0, 19.5, 1650, (0, 30, 30), 15.0),
+    'K2': (14.0, 10.0, 1650, (0, 30, 30), 14.0),
+    'K3': (27.0, 16.5, 1500, (30, 25, 30), 12.5),
+    'CHURCH': (20.0, 12.0, 500, (70, 15, 50), 13.0),
+}
+SUN_AZ, SUN_EL = 240.0, 30.0
+
+
+def srgb(h):
+    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple((x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for x in c) + (1,)
+
+
+PAPER_HEX = '#FBF8F1'
+PAPER_RGB = np.array([int(PAPER_HEX[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+sc = bpy.context.scene
+sc.render.engine = 'BLENDER_EEVEE'
+sc.view_settings.view_transform = 'Standard'
+sc.view_settings.look = 'None'
+sc.view_settings.exposure = 0.0
+sc.view_settings.gamma = 1.0
+sc.display_settings.display_device = 'sRGB'
+sc.sequencer_colorspace_settings.name = 'sRGB'
+
+# ---------------------------------------------------------------- scene
+az, el = math.radians(SUN_AZ), math.radians(SUN_EL)
+TO_SUN = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
+for o in bpy.data.objects:
+    if o.type == 'LIGHT':
+        o.hide_render = True
+        o.hide_viewport = True
+    if o.name == 'gull':
+        o.hide_render = True
+for c in bpy.data.collections:
+    if c.name == 'gaku_festival':
+        c.hide_render = True
+        c.hide_viewport = True
+
+ld = bpy.data.lights.new('gk_sun', 'SUN')
+ld.energy = math.pi
+ld.angle = math.radians(2.5)
+ld.use_shadow = True
+try:
+    ld.use_shadow_jitter = True
+except Exception as e:
+    LOG('shadow jitter', e)
+sun = bpy.data.objects.new('gk_sun', ld)
+sc.collection.objects.link(sun)
+sun.rotation_euler = TO_SUN.to_track_quat('Z', 'Y').to_euler()
+
+wn = sc.world.node_tree if sc.world and sc.world.use_nodes else None
+if wn:
+    for n in wn.nodes:
+        if n.bl_idname == 'ShaderNodeBackground':
+            for l in list(n.inputs[0].links):
+                wn.links.remove(l)
+            n.inputs[0].default_value = (0, 0, 0, 1)
+            n.inputs[1].default_value = 0.0
+sc.render.film_transparent = True
+ee = sc.eevee
+ee.taa_render_samples = SAMPLES
+for k, v in (('use_shadows', True), ('use_raytracing', False), ('use_fast_gi', False),
+             ('shadow_ray_count', 3), ('shadow_step_count', 8)):
+    try:
+        setattr(ee, k, v)
+    except Exception as e:
+        LOG('eevee', k, e)
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, H, 100
+sc.render.image_settings.file_format = 'PNG'
+sc.render.image_settings.color_mode = 'RGBA'
+sc.render.image_settings.color_depth = '16'
+sc.render.use_compositing = False
+sc.render.use_sequencer = False
+try:
+    sc.render.dither_intensity = 0.0
+except Exception:
+    pass
+
+bpy.ops.mesh.primitive_plane_add(size=3000, location=(0, 0, 0.0))
+sea = bpy.context.active_object
+sea.name = 'gk_sea'
+for c in list(sea.users_collection):
+    c.objects.unlink(sea)
+sc.collection.objects.link(sea)
+
+cd = bpy.data.cameras.new('gk_cam')
+cam = bpy.data.objects.new('gk_cam', cd)
+sc.collection.objects.link(cam)
+sc.camera = cam
+cd.clip_start, cd.clip_end, cd.sensor_fit = 5, 6000, 'HORIZONTAL'
+
+
+def set_camera(name):
+    a, e, d, tgt, fov = CAMS[name]
+    a_r, e_r = math.radians(a), math.radians(e)
+    t = Vector(tgt)
+    eye = t + d * Vector((math.sin(a_r) * math.cos(e_r), -math.cos(a_r) * math.cos(e_r), math.sin(e_r)))
+    cam.location = eye
+    cam.rotation_euler = (t - eye).to_track_quat('-Z', 'Y').to_euler()
+    cd.angle = math.radians(fov)
+    bpy.context.view_layer.update()
+
+
+def project(pts, name=None):
+    """world points (n,3) -> pixel coords (n,2) from top-left, depth."""
+    pts = np.asarray(pts, float).reshape(-1, 3)
+    m = np.array(cam.matrix_world.inverted())
+    v = pts @ m[:3, :3].T + m[:3, 3]
+    f = 1.0 / math.tan(cd.angle / 2)
+    z = np.maximum(-v[:, 2], 1e-6)
+    u = f * v[:, 0] / z
+    vv = f * (W / H) * v[:, 1] / z
+    return np.stack([(u + 1) / 2 * W, (1 - vv) / 2 * H], 1), z
+
+
+# FOCUS: snap to the apse wall by a ray from the K3 eye
+set_camera('K3')
+FOCUS = Vector((58, 6, 22))
+dg = bpy.context.evaluated_depsgraph_get()
+eye3 = Vector(cam.location)
+dirv = (FOCUS - eye3).normalized()
+ok, loc, nrm, idx, ob, mtx = sc.ray_cast(dg, eye3, dirv)
+FOCUS_NOTE = 'start (58,6,22)'
+if ok and (loc - FOCUS).length < 15:
+    FOCUS = Vector(loc)
+    FOCUS_NOTE = 'ray hit %s on %s' % (tuple(round(x, 1) for x in loc), ob.name)
+else:
+    FOCUS_NOTE = 'ray hit %s on %s rejected (too far), kept start' % (tuple(round(x, 1) for x in loc) if ok else None, ob.name if ok else None)
+LOG('FOCUS', tuple(FOCUS), FOCUS_NOTE)
+fe = bpy.data.objects.new('FOCUS', None)
+fe.location = FOCUS
+sc.collection.objects.link(fe)
+
+
+def cover_of(d, c0, c1):
+    t = np.clip((d - 25.0) / (COVER_FAR - 25.0), 0, 1)
+    return c0 + (c1 - c0) * t
+
+
+# ---------------------------------------------------------------- per-building attributes (section 5)
+def components(me):
+    nv = len(me.vertices)
+    ed = np.empty(len(me.edges) * 2, np.int32)
+    me.edges.foreach_get('vertices', ed)
+    ed = ed.reshape(-1, 2)
+    lab = np.arange(nv, dtype=np.int32)
+    a, b = ed[:, 0], ed[:, 1]
+    while True:
+        m = np.minimum(lab[a], lab[b])
+        new = lab.copy()
+        np.minimum.at(new, a, m)
+        np.minimum.at(new, b, m)
+        new = new[new]                          # pointer jumping
+        if np.array_equal(new, lab):
+            break
+        lab = new
+    return lab
+
+
+def mesh_arrays(o):
+    me = o.data
+    nv = len(me.vertices)
+    v = np.empty(nv * 3)
+    me.vertices.foreach_get('co', v)
+    v = v.reshape(-1, 3)
+    npoly = len(me.polygons)
+    pc = np.empty(npoly * 3)
+    me.polygons.foreach_get('center', pc)
+    pc = pc.reshape(-1, 3)
+    nl = len(me.loops)
+    lv = np.empty(nl, np.int32)
+    me.loops.foreach_get('vertex_index', lv)
+    ls = np.empty(npoly, np.int32)
+    me.polygons.foreach_get('loop_start', ls)
+    return v, pc, lv, ls
+
+
+BODIES = []   # (xmin,ymin,xmax,ymax,zmin,zmax,vol,seed,tint,cb)
+BAKE_NAMES = ['town', 'landmarks', 'shore', 'gk_left_houses', 'gk_long_house', 'gk_white_house', 'gk_bando', 'gk_left_H4']
+body_counts = {}
+
+
+def set_face_attr(me, name, arr):
+    if name in me.attributes:
+        me.attributes.remove(me.attributes[name])
+    at = me.attributes.new(name, 'FLOAT', 'FACE')
+    at.data.foreach_set('value', arr.astype(np.float32))
+
+
+def bake_bodies(o, k):
+    me = o.data
+    v, pc, lv, ls = mesh_arrays(o)
+    lab = components(me)
+    flab = lab[lv[ls]]
+    ids, inv = np.unique(flab, return_inverse=True)
+    n = len(ids)
+    vl = lab                                     # per vertex
+    vids = np.searchsorted(ids, vl)
+    vmin = np.full((n, 3), 1e9)
+    vmax = np.full((n, 3), -1e9)
+    np.minimum.at(vmin, vids, v)
+    np.maximum.at(vmax, vids, v)
+    size = vmax - vmin
+    vol = size[:, 0] * size[:, 1] * size[:, 2]
+    cen = np.zeros((n, 3))
+    cnt = np.bincount(inv, minlength=n)
+    for ax in range(3):
+        cen[:, ax] = np.bincount(inv, weights=pc[:, ax], minlength=n) / np.maximum(cnt, 1)
+    body = vol >= 150.0
+    owner = np.arange(n)
+    small = np.where(~body)[0]
+    bodies = np.where(body)[0]
+    order = bodies[np.argsort(vol[bodies])]
+    assigned = np.zeros(n, bool)
+    for b in order:
+        if len(small) == 0:
+            break
+        m = (~assigned[small]) & (cen[small, 0] > vmin[b, 0] - 0.5) & (cen[small, 0] < vmax[b, 0] + 0.5) & \
+            (cen[small, 1] > vmin[b, 1] - 0.5) & (cen[small, 1] < vmax[b, 1] + 0.5)
+        idx = small[m]
+        owner[idx] = b
+        assigned[idx] = True
+    rs = np.random.RandomState(SEED + 17 * k)
+    seeds = rs.random_sample(n)
+    tints = np.random.RandomState(SEED + 31 * k + 5).random_sample(n)
+    d = np.linalg.norm(cen - np.array(FOCUS), axis=1)
+    cb = np.ones_like(d)
+    st = np.floor(tints * 8).astype(int).clip(0, 7)
+    rr = np.random.RandomState(SEED + 55 * k)
+    bl = list(bodies[np.argsort(cen[bodies, 0])])
+    for ii, bb in enumerate(bl):
+        for _t in range(8):
+            near = [q for q in bl[:ii] if np.hypot(*(cen[q, :2] - cen[bb, :2])) < 12 and st[q] == st[bb]]
+            if not near:
+                break
+            st[bb] = rr.randint(0, 8)
+    if o.name == 'landmarks':
+        st[:] = 5
+    tints = (st + 0.5) / 8.0
+    own_seed = seeds[owner]
+    own_tint = tints[owner]
+    own_cb = cb[owner]
+    set_face_attr(me, 'gk_seed', own_seed[inv])
+    set_face_attr(me, 'gk_t', own_tint[inv])
+    set_face_attr(me, 'gk_pw', np.full(len(inv), 0.0 if o.name in ('landmarks',) else 1.0))
+    set_face_attr(me, 'gk_cb', own_cb[inv])
+    bc = ((vmin + vmax) / 2)[owner][inv]
+    for ax, nm in enumerate(('gk_cx', 'gk_cy', 'gk_cz')):
+        set_face_attr(me, nm, bc[:, ax])
+    body_counts[o.name] = int(body.sum())
+    for b in bodies:
+        BODIES.append((vmin[b, 0], vmin[b, 1], vmax[b, 0], vmax[b, 1], vmin[b, 2], vmax[b, 2], vol[b], seeds[b], tints[b], cb[b]))
+    LOG('bodies', o.name, int(body.sum()), 'components', n, 'small', int((~body).sum()))
+
+
+def bake_roofs(o, k):
+    """Roofs and extras take the seed of the body under them."""
+    me = o.data
+    v, pc, lv, ls = mesh_arrays(o)
+    B = np.array(BODIES) if BODIES else np.zeros((0, 10))
+    npoly = len(pc)
+    seed = np.random.RandomState(SEED + 101 * k).random_sample(npoly)
+    tint = np.random.RandomState(SEED + 103 * k).random_sample(npoly)
+    d = np.linalg.norm(pc - np.array(FOCUS), axis=1)
+    cb = np.ones_like(d)
+    found = np.zeros(npoly, bool)
+    cc = pc.copy()
+    for i in np.argsort(B[:, 6]) if len(B) else []:
+        b = B[i]
+        m = (~found) & (pc[:, 0] > b[0] - 0.5) & (pc[:, 0] < b[2] + 0.5) & (pc[:, 1] > b[1] - 0.5) & (pc[:, 1] < b[3] + 0.5) \
+            & (pc[:, 2] > b[4] - 1.0) & (pc[:, 2] < b[5] + 3.0)
+        seed[m], tint[m], cb[m] = b[7], b[8], b[9]
+        cc[m] = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[4] + b[5]) / 2)
+        found |= m
+    set_face_attr(me, 'gk_seed', seed)
+    set_face_attr(me, 'gk_t', tint)
+    set_face_attr(me, 'gk_cb', cb)
+    for ax, nm in enumerate(('gk_cx', 'gk_cy', 'gk_cz')):
+        set_face_attr(me, nm, cc[:, ax])
+    LOG('roof/extra attr', o.name, 'matched', int(found.sum()), 'of', npoly)
+
+
+for k, nm in enumerate(BAKE_NAMES):
+    if nm in bpy.data.objects:
+        bake_bodies(bpy.data.objects[nm], k)
+for k, o in enumerate(bpy.data.objects):
+    if o.type == 'MESH' and (o.name.startswith('gk_roof_') or o.name in ('gk_west_bay0', 'gk_west_lowered_arches')):
+        if o.name.startswith('gk_roof_'):
+            bake_roofs(o, k)
+if body_counts.get('town', 0) < 40:
+    LOG('WARNING town bodies < 40 - fallback grid not implemented in this run')
+
+# ---------------------------------------------------------------- classify faces, per object
+UMB_ISLANDS = {}
+
+
+def cls_of_material(mn):
+    n = (mn or '').lower()
+    if 'coppi' in n or 'roof_tile' in n:
+        return 'ROOF'
+    if 'maiolica' in n:
+        return 'DOME'
+    if 'monte' in n:
+        return 'SLOPE'
+    if 'sabbia' in n or 'ghiaia' in n:
+        return 'SAND'
+    if any(t in n for t in ('murat', 'scoglio', 'rock', 'masonry', 'pietra', 'basamento', 'concrete')):
+        return 'STONE'
+    if 'dark_cypress' in n:
+        return 'CYP'
+    if 'dark' in n:
+        return 'DARK'
+    if 'vetri' in n or 'glass' in n or 'window' in n:
+        return 'WINDOW'
+    if any(t in n for t in ('lampadine', 'legno', 'figura', 'poltrona', 'capelli', 'costume', 'pannello', 'metal', 'sunbed')):
+        return 'LINEONLY'
+    return 'WALL'
+
+
+def corner_albedo(me):
+    a = me.attributes['albedo']
+    col = np.empty(len(a.data) * 4)
+    a.data.foreach_get('color', col)
+    return col.reshape(-1, 4)[:, :3]
+
+
+TOWER_BOX = (79, 91, 34.5, 46.5, 26)
+extra_slots = {}   # obj name -> {cls: slot index}
+mat_for = {}       # filled after material creation
+
+# per object: dict material slot index -> class ; plus face level overrides stored as lists to apply after materials exist
+FACE_CLASS = {}
+for o in bpy.data.objects:
+    if o.type != 'MESH' or o.name == 'gk_sea' or o.name.startswith('gk_festival'):
+        continue
+    me = o.data
+    slot_cls = [cls_of_material(s.material.name if s.material else None) for s in o.material_slots]
+    if not slot_cls:
+        slot_cls = ['WALL']
+    if o.name.startswith('boat') or o.name == 'lamps' or o.name == 'gk_parapet_posts' or o.name.startswith('gk_dragone'):
+        slot_cls = ['LINEONLY'] * len(slot_cls)
+    if o.name == 'glass' or o.name == 'gk_long_house_glass':
+        slot_cls = ['WINDOW'] * len(slot_cls)
+    if o.name == 'props':
+        slot_cls = ['LINEONLY'] * len(slot_cls)
+    npoly = len(me.polygons)
+    mi = np.empty(npoly, np.int32)
+    me.polygons.foreach_get('material_index', mi)
+    mi = np.clip(mi, 0, max(len(slot_cls) - 1, 0))
+    fc = np.array(slot_cls, dtype=object)[mi] if slot_cls else np.array(['WALL'] * npoly, dtype=object)
+    v, pc, lv, ls = mesh_arrays(o)
+    if o.name in ('landmarks',) or o.name.startswith('gk_tower_'):
+        if o.name.startswith('gk_tower_'):
+            fc[:] = 'TOWER'
+        else:
+            m = (pc[:, 0] > TOWER_BOX[0]) & (pc[:, 0] < TOWER_BOX[1]) & (pc[:, 1] > TOWER_BOX[2]) & (pc[:, 1] < TOWER_BOX[3]) & (pc[:, 2] >= TOWER_BOX[4])
+            fc[m & np.isin(fc, ['WALL', 'ROOF'])] = 'TOWER'
+    if o.name in ('shore', 'landmarks', 'town') and (pc[:, 1] < -125).any():
+        fc[(pc[:, 1] < -125) & (pc[:, 2] < 6)] = 'FLAT'
+    if o.name == 'terrain':
+        fc[np.isin(fc, ['WALL', 'STONE'])] = 'GROUND'
+    if o.name in ('gk_terraces', 'gk_cliff_w'):
+        fc[fc == 'WALL'] = 'GROUND'
+    if o.name == 'terrain':
+        try:
+            alb = corner_albedo(me)[ls]
+            green = (alb[:, 1] - alb[:, 0]) > 0.01
+        except Exception:
+            green = np.zeros(npoly, bool)
+    if o.name == 'props':
+        lab = components(me)
+        flab = lab[lv[ls]]
+        alb = corner_albedo(me)[ls]
+        sat = (alb.max(1) - alb.min(1)) / np.maximum(alb.max(1), 1e-4)
+        ids, inv = np.unique(flab, return_inverse=True)
+        n = len(ids)
+        msat = np.bincount(inv, weights=sat, minlength=n) / np.maximum(np.bincount(inv, minlength=n), 1)
+        vmin = np.full((n, 3), 1e9)
+        vmax = np.full((n, 3), -1e9)
+        vids = np.searchsorted(ids, lab)
+        np.minimum.at(vmin, vids, v)
+        np.maximum.at(vmax, vids, v)
+        size = vmax - vmin
+        cz = (vmin[:, 2] + vmax[:, 2]) / 2
+        nf = np.bincount(inv, minlength=n)
+        umb = (msat > 0.3) & (size[:, 0] > 2.0) & (size[:, 0] < 9) & (size[:, 1] > 2.0) & (size[:, 1] < 9) & (size[:, 2] < 2.0) & (cz < 8) & (nf >= 8) & (nf <= 200)
+        rs = np.random.RandomState(SEED + 777)
+        accent = rs.randint(0, 3, n)
+        fc[umb[inv]] = np.array(['ACC0', 'ACC1', 'ACC2'], dtype=object)[accent[inv][umb[inv]]]
+        UMB_ISLANDS['boxes'] = [(vmin[i], vmax[i]) for i in np.where(umb)[0]]
+        LOG('umbrella islands', int(umb.sum()), 'of', n)
+    FACE_CLASS[o.name] = (fc, mi)
+
+# ---------------------------------------------------------------- materials: GK_WASH group
+def lin_img(path):
+    im = bpy.data.images.load(path, check_existing=True)
+    im.colorspace_settings.name = 'Non-Color'
+    return im
+
+
+class NB:
+    def __init__(self, nt):
+        self.nt = nt
+
+    def n(self, t, **kw):
+        nd = self.nt.nodes.new(t)
+        for k, v in kw.items():
+            setattr(nd, k, v)
+        return nd
+
+    def set(self, sock, v):
+        if isinstance(v, Vector):
+            v = tuple(v)
+        if isinstance(v, (bpy.types.NodeSocket,)):
+            self.nt.links.new(v, sock)
+        else:
+            sock.default_value = v
+
+    def math(self, op, a, b=None, clamp=False):
+        nd = self.n('ShaderNodeMath', operation=op)
+        nd.use_clamp = clamp
+        self.set(nd.inputs[0], a)
+        if b is not None:
+            self.set(nd.inputs[1], b)
+        return nd.outputs[0]
+
+    def mapr(self, x, a, b, c, d, smooth=False, clamp=True):
+        nd = self.n('ShaderNodeMapRange')
+        nd.interpolation_type = 'SMOOTHSTEP' if smooth else 'LINEAR'
+        nd.clamp = clamp
+        self.set(nd.inputs[0], x)
+        for i, v in zip((1, 2, 3, 4), (a, b, c, d)):
+            self.set(nd.inputs[i], v)
+        return nd.outputs[0]
+
+    def mixc(self, fac, a, b, blend='MIX'):
+        nd = self.n('ShaderNodeMix', data_type='RGBA', blend_type=blend)
+        nd.clamp_factor = True
+        self.set(nd.inputs[0], fac)
+        self.set(nd.inputs[6], a)
+        self.set(nd.inputs[7], b)
+        return nd.outputs[2]
+
+    def mixf(self, fac, a, b):
+        nd = self.n('ShaderNodeMix', data_type='FLOAT')
+        self.set(nd.inputs[0], fac)
+        self.set(nd.inputs[2], a)
+        self.set(nd.inputs[3], b)
+        return nd.outputs[0]
+
+    def vm(self, op, a, b=None):
+        nd = self.n('ShaderNodeVectorMath', operation=op)
+        self.set(nd.inputs[0], a)
+        if b is not None:
+            if op == 'SCALE':
+                self.set(nd.inputs[3], b)
+            else:
+                self.set(nd.inputs[1], b)
+        return nd
+
+
+PAPER = srgb(PAPER_HEX)
+SHADOW_A, SHADOW_B = srgb('#5466CF'), srgb('#8479D2')
+WARM = srgb('#FFE7A6')
+MASK_IMG = bpy.data.images.new('gk_sheet_mask', 16, 16)
+MASK_IMG.colorspace_settings.name = 'Non-Color'
+
+
+def build_group():
+    ng = bpy.data.node_groups.new('GK_WASH', 'ShaderNodeTree')
+    it = ng.interface
+    def inp(name, st, default=None, mn=None, mx=None):
+        s = it.new_socket(name, in_out='INPUT', socket_type=st)
+        if default is not None:
+            s.default_value = default
+        if mn is not None:
+            s.min_value = mn
+        if mx is not None:
+            s.max_value = mx
+    inp('Tint', 'NodeSocketColor', (1, 1, 1, 1))
+    inp('Dense', 'NodeSocketColor', (1, 1, 1, 1))
+    inp('Cover0', 'NodeSocketFloat', 1.0)
+    inp('Cover1', 'NodeSocketFloat', 1.0)
+    inp('ShadowGain', 'NodeSocketFloat', 1.0)
+    inp('ShadowMaxD', 'NodeSocketFloat', 100000.0, 0, 1e6)
+    inp('Building', 'NodeSocketFloat', 0.0, 0, 1)
+    inp('StrokeScale', 'NodeSocketVector', (0.01, 0.01, 0.01))
+    inp('MaskPaint', 'NodeSocketFloat', 0.0, 0, 1)
+    inp('MaskCast', 'NodeSocketFloat', 0.0, 0, 1)
+    it.new_socket('Shader', in_out='OUTPUT', socket_type='NodeSocketShader')
+    b = NB(ng)
+    gi = b.n('NodeGroupInput')
+    go = b.n('NodeGroupOutput')
+    geo = b.n('ShaderNodeNewGeometry')
+    tc = b.n('ShaderNodeTexCoord')
+    P, Nn = geo.outputs['Position'], geo.outputs['Normal']
+    dif = b.n('ShaderNodeBsdfDiffuse')
+    dif.inputs['Color'].default_value = (1, 1, 1, 1)
+    s2r = b.n('ShaderNodeShaderToRGB')
+    ng.links.new(dif.outputs[0], s2r.inputs[0])
+    bw = b.n('ShaderNodeRGBToBW')
+    ng.links.new(s2r.outputs[0], bw.inputs[0])
+    Lum = bw.outputs[0]
+    ns = b.vm('DOT_PRODUCT', Nn, TO_SUN).outputs['Value']
+    facing = b.mapr(ns, 0.04, 0.14, 0, 1, smooth=True)
+    own = b.math('SUBTRACT', 1.0, facing)
+    vis = b.math('DIVIDE', Lum, b.math('MAXIMUM', ns, 0.08), clamp=True)
+    cast = b.math('MULTIPLY', facing, b.math('SUBTRACT', 1.0, b.mapr(vis, 0.35, 0.65, 0, 1, smooth=True)))
+    dist = b.vm('DISTANCE', P, FOCUS).outputs['Value']
+    cover = b.mapr(dist, 25, COVER_FAR, gi.outputs['Cover0'], gi.outputs['Cover1'])
+    cover.node.name = 'gk_cover_map'
+    # brush mask: stretched noise
+    sp = b.vm('MULTIPLY', P, gi.outputs['StrokeScale'])
+    noi = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+    ng.links.new(sp.outputs[0], noi.inputs['Vector'])
+    noi.inputs['Scale'].default_value = 1.0
+    noi.inputs['Detail'].default_value = 0.0
+    noi.inputs['Roughness'].default_value = 0.0
+    sp2 = b.vm('MULTIPLY', b.vm('ADD', P, (137.0, 59.0, 23.0)).outputs[0], b.vm('MULTIPLY', gi.outputs['StrokeScale'], (2.7, 0.55, 1.6)).outputs[0])
+    noi2 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+    ng.links.new(sp2.outputs[0], noi2.inputs['Vector'])
+    noi2.inputs['Scale'].default_value = 1.0
+    noi2.inputs['Detail'].default_value = 0.0
+    noi2.inputs['Roughness'].default_value = 0.0
+    nmix = b.mixf(0.38, noi.outputs[0], noi2.outputs[0])
+    nn = b.mapr(nmix, 0.30, 0.70, 0, 1)
+    x = b.math('SUBTRACT', b.math('SUBTRACT', b.math('MULTIPLY', cover, 1.2), 0.1), nn)
+    brush = b.mapr(x, -0.10, 0.10, 0, 1, smooth=True)
+    # per building
+    a_seed = b.n('ShaderNodeAttribute', attribute_name='gk_seed', attribute_type='GEOMETRY')
+    a_cb = b.n('ShaderNodeAttribute', attribute_name='gk_cb', attribute_type='GEOMETRY')
+    bld = b.math('LESS_THAN', a_seed.outputs['Fac'], a_cb.outputs['Fac'])
+    paint = b.mixf(gi.outputs['Building'], brush, bld)
+    # sheet mask at window coordinates
+    sm = b.n('ShaderNodeTexImage')
+    sm.image = MASK_IMG
+    sm.interpolation = 'Linear'
+    sm.extension = 'EXTEND'
+    ng.links.new(tc.outputs['Window'], sm.inputs['Vector'])
+    sheet = b.math('MULTIPLY', sm.outputs['Color'], 1.0)   # colour -> value via red? use separate
+    sep = b.n('ShaderNodeSeparateColor')
+    ng.links.new(sm.outputs['Color'], sep.inputs[0])
+    a_sh = b.n('ShaderNodeAttribute', attribute_name='gk_sh', attribute_type='GEOMETRY')
+    sheet = b.mixf(gi.outputs['Building'], sep.outputs[0], b.math('MULTIPLY', a_sh.outputs['Fac'], sep.outputs[1]))
+    # wash density (luminance only)
+    wi = b.n('ShaderNodeTexImage', projection='BOX')
+    wi.image = lin_img(TEX + '10_24AM-2.jpg')
+    wi.projection_blend = 0.3
+    ng.links.new(b.vm('SCALE', P, 1 / 40.0).outputs[0], wi.inputs['Vector'])
+    wbw = b.n('ShaderNodeRGBToBW')
+    ng.links.new(wi.outputs[0], wbw.inputs[0])
+    wash = b.mapr(wbw.outputs[0], 0.55, 0.95, 1.0, 0.82)
+    density = b.math('MULTIPLY', b.math('MULTIPLY', paint, wash), sheet)
+    # colour
+    def gam(c, g):
+        nd = b.n('ShaderNodeGamma')
+        ng.links.new(c, nd.inputs[0]) if not isinstance(c, tuple) else None
+        if isinstance(c, tuple):
+            nd.inputs[0].default_value = c
+        nd.inputs[1].default_value = g
+        return nd.outputs[0]
+    warm = gam(b.mixc(0.12, gam(gi.outputs['Tint'], 0.4545), gam(WARM, 0.4545)), 2.2)
+    c1 = b.mixc(own, warm, gi.outputs['Dense'])
+    c2 = gam(b.mixc(density, gam(PAPER, 0.4545), gam(c1, 0.4545)), 2.2)
+    scol = b.mixc(b.mapr(dist, 30, 300, 0, 1), SHADOW_A, SHADOW_B)
+    sstr = b.math('MULTIPLY', b.math('MULTIPLY', cast, b.math('MULTIPLY', gi.outputs['ShadowGain'], 1.0)), b.mapr(dist, 60, 400, 1.0, 0.8))
+    sstr = b.math('MULTIPLY', sstr, sheet)
+    out = b.mixc(sstr, c2, scol, blend='MULTIPLY')
+    # mask passes for the check script
+    gp = b.n('ShaderNodeCombineColor')
+    for i in range(3):
+        ng.links.new(density, gp.inputs[i])
+    gc = b.n('ShaderNodeCombineColor')
+    for i in range(3):
+        ng.links.new(sstr, gc.inputs[i])
+    o1 = b.mixc(gi.outputs['MaskPaint'], out, gp.outputs[0])
+    o2 = b.mixc(gi.outputs['MaskCast'], o1, gc.outputs[0])
+    em = b.n('ShaderNodeEmission')
+    ng.links.new(o2, em.inputs[0])
+    ng.links.new(em.outputs[0], go.inputs[0])
+    return ng
+
+
+GRP = build_group()
+MATS = {}
+
+
+def mk_mat(name, tint, dense, c0, c1, gain=1.0, scale=(0.01, 0.01, 0.01), building=0.0, shadow_max=1e5, tint_nodes=None):
+    m = bpy.data.materials.new('gk_' + name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    b = NB(nt)
+    g = b.n('ShaderNodeGroup')
+    g.node_tree = GRP
+    if tint_nodes:
+        t_out, d_out = tint_nodes(b, g)
+        b.set(g.inputs['Tint'], t_out)
+        b.set(g.inputs['Dense'], d_out)
+    else:
+        g.inputs['Tint'].default_value = tint
+        g.inputs['Dense'].default_value = dense
+    g.inputs['Cover0'].default_value = c0
+    g.inputs['Cover1'].default_value = c1
+    g.inputs['ShadowGain'].default_value = gain
+    g.inputs['ShadowMaxD'].default_value = shadow_max
+    g.inputs['Building'].default_value = building
+    g.inputs['StrokeScale'].default_value = scale
+    out = b.n('ShaderNodeOutputMaterial')
+    nt.links.new(g.outputs[0], out.inputs[0])
+    try:
+        m.surface_render_method = 'DITHERED'
+    except Exception:
+        pass
+    MATS[name] = m
+    return m
+
+
+def mix_paper(hexc, f):
+    p, c = srgb(PAPER_HEX), srgb(hexc)
+    return tuple(p[i] * (1 - f) + c[i] * f for i in range(3)) + (1,)
+
+
+def mul(hexa, hexb):
+    a, b = srgb(hexa), srgb(hexb)
+    return tuple(a[i] * b[i] for i in range(3)) + (1,)
+
+
+SHADE = srgb('#BDB8F0')
+SHADE2 = srgb('#B8B2E8')
+
+
+def sep3(b, v):
+    n = b.n('ShaderNodeSeparateXYZ')
+    b.nt.links.new(v, n.inputs[0])
+    return n.outputs[0], n.outputs[1], n.outputs[2]
+
+
+def comb3(b, x, y, z):
+    n = b.n('ShaderNodeCombineXYZ')
+    b.set(n.inputs[0], x); b.set(n.inputs[1], y); b.set(n.inputs[2], z)
+    return n.outputs[0]
+
+
+def hash3(b, x, y, z):
+    n = b.n('ShaderNodeTexWhiteNoise', noise_dimensions='3D')
+    b.nt.links.new(comb3(b, x, y, z), n.inputs['Vector'])
+    return n.outputs['Value']
+
+
+def attr(b, name):
+    return b.n('ShaderNodeAttribute', attribute_name=name, attribute_type='GEOMETRY').outputs['Fac']
+
+
+def inrange(b, x, lo, hi, w=0.012):
+    return b.math('MULTIPLY', b.mapr(x, lo - w, lo + w, 0, 1), b.mapr(x, hi - w, hi + w, 1, 0))
+
+
+def facade(b, base, dense):
+    geo = b.n('ShaderNodeNewGeometry')
+    Px, Py, Pz = sep3(b, geo.outputs['Position'])
+    Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
+    vert = b.mapr(b.math('ABSOLUTE', Nz), 0.25, 0.35, 1, 0)
+    pw = attr(b, 'gk_pw')
+    sd = attr(b, 'gk_seed')
+    s_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
+    u = b.math('DIVIDE', s_, 2.7)
+    v = b.math('DIVIDE', Pz, 3.1)
+    iu, iv = b.math('FLOOR', u), b.math('FLOOR', v)
+    fu, fv = b.math('FRACT', u), b.math('FRACT', v)
+    sk = b.math('MULTIPLY', sd, 91.0)
+    h1 = hash3(b, iu, iv, sk)
+    h2 = hash3(b, iv, b.math('ADD', iu, 17.0), sk)
+    keep = b.math('GREATER_THAN', h1, 0.2)
+    dx = b.math('ABSOLUTE', b.math('SUBTRACT', fu, 0.5))
+    rowv = inrange(b, fv, 0.30, 0.78)
+    win = b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(dx, 0.17, 0.186, 1, 0), rowv), keep)
+    shw = b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(dx, 0.245, 0.26, 1, 0), rowv), keep)
+    sc_ = b.mixc(b.mapr(h2, 0.6, 0.601, 0, 1), srgb('#2E7D5B'), srgb('#3F6FB5'))
+    sc_ = b.mixc(b.mapr(h2, 0.75, 0.751, 0, 1), sc_, srgb('#B5543A'))
+    shut_on = b.math('MULTIPLY', b.mapr(h2, 0.85, 0.851, 1, 0), 1.0)
+    m_all = b.math('MULTIPLY', b.math('MULTIPLY', vert, pw), 1.0)
+    shm = b.math('MULTIPLY', b.math('MULTIPLY', shw, shut_on), m_all)
+    wm = b.math('MULTIPLY', win, m_all)
+    open_c = b.mixc(b.mapr(h1, 0.2, 0.22, 0, 0.0), srgb('#27356B'), srgb('#27356B'))
+    sc_d = b.mixc(1.0, sc_, SHADE2, blend='MULTIPLY')
+    t = b.mixc(shm, base, sc_)
+    t = b.mixc(wm, t, open_c)
+    d = b.mixc(shm, dense, sc_d)
+    d = b.mixc(wm, d, open_c)
+    return t, d
+
+
+def wall_ramp(b):
+    at = b.n('ShaderNodeAttribute', attribute_name='gk_t', attribute_type='GEOMETRY')
+    ramp = b.n('ShaderNodeValToRGB')
+    ramp.color_ramp.interpolation = 'CONSTANT'
+    cols = ['#F7E3B4', '#F8D66B', '#F5B585', '#EE9AA8', '#B7A5E3', '#FCF3E0', '#F2A765', '#DDA6D6']
+    el_ = ramp.color_ramp.elements
+    el_[0].position = 0.0
+    el_[0].color = srgb(cols[0])
+    el_[1].position = 1.0 / 8
+    el_[1].color = srgb(cols[1])
+    for i in range(2, 8):
+        e = el_.new(i / 8.0)
+        e.color = srgb(cols[i])
+    b.nt.links.new(at.outputs['Fac'], ramp.inputs[0])
+    return ramp.outputs[0]
+
+
+def wall_tint(b, g):
+    r = wall_ramp(b)
+    dense = b.mixc(1.0, r, SHADE, blend='MULTIPLY')
+    return facade(b, r, dense)
+
+
+def roof_tint(b, g):
+    geo = b.n('ShaderNodeNewGeometry')
+    Px, Py, Pz = sep3(b, geo.outputs['Position'])
+    Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
+    flat = b.mapr(Nz, 0.85, 0.95, 0, 1)
+    stripe = b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.45)), 0.16, 0.2, 1, 0)
+    base, dense = srgb('#E2673B'), srgb('#B94A3C')
+    tl = b.mixc(b.math('MULTIPLY', stripe, 0.18), base, srgb('#8E3A30'))
+    dl = b.mixc(b.math('MULTIPLY', stripe, 0.18), dense, srgb('#7A2F35'))
+    sd = attr(b, 'gk_seed')
+    fl = b.mixc(b.mapr(sd, 0.5, 0.501, 0, 1), srgb('#EBC1A2'), srgb('#CFC8DE'))
+    fld = b.mixc(1.0, fl, SHADE, blend='MULTIPLY')
+    return b.mixc(flat, tl, fl), b.mixc(flat, dl, fld)
+
+
+def ground_tint(b, g):
+    geo = b.n('ShaderNodeNewGeometry')
+    P = geo.outputs['Position']
+    Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
+    nz = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+    b.nt.links.new(b.vm('SCALE', P, 1 / 12.0).outputs[0], nz.inputs['Vector'])
+    nz.inputs['Scale'].default_value = 1.0
+    nz.inputs['Detail'].default_value = 2.0
+    deep = b.mapr(nz.outputs[0], 0.5, 0.58, 0, 0.4)
+    sage = b.mixc(deep, srgb('#8FB37E'), srgb('#4C8A5A'))
+    # terrace crowns on gentle faces
+    vo = b.n('ShaderNodeTexVoronoi', voronoi_dimensions='3D', feature='F1')
+    b.nt.links.new(b.vm('SCALE', P, 1 / 3.5).outputs[0], vo.inputs['Vector'])
+    crown = b.mapr(vo.outputs['Distance'], 0.42, 0.5, 1, 0)
+    cs = b.n('ShaderNodeSeparateColor')
+    b.nt.links.new(vo.outputs['Color'], cs.inputs[0])
+    lemon = b.mapr(cs.outputs[0], 0.88, 0.89, 0, 1)
+    dot = b.math('MULTIPLY', lemon, b.mapr(vo.outputs['Distance'], 0.16, 0.2, 1, 0))
+    terr = b.mapr(Nz, 0.6, 0.75, 0, 1)
+    tcol = b.mixc(crown, srgb('#A9C77F'), srgb('#4C8A5A'))
+    tcol = b.mixc(dot, tcol, srgb('#F6D83C'))
+    c = b.mixc(b.math('MULTIPLY', terr, 0.85), sage, tcol)
+    # steep faces: rock
+    rock = b.mapr(Nz, 0.45, 0.25, 0, 1)
+    c = b.mixc(rock, c, srgb('#CDBFCB'))
+    return c, b.mixc(1.0, c, SHADE, blend='MULTIPLY')
+
+
+def slope_tint(b, g):
+    return ground_tint(b, g)
+
+
+def mulshade(hexc):
+    c = srgb(hexc)
+    return tuple(c[i] * SHADE[i] for i in range(3)) + (1,)
+
+
+def dome_tint(b, g):
+    geo = b.n('ShaderNodeNewGeometry')
+    Px, Py, Pz = sep3(b, geo.outputs['Position'])
+    cx, cy, zmin, rad = DOME_PAR
+    ph = b.math('ARCTAN2', b.math('SUBTRACT', Py, cy), b.math('SUBTRACT', Px, cx))
+    nsc = max(8, int(round(2 * math.pi * rad / 0.9)))
+    u = b.math('MULTIPLY', ph, nsc / (2 * math.pi))
+    v = b.math('DIVIDE', b.math('SUBTRACT', Pz, zmin), 0.8)
+    a = b.math('FRACT', b.math('ADD', u, v))
+    c2 = b.math('FRACT', b.math('SUBTRACT', u, v))
+    ca = b.math('GREATER_THAN', a, 0.5)
+    cc = b.math('GREATER_THAN', c2, 0.5)
+    chk = b.math('ABSOLUTE', b.math('SUBTRACT', ca, cc))
+    ea = b.math('MINIMUM', a, b.math('SUBTRACT', 1.0, a))
+    ec = b.math('MINIMUM', c2, b.math('SUBTRACT', 1.0, c2))
+    edge = b.mapr(b.math('MINIMUM', ea, ec), 0.05, 0.1, 1, 0)
+    col = b.mixc(chk, srgb('#F4C531'), srgb('#1E9E6C'))
+    col = b.mixc(edge, col, srgb('#157A5A'))
+    return col, b.mixc(1.0, col, SHADE, blend='MULTIPLY')
+
+
+def simple(hexa, hexd=None):
+    def f(b, g):
+        t = srgb(hexa)
+        d = srgb(hexd) if hexd else mulshade(hexa)
+        n = b.n('ShaderNodeRGB')
+        n.outputs[0].default_value = t
+        n2 = b.n('ShaderNodeRGB')
+        n2.outputs[0].default_value = d
+        return n.outputs[0], n2.outputs[0]
+    return f
+
+
+# land mask for the sea: R sigma 2 m, G sigma 8 m, B sigma 40 m
+def build_land():
+    pts = []
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or o.name in ('gk_sea',) or o.name.startswith('boat') or o.name.startswith('gk_festival'):
+            continue
+        vv, pc_, lv_, ls_ = mesh_arrays(o)
+        pts.append(vv[vv[:, 2] > 0.3][:, :2])
+        pts.append(pc_[pc_[:, 2] > 0.3][:, :2])
+    pts = np.concatenate(pts)
+    sel = pts[(np.abs(pts[:, 0]) < 700) & (pts[:, 1] > -400) & (pts[:, 1] < 500)]
+    x0, x1 = sel[:, 0].min() - 60, sel[:, 0].max() + 60
+    y0, y1 = sel[:, 1].min() - 60, sel[:, 1].max() + 60
+    N = 2048
+    Wm = max(x1 - x0, y1 - y0)
+    x1, y1 = x0 + Wm, y0 + Wm
+    h, _, _ = np.histogram2d(sel[:, 1], sel[:, 0], bins=N, range=[[y0, y1], [x0, x1]])
+    m = (h > 0).astype(np.float32)
+    for _ in range(2):
+        m2 = m.copy()
+        m2[1:] = np.maximum(m2[1:], m[:-1]); m2[:-1] = np.maximum(m2[:-1], m[1:])
+        m2[:, 1:] = np.maximum(m2[:, 1:], m[:, :-1]); m2[:, :-1] = np.maximum(m2[:, :-1], m[:, 1:])
+        m = m2
+    ppm = N / Wm
+    chans = [np.clip(blur(m, sg * ppm), 0, 1) for sg in (2.0, 8.0, 40.0)]
+    img = bpy.data.images.new('gk_land', N, N, float_buffer=True)
+    img.colorspace_settings.name = 'Non-Color'
+    arr = np.stack(chans + [np.ones_like(m)], 2).astype(np.float32)
+    img.pixels.foreach_set(arr.ravel())
+    img.pack()
+    LOG('land mask', round(x0), round(x1), round(y0), round(y1))
+    return img, (x0, y0, Wm)
+
+
+def blur(a, sigma):
+    h, w = a.shape
+    ky = np.fft.rfftfreq(w)
+    kx = np.fft.fftfreq(h)
+    g = np.exp(-2 * (math.pi * sigma) ** 2 * (kx[:, None] ** 2 + ky[None, :] ** 2))
+    return np.fft.irfft2(np.fft.rfft2(a) * g, s=a.shape)
+
+
+LAND_IMG, LAND_BOX = build_land()
+
+# dome parameters
+_lm = bpy.data.objects['landmarks']
+_fc, _ = FACE_CLASS['landmarks']
+_v, _pc, _lv, _ls = mesh_arrays(_lm)
+_dm = np.where(_fc == 'DOME')[0]
+_dv = _v[np.unique(np.concatenate([_lv[_ls[i]:_ls[i] + 3] for i in _dm]))] if len(_dm) else np.array([[0, 0, 0.0]])
+_cx, _cy = _dv[:, 0].mean(), _dv[:, 1].mean()
+DOME_PAR = (float(_cx), float(_cy), float(_dv[:, 2].min()), float(np.hypot(_dv[:, 0] - _cx, _dv[:, 1] - _cy).max()))
+LOG('dome', DOME_PAR, len(_dm))
+
+
+def sea_tint(b, g):
+    geo = b.n('ShaderNodeNewGeometry')
+    Px, Py, Pz = sep3(b, geo.outputs['Position'])
+    x0, y0, Wm = LAND_BOX
+    uv = comb3(b, b.math('DIVIDE', b.math('SUBTRACT', Px, x0), Wm), b.math('DIVIDE', b.math('SUBTRACT', Py, y0), Wm), 0.0)
+    im = b.n('ShaderNodeTexImage')
+    im.image = LAND_IMG
+    im.interpolation = 'Linear'
+    im.extension = 'EXTEND'
+    b.nt.links.new(uv, im.inputs['Vector'])
+    sp = b.n('ShaderNodeSeparateColor')
+    b.nt.links.new(im.outputs['Color'], sp.inputs[0])
+    r2, r8, r40 = sp.outputs[0], sp.outputs[1], sp.outputs[2]
+    nmid = b.mapr(r40, 0.03, 0.14, 0, 1)
+    nnear = b.mapr(r8, 0.04, 0.22, 0, 1)
+    c = b.mixc(nmid, srgb('#1B4FAE'), srgb('#1F8FD3'))
+    c = b.mixc(nnear, c, srgb('#49C6D8'))
+    # ripples stretched along X
+    n1 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+    b.nt.links.new(b.vm('MULTIPLY', geo.outputs['Position'], (0.05, 0.4, 1.0)).outputs[0], n1.inputs['Vector'])
+    n1.inputs['Scale'].default_value = 1.0
+    n1.inputs['Detail'].default_value = 1.0
+    dark = b.math('MULTIPLY', b.mapr(n1.outputs[0], 0.50, 0.60, 0, 1), 0.45)
+    c = b.mixc(dark, c, srgb('#17479C'))
+    n2 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+    b.nt.links.new(b.vm('MULTIPLY', b.vm('ADD', geo.outputs['Position'], (31.0, 7.0, 3.0)).outputs[0], (0.15, 0.9, 1.0)).outputs[0], n2.inputs['Vector'])
+    n2.inputs['Scale'].default_value = 1.0
+    n2.inputs['Detail'].default_value = 0.0
+    glint = b.math('MULTIPLY', b.mapr(n2.outputs[0], 0.76, 0.80, 0, 1), 0.3)
+    c = b.mixc(glint, c, PAPER)
+    # foam: bands off the shore broken by noise
+    n3 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+    b.nt.links.new(b.vm('SCALE', geo.outputs['Position'], 0.35).outputs[0], n3.inputs['Vector'])
+    n3.inputs['Scale'].default_value = 1.0
+    n3.inputs['Detail'].default_value = 2.0
+    nb = n3.outputs[0]
+    f1 = b.math('MULTIPLY', b.mapr(r2, 0.20, 0.30, 0, 1), b.mapr(r2, 0.45, 0.60, 1, 0))
+    f1 = b.math('MULTIPLY', f1, b.mapr(nb, 0.35, 0.45, 0, 1))
+    f2 = b.math('MULTIPLY', b.mapr(r8, 0.10, 0.13, 0, 1), b.mapr(r8, 0.16, 0.19, 1, 0))
+    f2 = b.math('MULTIPLY', f2, b.mapr(nb, 0.55, 0.62, 0, 1))
+    foam = b.math('MAXIMUM', f1, b.math('MULTIPLY', f2, 0.8))
+    c = b.mixc(foam, c, PAPER)
+    return c, c
+
+
+def window_tint(b, g):
+    c = b.mixc(0.1, srgb('#27356B'), srgb('#7FB6E6'))
+    return c, c
+
+
+mk_mat('WALL', None, None, 1.0, 0.9, 1.0, building=1.0, tint_nodes=wall_tint)
+mk_mat('ROOF', None, None, 1.0, 0.9, 1.0, building=1.0, tint_nodes=roof_tint)
+mk_mat('DOME', None, None, 1.0, 1.0, 0.6, tint_nodes=dome_tint)
+mk_mat('TOWER', srgb('#EBB548'), srgb('#C48A4E'), 1.0, 1.0, 1.0)
+mk_mat('GROUND', None, None, 1.0, 0.9, 0.55, scale=(0.012, 0.012, 0.004), tint_nodes=ground_tint)
+mk_mat('STONE', srgb('#D9CDBE'), srgb('#9C94C4'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
+mk_mat('DARK', srgb('#2C3A78'), srgb('#2C3A78'), 1.0, 1.0, 0.0)
+mk_mat('FLAT', srgb('#DAD3DE'), mul('#DAD3DE', '#A9A4EA'), 1.0, 0.9, 0.0, scale=(0.01, 0.03, 0.03))
+mk_mat('SAND', srgb('#F4DDA9'), mul('#F4DDA9', '#A9A4EA'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
+mk_mat('SLOPE', None, None, 1.0, 0.9, 0.55, scale=(0.012, 0.012, 0.004), tint_nodes=slope_tint)
+mk_mat('CYP', srgb('#2F6B4F'), mul('#2F6B4F', '#A9A4EA'), 1.0, 1.0, 0.0, scale=(0.02, 0.02, 0.02), building=0.0)
+mk_mat('SEA', None, None, 1.0, 0.9, 0.5, scale=(0.006, 0.03, 0.04), tint_nodes=sea_tint)
+mk_mat('WINDOW', None, None, 1.0, 1.0, 0.0, tint_nodes=window_tint)
+for i, h in enumerate(('#F0483E', '#17AFAE', '#F6C12F')):
+    mk_mat('ACC%d' % i, srgb(h), mul(h, '#A9A4EA'), 1.0, 1.0, 1.0)
+# line-only: opaque shadow caster, invisible to the camera
+lo = bpy.data.materials.new('gk_LINEONLY')
+lo.use_nodes = True
+lo.node_tree.nodes.clear()
+tb = lo.node_tree.nodes.new('ShaderNodeBsdfTransparent')
+oo = lo.node_tree.nodes.new('ShaderNodeOutputMaterial')
+lo.node_tree.links.new(tb.outputs[0], oo.inputs[0])
+try:
+    lo.use_transparent_shadow = False
+except Exception as e:
+    LOG('transparent shadow', e)
+MATS['LINEONLY'] = lo
+
+# assign: per object, one slot per class
+CLASS_ORDER = ['FLAT', 'GROUND', 'WALL', 'ROOF', 'DOME', 'TOWER', 'STONE', 'DARK', 'SAND', 'SLOPE', 'CYP', 'SEA', 'WINDOW', 'ACC0', 'ACC1', 'ACC2', 'LINEONLY']
+for o in bpy.data.objects:
+    if o.type != 'MESH':
+        continue
+    if o.name == 'gk_sea':
+        o.data.materials.clear()
+        o.data.materials.append(MATS['SEA'])
+        continue
+    if o.name not in FACE_CLASS:
+        continue
+    fc, mi = FACE_CLASS[o.name]
+    me = o.data
+    if o.name == 'terrain':
+        # slope faces: green/sage by albedo is in the shader; 'Calce' faces of terrain stay walls
+        pass
+    present = [c for c in CLASS_ORDER if (fc == c).any()]
+    if not present:
+        present = ['WALL']
+    me.materials.clear()
+    for c in present:
+        me.materials.append(MATS[c])
+    newmi = np.array([present.index(c) for c in fc], dtype=np.int32) if len(fc) else np.zeros(0, np.int32)
+    # faster: map
+    lut = {c: i for i, c in enumerate(present)}
+    newmi = np.fromiter((lut[c] for c in fc), dtype=np.int32, count=len(fc))
+    me.polygons.foreach_set('material_index', newmi)
+    me.update()
+    if present == ['LINEONLY']:
+        o['gk_lineonly'] = True
+    LOG('classes', o.name, {c: int((fc == c).sum()) for c in present})
+
+# line-only objects are invisible to the camera but still shade (props has umbrellas as ACC faces, stays visible)
+# ---------------------------------------------------------------- sheet mask (section 7)
+def blur(a, sigma):
+    h, w = a.shape
+    ky = np.fft.rfftfreq(w)
+    kx = np.fft.fftfreq(h)
+    g = np.exp(-2 * (math.pi * sigma) ** 2 * (kx[:, None] ** 2 + ky[None, :] ** 2))
+    return np.fft.irfft2(np.fft.rfft2(a) * g, s=a.shape)
+
+
+def smoothstep(a, e0, e1):
+    t = np.clip((a - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+# (cx, cy, length/W, width px (at 2560), angle deg)
+STROKES = {
+    'K1': [(0.34, 0.95, 0.40, 230, 2.5), (0.72, 0.955, 0.34, 190, -3.0), (0.55, 0.96, 0.50, 220, 1.0),
+           (0.30, 0.04, 0.34, 190, -9.0), (0.76, 0.04, 0.34, 210, 7.0), (0.57, 0.02, 0.30, 170, -2.0),
+           (0.05, 0.40, 0.30, 190, 86.0), (0.06, 0.66, 0.26, 170, 84.0), (0.95, 0.35, 0.28, 180, 92.0), (0.94, 0.65, 0.26, 170, 88.0)],
+}
+STROKES['K2'] = STROKES['K1']
+STROKES['K3'] = STROKES['K1']
+STROKES['CHURCH'] = [(0.30, 0.97, 0.45, 220, 2.0), (0.78, 0.97, 0.40, 200, -2.0), (0.10, 0.45, 0.30, 190, 86.0), (0.90, 0.40, 0.30, 190, 94.0)]
+SHAPE = {'K1': (0.50, 0.50, 0.46, 0.45), 'K2': (0.50, 0.50, 0.46, 0.45), 'K3': (0.52, 0.50, 0.46, 0.45), 'CHURCH': (0.50, 0.50, 0.49, 0.49)}
+
+
+def build_shape(name, grow=0.0):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    cx, cy, ax, ay = SHAPE[name]
+    ex = 5.0
+    gx, gy = grow / W, grow / W   # grow in px, isotropic enough
+    ux = np.abs(xx / W - cx) / (ax + grow / W)
+    uy = np.abs(yy / H - cy) / (ay + grow / H)
+    inside = (ux ** ex + uy ** ex) <= 1.0
+    for (sx, sy, ln, wd, ang) in STROKES[name]:
+        cxp, cyp = sx * W, sy * H
+        half = ln * W / 2
+        r0 = wd * S / 2 + grow
+        th = math.radians(ang)
+        dx, dy = xx - cxp, yy - cyp
+        t = dx * math.cos(th) + dy * math.sin(th)
+        nrm = -dx * math.sin(th) + dy * math.cos(th)
+        u = np.clip((t / half + 1) / 2, 0, 1)
+        prof = 1 - 0.7 * np.maximum(smoothstep(u, 0.75, 1.0), smoothstep(1 - u, 0.75, 1.0))
+        tc = np.clip(t, -half, half)
+        # distance to the segment, radius from the taper at the clamped point
+        uc = np.clip((tc / half + 1) / 2, 0, 1)
+        prc = 1 - 0.7 * np.maximum(smoothstep(uc, 0.75, 1.0), smoothstep(1 - uc, 0.75, 1.0))
+        dd = np.sqrt((t - tc) ** 2 + nrm ** 2)
+        inside |= dd <= r0 * prc
+    return inside
+
+
+def edge_ramp():
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    top, side = 56 * S, 90 * S
+    r = np.clip((yy - top) / (40 * S), 0, 1) * np.clip((xx - side) / (40 * S), 0, 1) * np.clip((W - side - xx) / (40 * S), 0, 1) * np.clip((H - top - yy) / (40 * S), 0, 1)
+    return r
+
+
+def build_masks(name):
+    sig = 18 * S
+    colour = smoothstep(blur(build_shape(name).astype(np.float32), sig), 0.35, 0.65) * edge_ramp()
+    ink = smoothstep(blur(build_shape(name, grow=80 * S).astype(np.float32), sig), 0.35, 0.65) * edge_ramp()
+    return colour.astype(np.float32), ink.astype(np.float32)
+
+
+def write_gray_png(path, a):
+    """a: float 0..1, top row first -> 16-bit gray PNG through PPM + magick."""
+    d = (np.clip(a, 0, 1) * 65535 + 0.5).astype('>u2')
+    h, w = a.shape
+    p = path + '.pgm'
+    with open(p, 'wb') as f:
+        f.write(b'P5 %d %d 65535\n' % (w, h))
+        f.write(d.tobytes())
+    subprocess.run([MAGICK, p, '-depth', '16', path], check=True)
+    os.remove(p)
+
+
+def write_rgb(path, a, quality=None):
+    d = (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
+    h, w, _ = a.shape
+    p = path + '.ppm'
+    with open(p, 'wb') as f:
+        f.write(b'P6 %d %d 255\n' % (w, h))
+        f.write(d.tobytes())
+    args = [MAGICK, p]
+    if quality:
+        args += ['-quality', str(quality), '-sampling-factor', '4:4:4']
+    subprocess.run(args + [path], check=True)
+    os.remove(p)
+
+
+def read_img(path, rgba=True):
+    im = bpy.data.images.load(path)
+    im.colorspace_settings.name = 'Non-Color'
+    w, h = im.size
+    a = np.empty(w * h * 4, np.float32)
+    im.pixels.foreach_get(a)
+    bpy.data.images.remove(im)
+    return a.reshape(h, w, 4)[::-1].copy()     # top row first
+
+
+CAM_PARAMS = {}
+BASE_MAT = {}
+
+
+def apply_cam_params(name):
+    global COVER_FAR
+    prm = CAM_PARAMS.get(name, {})
+    COVER_FAR = prm.get('far', 230.0)
+    GRP.nodes['gk_cover_map'].inputs[2].default_value = COVER_FAR
+    set_cyp(0.0 if prm.get('quiet_hills') else 0.9)
+    for mn in ('GROUND', 'SLOPE'):
+        for n in MATS[mn].node_tree.nodes:
+            if n.bl_idname == 'ShaderNodeGroup':
+                if mn not in BASE_MAT:
+                    BASE_MAT[mn] = (n.inputs['Cover0'].default_value, n.inputs['Cover1'].default_value, n.inputs['ShadowGain'].default_value)
+                c0, c1, g = BASE_MAT[mn]
+                if prm.get('quiet_hills'):
+                    c0, c1, g = c0 * 0.35, c1 * 0.2, g * 0.2
+                n.inputs['Cover0'].default_value, n.inputs['Cover1'].default_value, n.inputs['ShadowGain'].default_value = c0, c1, g
+
+
+def set_cyp(c0):
+    for n in MATS['CYP'].node_tree.nodes:
+        if n.bl_idname == 'ShaderNodeGroup':
+            n.inputs['Cover0'].default_value = c0
+
+
+def bake_sheet(cmask):
+    """Buildings are inside the sheet whole or not at all: sample the mask at the body centre."""
+    n_in = n_out = 0
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or 'gk_cx' not in o.data.attributes:
+            continue
+        me = o.data
+        n = len(me.polygons)
+        c = np.empty((3, n), np.float32)
+        for ax, nm in enumerate(('gk_cx', 'gk_cy', 'gk_cz')):
+            me.attributes[nm].data.foreach_get('value', c[ax])
+        dcen = np.linalg.norm(c.T - np.array(FOCUS), axis=1)
+        set_face_attr(me, 'gk_cb', np.ones_like(dcen))
+        px, _ = project(c.T)
+        xi = np.clip(px[:, 0].astype(int), 0, W - 1)
+        yi = np.clip(px[:, 1].astype(int), 0, H - 1)
+        v = (cmask[yi, xi] > 0.5).astype(np.float32)
+        inner = (px[:, 0] > 90 * S + 70 * S) & (px[:, 0] < W - 90 * S - 70 * S) & (px[:, 1] > 56 * S + 70 * S)
+        v *= inner
+        set_face_attr(me, 'gk_sh', v)
+        n_in += int(v.sum())
+        n_out += int(n - v.sum())
+    LOG('sheet bake faces inside/outside', n_in, n_out)
+
+
+# ---------------------------------------------------------------- ink (section 6)
+def make_collection(name, objs):
+    c = bpy.data.collections.get(name) or bpy.data.collections.new(name)
+    if c.name not in [x.name for x in sc.collection.children]:
+        sc.collection.children.link(c)
+    for o in objs:
+        if o.name not in c.objects:
+            c.objects.link(o)
+    return c
+
+
+def collect_ink_sets():
+    obj = bpy.data.objects
+    names = [o.name for o in obj if o.type == 'MESH']
+    pick = lambda pred: [obj[n] for n in names if pred(n)]
+    focus = pick(lambda n: n in ('landmarks', 'shore', 'gk_bastion_niches') or n.startswith('gk_tower_'))
+    far = pick(lambda n: n == 'terrain' or n == 'gk_cliff_w' or n.startswith('gk_left_') or n in ('gk_terraces', 'gk_bando', 'gk_cypresses'))
+    fs = set(o.name for o in focus) | set(o.name for o in far)
+    skip = ('gk_sea', 'glass', 'gk_long_house_glass', 'gull')
+    town = [obj[n] for n in names if n not in fs and n not in skip and not n.startswith('gk_festival')]
+    return focus, town, far
+
+
+INK_MAT = bpy.data.materials.new('gk_ink')
+bpy.data.materials.create_gpencil_data(INK_MAT)
+INK_MAT.grease_pencil.color = srgb('#14203A')
+INK_MAT.grease_pencil.show_fill = False
+SP_MATS = []
+for nm_, hx in (('gk_sp_blue', '#9AA6DE'), ('gk_sp_orange', '#EFA677')):
+    m_ = bpy.data.materials.new(nm_)
+    bpy.data.materials.create_gpencil_data(m_)
+    m_.grease_pencil.color = srgb(hx)
+    m_.grease_pencil.show_fill = False
+    SP_MATS.append(m_)
+
+
+def lineart_strokes(include, source_all, layer_name, contour=True, crease=False):
+    """Run one Line Art pass, return list of (n,3) world point arrays and radius arrays."""
+    inc = set(o.name for o in include)
+    for o in source_all:
+        try:
+            o.lineart.usage = 'INCLUDE' if o.name in inc else 'OCCLUSION_ONLY'
+        except Exception as e:
+            LOG('lineart usage', e)
+    gd = bpy.data.grease_pencils.new('gk_la_tmp')
+    gp = bpy.data.objects.new('gk_la_tmp', gd)
+    sc.collection.objects.link(gp)
+    gd.materials.append(INK_MAT)
+    ly = gd.layers.new(layer_name)
+    ly.frames.new(1)
+    la = gp.modifiers.new('la', 'LINEART')
+    la.source_type = 'SCENE'
+    la.target_layer = layer_name
+    la.target_material = INK_MAT
+    la.use_contour = contour
+    la.use_crease = crease
+    if crease:
+        la.crease_threshold = math.radians(140)
+    la.use_intersection = False
+    la.use_material = False
+    la.use_edge_mark = False
+    la.use_loose = False
+    la.chaining_image_threshold = 0.01
+    la.radius = 0.2
+    bpy.context.view_layer.update()
+    dgx = bpy.context.evaluated_depsgraph_get()
+    ev = gp.evaluated_get(dgx)
+    dr = ev.data.layers[layer_name].frames[0].drawing
+    res = []
+    npts = len(dr.attributes['position'].data)
+    allp = np.empty(npts * 3, np.float32)
+    dr.attributes['position'].data.foreach_get('vector', allp)
+    allp = allp.reshape(-1, 3).astype(float)
+    offs = np.array([x.value for x in dr.curve_offsets], dtype=np.int64)
+    for i in range(len(offs) - 1):
+        res.append(allp[offs[i]:offs[i + 1]].copy())
+    sc.collection.objects.unlink(gp)
+    bpy.data.objects.remove(gp)
+    bpy.data.grease_pencils.remove(gd)
+    return res
+
+
+def pcurve(d, pts):
+    return float(np.interp(d, [p[0] for p in pts], [p[1] for p in pts]))
+
+
+def smooth_noise(n, rs, amp, win=9):
+    z = rs.randn(n + win * 2)
+    k = np.ones(win) / win
+    z = np.convolve(np.convolve(z, k, 'same'), k, 'same')[win:win + n]
+    z = z / (z.std() + 1e-6) * amp * 0.6
+    return z
+
+
+def bake_ink(name, ink_mask, paint0):
+    a, e, D, tgt, fov = CAMS[name]
+    mpp = 2 * D * math.tan(math.radians(fov) / 2) / W
+    rs = np.random.RandomState(SEED + 4000 + ord(name[-1]))
+    focus, town, far = collect_ink_sets()
+    all_m = [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in ('gk_sea',)]
+    for o in all_m:
+        try:
+            o.lineart.usage = 'OCCLUSION_ONLY'
+        except Exception:
+            pass
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and (o.name in ('glass', 'gk_long_house_glass', 'gull') or o.name.startswith('gk_festival')):
+            try:
+                o.lineart.usage = 'EXCLUDE'
+            except Exception:
+                pass
+    layers = [('focus', focus, True), ('town', town, False), ('far', far, False)]
+    kept = []     # (pts world, px width at stroke, opacity at stroke)
+    stats = {}
+    cam_right = np.array(cam.matrix_world.to_3x3() @ Vector((1, 0, 0)))
+    cam_up = np.array(cam.matrix_world.to_3x3() @ Vector((0, 1, 0)))
+    for lname, objs, crease in layers:
+        raw = lineart_strokes(objs, [o for o in all_m if o.name not in ('glass', 'gk_long_house_glass', 'gull') and not o.name.startswith('gk_festival')], lname, True, crease)
+        cnt0 = len(raw)
+        out = []
+        for pts in raw:
+            if len(pts) < 2:
+                continue
+            scr, z = project(pts)
+            seglen = np.linalg.norm(np.diff(scr, axis=0), axis=1).sum()
+            mid = pts[len(pts) // 2]
+            d = float(np.linalg.norm(mid - np.array(FOCUS)))
+            if lname == 'far':
+                if seglen < 110 * S:
+                    continue
+            else:
+                if seglen < 14 * S:
+                    continue
+                if seglen < 8 * S and d > 60:
+                    continue
+                if seglen < 22 * S and d > 100:
+                    continue
+            kp = pcurve(d, [(0, 0.84), (40, 0.84), (120, 0.45), (300, 0.12), (301, 0.05), (5000, 0.05)])
+            if lname == 'far':
+                kp = min(kp, 0.35)
+            if rs.rand() > kp:
+                continue
+            if lname == 'far':
+                f = rs.uniform(0.20, 0.40)
+                n = len(pts)
+                cut = int(n * f)
+                if cut > 0 and n - cut > 2:
+                    pts = pts[cut:] if rs.rand() < 0.5 else pts[:n - cut]
+                    scr, z = project(pts)
+            px = pcurve(d, [(0, 2.5), (40, 2.5), (150, 1.8), (400, 1.5), (5000, 1.5)]) * S
+            op = pcurve(d, [(0, 1.0), (300, 0.55), (5000, 0.55)])
+            # jitter, smoothed along the stroke
+            n = len(pts)
+            jx = smooth_noise(n, rs, 0.5 * S)
+            jy = smooth_noise(n, rs, 0.5 * S)
+            pts = pts + (jx[:, None] * cam_right + jy[:, None] * cam_up) * mpp * (z[:, None] / D)
+            scr, z = project(pts)
+            # sheet mask on ink
+            xi = np.clip(scr[:, 0].astype(int), 0, W - 1)
+            yi = np.clip(scr[:, 1].astype(int), 0, H - 1)
+            mv = ink_mask[yi, xi]
+            if d > 60:
+                xi0 = np.clip(scr[:, 0].astype(int), 0, W - 1)
+                yi0 = np.clip(scr[:, 1].astype(int), 0, H - 1)
+                if paint0[yi0, xi0].mean() < (0.25 if d <= 100 else 0.5):
+                    continue
+            good = np.where(mv >= 0.25)[0]
+            if len(good) < 2:
+                continue
+            pts, scr, mv = pts[good[0]:good[-1] + 1], scr[good[0]:good[-1] + 1], mv[good[0]:good[-1] + 1]
+            if mv.mean() < 0.1:
+                continue
+            out.append((pts, scr, px, op, mv, seglen))
+        stats[lname] = [cnt0, len(out)]
+        kept += [(lname,) + x for x in out]
+    # double lines: grid 3 px, longest first
+    kept.sort(key=lambda t: -t[6])
+    taken = {}
+    final = []
+    dropped = 0
+    cell = 3 * S
+    for t in kept:
+        scr = t[2]
+        cells = set(map(tuple, (scr // cell).astype(int)))
+        hit = sum(1 for c in cells if c in taken)
+        if hit > 0.6 * len(cells):
+            dropped += 1
+            continue
+        for c in cells:
+            taken[c] = 1
+        final.append(t)
+    stats['double_dropped'] = dropped
+    stats['final'] = len(final)
+    LOG('ink strokes', stats)
+    return final, stats, mpp
+
+
+def _rad(t, mpp):
+    lname, pts, scr, px, op, mv, seglen = t
+    n = len(pts)
+    rad = np.full(n, px * mpp / 2)
+    rad[0] *= 0.4
+    rad[-1] *= 0.4
+    if n > 4:
+        rad[1] *= 0.7
+        rad[-2] *= 0.7
+    return rad
+
+
+def set_points(dr, P, R, O):
+    dr.attributes['position'].data.foreach_set('vector', P.astype(np.float32).ravel())
+    for nm, arr in (('radius', R), ('opacity', O)):
+        at = dr.attributes.get(nm) or dr.attributes.new(nm, 'FLOAT', 'POINT')
+        at.data.foreach_set('value', arr.astype(np.float32))
+
+
+def build_ink_object(final, mpp):
+    if 'gk_ink' in bpy.data.objects:
+        o = bpy.data.objects['gk_ink']
+        bpy.data.objects.remove(o)
+    gd = bpy.data.grease_pencils.new('gk_ink')
+    gp = bpy.data.objects.new('gk_ink', gd)
+    sc.collection.objects.link(gp)
+    gd.materials.append(INK_MAT)
+    ly = gd.layers.new('ink')
+    dr = ly.frames.new(1).drawing
+    sizes = [len(t[1]) for t in final]
+    if sizes:
+        dr.add_strokes(sizes)
+    P = np.concatenate([t[1] for t in final]) if final else np.zeros((0, 3))
+    R = np.concatenate([_rad(t, mpp) for t in final]) if final else np.zeros(0)
+    O = np.concatenate([np.clip(t[4] * t[5], 0, 1) for t in final]) if final else np.zeros(0)
+    set_points(dr, P, R, O)
+    gp.show_in_front = True
+    gp.use_grease_pencil_lights = False
+    return gp
+
+
+def add_spatters(name, gp, ink_dr_gp):
+    """22 single-point dots on the camera-facing plane through FOCUS."""
+    rs = np.random.RandomState(SEED + 9000)
+    fwd = np.array(cam.matrix_world.to_3x3() @ Vector((0, 0, -1)))
+    right = np.array(cam.matrix_world.to_3x3() @ Vector((1, 0, 0)))
+    up = np.array(cam.matrix_world.to_3x3() @ Vector((0, 1, 0)))
+    f = np.array(FOCUS)
+    fpx, _ = project(f[None])
+    fpx = fpx[0]
+    vs = CAMS[name][2] / 1650.0
+    sizes = [0.6 * vs] * 2 + [0.35 * vs] * 6 + [0.15 * vs] * 14
+    mats = [0] * 17 + [1] * 3 + [2] * 2
+    pos = []
+    tries = 0
+    while len(pos) < 22 and tries < 5000:
+        tries += 1
+        r = rs.uniform(18, 70) * vs
+        # loose diagonal cluster: lower right and upper left
+        ang = math.radians(rs.choice([-35, 145]) + rs.randn() * 14)
+        p = f + right * r * math.cos(ang) + up * r * math.sin(ang)
+        px, _ = project(p[None])
+        px = px[0]
+        if px[0] < 0.1 * W or px[0] > 0.9 * W or px[1] < 0.1 * H or px[1] > 0.9 * H:
+            continue
+        if px[0] < 0.5 * W and px[1] > 0.5 * H:
+            continue
+        if np.hypot(px[0] - fpx[0], px[1] - fpx[1]) < 200 * S:
+            continue
+        pos.append(p)
+    gd = gp.data
+    for mm in SP_MATS:
+        gd.materials.append(mm)
+    ly = gd.layers.new('spatter')
+    dr = ly.frames.new(1).drawing
+    dr.add_strokes([1] * len(pos))
+    set_points(dr, np.array(pos), np.array(sizes[:len(pos)]) * 0.5, np.ones(len(pos)))
+    mi = dr.attributes.get('material_index') or dr.attributes.new('material_index', 'INT', 'CURVE')
+    mi.data.foreach_set('value', np.array(mats[:len(pos)], dtype=np.int32))
+    LOG('spatters', len(pos))
+
+
+# ---------------------------------------------------------------- render helpers
+def vis_state(ink_on):
+    for o in bpy.data.objects:
+        if o.name == 'gk_ink':
+            o.hide_render = not ink_on
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o.get('gk_lineonly'):
+            o.visible_camera = False
+
+
+def set_mask_mode(p, c):
+    for m in MATS.values():
+        if m.node_tree:
+            for n in m.node_tree.nodes:
+                if n.bl_idname == 'ShaderNodeGroup':
+                    n.inputs['MaskPaint'].default_value = p
+                    n.inputs['MaskCast'].default_value = c
+
+
+def render_to(path, samples=None):
+    if samples:
+        sc.eevee.taa_render_samples = samples
+    sc.render.filepath = path
+    t = time.time()
+    bpy.ops.render.render(write_still=True)
+    return time.time() - t
+
+
+def isolated_patches(paint, thr=0.25, reach=60):
+    """Boolean full-res mask of small paint components with no larger paint nearby (stray patches)."""
+    q = max(int(4 * S), 1)
+    pm = paint[::q, ::q] > thr
+    hq, wq = pm.shape
+    big = hq * wq
+    lab = np.where(pm, np.arange(big).reshape(hq, wq), big)
+    while True:
+        new = lab.copy()
+        for sa, sb in (((slice(1, None), slice(None)), (slice(None, -1), slice(None))), ((slice(None, -1), slice(None)), (slice(1, None), slice(None))),
+                       ((slice(None), slice(1, None)), (slice(None), slice(None, -1))), ((slice(None), slice(None, -1)), (slice(None), slice(1, None)))):
+            new[sa] = np.where(pm[sa] & pm[sb], np.minimum(new[sa], lab[sb]), new[sa])
+        flat = new.ravel()
+        okf = flat < big
+        f2 = flat.copy()
+        f2[okf] = flat[flat[okf]]
+        new = f2.reshape(hq, wq)
+        if np.array_equal(new, lab):
+            break
+        lab = new
+    bigm = np.zeros_like(pm)
+    smalls = []
+    for i in np.unique(lab[pm]):
+        ys, xs = np.where(lab == i)
+        if ((ys.max() - ys.min() + 1) * q < 80 * S and (xs.max() - xs.min() + 1) * q < 80 * S) or len(ys) * q * q < 9000 * S * S:
+            smalls.append((ys, xs))
+        else:
+            bigm[ys, xs] = True
+    dil = bigm.copy()
+    for _ in range(int(reach * S)):
+        d2 = dil.copy()
+        d2[1:] |= dil[:-1]; d2[:-1] |= dil[1:]; d2[:, 1:] |= dil[:, :-1]; d2[:, :-1] |= dil[:, 1:]
+        dil = d2
+    er = np.zeros_like(pm)
+    for ys, xs in smalls:
+        if not dil[int(ys.mean()), int(xs.mean())]:
+            er[ys, xs] = True
+    for _ in range(3):
+        e2 = er.copy()
+        e2[1:] |= er[:-1]; e2[:-1] |= er[1:]; e2[:, 1:] |= er[:, :-1]; e2[:, :-1] |= er[:, 1:]
+        er = e2
+    full = np.kron(er, np.ones((q, q), bool))[:paint.shape[0], :paint.shape[1]]
+    if full.shape != paint.shape:
+        full = np.pad(full, ((0, paint.shape[0] - full.shape[0]), (0, paint.shape[1] - full.shape[1])))
+    return full
+
+
+# ---------------------------------------------------------------- grain
+def grain_for(w, h):
+    p = OUT + '.grain_%d.png' % w
+    if not os.path.exists(p):
+        subprocess.run([MAGICK, TEX + '10_24AM.jpg', '-resize', '%dx%d^' % (w, h), '-gravity', 'center', '-extent', '%dx%d' % (w, h), p], check=True)
+    g = read_img(p)[:, :, :3]
+    g = g / g.reshape(-1, 3).mean(0)
+    return 1.0 + 0.7 * (g - 1.0)
+
+
+# ---------------------------------------------------------------- main
+vis_state(False)
+info = {}
+for name in VIEWS:
+    tv = time.time()
+    set_camera(name)
+    apply_cam_params(name)
+    cmask, imask = build_masks(name)
+    write_rgb(OUT + 'sheet-mask-%s.png' % name, np.stack([cmask, edge_ramp(), cmask], 2))
+    MASK_IMG.source = 'FILE'
+    MASK_IMG.filepath = OUT + 'sheet-mask-%s.png' % name
+    MASK_IMG.reload()
+    MASK_IMG.colorspace_settings.name = 'Non-Color'
+    bake_sheet(cmask)
+    LOG(name, 'masks', round(time.time() - tv, 1))
+    # paint pass first (no ink): far ink is kept only over painted paper
+    vis_state(False)
+    set_mask_mode(1, 0)
+    render_to(OUT + '.tmp-%s-paint.png' % name, samples=min(SAMPLES, 32))
+    a = read_img(OUT + '.tmp-%s-paint.png' % name)
+    paint0 = blur(a[:, :, 0] * a[:, :, 3], 5 * S).astype(np.float32)
+    paint0 = np.clip(paint0 * 2.0, 0, 1)
+    write_gray_png(OUT + '%s-paint.png' % name, a[:, :, 0] * a[:, :, 3])
+    os.remove(OUT + '.tmp-%s-paint.png' % name)
+    set_mask_mode(0, 0)
+    final, stats, mpp = bake_ink(name, imask, paint0)
+    gp = build_ink_object(final, mpp)
+    add_spatters(name, gp, None)
+    # masks first (no ink)
+    for tag, (p, c) in (('cast', (0, 1)),):
+        vis_state(False)
+        set_mask_mode(p, c)
+        render_to(OUT + '.tmp-%s-%s.png' % (name, tag), samples=min(SAMPLES, 32))
+        a = read_img(OUT + '.tmp-%s-%s.png' % (name, tag))
+        al = a[:, :, 3]
+        write_gray_png(OUT + '%s-%s.png' % (name, tag), a[:, :, 0] * al)
+        os.remove(OUT + '.tmp-%s-%s.png' % (name, tag))
+    set_mask_mode(0, 0)
+    vis_state(True)
+    rt = render_to(OUT + '.tmp-%s.png' % name, samples=SAMPLES)
+    a = read_img(OUT + '.tmp-%s.png' % name)
+    os.remove(OUT + '.tmp-%s.png' % name)
+    al = a[:, :, 3:4]
+    raw = a[:, :, :3] * al + PAPER_RGB * (1 - al)
+    pnt = read_img(OUT + '%s-paint.png' % name)[:, :, 0]
+    lum_ = raw @ np.array([0.2126, 0.7152, 0.0722])
+    coloured = ((np.abs(raw - PAPER_RGB).max(-1) > 0.012) & (lum_ > 0.45)).astype(np.float32)
+    er = isolated_patches(np.maximum(coloured, pnt), thr=0.5)
+    er &= lum_ > 0.5
+    LOG('isolated patches erased px', int(er.sum()))
+    er[:] = False
+    mx_, mn_ = raw.max(-1), raw.min(-1)
+    sat_ = (mx_ - mn_) / np.maximum(mx_, 1e-6)
+    hue_ = np.degrees(np.arctan2(np.sqrt(3) * (raw[..., 1] - raw[..., 2]), 2 * raw[..., 0] - raw[..., 1] - raw[..., 2])) % 360
+    brown_ = (hue_ >= 10) & (hue_ <= 45) & (sat_ > 0.35) & (mx_ < 0.70)
+    raw[brown_] = 0.5 * raw[brown_] + 0.5 * np.array([20, 32, 58]) / 255.0     # AA fringe of ink over yellow
+    LOG('brown fringe px fixed', int(brown_.sum()))
+    pnt[er] = 0
+    write_gray_png(OUT + '%s-paint.png' % name, pnt)
+    write_rgb(OUT + '%s-raw.png' % name, raw)
+    fin = np.clip(raw * grain_for(W, H), 0, 1)
+    _g = fin.mean(-1, keepdims=True)
+    _pm = np.abs(raw - PAPER_RGB).max(-1, keepdims=True) > 0.03
+    fin = np.where(_pm, np.clip(_g + (fin - _g) * 1.1, 0, 1), fin)
+    write_rgb(OUT + '%s.png' % name, fin)
+    write_rgb(OUT + '%s.jpg' % name, fin, quality=92)
+    # info for the check script
+    fpx, _ = project(np.array(FOCUS)[None])
+    def box_of(pts):
+        px, _ = project(pts)
+        return [float(px[:, 0].min()), float(px[:, 1].min()), float(px[:, 0].max()), float(px[:, 1].max())]
+    boxes = {}
+    lm = bpy.data.objects['landmarks']
+    fcl, _mi = FACE_CLASS['landmarks']
+    v, pc, lv, ls = mesh_arrays(lm)
+    dm = fcl == 'DOME'
+    verts = np.unique(np.concatenate([lv[ls[i]:ls[i] + 3] for i in np.where(dm)[0][::20]])) if dm.any() else []
+    boxes['dome'] = box_of(v[verts]) if len(verts) else None
+    boxes['umbrellas'] = [box_of(np.array([[b[0][0], b[0][1], b[0][2]], [b[1][0], b[1][1], b[1][2]]])) for b in UMB_ISLANDS.get('boxes', [])]
+    boxes['boats'] = []
+    for o in bpy.data.objects:
+        if o.name.startswith('boat.'):
+            bb = np.array([o.matrix_world @ Vector(c) for c in o.bound_box])
+            boxes['boats'].append(box_of(bb))
+    info[name] = {'focus_px': [float(fpx[0][0]), float(fpx[0][1])], 'boxes': boxes, 'ink_stats': stats, 'render_s': rt,
+                  'total_s': time.time() - tv, 'W': W, 'H': H, 'body_counts': body_counts, 'focus': list(FOCUS), 'focus_note': FOCUS_NOTE}
+    json.dump(info[name], open(OUT + '%s-info.json' % name, 'w'), indent=1)
+    LOG(name, 'done', 'render', round(rt, 1), 'total', round(time.time() - tv, 1))
+if os.environ.get('GK_SAVE_COPY'):
+    bpy.ops.wm.save_as_mainfile(filepath=ROOT + 'blender/Atrani-gaku-style.blend', copy=True)
+LOG('all done', round(time.time() - T0, 1))

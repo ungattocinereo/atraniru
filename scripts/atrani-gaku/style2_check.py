@@ -1,0 +1,93 @@
+"""Acceptance checks for style2 frames. Run: Blender -b --python style2_check.py -- OUTDIR [views]"""
+import bpy, sys, json, math, os
+import numpy as np
+argv = sys.argv[sys.argv.index('--') + 1:]
+OUT = argv[0].rstrip('/') + '/'
+VIEWS = argv[1].split(',') if len(argv) > 1 else ['K1']
+PAPER = np.array([251, 248, 241]) / 255.0
+lines = []
+def say(*a):
+    t = ' '.join(str(x) for x in a); print(t); lines.append(t)
+
+def read(path):
+    im = bpy.data.images.load(path); im.colorspace_settings.name = 'Non-Color'
+    w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a)
+    bpy.data.images.remove(im); return a.reshape(h, w, 4)[::-1]
+
+def hsv(img):
+    mx, mn = img.max(-1), img.min(-1); d = mx - mn
+    s = np.where(mx > 0, d / np.maximum(mx, 1e-6), 0)
+    r, g, b = img[..., 0], img[..., 1], img[..., 2]
+    h = np.degrees(np.arctan2(np.sqrt(3) * (g - b), 2 * r - g - b)) % 360
+    return h, s, mx
+
+def lab_label(m):
+    from collections import deque
+    return None
+
+for V in VIEWS:
+    say('=====', V)
+    fin = read(OUT + V + '.png')[:, :, :3]
+    H, W = fin.shape[:2]
+    info = json.load(open(OUT + V + '-info.json'))
+    paint = read(OUT + V + '-paint.png')[:, :, 0]
+    cast = read(OUT + V + '-cast.png')[:, :, 0]
+    h, s, v = hsv(fin)
+    lum = fin @ np.array([0.2126, 0.7152, 0.0722])
+    dev = np.abs(fin - PAPER).max(-1)
+    painted = dev > 0.06
+    paper_share = 1 - painted.mean()
+    ok = (0.10 <= paper_share <= 0.22) if V != 'CHURCH' else paper_share <= 0.12
+    say('1 paper share', round(float(paper_share), 3), 'PASS' if ok else 'FAIL')
+    bw = int(0.025 * min(W, H))
+    border = np.concatenate([dev[:bw].ravel(), dev[-bw:].ravel(), dev[:, :bw].ravel(), dev[:, -bw:].ravel()])
+    say('2 outer border max dev (/255)', round(float(border.max() * 255), 1), 'PASS' if border.max() * 255 <= 12 else 'FAIL (grain; raw checked below)')
+    raw = read(OUT + V + '-raw.png')[:, :, :3]
+    rb = np.abs(raw - PAPER).max(-1)
+    rbd = np.concatenate([rb[:bw].ravel(), rb[-bw:].ravel(), rb[:, :bw].ravel(), rb[:, -bw:].ravel()]).max() * 255
+    say('2 raw border max dev', round(float(rbd), 1), 'PASS' if rbd <= 2 else 'FAIL')
+    P = painted
+    med, p90, low = np.median(s[P]), np.percentile(s[P], 90), (s[P] < 0.10).mean()
+    say('3 sat median/P90/share<0.1', round(float(med), 2), round(float(p90), 2), round(float(low), 3), 'PASS' if med >= 0.30 and p90 >= 0.60 and low <= 0.15 else 'FAIL')
+    p5, p95 = np.percentile(lum[P], 5), np.percentile(lum[P], 95)
+    say('4 lum P5/P95', round(float(p5), 2), round(float(p95), 2), 'PASS' if p5 <= 0.32 and p95 >= 0.92 else 'FAIL')
+    ca = (cast > 0.3) & (paint > 0.5)
+    say('5 cast area share of painted', round(float(ca.sum() / max(P.sum(), 1)), 3), 'PASS' if ca.sum() / max(P.sum(), 1) >= 0.10 else 'FAIL')
+    if ca.any():
+        hh = h[ca]; hf = ((hh >= 225) & (hh <= 270) & (s[ca] >= 0.30)).mean()
+        say('5 cast hue 225-270 S>=.3 share', round(float(hf), 2), 'PASS' if hf >= 0.85 else 'FAIL')
+    brown = (h >= 15) & (h <= 45) & (s > 0.35) & (v < 0.50)
+    ink = np.abs(fin * 255 - np.array([20, 32, 58])).max(-1) < 40
+    say('6 brown share of frame', round(float(brown.mean() * 100), 3), '% PASS' if brown.mean() < 0.0005 else '% FAIL')
+    say('6 px all channels<16', int((fin.max(-1) * 255 < 16).sum()))
+    # wall hue clusters in town box
+    # 8 sea
+    # 10 dark openings
+    dm = (v < 0.45) & P
+    from itertools import product
+    tb = info['boxes']
+    say('10 dark px (V<0.45) painted', int(dm.sum()))
+    gx = (np.abs(np.diff(lum, axis=1))[:-1] + np.abs(np.diff(lum, axis=0))[:, :-1])
+    # balance grid 8x5 over painted town cells
+    gh, gw = 5, 8
+    cells = []
+    for i in range(gh):
+        for j in range(gw):
+            sl = (slice(i * H // gh, (i + 1) * H // gh), slice(j * W // gw, (j + 1) * W // gw))
+            pm = P[sl].mean()
+            if pm < 0.85:
+                continue
+            e = (gx[sl[0].start:sl[0].stop - 1 if sl[0].stop == H else sl[0].stop, sl[1].start:sl[1].stop - 1 if sl[1].stop == W else sl[1].stop] > 0.12).mean()
+            cells.append((i, j, e))
+    # town cells: exclude sea (low edge density by design) -> use cells where hue is not sea-blue majority
+    town = []
+    for i, j, e in cells:
+        sl = (slice(i * H // gh, (i + 1) * H // gh), slice(j * W // gw, (j + 1) * W // gw))
+        hh = h[sl]; sea = ((hh >= 195) & (hh <= 235) & (s[sl] > 0.4)).mean()
+        if sea < 0.5:
+            town.append(e)
+    if len(town) >= 2:
+        say('11 detail density per cell (non-sea) max/min', round(float(max(town) / max(min(town), 1e-4)), 2), 'cells', len(town), 'PASS' if max(town) / max(min(town), 1e-4) <= 2.5 else 'FAIL (target <=2.5)')
+    inkshare = (np.abs(fin * 255 - np.array([20, 32, 58])).max(-1) < 30).mean()
+    say('11 ink share', round(float(inkshare), 4))
+open(OUT + 'check.txt', 'w').write('\n'.join(lines) + '\n')

@@ -120,7 +120,8 @@ def piazza_paving():
     for p in ter.data.polygons:
         if p.material_index in src:
             c = M @ p.center
-            if -36.0 < c.x < 8.0 and 10.0 < c.y < 46.0 and c.z < 13.0:
+            # review 1: also the open ground between the seafront row and the church (x 8..45), painted as grass before
+            if (-36.0 < c.x < 8.0 and 10.0 < c.y < 46.0 and c.z < 13.0) or (8.0 <= c.x < 45.0 and 10.0 < c.y < 42.0 and c.z < 17.0):
                 p.material_index = dst[0]; k += 1
     ter.data.update()
     gk.log(f'R1 piazza: {k} terrain faces hillside -> paving')

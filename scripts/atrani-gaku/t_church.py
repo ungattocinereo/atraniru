@@ -180,6 +180,15 @@ def build_shaft_arches(coll, m, dark):
         arch_plate(dk, c, n, u, 40.6, 43.9, 0.88, 0.03)
     fr.to_object('gk_tower_t2_frames', coll, [m])
     dk.to_object('gk_belfry_dark_t2', coll, [dark])
+    # Review 1: the belfry (z 45.5-55.7) has its bell arch only as a flat inset panel in `landmarks` with the wall
+    # material, so the painted frames showed a blank storey. A framed dark arch on all four faces, behind the bell relief.
+    fr, dk = Part(), Part()
+    for n, u, c in (((0.0, -1.0), (1.0, 0.0), (AX[0], 36.09)), ((-1.0, 0.0), (0.0, -1.0), (80.29, AX[1])),
+                    ((0.0, 1.0), (-1.0, 0.0), (AX[0], 44.76)), ((1.0, 0.0), (0.0, 1.0), (88.96, AX[1]))):
+        arch_band(fr, c, n, u, 47.52, 53.53, 1.22, 0.1)
+        arch_plate(dk, c, n, u, 47.52, 53.53, 1.2, 0.03)
+    fr.to_object('gk_tower_t3_frames', coll, [m])
+    dk.to_object('gk_belfry_dark_t3', coll, [dark])
 
 
 def patch_turret_hole(coll, m):

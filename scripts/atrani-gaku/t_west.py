@@ -112,6 +112,10 @@ def bay0(coll, m_arch):
     ka.band(p, c, u, n, hw, base, spring, crown, 0.45, 0.0, 0.18, 0)
     # cornice at deck level
     ka.lbox(p, c, u, n, from_s - 0.1, to_s + 0.1, -0.3, 0.0, 14.45, 14.95, 0)
+    # round 2: dark arch-shaped plate just inside the pocket, so bay 0 reads as the fifth (smaller) opening of the arcade
+    dk = Part()
+    ka.slab(dk, c, u, n, ka.prof(hw - 0.05, base, spring, crown - 0.05, 14), 0.3, 0.4, 0)   # arch-shaped, 0.3 m behind the face
+    dk.to_object('gk_west_bay0_dark', coll, [gk.mat('gaku_dark_west', (0.16, 0.16, 0.17))])
     return p.to_object('gk_west_bay0', coll, [m_arch])
 
 

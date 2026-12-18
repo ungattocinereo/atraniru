@@ -141,8 +141,8 @@ def run():
 
 # Round 1 (realism-sheet.md section 5): the pale rock in front of the pier between bastion arches 1 and 2,
 # with the rusty anchor standing on it. Owner's photos _CNR2096, _CNR2172.
-ANCHOR_AT = (49.0, -9.6)          # plan point, 2.4 m out from the face of the pier (49, -6.3); the rock leans on it
-ANCHOR_SCALE = 1.5                # drawn 1.5 times life size so it reads in K1 (shank 3.2 m)
+ANCHOR_AT = (49.0, -10.4)         # plan point, 4.1 m out from the face of the pier (49, -6.3); the rock leans on it
+ANCHOR_SCALE = 2.5                # round 2: drawn 2.5 times life size so it reads in K1 (shank 5.4 m, about 32 px tall there)
 
 
 def _beam(P, a, b, t, mat=0):
@@ -169,21 +169,21 @@ def anchor_rock(coll, rg, rockm):
     k = ANCHOR_SCALE
     z0 = 6.3                                             # crown sits 0.3 into the rock
     P = Part()
-    t = 0.2 * k
+    t = 0.28 * k                                         # round 2: heavier bars, wider arms and palms, so the shape holds at K1 size
     top = z0 + 2.15 * k
     _beam(P, (ax, ay, z0), (ax, ay, top), t)                                  # shank
     _beam(P, (ax, ay - 0.55 * k, top - 0.3 * k), (ax, ay + 0.55 * k, top - 0.3 * k), t * 0.8)   # stock, square to the arms
-    r = 0.17 * k                                                             # ring on top
+    r = 0.24 * k                                                             # ring on top
     ring = [(ax + r * math.cos(math.radians(45 * i)), ay, top + r * 0.9 + r * math.sin(math.radians(45 * i))) for i in range(8)]
     for i in range(8):
         _beam(P, ring[i], ring[(i + 1) % 8], t * 0.5)
     for sgn in (-1, 1):                                                      # arms curving up from the crown
-        pts = [(ax, ay, z0 + 0.02), (ax + sgn * 0.32 * k, ay, z0 + 0.06 * k), (ax + sgn * 0.6 * k, ay, z0 + 0.24 * k), (ax + sgn * 0.78 * k, ay, z0 + 0.52 * k)]
+        pts = [(ax, ay, z0 + 0.02), (ax + sgn * 0.42 * k, ay, z0 + 0.06 * k), (ax + sgn * 0.8 * k, ay, z0 + 0.28 * k), (ax + sgn * 1.02 * k, ay, z0 + 0.62 * k)]
         for a, b in zip(pts, pts[1:]):
             _beam(P, a, b, t)
-        fx, fz = ax + sgn * 0.78 * k, z0 + 0.52 * k                          # fluke: flat triangular palm
-        s = P.add([(fx - sgn * 0.26 * k, ay - 0.04, fz - 0.14 * k), (fx + sgn * 0.05 * k, ay - 0.04, fz + 0.3 * k), (fx + sgn * 0.2 * k, ay - 0.04, fz - 0.2 * k),
-                   (fx - sgn * 0.26 * k, ay + 0.04, fz - 0.14 * k), (fx + sgn * 0.05 * k, ay + 0.04, fz + 0.3 * k), (fx + sgn * 0.2 * k, ay + 0.04, fz - 0.2 * k)])
+        fx, fz = ax + sgn * 1.02 * k, z0 + 0.62 * k                          # fluke: flat triangular palm
+        s = P.add([(fx - sgn * 0.4 * k, ay - 0.1, fz - 0.2 * k), (fx + sgn * 0.08 * k, ay - 0.1, fz + 0.45 * k), (fx + sgn * 0.3 * k, ay - 0.1, fz - 0.3 * k),
+                   (fx - sgn * 0.4 * k, ay + 0.1, fz - 0.2 * k), (fx + sgn * 0.08 * k, ay + 0.1, fz + 0.45 * k), (fx + sgn * 0.3 * k, ay + 0.1, fz - 0.3 * k)])
         for q in ((0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)):
             P.face([s + i for i in q])
     P.to_object('gk_anchor', coll, [rust])

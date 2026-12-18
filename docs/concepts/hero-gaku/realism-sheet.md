@@ -151,7 +151,7 @@ Checked on K1, K2, K3, CHURCH in `build/atrani-gaku/review/style2/` and `build/a
 | 13 | Thin white slab beside the pink palazzo reads as a second tower (K1, CHURCH) | an ordinary white house | `t_town.py` (widen or lower it) |
 | 14 | Pink palazzo: cream walls, salmon roof | pink walls, flat pale roof, 7-8 columns | `style2.py` `facade()` / wall and roof class for this body |
 | 15 | Central arcade: 9 arches (last one narrow) | 8 | `t_roads.py` / `kit_arch.py` call for the central arcade. Low priority, 7-8 is within doubt |
-| 16 | West arcade: 4 arches; lower bridge 2 | 5; 3 | `t_west.py` / `t_roads.py` |
+| 16 | West arcade: 4 arches; lower bridge 2 | 5; 3 | Done in round 2: `t_west.py` `bay0()` got a dark plate, so the small first bay reads as the fifth opening (bays 0-4; bay 5 stays behind the white house); `t_roads.py` `MID_ARCH` is the third bridge arch |
 | 17 | Piazza does not read as an open square; a green patch sits where the paving is | paved void behind the seafront row, clock gable on the far side | `t_town.py` (clear the footprint), ground class there |
 | 18 | Red cylinder at the top of the town; white boxes with dark red roofs on slopes; white hole on the left slope | none of these in the photos | `t_left.py` / `t_fix3.py` (builder's leftovers list) |
 | 19 | Two small cupolas missing | 2 beside the apse block | Not a fix: removed on purpose in `t_church.py` `delete_second_dome()`. Owner's decision, still open |

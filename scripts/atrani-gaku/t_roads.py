@@ -36,6 +36,9 @@ FLOOR_SEA = -3.2   # bottom of sea walls
 
 BIG_ARCH = dict(c=(-80.5, -118.0), half=10.0, spring=4.0, crown=9.0, floor=-2.0)
 SMALL_ARCH = dict(c=(-65.0, -100.0), half=3.0, spring=2.5, crown=5.5, floor=1.2)
+# Round 2 (realism-sheet.md section 3: the lower road has 3 arches, wide-low, small, medium from west to east):
+# the medium one, east of the quay, water runs in. Its cove is only as deep as the road is wide (no terrain hole behind).
+MID_ARCH = dict(c=(-55.9, -72.0), half=3.6, spring=1.6, crown=4.4, floor=-2.0, depth=4.5)
 COVE_DEPTH = 7.0
 QUAY = [(-55, -80), (-60, -94), (-72, -108), (-67, -112), (-55, -98), (-50, -82)]
 
@@ -197,7 +200,7 @@ def build_bridge(road, coll, mats, rnd):
         return s[k] + t * (s[k + 1] - s[k]), d
 
     arches = []
-    for a in (BIG_ARCH, SMALL_ARCH):
+    for a in (BIG_ARCH, SMALL_ARCH, MID_ARCH):
         sc, d = s_of(a['c'])
         arches.append(dict(a=a, s0=sc - a['half'], s1=sc + a['half'], sc=sc, d=d))
         gk.log('T4 arch', a['c'], 'distance of centre to the sea edge', round(d, 2), 's', round(sc, 1))
@@ -263,7 +266,8 @@ def build_bridge(road, coll, mats, rnd):
             prof.append((sl, arch_z(a, sl)))
         prof += [(h, a['spring']), (h, a['floor'])]
         m = len(prof)
-        depths = [0.0, 2.2, 4.6, COVE_DEPTH]
+        cd = a.get('depth', COVE_DEPTH)
+        depths = [0.0, 2.2 * cd / COVE_DEPTH, 4.6 * cd / COVE_DEPTH, cd]
         rings = []
         for di, dep in enumerate(depths):
             ring = []
@@ -289,8 +293,8 @@ def build_bridge(road, coll, mats, rnd):
         rnd.uniform(0.6, 1.2); rnd.uniform(0.6, 1.2)
         bs = cp.add(back)                      # back wall: one flat polygon instead of a triangle fan
         cp.face([bs + i for i in reversed(range(m))])
-        rect = [P0 + u * (-1.0), P0 + u * (2 * h + 1.0), P0 + u * (2 * h + 1.0) + d * (COVE_DEPTH + 1.5),
-                P0 + u * (-1.0) + d * (COVE_DEPTH + 1.5)]
+        rect = [P0 + u * (-1.0), P0 + u * (2 * h + 1.0), P0 + u * (2 * h + 1.0) + d * (cd + 1.5),
+                P0 + u * (-1.0) + d * (cd + 1.5)]
         footprints.append([(float(r[0]), float(r[1])) for r in rect])
     cp.fm = [0] * len(cp.f)
     ob2 = cp.to_object('gk_bridge_coves', coll, [gk.mat('gaku_dark_west', (0.16, 0.16, 0.17))])   # dark soffit: the arches read as openings

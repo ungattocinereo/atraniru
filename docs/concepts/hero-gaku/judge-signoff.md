@@ -42,3 +42,59 @@ plain hill behind a detailed church.
 3. K3 west houses are blue-white in shadow, not cream.
 4. The clock on the piazza gable is a small ring; from K1-K3 it is only a few pixels.
 5. The cast-hue target in the check is not met and was not retuned.
+
+## Judge R — realism
+
+Final frames: `build/atrani-gaku/review/style3/{K1,K2,K3,CHURCH}.jpg` (style round 4, geometry
+`blender/Atrani-gaku-r4.blend` scripts). Checked against `realism-sheet.md`. Likeness is my estimate from the photos
+in `refs/` and the owner's library; it is not a measured number.
+
+### Verdict
+
+| Frame | Verdict | Likeness |
+|---|---|---|
+| K1 | PASS | about 84% |
+| K2 | PASS | about 84% |
+| K3 | PASS | about 82% |
+| CHURCH | PASS | about 88% |
+
+### Counts
+
+| Item | Sheet | Frames |
+|---|---|---|
+| Bell tower tiers | 3 square + 2 octagonal | 3 + 2 on all four |
+| Tower openings | 1 per face per tier | shaft arch 1, belfry arch with bell 1, octagon 1 arch per face (8), top 1 oculus per face (8) |
+| Tower top | flat cap, thin cross, no dome | match |
+| Balustrade | at the foot of the octagon | match |
+| Clock on the bell tower | none (owner rule) | none |
+| Main dome | 1, yellow field, green diamond lattice | 1, match |
+| Drum windows | small rectangles, one per face | match (CHURCH) |
+| Small side cupolas | 2 in reality | 0, by the owner's rule "one dome only" |
+| Apse sea face | no windows | none |
+| Nave flank | pink, lunettes | pink, lunettes (CHURCH) |
+| Church base house | 2 rows x 5 | 2 rows, columns match where in view |
+| Bastion niches | 3 | 3 (K1, K2); 2 in view in K3, the third is round the corner |
+| Central arcade | 8 + road tunnel arch | 8 + 1 (K1, K2, K3) |
+| West arcade | 5, the first smaller | 5, dark openings |
+| Lower road bridge | 3 | 3 in K1; 2 in view in K2 and K3 |
+| White house between arcades | 2 storeys x 7, flat roof | match |
+| Piazza Umberto I | paved square, white gable with clock | paving and gable with a round clock are there; small in K1-K3 |
+| Clock on San Salvatore de' Birecto | yes (owner's photo `_CNR3450`) | yes |
+| Anchor | rust, on the rock between niche 1 and 2 | visible in K1, K2, K3 |
+
+### Paving at the bottom-left of CHURCH
+
+Correct. That ground lies between the seafront row and the church; in the photos it is lanes, steps and yards, not a
+garden. Paving is closer to the place than grass. A small green patch is still left there and does no harm.
+
+### What remains
+
+1. Likeness is held at 82-88% mostly by colour, not by counts: the real town is about 80% white and cream, the
+   frames have more ochre, pink and blue-grey. The palette is the owner's choice, so this is a note, not a defect.
+2. Little bare rock behind the bell tower; the slope there is all green terraces. The west headland does show rock.
+3. The piazza is hidden by the seafront row from K1-K3, so the square and its clock are only a few pixels there.
+4. K3 and K1, top of the town: two or three thin stray lines (poles, a ledge) still stand free on the slope.
+5. The anchor is drawn about 2.5 times life size on purpose, so it reads in the wide frames.
+6. Houses 5, 6, 8-13 of the sheet were never pinned to single photos (confidence M/L); their storeys and window
+   columns are plausible but not verified one by one.
+7. Not built: the recessed attic of the pink palazzo; the thin white house beside it is a low box, not 5 storeys.

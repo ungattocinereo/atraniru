@@ -34,3 +34,13 @@ Next round:
 - There is a limestone cliff behind the tower and on the western headland.
 - The anchor has a thin navy line, and the yellow field of the dome dominates.
 - Geometry r4 (Judge R): dark arches in the belfry, and more paving on the piazza.
+
+## Round 4 (final pass by Judge G)
+
+- Nothing floats: the windows, ledges and roofs of hidden houses are hidden with them.
+- Brown fringe in shadows: none any more. Shadow on tiles becomes rose, and shadow on ochre becomes blue-grey.
+- The piazza is paved. San Salvatore de' Birecto has a white gable with a round clock, as in the owner's photo. The bell tower has no clock.
+- The west arcade openings are dark. The drum windows are small rectangles. The nave has lunettes.
+- On the slopes, olive patches alternate with lemon terraces.
+
+Not fixed: a pale vertical streak on the slope above the town (K1, K2); its cause was not found.

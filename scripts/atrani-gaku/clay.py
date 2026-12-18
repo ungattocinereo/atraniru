@@ -35,6 +35,7 @@ VIEWS = {
     'WEST14': (14.0, 14.0, 420, (-62, -65, 7), 14.0, (1600, 900)),
     'K1W': (14.0, 19.5, 1650, (-30, 30, 22), 5.5, (1600, 900)),    # K1 eye direction, zoomed: west half of the town
     'K1E': (14.0, 19.5, 1650, (45, 35, 32), 5.5, (1600, 900)),     # same, church side
+    'K3UP': (27.0, 16.5, 1500, (-95, 150, 45), 4.0, (1600, 900)),   # K3 eye direction, zoomed: upper west houses
     'TOP': (0.0, 89.9, 1000, (0, 10, 0), 22.0, (1400, 1400)),
 }
 SUN_AZ, SUN_EL = 240.0, 38.0   # compass azimuth (from north, clockwise), elevation

@@ -269,6 +269,7 @@ def bake_bodies(o, k):
             if not near:
                 break
             st[bb] = rr.choice(8, p=WTS)
+    st[cen[:, 0] < -75.0] %= 4          # west side of town is white and cream
     if o.name == 'landmarks':
         st[:] = 0 if AM else 5
     if o.name == 'gk_white_house':
@@ -282,6 +283,7 @@ def bake_bodies(o, k):
     set_face_attr(me, 'gk_pw', np.full(len(inv), 2.0 if o.name in ('landmarks',) else 1.0))
     set_face_attr(me, 'gk_cb', own_cb[inv])
     set_face_attr(me, 'gk_own', (body | assigned)[owner * 0 + np.arange(n)][inv].astype(np.float32))
+    set_face_attr(me, 'gk_isbody', body[inv].astype(np.float32))
     set_face_attr(me, 'gk_zmin', vmin[:, 2][owner][inv])
     set_face_attr(me, 'gk_zmax', vmax[:, 2][owner][inv])
     bc = ((vmin + vmax) / 2)[owner][inv]
@@ -909,6 +911,12 @@ def church(b, base, dense):
     glass = b.math('MULTIPLY', b.math('MAXIMUM', lun(1.1, 33.0), lun(1.1, 40.5)), flank)
     frame = b.math('MULTIPLY', b.math('MAXIMUM', lun(1.4, 32.85), lun(1.4, 40.35)), flank)
     basehouse = b.math('MULTIPLY', b.mapr(Pz, 27.0, 27.4, 1, 0), vert)
+    # piazza: white clock gable of San Salvatore de' Birecto (world position from a K1 probe)
+    gd_ = b.vm('DISTANCE', geo.outputs['Position'], (-24.5, 40.5, 17.0)).outputs['Value']
+    gable = b.mapr(gd_, 6.0, 6.6, 1, 0)
+    cr_ = b.vm('DISTANCE', geo.outputs['Position'], (-24.55, 39.8, 18.9)).outputs['Value']
+    clock_face = b.mapr(cr_, 1.0, 1.06, 1, 0)
+    clock_ink = b.math('MAXIMUM', inrange(b, cr_, 0.82, 1.03, 0.02), b.mapr(cr_, 0.16, 0.2, 1, 0))
     # pilasters between bays
     pil = b.math('MULTIPLY', b.math('LESS_THAN', b.math('MINIMUM', fu, b.math('SUBTRACT', 1.0, fu)), 0.045), vert)
     pil_edge = b.math('MULTIPLY', b.math('LESS_THAN', b.math('MINIMUM', fu, b.math('SUBTRACT', 1.0, fu)), 0.06), vert)
@@ -933,7 +941,10 @@ def church(b, base, dense):
         if shade:
             c = b.mixc(1.0, c, SHADE, blend='MULTIPLY')
         gl = srgb('#3F5FA8')
-        return b.mixc(glass, c, gl)
+        c = b.mixc(glass, c, gl)
+        c = b.mixc(gable, c, srgb('#FCF8EE') if not shade else mul('#FCF8EE', '#C9D4EA'))
+        c = b.mixc(clock_face, c, srgb('#FFFDF6'))
+        return b.mixc(clock_ink, c, srgb('#2B4A7A'))
     return build(base, False), build(base, True)
 
 
@@ -1050,7 +1061,7 @@ def ground_tint(b, g):
     wline = b.math('MULTIPLY', b.mapr(wl, 0.0, 0.02, 0, 1), b.mapr(wl, 0.05, 0.08, 1, 0))
     c = b.mixc(b.math('MULTIPLY', wline, 0.55), c, srgb('#6C8658'))
     wl2 = b.math('MULTIPLY', b.mapr(wl, 0.08, 0.1, 0, 1), b.mapr(wl, 0.12, 0.14, 1, 0))
-    c = b.mixc(b.math('MULTIPLY', wl2, 0.35), c, srgb('#E6DAC0'))
+    c = b.mixc(b.math('MULTIPLY', wl2, 0.0), c, srgb('#E6DAC0'))       # style3: no white contour lines on the slope
     # irregular terrace edge: fade the geometric wall faces into vegetation
     rock = b.mapr(Nz, 0.45, 0.25, 0, 1)
     rock = b.math('MULTIPLY', rock, b.mapr(noise(1 / 3.0, 2.0, (5, 5, 5)), 0.45, 0.6, 0.0, 1.0))
@@ -1075,6 +1086,17 @@ def slope_tint(b, g):
     nz.inputs['Scale'].default_value = 1.0
     nz.inputs['Detail'].default_value = 1.0
     rc = b.mixc(b.mapr(nz.outputs[0], 0.4, 0.6, 0, 1), srgb('#EAD9B8'), srgb('#DCC9A2'))     # vertical strokes
+    def big(sc_, off):
+        n_ = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+        b.nt.links.new(b.vm('SCALE', b.vm('ADD', geo.outputs['Position'], off).outputs[0], sc_).outputs[0], n_.inputs['Vector'])
+        n_.inputs['Scale'].default_value = 1.0
+        n_.inputs['Detail'].default_value = 1.0
+        return n_.outputs[0]
+    olive = b.mapr(big(1 / 42.0, (11.0, 3.0, 7.0)), 0.52, 0.62, 0, 0.5, smooth=True)       # darker olive groves
+    olive = b.math('MULTIPLY', olive, b.mapr(Nz, 0.55, 0.75, 0, 1))
+    lemon = b.math('MULTIPLY', b.mapr(big(1 / 30.0, (41.0, 17.0, 5.0)), 0.54, 0.62, 0, 0.42, smooth=True), b.mapr(Nz, 0.7, 0.85, 0, 1))   # lemon terraces
+    t = b.mixc(lemon, b.mixc(olive, t, srgb('#5F8249')), srgb('#C6D066'))
+    d = b.mixc(lemon, b.mixc(olive, d, mul('#5F8249', '#C4D0EA')), mul('#C6D066', '#C4D0EA'))
     return b.mixc(rock, t, rc), b.mixc(rock, d, b.mixc(1.0, srgb('#C9B894'), srgb('#C4D0EA'), blend='MULTIPLY'))
 
 
@@ -1225,7 +1247,15 @@ def window_tint(b, g):
     Px, Py, Pz = sep3(b, geo.outputs['Position'])
     gr = b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 4.0)), 0.0, 1.0, 0.0, 0.45)
     c = b.mixc(gr, srgb('#1F2D63'), srgb('#6F93D0'))
-    return c, c
+    # style3 (realism review 1): dome drum windows are small rectangles, not tall arches
+    dcx, dcy, dzmin, drad = DOME_PAR
+    ddx, ddy = b.math('SUBTRACT', Px, dcx), b.math('SUBTRACT', Py, dcy)
+    drr = b.math('SQRT', b.math('ADD', b.math('MULTIPLY', ddx, ddx), b.math('MULTIPLY', ddy, ddy)))
+    drum = b.math('MULTIPLY', b.mapr(drr, drad + 1.2, drad + 1.6, 1, 0), b.mapr(Pz, dzmin - 8.0, dzmin - 7.5, 0, 1))
+    small = inrange(b, Pz, dzmin - 3.6, dzmin - 2.2, 0.03)
+    c = b.mixc(drum, c, b.mixc(small, srgb('#F3E2BF'), srgb('#2B4288')))
+    cd_ = b.mixc(drum, c, b.mixc(small, mul('#F3E2BF', '#B9C7E0'), srgb('#2B4288')))
+    return c, cd_
 
 
 def stone_tint(b, g):
@@ -1247,11 +1277,22 @@ mk_mat('WALL', None, None, 1.0, 0.9, 1.0, building=1.0, tint_nodes=wall_tint)
 mk_mat('ROOF', None, None, 1.0, 0.9, 0.6, building=1.0, tint_nodes=roof_tint)
 mk_mat('DOME', None, None, 1.0, 1.0, 0.6, tint_nodes=dome_tint)
 mk_mat('TOWER', None, None, 1.0, 1.0, 1.0, tint_nodes=tower_tint)
-mk_mat('GROUND', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=ground_tint)
+def ground_hi_tint(b, g):
+    t, d = ground_tint(b, g)
+    geo = b.n('ShaderNodeNewGeometry')
+    Px, Py, Pz = sep3(b, geo.outputs['Position'])
+    hi = b.math('MULTIPLY', b.mapr(Pz, 42, 55, 0, 1), b.mapr(Py, 110, 140, 0, 1))
+    t, d = b.mixc(hi, t, srgb('#93AE64')), b.mixc(hi, d, mul('#93AE64', '#C4D0EA'))
+    # piazza and the lanes around it are paved (realism review 2, item 4)
+    pz = b.math('MULTIPLY', b.math('MULTIPLY', inrange(b, Px, -34.0, 34.0, 1.0), inrange(b, Py, 22.0, 60.0, 1.0)), inrange(b, Pz, 5.0, 19.0, 0.5))
+    return b.mixc(pz, t, srgb('#EADFC8')), b.mixc(pz, d, mul('#EADFC8', '#C4D0EA'))
+
+
+mk_mat('GROUND', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=ground_hi_tint)
 mk_mat('STONE', None, None, 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03), tint_nodes=stone_tint)
 mk_mat('VAULT', srgb('#F7F1E4'), mul('#F7F1E4', '#CFD8E6'), 1.0, 0.9, 1.0)
 mk_mat('ANCHOR', srgb('#C4583A'), srgb('#A85248'), 1.0, 1.0, 0.3)
-mk_mat('DARK', srgb('#2B4470'), srgb('#2B4470'), 1.0, 1.0, 0.0)
+mk_mat('DARK', srgb('#1C2B56'), srgb('#1C2B56'), 1.0, 1.0, 0.0)
 mk_mat('FLAT', srgb('#DDD6CC'), mul('#DDD6CC', '#BCC9DE'), 1.0, 0.9, 0.0, scale=(0.01, 0.03, 0.03))
 mk_mat('SAND', srgb('#F3DCA8'), mul('#F3DCA8', '#BCC9DE'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
 mk_mat('SLOPE', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=slope_tint)
@@ -1708,6 +1749,22 @@ def set_cyp(c0):
 def bake_sheet(cmask, name=None):
     """Buildings are inside the sheet whole or not at all: sample the mask at the body centre."""
     n_in = n_out = 0
+    # style3 round 4 (realism review 2): nothing may float. Visibility of every body, then every small part
+    # (window frames, ledges, parapets, roof slabs) follows the smallest body whose box holds it.
+    Bb0 = np.array(BODIES) if BODIES else np.zeros((0, 10))
+    shb0 = np.zeros(len(Bb0), np.float32)
+    for i_, bb in enumerate(Bb0):
+        cr = np.array([[x_, y_, z_] for x_ in (bb[0], bb[2]) for y_ in (bb[1], bb[3]) for z_ in (bb[4], bb[5])])
+        pcr, _ = project(cr)
+        pc0, _ = project(np.array([[(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, (bb[4] + bb[5]) / 2]]))
+        xi0 = int(np.clip(pc0[0, 0], 0, W - 1)); yi0 = int(np.clip(pc0[0, 1], 0, H - 1))
+        ok_ = (pcr[:, 0].min() > 90 * S + 190 * S) and (pcr[:, 0].max() < W - 90 * S - 190 * S) and (pcr[:, 1].min() > 56 * S + 150 * S)
+        inn_ = (pc0[0, 0] > 90 * S + 300 * S) and (pc0[0, 0] < W - 90 * S - 300 * S) and (pc0[0, 1] > 56 * S + 110 * S)
+        shb0[i_] = 1.0 if (cmask[yi0, xi0] > 0.5 and ok_ and inn_) else 0.0
+    order0 = np.argsort(Bb0[:, 6]) if len(Bb0) else []
+    HID_BOXES = []
+    VIS_BOXES = []
+    n_follow = 0
     for o in bpy.data.objects:
         if o.type != 'MESH' or 'gk_cx' not in o.data.attributes:
             continue
@@ -1743,6 +1800,32 @@ def bake_sheet(cmask, name=None):
             xf_ = np.clip(pxf[:, 0].astype(int), 0, W - 1)
             yf_ = np.clip(pxf[:, 1].astype(int), 0, H - 1)
             v = np.where(low_, (cmask[yf_, xf_] > 0.3).astype(np.float32), v)
+        if name != 'CHURCH' and (o.name == 'town' or o.name.startswith('gk_roof_')):
+            part = np.ones(n, bool)
+            if 'gk_isbody' in me.attributes:
+                ib = np.empty(n, np.float32)
+                me.attributes['gk_isbody'].data.foreach_get('value', ib)
+                part = ib < 0.5
+            found_ = ~part
+            for i_ in order0:
+                bb = Bb0[i_]
+                m = (~found_) & (pcf[:, 0] > bb[0] - 0.8) & (pcf[:, 0] < bb[2] + 0.8) & (pcf[:, 1] > bb[1] - 0.8) & (pcf[:, 1] < bb[3] + 0.8) & (pcf[:, 2] > bb[4] - 1.0) & (pcf[:, 2] < bb[5] + 3.0)
+                if shb0[i_] < 0.5:
+                    n_follow += int((m & (v > 0.5)).sum())
+                    v[m] = 0.0
+                found_ |= m
+        if o.name == 'terrain':
+            v[:] = 1.0          # style3 round 4: the hill is never a hidden body (pale streak above the town)
+        if o.name == 'town' and name != 'CHURCH':
+            # hidden islands of the town, by their real per-face result (covers islands that are not in BODIES)
+            gmn = np.full((len(uk), 3), 1e9); gmx = np.full((len(uk), 3), -1e9)
+            np.minimum.at(gmn, invb, pcf); np.maximum.at(gmx, invb, pcf)
+            gv = np.bincount(invb, weights=v, minlength=len(uk)) / np.maximum(np.bincount(invb, minlength=len(uk)), 1)
+            gs = gmx - gmn
+            for g_ in np.where((gv < 0.5) & (gs[:, 0] > 4) & (gs[:, 1] > 4) & (gs[:, 2] > 3))[0]:
+                HID_BOXES.append((gmn[g_, 0], gmn[g_, 1], gmx[g_, 0], gmx[g_, 1], gmn[g_, 2], gmx[g_, 2]))
+            for g_ in np.where((gv >= 0.5) & (gs[:, 0] > 2) & (gs[:, 1] > 2) & (gs[:, 2] > 2))[0]:
+                VIS_BOXES.append((gmn[g_, 0], gmn[g_, 1], gmx[g_, 0], gmx[g_, 1], gmn[g_, 2], gmx[g_, 2]))
         set_face_attr(me, 'gk_sh', v)
         n_in += int(v.sum())
         n_out += int(n - v.sum())
@@ -1773,7 +1856,37 @@ def bake_sheet(cmask, name=None):
         set_face_attr(go_.data, 'gk_cb', np.ones(len(pcg)))
         set_face_attr(go_.data, 'gk_sh', shg)
         LOG('glass hidden', int((shg < 0.5).sum()), 'of', len(pcg))
-    LOG('sheet bake faces inside/outside', n_in, n_out)
+    n_box = 0
+    for o in bpy.data.objects:
+        if not HID_BOXES or o.type != 'MESH' or not (o.name in ('town', 'glass') or o.name.startswith('gk_roof_')) or 'gk_sh' not in o.data.attributes:
+            continue
+        me = o.data
+        n = len(me.polygons)
+        pcf = mesh_arrays(o)[1]
+        v = np.empty(n, np.float32)
+        me.attributes['gk_sh'].data.foreach_get('value', v)
+        part = np.ones(n, bool)
+        if 'gk_isbody' in me.attributes:
+            ib = np.empty(n, np.float32)
+            me.attributes['gk_isbody'].data.foreach_get('value', ib)
+            part = ib < 0.5
+        hit = np.zeros(n, bool)
+        for bb in HID_BOXES:
+            hit |= (pcf[:, 0] > bb[0] - 0.8) & (pcf[:, 0] < bb[2] + 0.8) & (pcf[:, 1] > bb[1] - 0.8) & (pcf[:, 1] < bb[3] + 0.8) & (pcf[:, 2] > bb[4] - 1.0) & (pcf[:, 2] < bb[5] + 3.0)
+        if o.name.startswith('gk_roof_') and VIS_BOXES:
+            # a roof stays only when a visible town body is under it
+            sup = np.zeros(n, bool)
+            for bb in VIS_BOXES:
+                sup |= (pcf[:, 0] > bb[0] - 1.0) & (pcf[:, 0] < bb[2] + 1.0) & (pcf[:, 1] > bb[1] - 1.0) & (pcf[:, 1] < bb[3] + 1.0) & (pcf[:, 2] > bb[4] - 1.0) & (pcf[:, 2] < bb[5] + 4.0)
+            hit |= ~sup
+        hit &= part & (v > 0.5)
+        v[hit] = 0.0
+        n_box += int(hit.sum())
+        set_face_attr(me, 'gk_sh', v)
+        if 'gk_cb' not in me.attributes:
+            set_face_attr(me, 'gk_cb', np.ones(n))
+    LOG('hidden town islands', len(HID_BOXES), 'faces hidden with them', n_box)
+    LOG('sheet bake faces inside/outside', n_in, n_out, 'parts hidden with their body', n_follow)
 
 
 # ---------------------------------------------------------------- ink (section 6)
@@ -2460,6 +2573,17 @@ for name in VIEWS:
     al = a[:, :, 3:4]
     raw = a[:, :, :3] * al + PAPER_RGB * (1 - al)
     pnt = read_img(OUT + '%s-paint.png' % name)[:, :, 0]
+    # style3 round 4: no pale see-through streaks on the hill inside the sheet (K1/K2 above the town)
+    pq = np.clip(pnt, 0.2, 1.0)[:, :, None]
+    c_ = np.clip(PAPER_RGB + (raw - PAPER_RGB) / pq, 0, 1)          # colour without the paper mixed in
+    hue0 = np.degrees(np.arctan2(np.sqrt(3) * (c_[..., 1] - c_[..., 2]), 2 * c_[..., 0] - c_[..., 1] - c_[..., 2])) % 360
+    sat0 = (c_.max(-1) - c_.min(-1)) / np.maximum(c_.max(-1), 1e-6)
+    inner_ = blur(cmask, 30.0 * S) > 0.97
+    fillm = inner_ & (pnt > 0.2) & (pnt < 0.9) & (hue0 > 55) & (hue0 < 165) & (sat0 > 0.18)
+    fw = blur(fillm.astype(np.float32), 6.0 * S)[:, :, None]
+    raw = raw + (0.92 * c_ + 0.08 * PAPER_RGB - raw) * fw
+    pnt = np.maximum(pnt, fw[:, :, 0] * 0.92)
+    LOG('hill see-through px filled', int(fillm.sum()))
     lum_ = raw @ np.array([0.2126, 0.7152, 0.0722])
     coloured = ((np.abs(raw - PAPER_RGB).max(-1) > 0.012) & (lum_ > 0.45)).astype(np.float32)
     er = isolated_patches(np.maximum(coloured, pnt), thr=0.5)
@@ -2473,7 +2597,14 @@ for name in VIEWS:
     sat_ = (mx_ - mn_) / np.maximum(mx_, 1e-6)
     hue_ = np.degrees(np.arctan2(np.sqrt(3) * (raw[..., 1] - raw[..., 2]), 2 * raw[..., 0] - raw[..., 1] - raw[..., 2])) % 360
     brown_ = (hue_ >= 10) & (hue_ <= 45) & (sat_ > 0.35) & (mx_ < 0.70)
-    raw[brown_] = 0.5 * raw[brown_] + 0.5 * np.array([20, 32, 58]) / 255.0     # AA fringe of ink over yellow
+    # style3 round 4: only thin fringes go to navy; a brown mass (cast shadow on terracotta) becomes a rose shadow
+    mass_ = brown_ & (blur(brown_.astype(np.float32), 3.0 * S) > 0.5)
+    fr_ = brown_ & ~mass_
+    raw[fr_] = 0.5 * raw[fr_] + 0.5 * np.array([20, 32, 58]) / 255.0     # AA fringe of ink over yellow
+    terr_ = mass_ & (hue_ < 26)
+    raw[terr_] = 0.4 * raw[terr_] + 0.6 * np.array([0.80, 0.50, 0.52])
+    och_ = mass_ & ~terr_
+    raw[och_] = 0.45 * raw[och_] + 0.55 * np.array([0.62, 0.64, 0.74])
     LOG('brown fringe px fixed', int(brown_.sum()))
     pnt[er] = 0
     write_gray_png(OUT + '%s-paint.png' % name, pnt)

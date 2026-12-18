@@ -118,7 +118,7 @@ def bay0(coll, m_arch):
 BAYS = [((-60.04, -46.25), (-58.14, -39.37)), ((-57.65, -37.73), (-55.45, -31.10)),
         ((-54.86, -29.61), (-51.62, -24.29)), ((-50.60, -22.97), (-46.08, -17.57)),
         ((-44.96, -16.29), (-40.39, -12.27))]
-SPRING, CROWN, FACE_TOP = 5.3, 8.1, 14.45     # the lowered arches (stage 1b): wide and low instead of narrow and tall
+SPRING, CROWN, FACE_TOP = 8.2, 11.5, 14.45     # crown at 3/4 of the wall (3.15..14.45): tall arches like the central ones in the photo
 BACK_D = 3.4                                  # dark back wall this far behind the facade
 
 
@@ -145,7 +145,7 @@ def bay_backs(coll, m_dark):
 
 
 def lowered_arches(coll, m):
-    """Infill above a new low segmental arch in each of the five bays: opening wide and low (spring 5.3, crown 8.1 m),
+    """Infill above a new low segmental arch in each of the five bays: opening tall, crown at 3/4 of the wall (spring 8.2, crown 11.5 m),
     old tall opening hidden behind the face."""
     p = Part()
     for a, b in BAYS:

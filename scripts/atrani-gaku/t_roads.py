@@ -272,9 +272,12 @@ def build_bridge(road, coll, mats, rnd):
                     q = P0 + u * (sl + h) + d * dep
                     ring.append((float(q[0]), float(q[1]), float(zz)))
                     continue
-                jd = rnd.uniform(-0.3, 0.3) + (rnd.uniform(0.0, 0.6) if di == len(depths) - 1 else 0.0)
-                jz = rnd.uniform(-0.2, 0.2) if zz > a['floor'] + 0.01 else 0.0
-                sl2 = sl * (1.0 - 0.025 * di)
+                # smooth soffit (fix round 3): same rnd draws as before so later modules keep their sequence, values unused
+                rnd.uniform(-0.3, 0.3); rnd.uniform(0.0, 0.6) if di == len(depths) - 1 else None
+                if zz > a['floor'] + 0.01:
+                    rnd.uniform(-0.2, 0.2)
+                jd = jz = 0.0
+                sl2 = sl
                 q = P0 + u * (sl2 + h) + d * (dep + jd)
                 ring.append((float(q[0]), float(q[1]), float(zz + jz)))
             rings.append(ring)
@@ -283,17 +286,14 @@ def build_bridge(road, coll, mats, rnd):
                 cp.quad(rings[di][i], rings[di][i + 1], rings[di + 1][i + 1], rings[di + 1][i])
         cp.quad(rings[0][0], rings[0][m - 1], rings[-1][m - 1], rings[-1][0])          # floor
         back = rings[-1]
-        cen = np.mean(np.array(back), axis=0)
-        cen_pt = (float(cen[0] + d[0] * rnd.uniform(0.6, 1.2)), float(cen[1] + d[1] * rnd.uniform(0.6, 1.2)),
-                  float(0.5 * (a['floor'] + a['crown'])))
-        for i in range(m):
-            sidx = cp.add([back[i], back[(i + 1) % m], cen_pt])
-            cp.face((sidx, sidx + 1, sidx + 2))
+        rnd.uniform(0.6, 1.2); rnd.uniform(0.6, 1.2)
+        bs = cp.add(back)                      # back wall: one flat polygon instead of a triangle fan
+        cp.face([bs + i for i in reversed(range(m))])
         rect = [P0 + u * (-1.0), P0 + u * (2 * h + 1.0), P0 + u * (2 * h + 1.0) + d * (COVE_DEPTH + 1.5),
                 P0 + u * (-1.0) + d * (COVE_DEPTH + 1.5)]
         footprints.append([(float(r[0]), float(r[1])) for r in rect])
     cp.fm = [0] * len(cp.f)
-    ob2 = cp.to_object('gk_bridge_coves', coll, mats[1:2] or mats)
+    ob2 = cp.to_object('gk_bridge_coves', coll, [gk.mat('gaku_dark_west', (0.16, 0.16, 0.17))])   # dark soffit: the arches read as openings
     return footprints, arches
 
 
@@ -374,6 +374,7 @@ def west_junction(west, coll, mats):
     p.quad(V(a, za + PAR_H), V(b, zb + PAR_H), V(bi, zb + PAR_H), V(ai, za + PAR_H))       # top
     p.quad(V(ai, za), V(bi, zb), V(bi, zb + PAR_H), V(ai, za + PAR_H))                     # inner face
     p.quad(V(a, -0.6), V(b, bs0), V(b, zb + PAR_H), V(a, za + PAR_H))                      # sea wall
+    # fill the deck wedge under the parapet foot
     # fill the deck wedge under the parapet foot
     p.quad(V(OLD_END_SEA, zd), V(E0, z0 + 0.02), V(b, zb + 0.02), V(a, za - 0.02))
     p.fm = [0] * len(p.f)

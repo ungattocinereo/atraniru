@@ -133,8 +133,33 @@ def patch_turret_hole(coll, m):
     return None
 
 
+DOME_FACTORS = {'now': (1.0, 1.0), 'half': (1.15 / 1.30, 1.125 / 1.25), 'life': (1 / 1.30, 1 / 1.25)}
+
+
+def scale_dome(ob, mode):
+    """Main dome + drum + lantern (islands around axis 70, 13.45, z >= 44) scaled about the drum base point."""
+    fz, fxy = DOME_FACTORS[mode]
+    boxes, labels = gk.island_boxes(ob)
+    pick = {i for i, n, mn, mx in boxes if mn[0] >= 58 and mx[0] <= 80 and mn[1] >= 3 and mx[1] <= 23 and mn[2] >= 44}
+    if not pick or (fz == 1.0 and fxy == 1.0):
+        gk.log(f'T9 dome mode {mode}: {len(pick)} islands, nothing scaled')
+        return
+    zb = min(mn[2] for i, n, mn, mx in boxes if i in pick)
+    cx, cy = 70.0, 13.45
+    me = ob.data
+    for v in me.vertices:
+        if labels[v.index] in pick:
+            v.co.x = cx + (v.co.x - cx) * fxy
+            v.co.y = cy + (v.co.y - cy) * fxy
+            v.co.z = zb + (v.co.z - zb) * fz
+    me.update()
+    top = max(mx[2] for i, n, mn, mx in boxes if i in pick)
+    gk.log(f'T9 dome mode {mode}: scaled {len(pick)} islands (drum+dome+lantern) about ({cx},{cy},z {zb:.1f}) by z {fz:.3f} / xy {fxy:.3f}; top z {top:.1f} -> {zb + (top - zb) * fz:.1f}')
+
+
 def run():
     ob = bpy.data.objects['landmarks']
+    scale_dome(ob, getattr(gk, 'DOME_MODE', 'half'))
     delete_second_dome(ob)
     delete_old_tiers(ob)
     gk.forget()

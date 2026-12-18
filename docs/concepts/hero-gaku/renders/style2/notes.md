@@ -58,3 +58,19 @@ Visible flaws:
 - CHURCH has a stray scribble at the bottom left.
 - On CHURCH, the windows on the tower and the side wall sit too evenly.
 - The green blobs on the apse roof look out of place.
+
+## After the Fable review (`style2-review.md`): all 8 fixes applied
+
+- Walls: half white and cream, the rest lemon, peach, salmon and ochre, with no lilac.
+- Windows: rows start at each house's base, and each house has one shutter colour.
+- Slopes: limestone broken by greenery, 32 cypresses, 12 small white houses, lemon pergolas.
+- Flat roofs: whitewashed, about 30% terracotta.
+- Shadows: deeper, with darkening in crevices.
+- CHURCH: the tower cupola is whole, and the drawn bell is gone.
+- Ink: the tangle on the road by the church is gone.
+
+Still to fix:
+- K1 has a white hole on the left slope and a floating house at the top right.
+- K3 has white unpainted houses at the left edge.
+- CHURCH has white tree balls by the dome and a stray stroke at the bottom left.
+- Shadows on green still read greenish.

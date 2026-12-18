@@ -258,13 +258,13 @@ def bake_bodies(o, k):
     tints = np.random.RandomState(SEED + 31 * k + 5).random_sample(n)
     d = np.linalg.norm(cen - np.array(FOCUS), axis=1)
     cb = np.ones_like(d)
-    WTS = np.array([0.22, 0.20, 0.10, 0.10, 0.12, 0.08, 0.14, 0.04]) if AM else np.array([0.20, 0.16, 0.16, 0.14, 0.08, 0.08, 0.10, 0.08])
+    WTS = np.full(8, 0.125) if AM else np.array([0.20, 0.16, 0.16, 0.14, 0.08, 0.08, 0.10, 0.08])
     st = np.searchsorted(np.cumsum(WTS), tints).clip(0, 7)
     rr = np.random.RandomState(SEED + 55 * k)
     bl = list(bodies[np.argsort(cen[bodies, 0])])
     for ii, bb in enumerate(bl):
         for _t in range(8):
-            near = [q for q in bl[:ii] if np.hypot(*(cen[q, :2] - cen[bb, :2])) < 12 and st[q] == st[bb]]
+            near = [q for q in bl[:ii] if np.hypot(*(cen[q, :2] - cen[bb, :2])) < 12 and st[q] == st[bb] and (st[bb] >= 4 or not AM)]
             if not near:
                 break
             st[bb] = rr.choice(8, p=WTS)
@@ -278,6 +278,8 @@ def bake_bodies(o, k):
     set_face_attr(me, 'gk_t', own_tint[inv])
     set_face_attr(me, 'gk_pw', np.full(len(inv), 2.0 if o.name in ('landmarks',) else 1.0))
     set_face_attr(me, 'gk_cb', own_cb[inv])
+    set_face_attr(me, 'gk_zmin', vmin[:, 2][owner][inv])
+    set_face_attr(me, 'gk_zmax', vmax[:, 2][owner][inv])
     bc = ((vmin + vmax) / 2)[owner][inv]
     for ax, nm in enumerate(('gk_cx', 'gk_cy', 'gk_cz')):
         set_face_attr(me, nm, bc[:, ax])
@@ -377,6 +379,8 @@ for o in bpy.data.objects:
         slot_cls = ['BOAT'] * len(slot_cls)
     if o.name == 'gk_dragone_rocks':
         slot_cls = ['ROCK'] * len(slot_cls)
+    if o.name == 'gk_roof_vaults':
+        slot_cls = ['VAULT'] * len(slot_cls)
     if o.name == 'glass' or o.name == 'gk_long_house_glass':
         slot_cls = ['WINDOW'] * len(slot_cls)
     if o.name == 'props':
@@ -393,6 +397,19 @@ for o in bpy.data.objects:
         else:
             m = (pc[:, 0] > TOWER_BOX[0]) & (pc[:, 0] < TOWER_BOX[1]) & (pc[:, 1] > TOWER_BOX[2]) & (pc[:, 1] < TOWER_BOX[3]) & (pc[:, 2] >= TOWER_BOX[4])
             fc[m & np.isin(fc, ['WALL', 'ROOF'])] = 'TOWER'
+    if o.name == 'landmarks':
+        lab_ = components(me)
+        flab_ = lab_[lv[ls]]
+        ids_, inv_ = np.unique(flab_, return_inverse=True)
+        vid_ = np.searchsorted(ids_, lab_)
+        vmn_ = np.full((len(ids_), 3), 1e9); vmx_ = np.full((len(ids_), 3), -1e9)
+        np.minimum.at(vmn_, vid_, v); np.maximum.at(vmx_, vid_, v)
+        sz_ = vmx_ - vmn_
+        nf_ = np.bincount(inv_, minlength=len(ids_))
+        ball = (sz_.min(1) > 1.5) & (sz_.max(1) < 9) & (sz_.max(1) / np.maximum(sz_.min(1), 1e-3) < 1.7) & (nf_ >= 30) & (nf_ <= 900)
+        sel_ = ball[inv_] & (fc == 'WALL')
+        fc[sel_] = 'SHRUBC'
+        LOG('tree balls', int(ball.sum()), int(sel_.sum()))
     if o.name in ('shore', 'landmarks', 'town') and (pc[:, 1] < -125).any():
         fc[(pc[:, 1] < -125) & (pc[:, 2] < 6)] = 'FLAT'
     if o.name == 'terrain':
@@ -498,7 +515,7 @@ class NB:
 
 
 PAPER = srgb(PAPER_HEX)
-SHADOW_A, SHADOW_B = (srgb('#7F98C6'), srgb('#A3B3D2')) if AM else (srgb('#7B8FE2'), srgb('#9FA6E0'))
+SHADOW_A, SHADOW_B = (srgb('#6F8BBF'), srgb('#93A8CE')) if AM else (srgb('#7B8FE2'), srgb('#9FA6E0'))
 WARM = srgb('#FFDF98') if AM else srgb('#FFE7A6')
 MASK_IMG = bpy.data.images.new('gk_sheet_mask', 16, 16)
 MASK_IMG.colorspace_settings.name = 'Non-Color'
@@ -523,6 +540,7 @@ def build_group():
     inp('ShadowMaxD', 'NodeSocketFloat', 100000.0, 0, 1e6)
     inp('Building', 'NodeSocketFloat', 0.0, 0, 1)
     inp('StrokeScale', 'NodeSocketVector', (0.01, 0.01, 0.01))
+    inp('SheetBypass', 'NodeSocketFloat', 0.0, 0, 1)
     inp('MaskPaint', 'NodeSocketFloat', 0.0, 0, 1)
     inp('MaskCast', 'NodeSocketFloat', 0.0, 0, 1)
     it.new_socket('Shader', in_out='OUTPUT', socket_type='NodeSocketShader')
@@ -580,6 +598,7 @@ def build_group():
     ng.links.new(sm.outputs['Color'], sep.inputs[0])
     a_sh = b.n('ShaderNodeAttribute', attribute_name='gk_sh', attribute_type='GEOMETRY')
     sheet = b.mixf(gi.outputs['Building'], sep.outputs[0], b.math('MULTIPLY', a_sh.outputs['Fac'], sep.outputs[1]))
+    sheet = b.math('MAXIMUM', sheet, gi.outputs['SheetBypass'])
     # wash density (luminance only)
     wi = b.n('ShaderNodeTexImage', projection='BOX')
     wi.image = lin_img(TEX + '10_24AM-2.jpg')
@@ -604,6 +623,12 @@ def build_group():
     sstr = b.math('MULTIPLY', b.math('MULTIPLY', cast, b.math('MULTIPLY', gi.outputs['ShadowGain'], 0.85)), b.mapr(dist, 60, 400, 1.0, 0.8))
     sstr = b.math('MULTIPLY', sstr, sheet)
     out = b.mixc(sstr, c2, scol, blend='MULTIPLY')
+    ao = b.n('ShaderNodeAmbientOcclusion')
+    ao.inputs['Distance'].default_value = 2.5
+    ao.samples = 4
+    ao.only_local = False
+    aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.1, 0.55, 1.0, 0.0), 0.42)
+    out = b.mixc(aodark, out, srgb('#2B4470'))
     # mask passes for the check script
     gp = b.n('ShaderNodeCombineColor')
     for i in range(3):
@@ -664,7 +689,7 @@ def mul(hexa, hexb):
     return tuple(a[i] * b[i] for i in range(3)) + (1,)
 
 
-SHADE = srgb('#C9D3E6') if AM else srgb('#C2C8F2')
+SHADE = srgb('#B9C7E0') if AM else srgb('#C2C8F2')
 SHADE2 = srgb('#C2CCDC') if AM else srgb('#C4C8EA')
 
 
@@ -706,17 +731,23 @@ def facade(b, base, dense):
     hs1 = hash3(b, sk, 3.0, 5.0)
     hs2 = hash3(b, sk, 11.0, 2.0)
     hs3 = hash3(b, sk, 7.0, 13.0)
-    cw = b.math('ADD', 2.2, b.math('MULTIPLY', hs1, 1.3))
-    ch = b.math('ADD', 2.8, b.math('MULTIPLY', hs2, 0.9))
+    cw = b.math('ADD', 2.4, b.math('MULTIPLY', hs1, 0.8))
+    ch = b.math('ADD', 3.0, b.math('MULTIPLY', hs2, 0.3))
+    zmn, zmx = attr(b, 'gk_zmin'), attr(b, 'gk_zmax')
+    hs4 = hash3(b, sk, 19.0, 29.0)
     s_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
     u = b.math('DIVIDE', s_, cw)
-    v = b.math('DIVIDE', Pz, ch)
+    v = b.math('DIVIDE', b.math('SUBTRACT', Pz, zmn), ch)
     iu, iv = b.math('FLOOR', u), b.math('FLOOR', v)
     fu, fv = b.math('FRACT', u), b.math('FRACT', v)
     h1 = hash3(b, iu, iv, sk)
     h2 = hash3(b, iv, b.math('ADD', iu, 17.0), sk)
-    drop = b.math('ADD', 0.12, b.math('MULTIPLY', hs3, 0.25))
-    keep = b.math('GREATER_THAN', h1, drop)
+    drop = b.math('ADD', 0.08, b.math('MULTIPLY', hs3, 0.12))
+    zmask = b.math('MULTIPLY', b.math('GREATER_THAN', b.math('SUBTRACT', Pz, zmn), 0.4), b.math('GREATER_THAN', b.math('SUBTRACT', zmx, Pz), 0.9))
+    colkeep = b.math('GREATER_THAN', hash3(b, iu, sk, 3.0), drop)
+    keep = b.math('MULTIPLY', b.math('MULTIPLY', colkeep, b.math('GREATER_THAN', h1, 0.06)), zmask)
+    fdist = b.vm('DISTANCE', geo.outputs['Position'], FOCUS).outputs['Value']
+    shfade = b.mapr(fdist, 90, 150, 1, 0)
     dxm = b.math('MULTIPLY', b.math('ABSOLUTE', b.math('SUBTRACT', fu, 0.5)), cw)       # metres from cell centre
     half = b.math('ADD', 0.38, b.math('MULTIPLY', hs2, 0.22))                            # window half width
     h_lo = b.math('ADD', 0.24, b.math('MULTIPLY', hs3, 0.1))
@@ -728,13 +759,13 @@ def facade(b, base, dense):
     state_open = b.math('LESS_THAN', h2, 0.35)
     state_closed = b.math('MULTIPLY', b.math('GREATER_THAN', h2, 0.35), b.math('LESS_THAN', h2, 0.55))
     state_none = b.math('GREATER_THAN', h2, 0.55)
-    sc_ = b.mixc(b.mapr(hash3(b, iu, iv, 5.0), 0.6, 0.601, 0, 1), srgb('#2E7D5B'), srgb('#3F6FB5'))
-    sc_ = b.mixc(b.mapr(hash3(b, iv, iu, 9.0), 0.7, 0.701, 0, 1), sc_, srgb('#B5543A'))
+    sc_ = b.mixc(b.mapr(hs4, 0.65, 0.651, 0, 1), srgb('#2E7D5B'), srgb('#3F6FB5'))
+    sc_ = b.mixc(b.mapr(hs4, 0.85, 0.851, 0, 1), sc_, srgb('#B5543A'))
     m_all = b.math('MULTIPLY', vert, pw1)
-    shm_open = b.math('MULTIPLY', b.math('MULTIPLY', b.math('SUBTRACT', side, win), state_open), m_all)
-    shm_closed = b.math('MULTIPLY', b.math('MULTIPLY', win, state_closed), m_all)
+    shm_open = b.math('MULTIPLY', b.math('MULTIPLY', b.math('MULTIPLY', b.math('SUBTRACT', side, win), state_open), m_all), shfade)
+    shm_closed = b.math('MULTIPLY', b.math('MULTIPLY', b.math('MULTIPLY', win, state_closed), m_all), shfade)
     wm = b.math('MULTIPLY', b.math('MULTIPLY', win, b.math('SUBTRACT', 1.0, state_closed)), m_all)
-    open_c = b.mixc(b.mapr(hash3(b, iu, iv, 21.0), 0.8, 0.801, 0, 1), srgb('#27356B'), srgb('#6F8FD0'))
+    open_c = b.mixc(b.mapr(hash3(b, iu, iv, 21.0), 0.93, 0.931, 0, 1), srgb('#27356B'), srgb('#6F8FD0'))
     sc_d = b.mixc(1.0, sc_, SHADE2, blend='MULTIPLY')
     shm = b.math('MAXIMUM', shm_open, shm_closed)
     # painterly wash variation (low-frequency) on the wall itself
@@ -828,7 +859,7 @@ def wall_ramp(b):
     at = b.n('ShaderNodeAttribute', attribute_name='gk_t', attribute_type='GEOMETRY')
     ramp = b.n('ShaderNodeValToRGB')
     ramp.color_ramp.interpolation = 'CONSTANT'
-    cols = ['#FBF6EA', '#F6E6C4', '#F5E08A', '#E4B96A', '#EDA08C', '#F0B6B0', '#F5BC92', '#CBBFE0'] if AM else ['#F7E3B4', '#F8D66B', '#F5B585', '#EE9AA8', '#B7A5E3', '#FCF3E0', '#F2A765', '#DDA6D6']
+    cols = ['#FDF9F0', '#FBF4E6', '#F8EDD8', '#FDF9F0', '#F6E3A8', '#F3C9A0', '#EFAE96', '#E6BE78'] if AM else ['#F7E3B4', '#F8D66B', '#F5B585', '#EE9AA8', '#B7A5E3', '#FCF3E0', '#F2A765', '#DDA6D6']
     el_ = ramp.color_ramp.elements
     el_[0].position = 0.0
     el_[0].color = srgb(cols[0])
@@ -877,8 +908,8 @@ def ground_tint(b, g):
         nz.inputs['Scale'].default_value = 1.0
         nz.inputs['Detail'].default_value = detail
         return nz.outputs[0]
-    deep = b.mapr(noise(1 / 16.0), 0.45, 0.6, 0, 0.5)
-    sage = b.mixc(deep, srgb('#9AA872') if AM else srgb('#8FB37E'), srgb('#547A4B') if AM else srgb('#4C8A5A'))
+    deep = b.mapr(noise(1 / 35.0), 0.45, 0.58, 0, 0.75)
+    sage = b.mixc(deep, srgb('#9AA872') if AM else srgb('#8FB37E'), srgb('#3F6A45') if AM else srgb('#4C8A5A'))
     # soft painted vegetation masses over the terrace geometry
     mass = b.mapr(noise(1 / 6.0, 3.0, (13, 5, 2)), 0.5, 0.62, 0, 0.6)
     sage = b.mixc(mass, sage, srgb('#4D7048') if AM else srgb('#3E7E52'))
@@ -896,7 +927,7 @@ def ground_tint(b, g):
     wob = b.math('MULTIPLY', noise(1 / 9.0, 1.0, (3, 9, 1)), 1.2)
     row = b.math('FRACT', b.math('ADD', b.math('DIVIDE', Pz, 2.2), wob))
     perg = b.math('MULTIPLY', b.mapr(row, 0.10, 0.14, 0, 1), b.mapr(row, 0.30, 0.34, 1, 0))
-    pm = b.math('MULTIPLY', perg, b.mapr(noise(1 / 22.0, 1.0, (7, 1, 4)), 0.5, 0.58, 0, 1))
+    pm = b.math('MULTIPLY', perg, b.mapr(noise(1 / 22.0, 1.0, (7, 1, 4)), 0.38, 0.46, 0, 1))
     pdots = b.math('MULTIPLY', b.math('MULTIPLY', pm, b.mapr(cs.outputs[1], 0.5, 0.52, 0, 1)), b.mapr(vo.outputs['Distance'], 0.3, 0.34, 1, 0))
     tcol = b.mixc(b.math('MULTIPLY', pm, 0.6), tcol, srgb('#A4BF7E'))
     tcol = b.mixc(pdots, tcol, srgb('#F6D83C'))
@@ -908,9 +939,12 @@ def ground_tint(b, g):
     c = b.mixc(b.math('MULTIPLY', wl2, 0.35), c, srgb('#E6DAC0'))
     # irregular terrace edge: fade the geometric wall faces into vegetation
     rock = b.mapr(Nz, 0.45, 0.25, 0, 1)
-    rock = b.math('MULTIPLY', rock, b.mapr(noise(1 / 3.0, 2.0, (5, 5, 5)), 0.35, 0.6, 0.55, 1.0))
-    c = b.mixc(rock, c, srgb('#CFC6B2'))
-    return c, b.mixc(1.0, c, SHADE, blend='MULTIPLY')
+    rock = b.math('MULTIPLY', rock, b.mapr(noise(1 / 3.0, 2.0, (5, 5, 5)), 0.45, 0.6, 0.0, 1.0))
+    cliff = b.math('MULTIPLY', b.mapr(Nz, 0.4, 0.3, 0, 1), b.mapr(Pz, 55, 70, 0, 1))
+    rock = b.math('MAXIMUM', rock, b.math('MULTIPLY', cliff, b.mapr(noise(1 / 12.0, 2.0, (2, 8, 3)), 0.4, 0.55, 0, 1)))
+    stone_c = b.mixc(b.math('MULTIPLY', b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.5)), 0.0, 0.08, 1, 0), 0.12), srgb('#E4D8BE'), srgb('#9C9A8C'))
+    c = b.mixc(rock, c, stone_c)
+    return c, b.mixc(1.0, c, srgb('#D5DCE6') if AM else SHADE, blend='MULTIPLY')
 
 
 def slope_tint(b, g):
@@ -1065,13 +1099,27 @@ def window_tint(b, g):
     return c, c
 
 
+def stone_tint(b, g):
+    geo = b.n('ShaderNodeNewGeometry')
+    Px, Py, Pz = sep3(b, geo.outputs['Position'])
+    Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
+    roof = b.math('MULTIPLY', b.mapr(Nz, 0.85, 0.95, 0, 1), b.mapr(Pz, 7, 9, 0, 1))
+    h = hash3(b, b.math('FLOOR', b.math('DIVIDE', Px, 7.0)), b.math('FLOOR', b.math('DIVIDE', Py, 7.0)), 5.0)
+    rc = b.mixc(b.mapr(h, 0.7, 0.701, 0, 1), srgb('#F4EBDA'), srgb('#E3A47E'))
+    base = srgb('#DCD1BE')
+    t = b.mixc(roof, base, rc)
+    d = b.mixc(1.0, t, srgb('#B9C7E0'), blend='MULTIPLY')
+    return t, d
+
+
 mk_mat('WALL', None, None, 1.0, 0.9, 1.0, building=1.0, tint_nodes=wall_tint)
 mk_mat('ROOF', None, None, 1.0, 0.9, 1.0, building=1.0, tint_nodes=roof_tint)
 mk_mat('DOME', None, None, 1.0, 1.0, 0.6, tint_nodes=dome_tint)
 mk_mat('TOWER', None, None, 1.0, 1.0, 1.0, tint_nodes=tower_tint)
 mk_mat('GROUND', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=ground_tint)
-mk_mat('STONE', srgb('#DCD1BE'), srgb('#A5A9B6') if AM else srgb('#9C94C4'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
-mk_mat('DARK', srgb('#2C3A78'), srgb('#2C3A78'), 1.0, 1.0, 0.0)
+mk_mat('STONE', None, None, 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03), tint_nodes=stone_tint)
+mk_mat('VAULT', srgb('#F7F1E4'), mul('#F7F1E4', '#CFD8E6'), 1.0, 0.9, 1.0)
+mk_mat('DARK', srgb('#2B4470'), srgb('#2B4470'), 1.0, 1.0, 0.0)
 mk_mat('FLAT', srgb('#DDD6CC'), mul('#DDD6CC', '#BCC9DE'), 1.0, 0.9, 0.0, scale=(0.01, 0.03, 0.03))
 mk_mat('SAND', srgb('#F3DCA8'), mul('#F3DCA8', '#BCC9DE'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
 mk_mat('SLOPE', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=slope_tint)
@@ -1095,6 +1143,8 @@ def boat_tint(b, g):
 
 mk_mat('BOAT', None, None, 1.0, 1.0, 1.0, tint_nodes=boat_tint)
 mk_mat('FOAM', srgb('#FBF8F1'), srgb('#FBF8F1'), 1.0, 1.0, 0.0)
+mk_mat('SHRUBC', srgb('#6F8F58'), mul('#6F8F58', '#B9C7E0'), 1.0, 1.0, 1.0)
+mk_mat('ROOF2', srgb('#DA683B'), mul('#DA683B', '#B9C7E0'), 1.0, 1.0, 1.0)
 mk_mat('WHITEU', srgb('#FDFBF5'), mul('#FDFBF5', '#C2C8F2'), 1.0, 1.0, 1.0)
 mk_mat('POLE', srgb('#EDE6D6'), mul('#EDE6D6', '#C2C8F2'), 1.0, 1.0, 1.0)
 mk_mat('SKIN', srgb('#F2C7A5'), mul('#F2C7A5', '#C2C8F2'), 1.0, 1.0, 1.0)
@@ -1117,7 +1167,7 @@ except Exception as e:
 MATS['LINEONLY'] = lo
 
 # assign: per object, one slot per class
-CLASS_ORDER = ['FLAT', 'GROUND', 'WALL', 'ROOF', 'DOME', 'TOWER', 'STONE', 'DARK', 'SAND', 'SLOPE', 'CYP', 'SEA', 'WINDOW', 'ACC0', 'ACC1', 'ACC2', 'BOAT', 'ROCK', 'LINEONLY']
+CLASS_ORDER = ['FLAT', 'GROUND', 'WALL', 'ROOF', 'DOME', 'TOWER', 'STONE', 'DARK', 'SAND', 'SLOPE', 'CYP', 'SEA', 'WINDOW', 'ACC0', 'ACC1', 'ACC2', 'BOAT', 'ROCK', 'VAULT', 'SHRUBC', 'LINEONLY']
 for o in bpy.data.objects:
     if o.type != 'MESH':
         continue
@@ -1313,12 +1363,12 @@ LIFE['cars_scooters'] = nc
 # bougainvillea and shrubs on terraces / roofs near the focus
 def top_test(x, y):
     gz, gn, nz = ground_at(x, y)
-    if gn in ('town', 'shore', 'landmarks', 'gk_terraces') and nz > 0.9 and gz is not None and 2 < gz < 60:
+    if gn in ('gk_terraces', 'terrain') and nz > 0.85 and gz is not None and 2 < gz < 120 and math.hypot(x - 70, y - 13) > 35:
         return (x, y, gz)
     return None
 
 
-reg_town = (FOCUS[0] - 120, FOCUS[1] - 20, FOCUS[0] + 60, FOCUS[1] + 120)
+reg_town = (FOCUS[0] - 200, FOCUS[1] - 20, FOCUS[0] + 150, FOCUS[1] + 200)
 nbg = 0
 for (x, y, z) in pick(36, reg_town, top_test, 12000):
     mm = ['BOUG0', 'BOUG1', 'BOUG2'][0 if rs_l.rand() < 0.4 else (1 if rs_l.rand() < 0.7 else 2)]
@@ -1331,6 +1381,41 @@ for (x, y, z) in pick(20, reg_town, top_test, 12000):
     new_obj('gk2_shrub%d' % nsh, bm_sphere(1.0, 8), ['SHRUB'], (x, y, z + 0.6), scl=(1.0, 1.0, 0.8))
     nsh += 1
 LIFE['shrubs'] = nsh
+
+
+def slope_test(x, y):
+    gz, gn, nz = ground_at(x, y)
+    if gn == 'terrain' and nz > 0.8 and gz is not None and 25 < gz < 170 and math.hypot(x - 70, y - 13) > 45:
+        for dx, dy in ((8, 0), (-8, 0), (0, 8), (0, -8)):
+            g2, n2, _ = ground_at(x + dx, y + dy)
+            if n2 != 'terrain':
+                return None
+        return (x, y, gz)
+    return None
+
+
+reg_sl = (-320, -40, 320, 320)
+ncy = 0
+for (gx_, gy_, gz_) in pick(8, reg_sl, slope_test, 20000):
+    for j in range(int(rs_l.randint(3, 6))):
+        x, y = gx_ + rs_l.uniform(-5, 5), gy_ + rs_l.uniform(-5, 5)
+        z, nm_, _n = ground_at(x, y)
+        if nm_ != 'terrain':
+            continue
+        bmc = bmesh.new()
+        bmesh.ops.create_cone(bmc, cap_ends=True, segments=7, radius1=1.0, radius2=0.05, depth=8.0)
+        new_obj('gk2_cyp%d' % ncy, bmc, ['CYP'], (x, y, z + 3.6), scl=(1.0, 1.0, float(rs_l.uniform(0.8, 1.3))))
+        ncy += 1
+LIFE['cypresses'] = ncy
+nhs = 0
+for (x, y, z) in pick(12, reg_sl, slope_test, 20000):
+    ang = rs_l.uniform(0, 3.14)
+    new_obj('gk2_hs%d' % nhs, bm_box(6, 8, 6), ['WHITEU'], (x, y, z + 2.5), rot=(0, 0, ang))
+    bmr = bmesh.new()
+    bmesh.ops.create_cone(bmr, cap_ends=True, segments=4, radius1=5.4, radius2=0.2, depth=2.4)
+    new_obj('gk2_hr%d' % nhs, bmr, ['ROOF2'], (x, y, z + 6.6), rot=(0, 0, ang + 0.785), scl=(0.75, 1.0, 1.0))
+    nhs += 1
+LIFE['small_houses'] = nhs
 LOG('life', LIFE)
 
 # ---------------------------------------------------------------- sheet mask (section 7)
@@ -1356,7 +1441,7 @@ STROKES = {
 STROKES['K2'] = STROKES['K1']
 STROKES['K3'] = STROKES['K1']
 STROKES['CHURCH'] = [(0.30, 0.97, 0.45, 220, 2.0), (0.78, 0.97, 0.40, 200, -2.0), (0.10, 0.45, 0.30, 190, 86.0), (0.90, 0.40, 0.30, 190, 94.0)]
-SHAPE = {'K1': (0.50, 0.50, 0.46, 0.45), 'K2': (0.50, 0.50, 0.46, 0.45), 'K3': (0.52, 0.50, 0.46, 0.45), 'CHURCH': (0.50, 0.50, 0.49, 0.49)}
+SHAPE = {'K1': (0.50, 0.50, 0.46, 0.45), 'K2': (0.50, 0.50, 0.46, 0.45), 'K3': (0.53, 0.50, 0.45, 0.45), 'CHURCH': (0.50, 0.50, 0.47, 0.46)}
 
 
 _EN = {}
@@ -1460,6 +1545,9 @@ def apply_cam_params(name):
     COVER_FAR = prm.get('far', 230.0)
     GRP.nodes['gk_cover_map'].inputs[2].default_value = COVER_FAR
     set_cyp(0.0 if prm.get('quiet_hills') else 0.9)
+    for n in MATS['TOWER'].node_tree.nodes:
+        if n.bl_idname == 'ShaderNodeGroup':
+            n.inputs['SheetBypass'].default_value = 1.0 if name == 'CHURCH' else 0.0
     for mn in ('WALL', 'ROOF'):
         for n in MATS[mn].node_tree.nodes:
             if n.bl_idname == 'ShaderNodeGroup':
@@ -1498,7 +1586,7 @@ def bake_sheet(cmask):
         xi = np.clip(px[:, 0].astype(int), 0, W - 1)
         yi = np.clip(px[:, 1].astype(int), 0, H - 1)
         v = (cmask[yi, xi] > 0.5).astype(np.float32)
-        inner = (px[:, 0] > 90 * S + 70 * S) & (px[:, 0] < W - 90 * S - 70 * S) & (px[:, 1] > 56 * S + 70 * S)
+        inner = (px[:, 0] > 90 * S + 300 * S) & (px[:, 0] < W - 90 * S - 300 * S) & (px[:, 1] > 56 * S + 110 * S)
         v *= inner
         set_face_attr(me, 'gk_sh', v)
         n_in += int(v.sum())
@@ -1524,7 +1612,7 @@ def collect_ink_sets():
     focus = pick(lambda n: n in ('landmarks', 'shore', 'gk_bastion_niches') or n.startswith('gk_tower_'))
     far = pick(lambda n: n == 'terrain' or n == 'gk_cliff_w' or n.startswith('gk_left_') or n in ('gk_terraces', 'gk_bando', 'gk_cypresses'))
     fs = set(o.name for o in focus) | set(o.name for o in far)
-    skip = ('gk_sea', 'glass', 'gk_long_house_glass', 'gull', 'gk_dragone_rocks')
+    skip = ('gk_sea', 'glass', 'gk_long_house_glass', 'gull', 'gk_dragone_rocks', 'gk_parapet_posts', 'gk_tower_t4_frames')
     town = [obj[n] for n in names if n not in fs and n not in skip and not n.startswith('gk_festival')]
     return focus, town, far
 
@@ -1636,7 +1724,7 @@ def bake_ink(name, ink_mask, paint0):
                 continue
             d = float(np.linalg.norm(mid - np.array(FOCUS)))
             if lname == 'far':
-                if seglen < 110 * S:
+                if seglen < 60 * S:
                     continue
             else:
                 if seglen < 14 * S:
@@ -1645,9 +1733,9 @@ def bake_ink(name, ink_mask, paint0):
                     continue
                 if seglen < 22 * S and d > 100:
                     continue
-            kp = pcurve(d, [(0, 0.84), (40, 0.84), (120, 0.45), (300, 0.12), (301, 0.05), (5000, 0.05)])
+            kp = pcurve(d, [(0, 0.9), (40, 0.9), (120, 0.7), (300, 0.5), (301, 0.4), (5000, 0.4)])
             if lname == 'far':
-                kp = min(kp, 0.35)
+                kp = min(kp, 0.9)
             if rs.rand() > kp:
                 continue
             if lname == 'far':
@@ -1658,7 +1746,7 @@ def bake_ink(name, ink_mask, paint0):
                     pts = pts[cut:] if rs.rand() < 0.5 else pts[:n - cut]
                     scr, z = project(pts)
             px = pcurve(d, [(0, 1.9), (40, 1.9), (150, 1.6), (400, 1.4), (5000, 1.4)]) * S
-            op = pcurve(d, [(0, 1.0), (300, 0.55), (5000, 0.55)])
+            op = pcurve(d, [(0, 1.0), (60, 0.8), (300, 0.6), (5000, 0.6)])
             # jitter, smoothed along the stroke
             n = len(pts)
             jx = smooth_noise(n, rs, 0.5 * S)
@@ -1880,6 +1968,12 @@ for name in VIEWS:
     set_camera(name)
     apply_cam_params(name)
     cmask, imask = build_masks(name)
+    if name == 'CHURCH':
+        tp = np.concatenate([mesh_arrays(o_)[1] for o_ in bpy.data.objects if o_.name.startswith('gk_tower_')])
+        tpx, _ = project(tp)
+        tm = np.zeros((H, W), np.float32)
+        tm[np.clip(tpx[:, 1].astype(int), 0, H - 1), np.clip(tpx[:, 0].astype(int), 0, W - 1)] = 1
+        imask = np.maximum(imask, (blur(tm, 25 * S) > 0.01).astype(np.float32))
     write_rgb(OUT + 'sheet-mask-%s.png' % name, np.stack([cmask, edge_ramp(), cmask], 2))
     MASK_IMG.source = 'FILE'
     MASK_IMG.filepath = OUT + 'sheet-mask-%s.png' % name
@@ -1922,7 +2016,10 @@ for name in VIEWS:
     er = isolated_patches(np.maximum(coloured, pnt), thr=0.5)
     er &= lum_ > 0.5
     LOG('isolated patches erased px', int(er.sum()))
-    er[:] = False
+    if name == 'CHURCH':
+        er[:] = False
+    else:
+        raw[er] = PAPER_RGB
     mx_, mn_ = raw.max(-1), raw.min(-1)
     sat_ = (mx_ - mn_) / np.maximum(mx_, 1e-6)
     hue_ = np.degrees(np.arctan2(np.sqrt(3) * (raw[..., 1] - raw[..., 2]), 2 * raw[..., 0] - raw[..., 1] - raw[..., 2])) % 360

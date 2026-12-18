@@ -17,3 +17,24 @@ Still to do:
 - Detail on the slopes, to even out how dense the frame is.
 - The shape of the paper edge at the corners.
 - The breakwater.
+
+## K1-amalfi: Amalfi tone (owner: "меняем тон на амальфитанский")
+
+Palette switch: `GK_PALETTE=amalfi` by default; `gaku` gives the previous palette.
+
+What changed:
+- Walls are mostly warm white and cream, with ochre, lemon, salmon and peach accents.
+- Roofs are terracotta, and the flat roofs are whitewashed.
+- Rock is grey-beige limestone. Greens are olive and lemon-tree green, with cypresses.
+- The sea is deep blue, turquoise near the shore, with foam. Shadows are cool blue-grey.
+- The dome has a majolica pattern in green, yellow and cobalt.
+- The paper edge is smooth, without notches.
+- Windows vary from house to house.
+- The church has pilasters, windows and stone courses.
+- The beach has round umbrellas with sunbeds. There are boats, people, cars and bougainvillea.
+
+Still open:
+- Boats are flat ovals.
+- The ink at the foot of the church is dense.
+- The slopes still need mid-level detail.
+- The greens are a bit too acidic.

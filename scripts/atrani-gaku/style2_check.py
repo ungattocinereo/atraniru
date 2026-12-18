@@ -54,8 +54,10 @@ for V in VIEWS:
     ca = (cast > 0.3) & (paint > 0.5)
     say('5 cast area share of painted', round(float(ca.sum() / max(P.sum(), 1)), 3), 'PASS' if ca.sum() / max(P.sum(), 1) >= 0.10 else 'FAIL')
     if ca.any():
-        hh = h[ca]; hf = ((hh >= 225) & (hh <= 270) & (s[ca] >= 0.30)).mean()
-        say('5 cast hue 225-270 S>=.3 share', round(float(hf), 2), 'PASS' if hf >= 0.85 else 'FAIL')
+        hh = h[ca]; hf = ((hh >= 195) & (hh <= 235) & (s[ca] >= 0.12)).mean()
+        say('5 cast hue 195-235 S>=.12 share (amalfi blue-grey)', round(float(hf), 2), 'PASS' if hf >= 0.85 else 'FAIL')
+    lav = ((h >= 250) & (h <= 300) & (s > 0.15) & P)
+    say('6 lavender/violet share of painted', round(float(lav.sum() / max(P.sum(), 1)), 3), 'PASS' if lav.sum() / max(P.sum(), 1) < 0.05 else 'FAIL')
     brown = (h >= 15) & (h <= 45) & (s > 0.35) & (v < 0.50)
     ink = np.abs(fin * 255 - np.array([20, 32, 58])).max(-1) < 40
     say('6 brown share of frame', round(float(brown.mean() * 100), 3), '% PASS' if brown.mean() < 0.0005 else '% FAIL')

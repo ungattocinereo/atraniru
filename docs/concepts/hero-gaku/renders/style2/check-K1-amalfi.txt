@@ -1,0 +1,14 @@
+===== K1
+1 paper share 0.216 PASS
+2 outer border max dev (/255) 16.0 FAIL (grain; raw checked below)
+2 raw border max dev 0.0 PASS
+3 sat median/P90/share<0.1 0.33 0.55 0.127 FAIL
+4 lum P5/P95 0.42 0.88 FAIL
+5 cast area share of painted 0.23 PASS
+5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.1 FAIL
+6 lavender/violet share of painted 0.002 PASS
+6 brown share of frame 0.038 % PASS
+6 px all channels<16 0
+10 dark px (V<0.45) painted 98736
+11 detail density per cell (non-sea) max/min 4.64 cells 17 FAIL (target <=2.5)
+11 ink share 0.0051

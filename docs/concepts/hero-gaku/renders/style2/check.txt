@@ -1,0 +1,56 @@
+===== K1
+1 paper share 0.215 PASS
+2 outer border max dev (/255) 16.0 FAIL (grain; raw checked below)
+2 raw border max dev 0.0 PASS
+3 sat median/P90/share<0.1 0.31 0.54 0.134 FAIL
+4 lum P5/P95 0.43 0.89 FAIL
+5 cast area share of painted 0.23 PASS
+5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.1 FAIL
+6 lavender/violet share of painted 0.002 PASS
+6 brown share of frame 0.034 % PASS
+6 px all channels<16 0
+10 dark px (V<0.45) painted 76903
+11 detail density per cell (non-sea) max/min 5.12 cells 17 FAIL (target <=2.5)
+11 ink share 0.0026
+===== K2
+1 paper share 0.214 PASS
+2 outer border max dev (/255) 16.0 FAIL (grain; raw checked below)
+2 raw border max dev 0.0 PASS
+3 sat median/P90/share<0.1 0.31 0.53 0.134 FAIL
+4 lum P5/P95 0.42 0.87 FAIL
+5 cast area share of painted 0.187 PASS
+5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.09 FAIL
+6 lavender/violet share of painted 0.002 PASS
+6 brown share of frame 0.027 % PASS
+6 px all channels<16 0
+10 dark px (V<0.45) painted 78310
+11 detail density per cell (non-sea) max/min 4.34 cells 16 FAIL (target <=2.5)
+11 ink share 0.0031
+===== K3
+1 paper share 0.221 FAIL
+2 outer border max dev (/255) 16.0 FAIL (grain; raw checked below)
+2 raw border max dev 0.0 PASS
+3 sat median/P90/share<0.1 0.31 0.56 0.159 FAIL
+4 lum P5/P95 0.4 0.89 FAIL
+5 cast area share of painted 0.265 PASS
+5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.12 FAIL
+6 lavender/violet share of painted 0.003 PASS
+6 brown share of frame 0.054 % FAIL
+6 px all channels<16 0
+10 dark px (V<0.45) painted 105665
+11 detail density per cell (non-sea) max/min 6.36 cells 17 FAIL (target <=2.5)
+11 ink share 0.0035
+===== CHURCH
+1 paper share 0.17 FAIL
+2 outer border max dev (/255) 25.0 FAIL (grain; raw checked below)
+2 raw border max dev 26.0 FAIL
+3 sat median/P90/share<0.1 0.26 0.5 0.156 FAIL
+4 lum P5/P95 0.4 0.94 FAIL
+5 cast area share of painted 0.18 PASS
+5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.13 FAIL
+6 lavender/violet share of painted 0.002 PASS
+6 brown share of frame 0.088 % FAIL
+6 px all channels<16 0
+10 dark px (V<0.45) painted 90529
+11 detail density per cell (non-sea) max/min 11.59 cells 18 FAIL (target <=2.5)
+11 ink share 0.0013

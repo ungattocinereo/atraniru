@@ -38,3 +38,23 @@ Still open:
 - The ink at the foot of the church is dense.
 - The slopes still need mid-level detail.
 - The greens are a bit too acidic.
+
+## Full set in Amalfi tone: K1, K2, K3, CHURCH (2560×1440)
+
+`K1.jpg` is the latest K1, and `K1-amalfi.jpg` is the same frame.
+
+What this pass adds:
+- Boats are small white hulls with a stripe and a wake, and a few are pulled up on the beach.
+- The greens are moved toward olive and sage.
+- The church has fewer, larger arched windows. Its apse has real windows.
+- The slopes have terrace walls, vegetation and lemon pergolas.
+
+Automatic checks are in `check.txt`. These still fail:
+- Saturation and contrast are below the targets.
+- Shadows on the green read greenish.
+- Detail is uneven across the frame: the densest area has 4–6 times the detail of the emptiest, against a target of 2.5.
+
+Visible flaws:
+- CHURCH has a stray scribble at the bottom left.
+- On CHURCH, the windows on the tower and the side wall sit too evenly.
+- The green blobs on the apse roof look out of place.

@@ -344,9 +344,9 @@ def cls_of_material(mn):
         return 'CYP'
     if 'dark' in n:
         return 'DARK'
-    if 'vetri' in n or 'glass' in n or 'window' in n:
+    if 'vetri' in n or 'glass' in n or 'window' in n or 'pannello' in n:
         return 'WINDOW'
-    if any(t in n for t in ('lampadine', 'legno', 'figura', 'poltrona', 'capelli', 'costume', 'pannello', 'metal', 'sunbed')):
+    if any(t in n for t in ('lampadine', 'legno', 'figura', 'poltrona', 'capelli', 'costume', 'metal', 'sunbed')):
         return 'LINEONLY'
     return 'WALL'
 
@@ -759,10 +759,10 @@ def church(b, base, dense):
     Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
     vert = b.mapr(b.math('ABSOLUTE', Nz), 0.25, 0.35, 1, 0)
     s_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
-    cwid = 3.2
+    cwid = 5.4
     fu = b.math('FRACT', b.math('DIVIDE', s_, cwid))
     iu = b.math('FLOOR', b.math('DIVIDE', s_, cwid))
-    zz = b.math('MULTIPLY', b.math('FRACT', b.math('DIVIDE', Pz, 6.0)), 6.0)
+    zz = b.math('MULTIPLY', b.math('FRACT', b.math('DIVIDE', Pz, 8.0)), 8.0)
     dxm = b.math('MULTIPLY', b.math('ABSOLUTE', b.math('SUBTRACT', fu, 0.5)), cwid)
     # arched window: rect + half circle on top
     def arch(hw, z0, z1):
@@ -771,15 +771,15 @@ def church(b, base, dense):
         rr = b.math('SQRT', b.math('ADD', b.math('MULTIPLY', dxm, dxm), b.math('MULTIPLY', dz, dz)))
         cap = b.math('MULTIPLY', b.math('SUBTRACT', 1.0, b.mapr(rr, hw, hw + 0.04, 0, 1)), b.mapr(zz, z1 - 0.03, z1 + 0.03, 0, 1))
         return b.math('MAXIMUM', rect, cap)
-    glass = b.math('MULTIPLY', arch(0.5, 1.6, 3.3), vert)
-    frame = b.math('MULTIPLY', arch(0.78, 1.45, 3.3), vert)
+    glass = b.math('MULTIPLY', arch(0.85, 2.2, 5.0), vert)
+    frame = b.math('MULTIPLY', arch(1.1, 2.0, 5.0), vert)
     # pilasters between bays
-    pil = b.math('MULTIPLY', b.math('LESS_THAN', b.math('MIN' if False else 'MINIMUM', fu, b.math('SUBTRACT', 1.0, fu)), 0.07), vert)
-    pil_edge = b.math('MULTIPLY', b.math('LESS_THAN', b.math('MINIMUM', fu, b.math('SUBTRACT', 1.0, fu)), 0.095), vert)
+    pil = b.math('MULTIPLY', b.math('LESS_THAN', b.math('MINIMUM', fu, b.math('SUBTRACT', 1.0, fu)), 0.045), vert)
+    pil_edge = b.math('MULTIPLY', b.math('LESS_THAN', b.math('MINIMUM', fu, b.math('SUBTRACT', 1.0, fu)), 0.06), vert)
     # stone courses
     course = b.math('MULTIPLY', b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.55)), 0.06, 0.09, 1, 0), vert)
     # cornice band
-    corn = b.math('MULTIPLY', b.mapr(zz, 5.45, 5.5, 0, 1), vert)
+    corn = b.math('MULTIPLY', b.mapr(zz, 7.45, 7.5, 0, 1), vert)
     nz = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
     b.nt.links.new(b.vm('SCALE', geo.outputs['Position'], 1 / 4.0).outputs[0], nz.inputs['Vector'])
     nz.inputs['Scale'].default_value = 1.0
@@ -794,7 +794,7 @@ def church(b, base, dense):
         c = b.mixc(frame, c, srgb('#F7ECD6'))
         if shade:
             c = b.mixc(1.0, c, SHADE, blend='MULTIPLY')
-        gl = b.mixc(b.mapr(zz, 1.6, 3.9, 0, 0.45), srgb('#1F2D63'), srgb('#7FA4DC'))
+        gl = b.mixc(b.mapr(zz, 2.2, 5.9, 0, 0.45), srgb('#1F2D63'), srgb('#7FA4DC'))
         return b.mixc(glass, c, gl)
     return build(base, False), build(base, True)
 
@@ -878,10 +878,10 @@ def ground_tint(b, g):
         nz.inputs['Detail'].default_value = detail
         return nz.outputs[0]
     deep = b.mapr(noise(1 / 16.0), 0.45, 0.6, 0, 0.5)
-    sage = b.mixc(deep, srgb('#93A96C') if AM else srgb('#8FB37E'), srgb('#4C7C4A') if AM else srgb('#4C8A5A'))
+    sage = b.mixc(deep, srgb('#9AA872') if AM else srgb('#8FB37E'), srgb('#547A4B') if AM else srgb('#4C8A5A'))
     # soft painted vegetation masses over the terrace geometry
     mass = b.mapr(noise(1 / 6.0, 3.0, (13, 5, 2)), 0.5, 0.62, 0, 0.6)
-    sage = b.mixc(mass, sage, srgb('#46734A') if AM else srgb('#3E7E52'))
+    sage = b.mixc(mass, sage, srgb('#4D7048') if AM else srgb('#3E7E52'))
     vo = b.n('ShaderNodeTexVoronoi', voronoi_dimensions='3D', feature='F1')
     b.nt.links.new(b.vm('SCALE', P, 1 / 3.5).outputs[0], vo.inputs['Vector'])
     crown = b.mapr(vo.outputs['Distance'], 0.42, 0.5, 1, 0)
@@ -890,7 +890,7 @@ def ground_tint(b, g):
     lemon = b.mapr(cs.outputs[0], 0.88, 0.89, 0, 1)
     dot = b.math('MULTIPLY', lemon, b.mapr(vo.outputs['Distance'], 0.16, 0.2, 1, 0))
     terr = b.mapr(Nz, 0.6, 0.75, 0, 1)
-    tcol = b.mixc(crown, srgb('#A8C46C') if AM else srgb('#A9C77F'), srgb('#4E7F48') if AM else srgb('#4C8A5A'))
+    tcol = b.mixc(crown, srgb('#AABD74') if AM else srgb('#A9C77F'), srgb('#56784A') if AM else srgb('#4C8A5A'))
     tcol = b.mixc(dot, tcol, srgb('#F6D83C'))
     # lemon pergola rows: light green strips with yellow dots
     wob = b.math('MULTIPLY', noise(1 / 9.0, 1.0, (3, 9, 1)), 1.2)
@@ -898,9 +898,14 @@ def ground_tint(b, g):
     perg = b.math('MULTIPLY', b.mapr(row, 0.10, 0.14, 0, 1), b.mapr(row, 0.30, 0.34, 1, 0))
     pm = b.math('MULTIPLY', perg, b.mapr(noise(1 / 22.0, 1.0, (7, 1, 4)), 0.5, 0.58, 0, 1))
     pdots = b.math('MULTIPLY', b.math('MULTIPLY', pm, b.mapr(cs.outputs[1], 0.5, 0.52, 0, 1)), b.mapr(vo.outputs['Distance'], 0.3, 0.34, 1, 0))
-    tcol = b.mixc(b.math('MULTIPLY', pm, 0.6), tcol, srgb('#9DC47A'))
+    tcol = b.mixc(b.math('MULTIPLY', pm, 0.6), tcol, srgb('#A4BF7E'))
     tcol = b.mixc(pdots, tcol, srgb('#F6D83C'))
     c = b.mixc(b.math('MULTIPLY', terr, 0.9), sage, tcol)
+    wl = b.math('FRACT', b.math('ADD', b.math('DIVIDE', Pz, 3.0), b.math('MULTIPLY', noise(1 / 14.0, 1.0, (9, 2, 6)), 0.5)))
+    wline = b.math('MULTIPLY', b.mapr(wl, 0.0, 0.02, 0, 1), b.mapr(wl, 0.05, 0.08, 1, 0))
+    c = b.mixc(b.math('MULTIPLY', wline, 0.55), c, srgb('#6C8658'))
+    wl2 = b.math('MULTIPLY', b.mapr(wl, 0.08, 0.1, 0, 1), b.mapr(wl, 0.12, 0.14, 1, 0))
+    c = b.mixc(b.math('MULTIPLY', wl2, 0.35), c, srgb('#E6DAC0'))
     # irregular terrace edge: fade the geometric wall faces into vegetation
     rock = b.mapr(Nz, 0.45, 0.25, 0, 1)
     rock = b.math('MULTIPLY', rock, b.mapr(noise(1 / 3.0, 2.0, (5, 5, 5)), 0.35, 0.6, 0.55, 1.0))
@@ -1053,7 +1058,10 @@ def sea_tint(b, g):
 
 
 def window_tint(b, g):
-    c = b.mixc(0.1, srgb('#27356B'), srgb('#7FB6E6'))
+    geo = b.n('ShaderNodeNewGeometry')
+    Px, Py, Pz = sep3(b, geo.outputs['Position'])
+    gr = b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 4.0)), 0.0, 1.0, 0.0, 0.45)
+    c = b.mixc(gr, srgb('#1F2D63'), srgb('#6F93D0'))
     return c, c
 
 
@@ -1075,7 +1083,9 @@ for i, h in enumerate(('#F0483E', '#17AFAE', '#F6C12F')):
 def boat_tint(b, g):
     geo = b.n('ShaderNodeNewGeometry')
     Px, Py, Pz = sep3(b, geo.outputs['Position'])
-    band = b.mapr(b.math('FRACT', Pz), 0.62, 0.64, 0, 1)
+    tc_ = b.n('ShaderNodeTexCoord')
+    _ox, _oy, _oz = sep3(b, tc_.outputs['Object'])
+    band = b.math('MULTIPLY', b.mapr(_oz, 0.40, 0.44, 0, 1), b.mapr(_oz, 0.62, 0.66, 1, 0))
     h = hash3(b, b.math('FLOOR', b.math('DIVIDE', Px, 3.0)), b.math('FLOOR', b.math('DIVIDE', Py, 3.0)), 3.0)
     col = b.mixc(b.mapr(h, 0.33, 0.331, 0, 1), srgb('#F0483E'), srgb('#2F6FD0'))
     col = b.mixc(b.mapr(h, 0.66, 0.661, 0, 1), col, srgb('#17AFAE'))
@@ -1084,6 +1094,7 @@ def boat_tint(b, g):
 
 
 mk_mat('BOAT', None, None, 1.0, 1.0, 1.0, tint_nodes=boat_tint)
+mk_mat('FOAM', srgb('#FBF8F1'), srgb('#FBF8F1'), 1.0, 1.0, 0.0)
 mk_mat('WHITEU', srgb('#FDFBF5'), mul('#FDFBF5', '#C2C8F2'), 1.0, 1.0, 1.0)
 mk_mat('POLE', srgb('#EDE6D6'), mul('#EDE6D6', '#C2C8F2'), 1.0, 1.0, 1.0)
 mk_mat('SKIN', srgb('#F2C7A5'), mul('#F2C7A5', '#C2C8F2'), 1.0, 1.0, 1.0)
@@ -1250,8 +1261,13 @@ reg_sea = (BEACH_RECT[0] - 30, BEACH_RECT[1] - 70, BEACH_RECT[2] + 70, BEACH_REC
 nb = 0
 for (x, y, z) in pick(10, reg_sea, sea_test) + pick(5, BEACH_RECT, sand_test):
     ang = rs_l.uniform(-0.5, 0.5) + (0.0 if z == 0.0 else 1.57)
-    hull = bm_sphere(1.0, 12)
-    new_obj('gk2_boat%d' % nb, hull, ['BOAT'], (x, y, z + 0.1), rot=(0, 0, ang), scl=(4.0, 1.4, 0.7))
+    hull = bm_sphere(1.0, 14)
+    for v_ in hull.verts:
+        x_, y_, z_ = v_.co
+        v_.co = (z_, y_ * (1.0 - 0.25 * abs(z_)), max(x_, 0.0) * 0.7)     # poles on X: pointed bow and stern, flat bottom
+    new_obj('gk2_boat%d' % nb, hull, ['BOAT'], (x, y, z + 0.05), rot=(0, 0, ang), scl=(2.4, 0.85, 0.8))
+    if z == 0.0:
+        new_obj('gk2_wake%d' % nb, bm_sphere(1.0, 12), ['FOAM'], (x - 0.9 * math.cos(ang), y - 0.9 * math.sin(ang), 0.02), rot=(0, 0, ang), scl=(4.2, 1.5, 0.02))
     nb += 1
 LIFE['boats'] = nb
 # people
@@ -1444,6 +1460,10 @@ def apply_cam_params(name):
     COVER_FAR = prm.get('far', 230.0)
     GRP.nodes['gk_cover_map'].inputs[2].default_value = COVER_FAR
     set_cyp(0.0 if prm.get('quiet_hills') else 0.9)
+    for mn in ('WALL', 'ROOF'):
+        for n in MATS[mn].node_tree.nodes:
+            if n.bl_idname == 'ShaderNodeGroup':
+                n.inputs['Building'].default_value = 0.0 if name == 'CHURCH' else 1.0
     for mn in ('GROUND', 'SLOPE'):
         for n in MATS[mn].node_tree.nodes:
             if n.bl_idname == 'ShaderNodeGroup':
@@ -1637,7 +1657,7 @@ def bake_ink(name, ink_mask, paint0):
                 if cut > 0 and n - cut > 2:
                     pts = pts[cut:] if rs.rand() < 0.5 else pts[:n - cut]
                     scr, z = project(pts)
-            px = pcurve(d, [(0, 2.5), (40, 2.5), (150, 1.8), (400, 1.5), (5000, 1.5)]) * S
+            px = pcurve(d, [(0, 1.9), (40, 1.9), (150, 1.6), (400, 1.4), (5000, 1.4)]) * S
             op = pcurve(d, [(0, 1.0), (300, 0.55), (5000, 0.55)])
             # jitter, smoothed along the stroke
             n = len(pts)

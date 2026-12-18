@@ -1,0 +1,15 @@
+=== K1  2560x1440
+1 focus      ink share in/out 0.1330 / 0.0060 (x22.2)   paint in/out 0.741 / 0.244 (x3.0)   PASS
+2 paper      share within 3/255 of paper 0.577 (need >= 0.36)   PASS
+3 shadows    cast>0.5 area 0.079 of frame; of those hue 225-260 0.90; mean cast bottom strip (sea) 0.0014   INFO
+4 line       darkest raw px rgb [np.int64(20), np.int64(32), np.int64(58)] (ink #14203A = 20,32,58); px with all channels < 16: 0   PASS
+5 brown      brown px 4; S>0.55 outside dome/umbrella boxes: 0 (dome box [1627, 595, 1705, 666])   FAIL
+6 small      max saturation inside boat boxes 0.33 (paper/shadow/ink only expects < 0.35)   PASS
+7 edges      outer 6% max deviation from paper 0.00/255 (need <= 2)   PASS
+7b           paint components 308, small (<80x80) 294, isolated (no larger paint within ~240 px) 9 [(2046, 94), (2061, 98), (2132, 94), (2074, 100), (2090, 104), (2151, 105), (2132, 112), (2074, 116), (2090, 120)]   CHECK
+9 lower-left ink share: full 50x50 quarter 0.0233 (town + beach lie in it, frozen camera) ; sea part below 72% height 0.0037 (need < 0.004)   PASS
+10 colours   sea-ish px hue 198..208 (need 195-222) max S 0.28
+10b          red outside umbrella boxes: 0 px   PASS
+12 final     size 2560x1440 samples: see notes; render 5.1s
+   ink strokes (raw, kept) {'focus': [2635, 1721], 'town': [6298, 1861], 'far': [734, 4], 'double_dropped': 925, 'final': 2661} ; body counts {'town': 228, 'landmarks': 29, 'shore': 33, 'gk_left_houses': 7, 'gk_long_house': 2, 'gk_white_house': 2, 'gk_bando': 3, 'gk_left_H4': 1}
+   church crop 400px circle ink share 0.133 (target <~0.12)

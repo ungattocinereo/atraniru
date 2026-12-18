@@ -35,6 +35,12 @@ CAMS = {
     'CHURCH': (20.0, 12.0, 500, (70, 15, 50), 13.0),
 }
 SUN_AZ, SUN_EL = 240.0, 30.0
+# colour test variants (cumulative), default '' = signed-off style3 unchanged:
+# A light and shadow (low side sun, three value steps), B + warm light / cobalt shadow, C + depth, detail protection, occlusion
+GK_VARIANT = os.environ.get('GK_VARIANT', '').upper()
+VLV = {'': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 4}[GK_VARIANT]      # D = C + broken colour (optical mixing)
+if VLV:
+    SUN_AZ, SUN_EL = 252.0, 30.0
 
 
 def srgb(h):
@@ -577,6 +583,7 @@ def build_group():
     inp('SheetBypass', 'NodeSocketFloat', 0.0, 0, 1)
     inp('Cool', 'NodeSocketFloat', 0.0, 0, 1)
     inp('HideBody', 'NodeSocketFloat', 1.0, 0, 1)
+    inp('AerD', 'NodeSocketFloat', 500.0, 0, 1e5)
     inp('MaskPaint', 'NodeSocketFloat', 0.0, 0, 1)
     inp('Var', 'NodeSocketFloat', 1.0, 0, 2)
     inp('Reserve', 'NodeSocketFloat', 0.0, 0, 1)
@@ -705,6 +712,17 @@ def build_group():
     dense_v = vary(gi.outputs['Dense'], 1.0)
     dense_v = b.mixc(0.7, dense_v, srgb('#C4D0EA'), blend='MULTIPLY')      # firmer step lit wall / shadow wall
     warm = gam(b.mixc(0.18 if AM else 0.12, gam(tint_v, 0.4545), gam(WARM, 0.4545)), 2.2)
+    if VLV >= 1:
+        # A: the shadow wall is clearly darker and never bare paper; lit walls take a half-tone by their angle to the sun
+        dense_v = b.mixc(0.6, dense_v, srgb('#B4C3E6') if VLV < 2 else srgb('#A3BCF2'), blend='MULTIPLY')
+        half = b.math('MULTIPLY', b.mapr(ns, 0.14, 0.62, 0.50, 0.0, smooth=True), facing)
+        mid = b.mixc(1.0, tint_v, srgb('#DCE3F0') if VLV < 2 else srgb('#D3E0F6'), blend='MULTIPLY')
+        warm = b.mixc(half, warm, mid)
+        if VLV >= 2:
+            # B: transparent golden glaze where the sun hits full
+            gold = b.math('MULTIPLY', b.mapr(ns, 0.35, 0.8, 0.0, 0.55, smooth=True), b.math('SUBTRACT', 1.0, cast))
+            warm = b.mixc(gold, warm, srgb('#FFE7B0'), blend='MULTIPLY')
+        density = b.math('MAXIMUM', density, b.math('MULTIPLY', b.math('MULTIPLY', b.math('MAXIMUM', own, b.math('MULTIPLY', half, 1.4)), sheet), 0.96))
     c1 = b.mixc(own, warm, dense_v)
     c2 = gam(b.mixc(density, gam(PAPER, 0.4545), gam(c1, 0.4545)), 2.2)
     # cast shadow as a glaze: hue drifts, dapples of light inside
@@ -716,6 +734,38 @@ def build_group():
     dapple = b.math('SUBTRACT', 1.0, b.math('MULTIPLY', b.mapr(dn, 0.60, 0.72, 0, 1, smooth=True), 0.22))
     sstr = b.math('MULTIPLY', b.math('MULTIPLY', cast, b.math('MULTIPLY', gi.outputs['ShadowGain'], 0.85)), b.mapr(dist, 60, 400, 1.0, 0.8))
     sstr = b.math('MULTIPLY', b.math('MULTIPLY', sstr, sheet), dapple)
+    if VLV >= 4:
+        # D: broken colour. The target colour is split into stroke layers of about the same value with the hue pushed
+        # to both sides (cream = lemon + peach, terracotta = orange + rose, green = lemon-green + blue-green) and a
+        # sparse pale cobalt touch; equal cover on both sides keeps the mean at the target. Strokes are world-anchored,
+        # run down walls and along flat ground, and have soft wet edges.
+        aNz = b.math('ABSOLUTE', sep3(b, Nn)[2])
+        flat_ = b.mapr(aNz, 0.45, 0.65, 0, 1)
+        def strokes(off, sv, sf, lo, hi):
+            pv = b.vm('MULTIPLY', b.vm('ADD', Pb, off).outputs[0], sv).outputs[0]
+            pf = b.vm('MULTIPLY', b.vm('ADD', Pb, off).outputs[0], sf).outputs[0]
+            mx_ = b.n('ShaderNodeMix', data_type='VECTOR')
+            ng.links.new(flat_, mx_.inputs[0]); ng.links.new(pv, mx_.inputs[4]); ng.links.new(pf, mx_.inputs[5])
+            kk = b.math('MULTIPLY', b.mapr(density, 0.25, 0.7, 0, 1), b.math('SUBTRACT', 1.0, b.math('MULTIPLY', own, 0.6)))   # paper stays paper; shadow walls stay blue
+            return b.math('MULTIPLY', b.mapr(wnoise(mx_.outputs[1], 1.0), lo, hi, 0, 1, smooth=True), kk)
+        def hshift(c, dh, sat_):
+            hs_ = b.n('ShaderNodeHueSaturation')
+            hs_.inputs['Hue'].default_value = 0.5 + dh
+            hs_.inputs['Saturation'].default_value = sat_
+            ng.links.new(c, hs_.inputs['Color'])
+            return hs_.outputs[0]
+        m1 = strokes((0.0, 0.0, 0.0), (0.42, 0.36, 0.11), (0.11, 0.38, 0.4), 0.50, 0.58)
+        m2 = strokes((31.0, 57.0, 13.0), (0.36, 0.42, 0.10), (0.12, 0.34, 0.4), 0.50, 0.58)
+        m3 = strokes((83.0, 19.0, 41.0), (0.30, 0.30, 0.14), (0.16, 0.30, 0.4), 0.60, 0.68)
+        m4 = strokes((17.0, 91.0, 67.0), (0.26, 0.30, 0.16), (0.20, 0.26, 0.4), 0.61, 0.69)
+        c2 = b.mixc(b.math('MULTIPLY', m1, 0.5), c2, hshift(c2, 0.05, 1.25))       # toward lemon / orange / lemon-green
+        c2 = b.mixc(b.math('MULTIPLY', m2, 0.5), c2, hshift(c2, -0.05, 1.25))      # toward peach-rose / rose / blue-green
+        c2 = b.mixc(b.math('MULTIPLY', m3, 0.30), c2, srgb('#C9D8F6'), blend='MULTIPLY')    # pale cobalt touch
+        c2 = b.mixc(b.math('MULTIPLY', m4, 0.30), c2, srgb('#FFE2D2'), blend='MULTIPLY')    # pale rose touch
+    if VLV >= 1:
+        sstr = b.math('MULTIPLY', sstr, 1.25, clamp=True)
+    if VLV >= 2:
+        scol = b.mixc(0.6, scol, srgb('#7C9FE6'))        # B: cobalt cast shadow, not grey
     out = b.mixc(sstr, c2, scol, blend='MULTIPLY')
     out = b.mixc(b.math('MULTIPLY', sstr, gi.outputs['Cool']), out, srgb('#7F93B8'))
     ao = b.n('ShaderNodeAmbientOcclusion')
@@ -724,6 +774,23 @@ def build_group():
     ao.only_local = False
     aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.3, 0.75, 1.0, 0.0), 0.42)
     out = b.mixc(aodark, out, srgb('#3F63A6'))
+    if VLV >= 3:
+        # C: soft occlusion in corners, under eaves, in windows and arches
+        ao2 = b.n('ShaderNodeAmbientOcclusion')
+        ao2.inputs['Distance'].default_value = 1.4
+        ao2.samples = 8
+        ao2.only_local = False
+        out = b.mixc(b.math('MULTIPLY', b.mapr(ao2.outputs['AO'], 0.35, 0.85, 1.0, 0.0), 0.38), out, srgb('#34529C'))
+        # C: aerial perspective by distance from the camera: lighter, bluer, less chroma
+        cdn = b.n('ShaderNodeCameraData')
+        vd = cdn.outputs['View Distance']
+        aer = b.mapr(b.math('DIVIDE', vd, gi.outputs['AerD']), 1.08, 1.7, 0.0, 0.34, smooth=True)
+        out = b.mixc(aer, out, srgb('#CFE0F4'))
+        near = b.mapr(b.math('DIVIDE', vd, gi.outputs['AerD']), 1.02, 0.94, 0.0, 0.22, smooth=True)
+        hs = b.n('ShaderNodeHueSaturation')
+        hs.inputs['Saturation'].default_value = 1.25
+        ng.links.new(out, hs.inputs['Color'])
+        out = b.mixc(near, out, hs.outputs[0])
     # mask passes for the check script
     gp = b.n('ShaderNodeCombineColor')
     for i in range(3):
@@ -1725,6 +1792,7 @@ def apply_cam_params(name):
         for n in mt_.node_tree.nodes:
             if n.bl_idname == 'ShaderNodeGroup' and 'HideBody' in n.inputs:
                 n.inputs['HideBody'].default_value = 0.0 if name == 'CHURCH' else 1.0
+                n.inputs['AerD'].default_value = CAMS[name][2]
     for mn in ('WALL', 'ROOF'):
         for n in MATS[mn].node_tree.nodes:
             if n.bl_idname == 'ShaderNodeGroup':
@@ -2601,6 +2669,13 @@ for name in VIEWS:
     mass_ = brown_ & (blur(brown_.astype(np.float32), 3.0 * S) > 0.5)
     fr_ = brown_ & ~mass_
     raw[fr_] = 0.5 * raw[fr_] + 0.5 * np.array([20, 32, 58]) / 255.0     # AA fringe of ink over yellow
+    if VLV:
+        # variants: soft-edged recolour, the binary one speckles on a roof in own shadow
+        wb_ = np.clip(blur(brown_.astype(np.float32), 2.5 * S) * 1.6, 0, 1)[:, :, None]
+        tw_ = (hue_ < 26)[:, :, None]
+        tgt_ = np.where(tw_, np.array([0.80, 0.50, 0.52]), np.array([0.62, 0.64, 0.74]))
+        raw = raw + (tgt_ - raw) * 0.6 * wb_ * blur(mass_.astype(np.float32), 2.0 * S)[:, :, None]
+        mass_ = mass_ & False
     terr_ = mass_ & (hue_ < 26)
     raw[terr_] = 0.4 * raw[terr_] + 0.6 * np.array([0.80, 0.50, 0.52])
     och_ = mass_ & ~terr_
@@ -2608,7 +2683,16 @@ for name in VIEWS:
     LOG('brown fringe px fixed', int(brown_.sum()))
     pnt[er] = 0
     write_gray_png(OUT + '%s-paint.png' % name, pnt)
+    raw0_ = raw.copy()
     raw = paint_dabs(raw, pnt, name)
+    if VLV >= 3:
+        # C: detail protection: where the picture has detail (windows, pilasters, cornices, lattice) the dabs thin out
+        l0 = raw0_ @ np.array([0.2126, 0.7152, 0.0722])
+        gx_ = np.abs(np.diff(l0, axis=1, prepend=l0[:, :1])); gy_ = np.abs(np.diff(l0, axis=0, prepend=l0[:1]))
+        det = blur(((gx_ + gy_) > 0.035).astype(np.float32), 7.0 * S)
+        det = np.clip((det - 0.06) / 0.16, 0, 1)[:, :, None]
+        raw = raw + (raw0_ - raw) * 0.85 * det
+        LOG('detail mask mean', float(det.mean()))
     write_rgb(OUT + '%s-raw.png' % name, raw)
     fin = np.clip(raw * grain_for(W, H), 0, 1)
     _g = fin.mean(-1, keepdims=True)

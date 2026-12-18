@@ -249,7 +249,8 @@ def bake_bodies(o, k):
         if len(small) == 0:
             break
         m = (~assigned[small]) & (cen[small, 0] > vmin[b, 0] - 0.5) & (cen[small, 0] < vmax[b, 0] + 0.5) & \
-            (cen[small, 1] > vmin[b, 1] - 0.5) & (cen[small, 1] < vmax[b, 1] + 0.5)
+            (cen[small, 1] > vmin[b, 1] - 0.5) & (cen[small, 1] < vmax[b, 1] + 0.5) & \
+            (cen[small, 2] > vmin[b, 2] - 1.5) & (cen[small, 2] < vmax[b, 2] + 3.0)
         idx = small[m]
         owner[idx] = b
         assigned[idx] = True
@@ -278,6 +279,7 @@ def bake_bodies(o, k):
     set_face_attr(me, 'gk_t', own_tint[inv])
     set_face_attr(me, 'gk_pw', np.full(len(inv), 2.0 if o.name in ('landmarks',) else 1.0))
     set_face_attr(me, 'gk_cb', own_cb[inv])
+    set_face_attr(me, 'gk_own', (body | assigned)[owner * 0 + np.arange(n)][inv].astype(np.float32))
     set_face_attr(me, 'gk_zmin', vmin[:, 2][owner][inv])
     set_face_attr(me, 'gk_zmax', vmax[:, 2][owner][inv])
     bc = ((vmin + vmax) / 2)[owner][inv]
@@ -397,7 +399,7 @@ for o in bpy.data.objects:
         else:
             m = (pc[:, 0] > TOWER_BOX[0]) & (pc[:, 0] < TOWER_BOX[1]) & (pc[:, 1] > TOWER_BOX[2]) & (pc[:, 1] < TOWER_BOX[3]) & (pc[:, 2] >= TOWER_BOX[4])
             fc[m & np.isin(fc, ['WALL', 'ROOF'])] = 'TOWER'
-    if o.name == 'landmarks':
+    if o.name in ('landmarks', 'town'):
         lab_ = components(me)
         flab_ = lab_[lv[ls]]
         ids_, inv_ = np.unique(flab_, return_inverse=True)
@@ -406,10 +408,18 @@ for o in bpy.data.objects:
         np.minimum.at(vmn_, vid_, v); np.maximum.at(vmx_, vid_, v)
         sz_ = vmx_ - vmn_
         nf_ = np.bincount(inv_, minlength=len(ids_))
-        ball = (sz_.min(1) > 1.5) & (sz_.max(1) < 9) & (sz_.max(1) / np.maximum(sz_.min(1), 1e-3) < 1.7) & (nf_ >= 30) & (nf_ <= 900)
+        ball = (sz_.min(1) > 1.5) & (sz_.max(1) < 9) & (sz_.max(1) / np.maximum(sz_.min(1), 1e-3) < (1.7 if o.name == 'landmarks' else 1.35)) & (nf_ >= (30 if o.name == 'landmarks' else 70)) & (nf_ <= 900)
+        if o.name == 'town':
+            ball = ball | ((nf_ == 56) & (sz_.max(1) < 4.0) & (sz_.min(1) > 0.8))
         sel_ = ball[inv_] & (fc == 'WALL')
         fc[sel_] = 'SHRUBC'
         LOG('tree balls', int(ball.sum()), int(sel_.sum()))
+        if o.name == 'town' and os.environ.get('GK_BALLDBG'):
+            cc_ = np.zeros((len(ids_), 3))
+            for ax in range(3):
+                cc_[:, ax] = np.bincount(inv_, weights=pc[:, ax], minlength=len(ids_)) / np.maximum(nf_, 1)
+            for q in np.where((np.abs(cc_[:, 0] - 23) < 10) & (np.abs(cc_[:, 1] - 108) < 14) & (np.abs(cc_[:, 2] - 38) < 6))[0]:
+                LOG('BALLDBG', q, np.round(sz_[q], 1), int(nf_[q]), np.round(cc_[q], 1))
     if o.name in ('shore', 'landmarks', 'town') and (pc[:, 1] < -125).any():
         fc[(pc[:, 1] < -125) & (pc[:, 2] < 6)] = 'FLAT'
     if o.name == 'terrain':
@@ -541,6 +551,8 @@ def build_group():
     inp('Building', 'NodeSocketFloat', 0.0, 0, 1)
     inp('StrokeScale', 'NodeSocketVector', (0.01, 0.01, 0.01))
     inp('SheetBypass', 'NodeSocketFloat', 0.0, 0, 1)
+    inp('Cool', 'NodeSocketFloat', 0.0, 0, 1)
+    inp('HideBody', 'NodeSocketFloat', 1.0, 0, 1)
     inp('MaskPaint', 'NodeSocketFloat', 0.0, 0, 1)
     inp('MaskCast', 'NodeSocketFloat', 0.0, 0, 1)
     it.new_socket('Shader', in_out='OUTPUT', socket_type='NodeSocketShader')
@@ -623,11 +635,12 @@ def build_group():
     sstr = b.math('MULTIPLY', b.math('MULTIPLY', cast, b.math('MULTIPLY', gi.outputs['ShadowGain'], 0.85)), b.mapr(dist, 60, 400, 1.0, 0.8))
     sstr = b.math('MULTIPLY', sstr, sheet)
     out = b.mixc(sstr, c2, scol, blend='MULTIPLY')
+    out = b.mixc(b.math('MULTIPLY', sstr, gi.outputs['Cool']), out, srgb('#7F93B8'))
     ao = b.n('ShaderNodeAmbientOcclusion')
-    ao.inputs['Distance'].default_value = 2.5
+    ao.inputs['Distance'].default_value = 5.0
     ao.samples = 4
     ao.only_local = False
-    aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.1, 0.55, 1.0, 0.0), 0.42)
+    aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.3, 0.75, 1.0, 0.0), 0.6)
     out = b.mixc(aodark, out, srgb('#2B4470'))
     # mask passes for the check script
     gp = b.n('ShaderNodeCombineColor')
@@ -640,7 +653,13 @@ def build_group():
     o2 = b.mixc(gi.outputs['MaskCast'], o1, gc.outputs[0])
     em = b.n('ShaderNodeEmission')
     ng.links.new(o2, em.inputs[0])
-    ng.links.new(em.outputs[0], go.inputs[0])
+    hidden = b.math('MULTIPLY', b.math('MULTIPLY', b.math('LESS_THAN', a_sh.outputs['Fac'], 0.5), b.math('GREATER_THAN', a_cb.outputs['Fac'], 0.5)), gi.outputs['HideBody'])
+    trn = b.n('ShaderNodeBsdfTransparent')
+    ms = b.n('ShaderNodeMixShader')
+    ng.links.new(hidden, ms.inputs[0])
+    ng.links.new(em.outputs[0], ms.inputs[1])
+    ng.links.new(trn.outputs[0], ms.inputs[2])
+    ng.links.new(ms.outputs[0], go.inputs[0])
     return ng
 
 
@@ -668,6 +687,7 @@ def mk_mat(name, tint, dense, c0, c1, gain=1.0, scale=(0.01, 0.01, 0.01), buildi
     g.inputs['ShadowGain'].default_value = gain
     g.inputs['ShadowMaxD'].default_value = shadow_max
     g.inputs['Building'].default_value = building
+    g.inputs['Cool'].default_value = 0.5 if name in ('GROUND', 'SLOPE', 'CYP') else 0.0
     g.inputs['StrokeScale'].default_value = scale
     out = b.n('ShaderNodeOutputMaterial')
     nt.links.new(g.outputs[0], out.inputs[0])
@@ -859,7 +879,7 @@ def wall_ramp(b):
     at = b.n('ShaderNodeAttribute', attribute_name='gk_t', attribute_type='GEOMETRY')
     ramp = b.n('ShaderNodeValToRGB')
     ramp.color_ramp.interpolation = 'CONSTANT'
-    cols = ['#FDF9F0', '#FBF4E6', '#F8EDD8', '#FDF9F0', '#F6E3A8', '#F3C9A0', '#EFAE96', '#E6BE78'] if AM else ['#F7E3B4', '#F8D66B', '#F5B585', '#EE9AA8', '#B7A5E3', '#FCF3E0', '#F2A765', '#DDA6D6']
+    cols = ['#FAF1DE', '#FBF4E6', '#F8EDD8', '#F9EEDA', '#F6E3A8', '#F3C9A0', '#EFAE96', '#E6BE78'] if AM else ['#F7E3B4', '#F8D66B', '#F5B585', '#EE9AA8', '#B7A5E3', '#FCF3E0', '#F2A765', '#DDA6D6']
     el_ = ramp.color_ramp.elements
     el_[0].position = 0.0
     el_[0].color = srgb(cols[0])
@@ -1408,7 +1428,7 @@ for (gx_, gy_, gz_) in pick(8, reg_sl, slope_test, 20000):
         ncy += 1
 LIFE['cypresses'] = ncy
 nhs = 0
-for (x, y, z) in pick(12, reg_sl, slope_test, 20000):
+for (x, y, z) in []:
     ang = rs_l.uniform(0, 3.14)
     new_obj('gk2_hs%d' % nhs, bm_box(6, 8, 6), ['WHITEU'], (x, y, z + 2.5), rot=(0, 0, ang))
     bmr = bmesh.new()
@@ -1548,6 +1568,10 @@ def apply_cam_params(name):
     for n in MATS['TOWER'].node_tree.nodes:
         if n.bl_idname == 'ShaderNodeGroup':
             n.inputs['SheetBypass'].default_value = 1.0 if name == 'CHURCH' else 0.0
+    for mt_ in MATS.values():
+        for n in mt_.node_tree.nodes:
+            if n.bl_idname == 'ShaderNodeGroup' and 'HideBody' in n.inputs:
+                n.inputs['HideBody'].default_value = 0.0 if name == 'CHURCH' else 1.0
     for mn in ('WALL', 'ROOF'):
         for n in MATS[mn].node_tree.nodes:
             if n.bl_idname == 'ShaderNodeGroup':
@@ -1569,7 +1593,7 @@ def set_cyp(c0):
             n.inputs['Cover0'].default_value = c0
 
 
-def bake_sheet(cmask):
+def bake_sheet(cmask, name=None):
     """Buildings are inside the sheet whole or not at all: sample the mask at the body centre."""
     n_in = n_out = 0
     for o in bpy.data.objects:
@@ -1583,14 +1607,55 @@ def bake_sheet(cmask):
         dcen = np.linalg.norm(c.T - np.array(FOCUS), axis=1)
         set_face_attr(me, 'gk_cb', np.ones_like(dcen))
         px, _ = project(c.T)
+        pcf = mesh_arrays(o)[1]
+        pxf, _ = project(pcf)
+        key = np.round(c.T * 50).astype(np.int64)
+        uk, invb = np.unique(key, axis=0, return_inverse=True)
+        invb = invb.ravel()
+        xmn = np.full(len(uk), 1e9); xmx = np.full(len(uk), -1e9); ymn = np.full(len(uk), 1e9); ymx = np.full(len(uk), -1e9)
+        np.minimum.at(xmn, invb, pxf[:, 0]); np.maximum.at(xmx, invb, pxf[:, 0])
+        np.minimum.at(ymn, invb, pxf[:, 1]); np.maximum.at(ymx, invb, pxf[:, 1])
+        okb = (xmn > 90 * S + 190 * S) & (xmx < W - 90 * S - 190 * S) & (ymn > 56 * S + 150 * S)
         xi = np.clip(px[:, 0].astype(int), 0, W - 1)
         yi = np.clip(px[:, 1].astype(int), 0, H - 1)
         v = (cmask[yi, xi] > 0.5).astype(np.float32)
         inner = (px[:, 0] > 90 * S + 300 * S) & (px[:, 0] < W - 90 * S - 300 * S) & (px[:, 1] > 56 * S + 110 * S)
         v *= inner
+        v *= okb[invb]
+        if 'gk_own' in me.attributes:
+            ow = np.empty(n, np.float32)
+            me.attributes['gk_own'].data.foreach_get('value', ow)
+            v *= (ow > 0.5)
         set_face_attr(me, 'gk_sh', v)
         n_in += int(v.sum())
         n_out += int(n - v.sum())
+    if 'glass' in bpy.data.objects and BODIES:
+        go_ = bpy.data.objects['glass']
+        pcg = mesh_arrays(go_)[1]
+        pxg, _ = project(pcg)
+        Bb = np.array(BODIES)
+        shb = np.zeros(len(Bb), np.float32)
+        for i_, bb in enumerate(Bb):
+            cr = np.array([[x_, y_, z_] for x_ in (bb[0], bb[2]) for y_ in (bb[1], bb[3]) for z_ in (bb[4], bb[5])])
+            pcr, _ = project(cr)
+            cx_, cy_, cz_ = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, (bb[4] + bb[5]) / 2
+            pc0, _ = project(np.array([[cx_, cy_, cz_]]))
+            xi0 = int(np.clip(pc0[0, 0], 0, W - 1)); yi0 = int(np.clip(pc0[0, 1], 0, H - 1))
+            ok_ = (pcr[:, 0].min() > 90 * S + 190 * S) and (pcr[:, 0].max() < W - 90 * S - 190 * S) and (pcr[:, 1].min() > 56 * S + 150 * S)
+            inn_ = (pc0[0, 0] > 90 * S + 300 * S) and (pc0[0, 0] < W - 90 * S - 300 * S) and (pc0[0, 1] > 56 * S + 110 * S)
+            shb[i_] = 1.0 if (cmask[yi0, xi0] > 0.5 and ok_ and inn_) else 0.0
+        shg = np.zeros(len(pcg), np.float32)
+        found = np.zeros(len(pcg), bool)
+        for i_ in np.argsort(Bb[:, 6]):
+            bb = Bb[i_]
+            m = (~found) & (pcg[:, 0] > bb[0] - 0.8) & (pcg[:, 0] < bb[2] + 0.8) & (pcg[:, 1] > bb[1] - 0.8) & (pcg[:, 1] < bb[3] + 0.8) & (pcg[:, 2] > bb[4] - 1.0) & (pcg[:, 2] < bb[5] + 1.0)
+            shg[m] = shb[i_]
+            found |= m
+        if name == 'CHURCH':
+            shg[:] = 1.0
+        set_face_attr(go_.data, 'gk_cb', np.ones(len(pcg)))
+        set_face_attr(go_.data, 'gk_sh', shg)
+        LOG('glass hidden', int((shg < 0.5).sum()), 'of', len(pcg))
     LOG('sheet bake faces inside/outside', n_in, n_out)
 
 
@@ -1757,10 +1822,10 @@ def bake_ink(name, ink_mask, paint0):
             xi = np.clip(scr[:, 0].astype(int), 0, W - 1)
             yi = np.clip(scr[:, 1].astype(int), 0, H - 1)
             mv = ink_mask[yi, xi]
-            if d > 60:
+            if True:
                 xi0 = np.clip(scr[:, 0].astype(int), 0, W - 1)
                 yi0 = np.clip(scr[:, 1].astype(int), 0, H - 1)
-                if paint0[yi0, xi0].mean() < (0.25 if d <= 100 else 0.5):
+                if paint0[yi0, xi0].mean() < (0.1 if d <= 60 else (0.25 if d <= 100 else 0.5)):
                     continue
             good = np.where(mv >= 0.25)[0]
             if len(good) < 2:
@@ -1967,6 +2032,30 @@ for name in VIEWS:
     tv = time.time()
     set_camera(name)
     apply_cam_params(name)
+    if os.environ.get('GK_PROBE'):
+        dgp = bpy.context.evaluated_depsgraph_get()
+        fr = [cam.matrix_world @ v_ for v_ in cam.data.view_frame(scene=sc)]
+        # view_frame order: top-right, bottom-right, bottom-left, top-left
+        tr_, br_, bl_, tl_ = fr
+        for pp in os.environ['GK_PROBE'].split(';'):
+            px_, py_ = [float(q) for q in pp.split(',')]
+            u_, v_ = px_ / 2560.0, py_ / 1440.0
+            pt = tl_ + (tr_ - tl_) * u_ + (bl_ - tl_) * v_
+            d_ = (pt - cam.matrix_world.translation).normalized()
+            ok_, loc_, nr_, ix_, ob_, mt_ = sc.ray_cast(dgp, cam.matrix_world.translation, d_)
+            mn_ = None
+            if ok_ and ob_ and ob_.type == 'MESH':
+                pl = ob_.data.polygons[ix_]
+                mn_ = ob_.material_slots[pl.material_index].material.name if ob_.material_slots and ob_.material_slots[pl.material_index].material else None
+                cl_ = FACE_CLASS.get(ob_.name, (None,))[0]
+                cl_ = cl_[ix_] if cl_ is not None else None
+            else:
+                cl_ = None
+            if ok_ and ob_.type == 'MESH':
+                att_ = {k_: round(ob_.data.attributes[k_].data[ix_].value, 2) for k_ in ('gk_sh', 'gk_cb', 'gk_own', 'gk_seed') if k_ in ob_.data.attributes}
+                LOG('ATTR', att_)
+            LOG('PROBE', name, pp, ob_.name if ok_ else None, mn_, cl_, [round(x, 1) for x in loc_] if ok_ else None)
+        sys.exit(0)
     cmask, imask = build_masks(name)
     if name == 'CHURCH':
         tp = np.concatenate([mesh_arrays(o_)[1] for o_ in bpy.data.objects if o_.name.startswith('gk_tower_')])
@@ -1979,7 +2068,7 @@ for name in VIEWS:
     MASK_IMG.filepath = OUT + 'sheet-mask-%s.png' % name
     MASK_IMG.reload()
     MASK_IMG.colorspace_settings.name = 'Non-Color'
-    bake_sheet(cmask)
+    bake_sheet(cmask, name)
     LOG(name, 'masks', round(time.time() - tv, 1))
     # paint pass first (no ink): far ink is kept only over painted paper
     vis_state(False)

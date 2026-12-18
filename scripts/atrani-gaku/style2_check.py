@@ -91,6 +91,35 @@ for V in VIEWS:
             town.append(e)
     if len(town) >= 2:
         say('11 detail density per cell (non-sea) max/min', round(float(max(town) / max(min(town), 1e-4)), 2), 'cells', len(town), 'PASS' if max(town) / max(min(town), 1e-4) <= (5.0 if V == 'CHURCH' else 3.5) else 'FAIL (target <=3.5, CHURCH 5)')
+    # paper-white holes inside the painted sheet: enclosed near-paper components > 400 px^2
+    q = 4
+    nearp = (dev < 0.035)[:H // q * q, :W // q * q].reshape(H // q, q, W // q, q).min(axis=(1, 3))
+    outside = np.zeros_like(nearp)
+    outside[0, :] = outside[-1, :] = outside[:, 0] = outside[:, -1] = True
+    outside &= nearp
+    for _ in range(2000):
+        n2 = outside.copy()
+        n2[1:] |= outside[:-1]; n2[:-1] |= outside[1:]; n2[:, 1:] |= outside[:, :-1]; n2[:, :-1] |= outside[:, 1:]
+        n2 &= nearp
+        if (n2 == outside).all():
+            break
+        outside = n2
+    holes = nearp & ~outside
+    lab = np.where(holes, np.arange(holes.size).reshape(holes.shape), -1)
+    for _ in range(400):
+        new = lab.copy()
+        for sa, sb in (((slice(1, None), slice(None)), (slice(None, -1), slice(None))), ((slice(None, -1), slice(None)), (slice(1, None), slice(None))), ((slice(None), slice(1, None)), (slice(None), slice(None, -1))), ((slice(None), slice(None, -1)), (slice(None), slice(1, None)))):
+            m = holes[sa] & holes[sb]
+            new[sa] = np.where(m, np.maximum(new[sa], lab[sb]), new[sa])
+        if (new == lab).all():
+            break
+        lab = new
+    big = []
+    for i in np.unique(lab[holes]):
+        ys, xs = np.where(lab == i)
+        if len(ys) * q * q > 400:
+            big.append((int(xs.mean() * q), int(ys.mean() * q), int(len(ys) * q * q)))
+    say('12 enclosed paper-white components >400 px^2 (target 0):', len(big), 'PASS' if not big else 'FAIL', big[:12])
     inkshare = (np.abs(fin * 255 - np.array([20, 32, 58])).max(-1) < 75).mean()
     say('11 ink share', round(float(inkshare), 4), 'PASS' if 0.008 <= inkshare <= 0.02 else 'FAIL (target 0.008-0.02)')
     wallpx = P & (s < 0.14)

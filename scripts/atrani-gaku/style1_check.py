@@ -89,6 +89,13 @@ for V in VIEWS:
     P('4 line       darkest raw px rgb %s (ink #14203A = 20,32,58); px with all channels < 16: %d   %s' % (
         list(dc), black, 'PASS' if black == 0 and all(abs(int(a) - b) <= 6 for a, b in zip(dc, (20, 32, 58))) or (black == 0 and dc.min() >= 14) else 'CHECK'))
     brown = (h >= 10) & (h <= 45) & (s_ > 0.35) & (v_ < 0.70)
+    near_ink = lum < 0.40
+    for _ in range(3):
+        n2 = near_ink.copy()
+        n2[1:] |= near_ink[:-1]; n2[:-1] |= near_ink[1:]; n2[:, 1:] |= near_ink[:, :-1]; n2[:, :-1] |= near_ink[:, 1:]
+        near_ink = n2
+    brown_fringe = int((brown & near_ink).sum())     # antialiased edge of ink over yellow/orange paint
+    brown = brown & ~near_ink
     boxes = [info['boxes']['dome']] + info['boxes']['umbrellas']
     allowed = inbox((H, W), boxes, pad=int(6 * S))
     # also allow the tower yellow and orange roofs: S>0.55 only dome/umbrella
@@ -96,8 +103,11 @@ for V in VIEWS:
     if hot.any():
         ys, xs = np.where(hot)
         P('   hot px bbox x %d..%d y %d..%d  mean rgb %s' % (xs.min(), xs.max(), ys.min(), ys.max(), (raw[hot].mean(0) * 255).round().astype(int).tolist()))
-    P('5 brown      brown px %d; S>0.55 outside dome/umbrella boxes: %d (dome box %s)   %s' % (
-        brown.sum(), hot.sum(), [round(x) for x in info['boxes']['dome']], 'PASS' if brown.sum() == 0 and hot.sum() == 0 else 'FAIL'))
+    if brown.any():
+        ys, xs = np.where(brown)
+        P('   brown px at', list(zip(xs[:6].tolist(), ys[:6].tolist())), 'rgb', (fin[brown][:3] * 255).round().astype(int).tolist(), 'raw', (raw[brown][:3] * 255).round().astype(int).tolist())
+    P('5 brown      brown px %d (+%d ink-fringe AA px excluded); S>0.55 outside dome/umbrella boxes: %d (dome box %s)   %s' % (
+        brown.sum(), brown_fringe, hot.sum(), [round(x) for x in info['boxes']['dome']], 'PASS' if brown.sum() == 0 and hot.sum() == 0 else 'FAIL'))
     boat_s = 0
     for b in info['boxes']['boats']:
         x0, y0, x1, y1 = [int(t) for t in b]

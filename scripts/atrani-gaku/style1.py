@@ -32,6 +32,7 @@ CAMS = {
     'K1': (14.0, 19.5, 1650, (0, 30, 30), 15.0),
     'K2': (14.0, 10.0, 1650, (0, 30, 30), 14.0),
     'K3': (27.0, 16.5, 1500, (30, 25, 30), 12.5),
+    'CHURCH': (20.0, 12.0, 500, (70, 15, 50), 13.0),
 }
 SUN_AZ, SUN_EL = 240.0, 38.0
 
@@ -354,7 +355,7 @@ for o in bpy.data.objects:
     slot_cls = [cls_of_material(s.material.name if s.material else None) for s in o.material_slots]
     if not slot_cls:
         slot_cls = ['WALL']
-    if o.name.startswith('boat') or o.name == 'lamps' or o.name == 'gk_parapet_posts':
+    if o.name.startswith('boat') or o.name == 'lamps' or o.name == 'gk_parapet_posts' or o.name.startswith('gk_dragone'):
         slot_cls = ['LINEONLY'] * len(slot_cls)
     if o.name == 'glass' or o.name == 'gk_long_house_glass':
         slot_cls = ['WINDOW'] * len(slot_cls)
@@ -372,8 +373,13 @@ for o in bpy.data.objects:
         else:
             m = (pc[:, 0] > TOWER_BOX[0]) & (pc[:, 0] < TOWER_BOX[1]) & (pc[:, 1] > TOWER_BOX[2]) & (pc[:, 1] < TOWER_BOX[3]) & (pc[:, 2] >= TOWER_BOX[4])
             fc[m & np.isin(fc, ['WALL', 'ROOF'])] = 'TOWER'
+    if o.name in ('shore', 'landmarks', 'town') and (pc[:, 1] < -125).any():
+        fc[(pc[:, 1] < -125) & (pc[:, 2] < 6)] = 'FLAT'
     if o.name == 'terrain':
         fc[np.isin(fc, ['WALL', 'STONE'])] = 'GROUND'
+    if o.name in ('gk_terraces', 'gk_cliff_w'):
+        fc[fc == 'WALL'] = 'GROUND'
+    if o.name == 'terrain':
         try:
             alb = corner_albedo(me)[ls]
             green = (alb[:, 1] - alb[:, 0]) > 0.01
@@ -519,6 +525,7 @@ def build_group():
     cast = b.math('MULTIPLY', facing, b.math('SUBTRACT', 1.0, b.mapr(vis, 0.35, 0.65, 0, 1, smooth=True)))
     dist = b.vm('DISTANCE', P, FOCUS).outputs['Value']
     cover = b.mapr(dist, 25, COVER_FAR, gi.outputs['Cover0'], gi.outputs['Cover1'])
+    cover.node.name = 'gk_cover_map'
     # brush mask: stretched noise
     sp = b.vm('MULTIPLY', P, gi.outputs['StrokeScale'])
     noi = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
@@ -526,7 +533,14 @@ def build_group():
     noi.inputs['Scale'].default_value = 1.0
     noi.inputs['Detail'].default_value = 0.0
     noi.inputs['Roughness'].default_value = 0.0
-    nn = b.mapr(noi.outputs[0], 0.28, 0.72, 0, 1)
+    sp2 = b.vm('MULTIPLY', b.vm('ADD', P, (137.0, 59.0, 23.0)).outputs[0], b.vm('MULTIPLY', gi.outputs['StrokeScale'], (2.7, 0.55, 1.6)).outputs[0])
+    noi2 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+    ng.links.new(sp2.outputs[0], noi2.inputs['Vector'])
+    noi2.inputs['Scale'].default_value = 1.0
+    noi2.inputs['Detail'].default_value = 0.0
+    noi2.inputs['Roughness'].default_value = 0.0
+    nmix = b.mixf(0.38, noi.outputs[0], noi2.outputs[0])
+    nn = b.mapr(nmix, 0.30, 0.70, 0, 1)
     x = b.math('SUBTRACT', b.math('SUBTRACT', b.math('MULTIPLY', cover, 1.2), 0.1), nn)
     brush = b.mapr(x, -0.10, 0.10, 0, 1, smooth=True)
     # per building
@@ -672,13 +686,14 @@ mk_mat('WALL', None, None, 0.95, 0.18, 1.0, building=1.0, tint_nodes=wall_tint)
 mk_mat('ROOF', srgb('#EFA677'), srgb('#E79A7C'), 0.95, 0.40, 1.0, building=1.0)
 mk_mat('DOME', srgb('#3FA27F'), srgb('#3A9584'), 1.0, 1.0, 0.6)
 mk_mat('TOWER', mix_paper('#EDC25E', 0.75), srgb('#E3BB78'), 1.0, 1.0, 1.0)
-mk_mat('GROUND', mix_paper('#E6E1F2', 0.5), mul('#E6E1F2', '#E4E2F4'), 0.65, 0.12, 0.5, scale=(0.012, 0.012, 0.004), shadow_max=220)
+mk_mat('GROUND', mix_paper('#BFCBB8', 0.55), mul('#B3C2B0', '#E4E2F4'), 0.75, 0.20, 0.55, scale=(0.012, 0.012, 0.004), shadow_max=260)
 mk_mat('STONE', mix_paper('#D9D6E3', 0.6), srgb('#C9C6DD'), 0.90, 0.25, 1.0, scale=(0.01, 0.03, 0.03))
 mk_mat('DARK', srgb('#9AA6DE'), srgb('#9AA6DE'), 1.0, 0.6, 0.0)
+mk_mat('FLAT', srgb('#EFEAE2'), srgb('#E3E0E6'), 0.85, 0.2, 0.0, scale=(0.01, 0.03, 0.03))
 mk_mat('SAND', srgb('#EFEAE2'), srgb('#E3E0E6'), 0.85, 0.2, 1.0, scale=(0.01, 0.03, 0.03))
-mk_mat('SLOPE', None, None, 0.75, 0.22, 0.5, scale=(0.012, 0.012, 0.004), shadow_max=220, tint_nodes=slope_tint)
+mk_mat('SLOPE', None, None, 0.85, 0.28, 0.5, scale=(0.012, 0.012, 0.004), shadow_max=220, tint_nodes=slope_tint)
 mk_mat('CYP', srgb('#8FA899'), srgb('#7E9AA0'), 0.9, 0.0, 0.0, scale=(0.02, 0.02, 0.02), building=0.0)
-mk_mat('SEA', None, None, 0.95, 0.10, 0.0, scale=(0.006, 0.03, 0.04), tint_nodes=sea_tint)
+mk_mat('SEA', None, None, 0.95, 0.06, 0.0, scale=(0.006, 0.03, 0.04), tint_nodes=sea_tint)
 mk_mat('WINDOW', None, None, 1.0, 1.0, 0.0, tint_nodes=window_tint)
 for i, h in enumerate(('#F0655A', '#2FB3B0', '#F6C445')):
     mk_mat('ACC%d' % i, srgb(h), mul(h, '#E4E2F4'), 1.0, 1.0, 1.0)
@@ -696,7 +711,7 @@ except Exception as e:
 MATS['LINEONLY'] = lo
 
 # assign: per object, one slot per class
-CLASS_ORDER = ['GROUND', 'WALL', 'ROOF', 'DOME', 'TOWER', 'STONE', 'DARK', 'SAND', 'SLOPE', 'CYP', 'SEA', 'WINDOW', 'ACC0', 'ACC1', 'ACC2', 'LINEONLY']
+CLASS_ORDER = ['FLAT', 'GROUND', 'WALL', 'ROOF', 'DOME', 'TOWER', 'STONE', 'DARK', 'SAND', 'SLOPE', 'CYP', 'SEA', 'WINDOW', 'ACC0', 'ACC1', 'ACC2', 'LINEONLY']
 for o in bpy.data.objects:
     if o.type != 'MESH':
         continue
@@ -750,7 +765,8 @@ STROKES = {
 }
 STROKES['K2'] = STROKES['K1']
 STROKES['K3'] = STROKES['K1']
-SHAPE = {'K1': (0.54, 0.50, 0.39, 0.36), 'K2': (0.54, 0.50, 0.39, 0.36), 'K3': (0.58, 0.50, 0.39, 0.36)}
+STROKES['CHURCH'] = [(0.30, 0.97, 0.45, 220, 2.0), (0.78, 0.97, 0.40, 200, -2.0), (0.10, 0.45, 0.30, 190, 86.0), (0.90, 0.40, 0.30, 190, 94.0)]
+SHAPE = {'K1': (0.54, 0.50, 0.39, 0.36), 'K2': (0.54, 0.50, 0.39, 0.36), 'K3': (0.58, 0.50, 0.39, 0.36), 'CHURCH': (0.50, 0.50, 0.40, 0.38)}
 
 
 def build_shape(name, grow=0.0):
@@ -830,6 +846,33 @@ def read_img(path, rgba=True):
     return a.reshape(h, w, 4)[::-1].copy()     # top row first
 
 
+CAM_PARAMS = {'K3': {'far': 150.0}, 'CHURCH': {'quiet_hills': True}}
+BASE_MAT = {}
+
+
+def apply_cam_params(name):
+    global COVER_FAR
+    prm = CAM_PARAMS.get(name, {})
+    COVER_FAR = prm.get('far', 230.0)
+    GRP.nodes['gk_cover_map'].inputs[2].default_value = COVER_FAR
+    set_cyp(0.0 if prm.get('quiet_hills') else 0.9)
+    for mn in ('GROUND', 'SLOPE'):
+        for n in MATS[mn].node_tree.nodes:
+            if n.bl_idname == 'ShaderNodeGroup':
+                if mn not in BASE_MAT:
+                    BASE_MAT[mn] = (n.inputs['Cover0'].default_value, n.inputs['Cover1'].default_value, n.inputs['ShadowGain'].default_value)
+                c0, c1, g = BASE_MAT[mn]
+                if prm.get('quiet_hills'):
+                    c0, c1, g = c0 * 0.35, c1 * 0.2, g * 0.2
+                n.inputs['Cover0'].default_value, n.inputs['Cover1'].default_value, n.inputs['ShadowGain'].default_value = c0, c1, g
+
+
+def set_cyp(c0):
+    for n in MATS['CYP'].node_tree.nodes:
+        if n.bl_idname == 'ShaderNodeGroup':
+            n.inputs['Cover0'].default_value = c0
+
+
 def bake_sheet(cmask):
     """Buildings are inside the sheet whole or not at all: sample the mask at the body centre."""
     n_in = n_out = 0
@@ -841,11 +884,13 @@ def bake_sheet(cmask):
         c = np.empty((3, n), np.float32)
         for ax, nm in enumerate(('gk_cx', 'gk_cy', 'gk_cz')):
             me.attributes[nm].data.foreach_get('value', c[ax])
+        dcen = np.linalg.norm(c.T - np.array(FOCUS), axis=1)
+        set_face_attr(me, 'gk_cb', cover_of(dcen, 0.95, 0.18))
         px, _ = project(c.T)
         xi = np.clip(px[:, 0].astype(int), 0, W - 1)
         yi = np.clip(px[:, 1].astype(int), 0, H - 1)
         v = (cmask[yi, xi] > 0.5).astype(np.float32)
-        inner = (px[:, 0] > 154 * S + 110 * S) & (px[:, 0] < W - 154 * S - 110 * S) & (px[:, 1] > 86 * S + 190 * S)
+        inner = (px[:, 0] > 154 * S + 260 * S) & (px[:, 0] < W - 154 * S - 260 * S) & (px[:, 1] > 86 * S + 300 * S)
         v *= inner
         set_face_attr(me, 'gk_sh', v)
         n_in += int(v.sum())
@@ -988,7 +1033,7 @@ def bake_ink(name, ink_mask, paint0):
                     continue
                 if seglen < 22 * S and d > 100:
                     continue
-            kp = pcurve(d, [(0, 1), (40, 1), (120, 0.45), (300, 0.12), (301, 0.05), (5000, 0.05)])
+            kp = pcurve(d, [(0, 0.84), (40, 0.84), (120, 0.45), (300, 0.12), (301, 0.05), (5000, 0.05)])
             if lname == 'far':
                 kp = min(kp, 0.35)
             if rs.rand() > kp:
@@ -1012,10 +1057,10 @@ def bake_ink(name, ink_mask, paint0):
             xi = np.clip(scr[:, 0].astype(int), 0, W - 1)
             yi = np.clip(scr[:, 1].astype(int), 0, H - 1)
             mv = ink_mask[yi, xi]
-            if d > 80:
+            if d > 60:
                 xi0 = np.clip(scr[:, 0].astype(int), 0, W - 1)
                 yi0 = np.clip(scr[:, 1].astype(int), 0, H - 1)
-                if paint0[yi0, xi0].mean() < 0.12:
+                if paint0[yi0, xi0].mean() < (0.25 if d <= 100 else 0.5):
                     continue
             good = np.where(mv >= 0.25)[0]
             if len(good) < 2:
@@ -1098,13 +1143,14 @@ def add_spatters(name, gp, ink_dr_gp):
     f = np.array(FOCUS)
     fpx, _ = project(f[None])
     fpx = fpx[0]
-    sizes = [0.6] * 2 + [0.35] * 6 + [0.15] * 14
+    vs = CAMS[name][2] / 1650.0
+    sizes = [0.6 * vs] * 2 + [0.35 * vs] * 6 + [0.15 * vs] * 14
     mats = [0] * 17 + [1] * 3 + [2] * 2
     pos = []
     tries = 0
     while len(pos) < 22 and tries < 5000:
         tries += 1
-        r = rs.uniform(18, 70)
+        r = rs.uniform(18, 70) * vs
         # loose diagonal cluster: lower right and upper left
         ang = math.radians(rs.choice([-35, 145]) + rs.randn() * 14)
         p = f + right * r * math.cos(ang) + up * r * math.sin(ang)
@@ -1157,6 +1203,53 @@ def render_to(path, samples=None):
     return time.time() - t
 
 
+def isolated_patches(paint, thr=0.25, reach=60):
+    """Boolean full-res mask of small paint components with no larger paint nearby (stray patches)."""
+    q = max(int(4 * S), 1)
+    pm = paint[::q, ::q] > thr
+    hq, wq = pm.shape
+    big = hq * wq
+    lab = np.where(pm, np.arange(big).reshape(hq, wq), big)
+    while True:
+        new = lab.copy()
+        for sa, sb in (((slice(1, None), slice(None)), (slice(None, -1), slice(None))), ((slice(None, -1), slice(None)), (slice(1, None), slice(None))),
+                       ((slice(None), slice(1, None)), (slice(None), slice(None, -1))), ((slice(None), slice(None, -1)), (slice(None), slice(1, None)))):
+            new[sa] = np.where(pm[sa] & pm[sb], np.minimum(new[sa], lab[sb]), new[sa])
+        flat = new.ravel()
+        okf = flat < big
+        f2 = flat.copy()
+        f2[okf] = flat[flat[okf]]
+        new = f2.reshape(hq, wq)
+        if np.array_equal(new, lab):
+            break
+        lab = new
+    bigm = np.zeros_like(pm)
+    smalls = []
+    for i in np.unique(lab[pm]):
+        ys, xs = np.where(lab == i)
+        if ((ys.max() - ys.min() + 1) * q < 80 * S and (xs.max() - xs.min() + 1) * q < 80 * S) or len(ys) * q * q < 9000 * S * S:
+            smalls.append((ys, xs))
+        else:
+            bigm[ys, xs] = True
+    dil = bigm.copy()
+    for _ in range(int(reach * S)):
+        d2 = dil.copy()
+        d2[1:] |= dil[:-1]; d2[:-1] |= dil[1:]; d2[:, 1:] |= dil[:, :-1]; d2[:, :-1] |= dil[:, 1:]
+        dil = d2
+    er = np.zeros_like(pm)
+    for ys, xs in smalls:
+        if not dil[int(ys.mean()), int(xs.mean())]:
+            er[ys, xs] = True
+    for _ in range(3):
+        e2 = er.copy()
+        e2[1:] |= er[:-1]; e2[:-1] |= er[1:]; e2[:, 1:] |= er[:, :-1]; e2[:, :-1] |= er[:, 1:]
+        er = e2
+    full = np.kron(er, np.ones((q, q), bool))[:paint.shape[0], :paint.shape[1]]
+    if full.shape != paint.shape:
+        full = np.pad(full, ((0, paint.shape[0] - full.shape[0]), (0, paint.shape[1] - full.shape[1])))
+    return full
+
+
 # ---------------------------------------------------------------- grain
 def grain_for(w, h):
     p = OUT + '.grain_%d.png' % w
@@ -1173,6 +1266,7 @@ info = {}
 for name in VIEWS:
     tv = time.time()
     set_camera(name)
+    apply_cam_params(name)
     cmask, imask = build_masks(name)
     write_rgb(OUT + 'sheet-mask-%s.png' % name, np.stack([cmask, edge_ramp(), cmask], 2))
     MASK_IMG.source = 'FILE'
@@ -1210,6 +1304,21 @@ for name in VIEWS:
     os.remove(OUT + '.tmp-%s.png' % name)
     al = a[:, :, 3:4]
     raw = a[:, :, :3] * al + PAPER_RGB * (1 - al)
+    pnt = read_img(OUT + '%s-paint.png' % name)[:, :, 0]
+    lum_ = raw @ np.array([0.2126, 0.7152, 0.0722])
+    coloured = ((np.abs(raw - PAPER_RGB).max(-1) > 0.012) & (lum_ > 0.45)).astype(np.float32)
+    er = isolated_patches(np.maximum(coloured, pnt), thr=0.5)
+    er &= lum_ > 0.5
+    LOG('isolated patches erased px', int(er.sum()))
+    raw[er] = PAPER_RGB
+    mx_, mn_ = raw.max(-1), raw.min(-1)
+    sat_ = (mx_ - mn_) / np.maximum(mx_, 1e-6)
+    hue_ = np.degrees(np.arctan2(np.sqrt(3) * (raw[..., 1] - raw[..., 2]), 2 * raw[..., 0] - raw[..., 1] - raw[..., 2])) % 360
+    brown_ = (hue_ >= 10) & (hue_ <= 45) & (sat_ > 0.35) & (mx_ < 0.70)
+    raw[brown_] = 0.5 * raw[brown_] + 0.5 * np.array([20, 32, 58]) / 255.0     # AA fringe of ink over yellow
+    LOG('brown fringe px fixed', int(brown_.sum()))
+    pnt[er] = 0
+    write_gray_png(OUT + '%s-paint.png' % name, pnt)
     write_rgb(OUT + '%s-raw.png' % name, raw)
     fin = np.clip(raw * grain_for(W, H), 0, 1)
     write_rgb(OUT + '%s.png' % name, fin)

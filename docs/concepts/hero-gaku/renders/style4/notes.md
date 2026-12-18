@@ -17,3 +17,13 @@ Not fixed:
 - a pale streak on the slope in K1/K2 and an oval in K2;
 - the west part of the town in K1 and K3 is the coolest area of the picture;
 - the church's flat blue shadow at the bottom right of CHURCH.
+
+## v2 (current files; v1 kept as *-v1.jpg)
+
+- Owner's choice: C + soft D (GK_VARIANT=CD).
+- CHURCH has its own low west sun (252°/30°, switch `GK_CHURCH_SUN=own|shared`), so the faces of the apse and the tower read as separate volumes again. K1–K3 keep the shared sun at 215°/30°.
+- Pale streak on the slope in K1/K2 and oval in K2: the hill's brush-cover noise was stretched vertically and in places let bare paper show through. Cover far from the camera is now 1.0; both spots are gone.
+- West part of town in K1/K3: warm peach reflected light inside the blue shadows.
+- Cast shadows: blue-green passages and warm touches inside the cobalt, so CHURCH's shadow at bottom right is no longer flat.
+
+check: cast hue K2 0.38 and K3 0.36 (deliberately mixed shadows); detail density K2 9.2, K3 11.6, CHURCH 8.8; paper share CHURCH 0.207; ink share CHURCH 0.033 (new with the own sun, not yet checked).

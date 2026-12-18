@@ -1,64 +1,64 @@
 ===== K1
 1 paper share 0.226 PASS
 2 raw border max dev 1.0 PASS
-3 sat median/P90/share<0.1 0.42 0.68 0.059 PASS
+3 sat median/P90/share<0.1 0.42 0.68 0.067 PASS
 4 lum P5/P95 0.41 0.92 PASS
 5 cast area share of painted 0.172 PASS
-5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.48 PASS
+5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.4 FAIL
 6 lavender/violet share of painted 0.001 PASS
-6 brown share of frame 0.014 % PASS
+6 brown share of frame 0.01 % PASS
 6 px all channels<16 0
-10 dark px (V<0.45) painted 41347
-11 detail density per cell (non-sea) max/min 5.66 cells 17 PASS
+10 dark px (V<0.45) painted 39427
+11 detail density per cell (non-sea) max/min 5.23 cells 17 PASS
 12 enclosed paper-white components >400 px^2 (target 0): 0 PASS []
-11 ink share 0.0161 PASS
-7 painted px with S<0.14 share 0.101
-8 sea-like px S>0.5 share of frame 0.173
+11 ink share 0.0151 PASS
+7 painted px with S<0.14 share 0.114
+8 sea-like px S>0.5 share of frame 0.166
 ===== K2
 1 paper share 0.225 PASS
 2 raw border max dev 1.0 PASS
-3 sat median/P90/share<0.1 0.42 0.68 0.066 PASS
-4 lum P5/P95 0.39 0.92 PASS
+3 sat median/P90/share<0.1 0.42 0.68 0.074 PASS
+4 lum P5/P95 0.4 0.91 PASS
 5 cast area share of painted 0.134 PASS
-5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.46 PASS
+5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.38 FAIL
 6 lavender/violet share of painted 0.001 PASS
-6 brown share of frame 0.014 % PASS
+6 brown share of frame 0.009 % PASS
 6 px all channels<16 0
-10 dark px (V<0.45) painted 43221
-11 detail density per cell (non-sea) max/min 8.81 cells 15 FAIL (target <=8, was 3.5, CHURCH 5)
+10 dark px (V<0.45) painted 41451
+11 detail density per cell (non-sea) max/min 9.19 cells 16 FAIL (target <=8, was 3.5, CHURCH 5)
 12 enclosed paper-white components >400 px^2 (target 0): 0 PASS []
-11 ink share 0.0169 PASS
-7 painted px with S<0.14 share 0.109
-8 sea-like px S>0.5 share of frame 0.205
+11 ink share 0.0156 PASS
+7 painted px with S<0.14 share 0.121
+8 sea-like px S>0.5 share of frame 0.198
 ===== K3
-1 paper share 0.249 PASS
+1 paper share 0.25 PASS
 2 raw border max dev 1.0 PASS
-3 sat median/P90/share<0.1 0.41 0.7 0.05 PASS
-4 lum P5/P95 0.4 0.92 PASS
+3 sat median/P90/share<0.1 0.4 0.69 0.062 PASS
+4 lum P5/P95 0.41 0.92 PASS
 5 cast area share of painted 0.21 PASS
-5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.44 PASS
-6 lavender/violet share of painted 0.003 PASS
-6 brown share of frame 0.05 % PASS
-6 px all channels<16 0
-10 dark px (V<0.45) painted 52622
-11 detail density per cell (non-sea) max/min 13.0 cells 17 FAIL (target <=8, was 3.5, CHURCH 5)
-12 enclosed paper-white components >400 px^2 (target 0): 0 PASS []
-11 ink share 0.0196 PASS
-7 painted px with S<0.14 share 0.094
-8 sea-like px S>0.5 share of frame 0.182
-===== CHURCH
-1 paper share 0.216 FAIL
-2 raw border max dev 0.0 PASS
-3 sat median/P90/share<0.1 0.36 0.52 0.051 PASS
-4 lum P5/P95 0.43 0.92 PASS
-5 cast area share of painted 0.174 PASS
-5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.59 PASS
+5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.36 FAIL
 6 lavender/violet share of painted 0.002 PASS
-6 brown share of frame 0.042 % PASS
+6 brown share of frame 0.015 % PASS
 6 px all channels<16 0
-10 dark px (V<0.45) painted 40835
-11 detail density per cell (non-sea) max/min 14.62 cells 18 FAIL (target <=8, was 3.5, CHURCH 5)
+10 dark px (V<0.45) painted 45186
+11 detail density per cell (non-sea) max/min 11.57 cells 17 FAIL (target <=8, was 3.5, CHURCH 5)
 12 enclosed paper-white components >400 px^2 (target 0): 0 PASS []
-11 ink share 0.0161 PASS
-7 painted px with S<0.14 share 0.093
-8 sea-like px S>0.5 share of frame 0.027
+11 ink share 0.0173 PASS
+7 painted px with S<0.14 share 0.115
+8 sea-like px S>0.5 share of frame 0.172
+===== CHURCH
+1 paper share 0.207 FAIL
+2 raw border max dev 0.0 PASS
+3 sat median/P90/share<0.1 0.29 0.52 0.1 PASS
+4 lum P5/P95 0.38 0.91 PASS
+5 cast area share of painted 0.193 PASS
+5 cast hue 195-235 S>=.12 share (amalfi blue-grey) 0.42 PASS
+6 lavender/violet share of painted 0.003 PASS
+6 brown share of frame 0.021 % PASS
+6 px all channels<16 0
+10 dark px (V<0.45) painted 78050
+11 detail density per cell (non-sea) max/min 8.75 cells 18 FAIL (target <=8, was 3.5, CHURCH 5)
+12 enclosed paper-white components >400 px^2 (target 0): 0 PASS []
+11 ink share 0.0331 FAIL (target 0.006-0.03)
+7 painted px with S<0.14 share 0.168
+8 sea-like px S>0.5 share of frame 0.04

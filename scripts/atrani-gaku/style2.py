@@ -42,6 +42,7 @@ VLV = {'': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 3, 'CD': 3}[GK_VARIANT]
 # broken colour (optical mixing) strength: D full, CD half (style4 recommended mix)
 BROKEN = {'D': 1.0, 'CD': 0.5}.get(GK_VARIANT, 0.0)
 if VLV:
+    CHURCH_SUN = (252.0, 30.0)
     SUN_AZ, SUN_EL = 215.0, 30.0       # one sun for all cameras: 252 put the town in own shadow from K1-K3
 
 
@@ -604,7 +605,9 @@ def build_group():
     bw = b.n('ShaderNodeRGBToBW')
     ng.links.new(s2r.outputs[0], bw.inputs[0])
     Lum = bw.outputs[0]
-    ns = b.vm('DOT_PRODUCT', Nn, TO_SUN).outputs['Value']
+    ns_nd = b.vm('DOT_PRODUCT', Nn, TO_SUN)
+    ns_nd.name = 'gk_to_sun'
+    ns = ns_nd.outputs['Value']
     facing = b.mapr(ns, 0.04, 0.14, 0, 1, smooth=True)
     own = b.math('SUBTRACT', 1.0, facing)
     vis = b.math('DIVIDE', Lum, b.math('MAXIMUM', ns, 0.08), clamp=True)
@@ -726,6 +729,11 @@ def build_group():
             warm = b.mixc(gold, warm, srgb('#FFE7B0'), blend='MULTIPLY')
         density = b.math('MAXIMUM', density, b.math('MULTIPLY', b.math('MULTIPLY', b.math('MAXIMUM', own, b.math('MULTIPLY', half, 1.4)), sheet), b.math('MULTIPLY', b.mapr(paint, 0.05, 0.35, 0, 0.96), sep.outputs[0])))   # never outside the painted sheet
     c1 = b.mixc(own, warm, dense_v)
+    if VLV >= 2:
+        # style4v2: warm reflected light inside the blue shadow wall (peach / ochre from the ground and the lit houses)
+        bn_ = wnoise(b.vm('MULTIPLY', b.vm('ADD', Pb, (5.0, 47.0, 29.0)).outputs[0], (0.30, 0.30, 0.10)).outputs[0], 1.0)
+        bounce = b.math('MULTIPLY', b.math('MULTIPLY', own, gi.outputs['Building']), b.math('MULTIPLY', b.mapr(bn_, 0.42, 0.60, 0.12, 0.50, smooth=True), b.mapr(hrel, 0.0, 0.8, 1.0, 0.45)))
+        c1 = b.mixc(bounce, c1, b.mixc(0.5, tint_v, srgb('#F6CFA6')))
     c2 = gam(b.mixc(density, gam(PAPER, 0.4545), gam(c1, 0.4545)), 2.2)
     # cast shadow as a glaze: hue drifts, dapples of light inside
     scol = b.mixc(b.mapr(dist, 30, 300, 0, 1), SHADOW_A, SHADOW_B)
@@ -771,12 +779,20 @@ def build_group():
         c2 = b.mixc(b.math('MULTIPLY', m2, 0.5 * k_), c2, hshift(c2, -0.05 * k_, 1.0 + 0.25 * k_))      # toward peach-rose / rose / blue-green
         c2 = b.mixc(b.math('MULTIPLY', m3, 0.30 * k_), c2, srgb('#C9D8F6'), blend='MULTIPLY')    # pale cobalt touch
         c2 = b.mixc(b.math('MULTIPLY', m4, 0.30 * k_), c2, srgb('#FFE2D2'), blend='MULTIPLY')    # pale rose touch
+    if VLV >= 3:
+        # style4v2: a cast shadow is not one flat blue: blue-green passages in the glaze
+        gn_ = wnoise(b.vm('MULTIPLY', b.vm('ADD', P, (61.0, 7.0, 3.0)).outputs[0], (0.16, 0.07, 0.16)).outputs[0], 1.0)
+        scol = b.mixc(b.mapr(gn_, 0.50, 0.62, 0, 0.6, smooth=True), scol, srgb('#77BDC9'))
     if VLV >= 1:
         sstr = b.math('MULTIPLY', sstr, 1.25, clamp=True)
     if VLV >= 2:
         scol = b.mixc(0.6, scol, srgb('#7C9FE6'))        # B: cobalt cast shadow, not grey
     out = b.mixc(sstr, c2, scol, blend='MULTIPLY')
     out = b.mixc(b.math('MULTIPLY', sstr, gi.outputs['Cool']), out, srgb('#7F93B8'))
+    if VLV >= 3:
+        # warm reflected touches inside the cast shadow, soft
+        wn_ = wnoise(b.vm('MULTIPLY', b.vm('ADD', P, (19.0, 83.0, 11.0)).outputs[0], (0.07, 0.15, 0.12)).outputs[0], 1.0)
+        out = b.mixc(b.math('MULTIPLY', sstr, b.mapr(wn_, 0.52, 0.66, 0, 0.34, smooth=True)), out, srgb('#F3CFA8'))
     ao = b.n('ShaderNodeAmbientOcclusion')
     ao.inputs['Distance'].default_value = 5.0
     ao.samples = 4
@@ -1794,6 +1810,14 @@ def apply_cam_params(name):
     prm = CAM_PARAMS.get(name, {})
     COVER_FAR = prm.get('far', 230.0)
     GRP.nodes['gk_cover_map'].inputs[2].default_value = COVER_FAR
+    if VLV:
+        # GK_CHURCH_SUN=own (default): the close-up of the church has its own low west sun so every apse facet gets
+        # its own value; =shared keeps the K1-K3 sun
+        az_, el_ = (CHURCH_SUN if (name == 'CHURCH' and os.environ.get('GK_CHURCH_SUN', 'own') == 'own') else (SUN_AZ, SUN_EL))
+        ts_ = Vector((math.sin(math.radians(az_)) * math.cos(math.radians(el_)), math.cos(math.radians(az_)) * math.cos(math.radians(el_)), math.sin(math.radians(el_))))
+        GRP.nodes['gk_to_sun'].inputs[1].default_value = ts_
+        sun.rotation_euler = ts_.to_track_quat('Z', 'Y').to_euler()
+        LOG('sun', name, az_, el_)
     set_cyp(0.0 if prm.get('quiet_hills') else 0.9)
     for n in MATS['TOWER'].node_tree.nodes:
         if n.bl_idname == 'ShaderNodeGroup':
@@ -1815,6 +1839,8 @@ def apply_cam_params(name):
                 c0, c1, g = BASE_MAT[mn]
                 if prm.get('quiet_hills'):
                     c0, c1, g = c0 * 0.35, c1 * 0.2, g * 0.2
+                elif VLV:
+                    c1 = 1.0        # style4v2: cover 0.9 far from the focus let the stretched brush noise open pale paper streaks on the hill
                 n.inputs['Cover0'].default_value, n.inputs['Cover1'].default_value, n.inputs['ShadowGain'].default_value = c0, c1, g
 
 

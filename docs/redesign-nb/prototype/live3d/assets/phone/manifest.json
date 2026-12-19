@@ -124,12 +124,12 @@
   "file": "geom.glb",
   "format": "glb-draco",
   "up": "Z",
-  "verts": 164202,
-  "tris": 231179,
+  "verts": 181526,
+  "tris": 240511,
   "bbox_min": [
    -1500,
    -1500,
-   -3.3807733058929443
+   -3.489661693572998
   ],
   "bbox_max": [
    1500,
@@ -137,7 +137,7 @@
    168.1836700439453
   ],
   "draco_position_bits": 16,
-  "bytes": 369380,
+  "bytes": 426552,
   "index": "geom.json",
   "note": "merged positions-only mesh, culled to the union of the three phone frustums + margin"
  },
@@ -176,12 +176,12 @@
     0.18447498977184296
    ]
   ],
-  "strokes": 961,
-  "points": 10472,
+  "strokes": 1159,
+  "points": 12970,
   "strokes_by_source": {
-   "C": 961
+   "C": 1159
   },
-  "bytes": 182840,
+  "bytes": 226296,
   "layout": "little endian: u32 nStrokes, u32 nPoints, u32 count[nStrokes], u8 material[nStrokes] padded to 4, f32 xyz[nPoints*3], f32 radius[nPoints], u8 opacity[nPoints] padded to 4 (opacity 0..255)"
  },
  "pivot": [
@@ -199,13 +199,13 @@
   62.0
  ],
  "bake": {
-  "shadow": 1.05,
-  "contrast": 1.12,
+  "shadow": 1.45,
+  "contrast": 1.18,
   "hide": "gk2_car,gk2_scoot",
-  "look": "italy",
-  "blend": "Atrani-gaku-r6.blend",
+  "look": "target",
+  "blend": "Atrani-gaku-r7.blend",
   "samples": 48,
-  "webp_quality": 86
+  "webp_quality": 82
  },
  "view": {
   "fov_h_deg": 4.4,

@@ -38,9 +38,13 @@ NOINK = os.environ.get('GK_NOINK') == '1'
 # contrast / shadow knobs (live3d-plan.md section 7); 1.0 and 1.13 are the signed-off look
 # GK_LOOK=italy (round 3, owner: "Italian vibe, less green, graphic light"): bright even light, coloured facades, less green, light
 # coloured cast shadows. Unset: the signed-off look.
-ITALY = os.environ.get('GK_LOOK', '') == 'italy'
-GK_SHADOW = float(os.environ.get('GK_SHADOW', '1.05' if ITALY else '1.0'))        # multiplier for cast shadow strength, own (shadow side) tint and occlusion
-GK_CONTRAST = float(os.environ.get('GK_CONTRAST', '1.12' if ITALY else '1.13'))    # slope of the final curve around mid grey 0.55
+ITALY = os.environ.get('GK_LOOK', '') in ('italy', 'target')
+# GK_LOOK=target (round 5): italy, graded to the owner's painted target (greg-target-2026-12-19): richer warm light, cyan-blue sea, olive-yellow slopes
+TARGET = os.environ.get('GK_LOOK', '') == 'target'
+TG_GAMMA = float(os.environ.get('GK_TG_GAMMA', '1.3'))      # target grade: darker mids
+TG_WARM = (1.0, 0.985, 0.95)
+GK_SHADOW = float(os.environ.get('GK_SHADOW', ('1.3' if TARGET else '1.05') if ITALY else '1.0'))        # multiplier for cast shadow strength, own (shadow side) tint and occlusion
+GK_CONTRAST = float(os.environ.get('GK_CONTRAST', ('1.2' if TARGET else '1.12') if ITALY else '1.13'))    # slope of the final curve around mid grey 0.55
 LIVE_EXPORT = os.environ.get('GK_LIVE_EXPORT', '')
 if GK_HERO:
     _hw, _hh, HERO_FOV, HERO_FX, HERO_FY = HERO_DEF[GK_HERO]
@@ -425,14 +429,24 @@ R6_CLS = {   # r6 geometry (blender/Atrani-gaku-r6.blend): material name -> clas
     'r6_shutter_green': 'R6_SHG', 'r6_shutter_blue': 'R6_SHB', 'r6_shutter_grey': 'R6_SHL',
     'r6_laundry_white': 'R6_LW', 'r6_laundry_coral': 'R6_LC', 'r6_laundry_cobalt': 'R6_LB', 'r6_laundry_lemon': 'R6_LL', 'r6_line': 'LINEONLY',
     'r6_pot': 'R6_POT', 'r6_geranium': 'R6_GER', 'r6_pergola': 'R6_PERG', 'r6_vine': 'R6_VINE', 'r6_lemon': 'R6_LEM',
-    'r6_awning_a': 'R6_AWA', 'r6_awning_b': 'R6_AWB', 'r6_majolica': 'R6_MAJ', 'r6_bougain_magenta': 'R6_BGM', 'r6_bougain_violet': 'R6_BGV'}
+    'r6_awning_a': 'R6_AWA', 'r6_awning_b': 'R6_AWB', 'r6_majolica': 'R6_MAJ', 'r6_bougain_magenta': 'R6_BGM', 'r6_bougain_violet': 'R6_BGV',
+    # r7 (hills and real windows), table: material -> class
+    'r7_macera_top': 'R7_MTOP', 'r7_macera_wall': 'R7_MWALL', 'r7_macera_foot': 'R7_MFOOT', 'r7_stair': 'R7_STAIR', 'r7_olive': 'R7_OLIVE',
+    'r7_net': 'R7_NET', 'r7_bush': 'R7_BUSH', 'r7_cypress': 'R7_CYP', 'r7_hillhouse_white': 'R7_HHW', 'r7_hillhouse_pink': 'R7_HHP',
+    'r7_hillhouse_coral': 'R7_HHC', 'r7_hillhouse_roof': 'R7_HHR', 'r7_cliff_rock': 'R7_CLIFF', 'r7_tuft': 'R7_TUFT',
+    'r7_window': 'R7_WIN', 'r7_window_frame': 'R7_WFR', 'r7_door_green': 'R6_SHG', 'r7_door_blue': 'R6_SHB'}
 R6_TINT = {'R6_TERR': '#EDBBA6', 'R6_CHIM': '#F4E8D4', 'R6_SHG': '#3F8F6E', 'R6_SHB': '#3F74B8', 'R6_SHL': '#A9A3C8',
            'R6_LW': '#FDFBF5', 'R6_LC': '#F2705E', 'R6_LB': '#2F6FD0', 'R6_LL': '#F7E48B', 'R6_POT': '#E39A82', 'R6_GER': '#E04A7E',
            'R6_PERG': '#DCCFB2', 'R6_VINE': '#9CC25C', 'R6_LEM': '#F6D83C', 'R6_AWA': '#FDFBF5', 'R6_AWB': '#F2705E', 'R6_MAJ': '#F1CB45',
-           'R6_BGM': '#D8479B', 'R6_BGV': '#9A5FD0'}
+           'R6_BGM': '#D8479B', 'R6_BGV': '#9A5FD0',
+           'R7_MTOP': '#7F9040', 'R7_MWALL': '#CDBF98', 'R7_MFOOT': '#7A82A4', 'R7_STAIR': '#F1E6C8', 'R7_OLIVE': '#4A5A2C', 'R7_NET': '#37522F',
+           'R7_BUSH': '#617436', 'R7_CYP': '#2E4C36', 'R7_HHW': '#F8EDD6', 'R7_HHP': '#F0B0A8', 'R7_HHC': '#E58F6E', 'R7_HHR': '#D8744A',
+           'R7_CLIFF': '#BCA67F', 'R7_TUFT': '#86A040', 'R7_WIN': '#2B4A8C', 'R7_WFR': '#F4EBD6'}
 if ITALY:
     R6_TINT.update({'R6_BGM': '#D6338A', 'R6_BGV': '#D6338A', 'R6_TERR': '#F1DDD6'})
-R6_NOINK = (('gk_tower_t5_frames',) if ITALY else ()) + ('gk_r6_laundry', 'gk_r6_pots', 'gk_r6_bougain', 'gk_r6_shutters', 'gk_r6_chimneys', 'gk_r6_pergolas')    # tiny props: occlusion only, no outline
+R7_NOINK = ('gk_r7_macere_tops', 'gk_r7_olives', 'gk_r7_nets', 'gk_r7_bushes', 'gk_r7_tufts', 'gk_r7_stairs', 'gk_r7_cypress', 'gk_r7_windows', 'gk_r7_doors', 'gk_r7_shutters')     # r7: landscape bits and windows carry no outline
+R7_FAR = ('gk_r7_macere_walls', 'gk_r7_macere_feet', 'gk_r7_cliffs')                                                                  # faint thin line only
+R6_NOINK = (('gk_tower_t5_frames',) if ITALY else ()) + (R7_NOINK if TARGET else ()) + ('gk_r6_laundry', 'gk_r6_pots', 'gk_r6_bougain', 'gk_r6_shutters', 'gk_r6_chimneys', 'gk_r6_pergolas')    # tiny props: occlusion only, no outline
 
 
 def cls_of_material(mn):
@@ -1003,7 +1017,7 @@ def mul(hexa, hexb):
     return tuple(a[i] * b[i] for i in range(3)) + (1,)
 
 
-SHADE = (srgb('#C2CFEE') if ITALY else srgb('#B9C7E0')) if AM else srgb('#C2C8F2')
+SHADE = ((srgb('#A9B6E2') if TARGET else srgb('#C2CFEE')) if ITALY else srgb('#B9C7E0')) if AM else srgb('#C2C8F2')
 SHADE2 = srgb('#C2CCDC') if AM else srgb('#C4C8EA')
 
 
@@ -1048,6 +1062,10 @@ def facade(b, base, dense):
     zmask = b.math('MULTIPLY', b.math('GREATER_THAN', b.math('SUBTRACT', Pz, zmn), 0.4), b.math('GREATER_THAN', b.math('SUBTRACT', zmx, Pz), 0.9))
     colkeep = b.math('GREATER_THAN', hash3(b, iu, sk, 3.0), drop)
     keep = b.math('MULTIPLY', b.math('MULTIPLY', colkeep, b.math('GREATER_THAN', h1, 0.06)), zmask)
+    if TARGET:
+        keep = b.math('MULTIPLY', keep, b.math('SUBTRACT', 1.0, attr(b, 'r7_win')))      # faces with real r7 windows: no painted grid
+    if TARGET and os.environ.get('GK_NO_PAINT_WINDOWS', '0') == '1':
+        keep = b.math('MULTIPLY', keep, 0.0)       # facades carry real r7 windows: no painted window grid
     fdist = b.vm('DISTANCE', geo.outputs['Position'], FOCUS).outputs['Value']
     shfade = b.mapr(fdist, 90, 150, 1, 0)
     dxm = b.math('MULTIPLY', b.math('ABSOLUTE', b.math('SUBTRACT', fu, 0.5)), cw)       # metres from cell centre
@@ -1193,7 +1211,7 @@ def wall_ramp(b):
     at = b.n('ShaderNodeAttribute', attribute_name='gk_t', attribute_type='GEOMETRY')
     ramp = b.n('ShaderNodeValToRGB')
     ramp.color_ramp.interpolation = 'CONSTANT'
-    cols = (['#FAF1DE', '#FBF4E6', '#F6AC74', '#F0BA38', '#EC8590', '#F6DA40', '#E0653C', '#9FDCC2'] if ITALY else ['#FAF1DE', '#FBF4E6', '#F8EDD8', '#F9EEDA', '#F6E3A8', '#F3C9A0', '#EFAE96', '#E6BE78']) if AM else ['#F7E3B4', '#F8D66B', '#F5B585', '#EE9AA8', '#B7A5E3', '#FCF3E0', '#F2A765', '#DDA6D6']
+    cols = (['#F6E7C6' if TARGET else '#FAF1DE', '#FAF0DA' if TARGET else '#FBF4E6', '#F6AC74', '#F0BA38', '#EC8590', '#F6DA40', '#E0653C', '#9FDCC2'] if ITALY else ['#FAF1DE', '#FBF4E6', '#F8EDD8', '#F9EEDA', '#F6E3A8', '#F3C9A0', '#EFAE96', '#E6BE78']) if AM else ['#F7E3B4', '#F8D66B', '#F5B585', '#EE9AA8', '#B7A5E3', '#FCF3E0', '#F2A765', '#DDA6D6']
     el_ = ramp.color_ramp.elements
     el_[0].position = 0.0
     el_[0].color = srgb(cols[0])
@@ -1233,7 +1251,8 @@ def wall_tint(b, g):
     if ITALY:
         _nz = sep3(b, b.n('ShaderNodeNewGeometry').outputs['Normal'])[2]
         _top = b.math('MULTIPLY', b.mapr(_nz, 0.8, 0.92, 0, 1), 0.9)       # flat roofs: whitewash, cooler than the facades
-        tt, dd = b.mixc(_top, tt, srgb('#FAF5EC')), b.mixc(_top, dd, mul('#FAF5EC', '#C9CDEB'))
+        _tc = '#F2E0BA' if TARGET else '#FAF5EC'
+        tt, dd = b.mixc(_top, tt, srgb(_tc)), b.mixc(_top, dd, mul(_tc, '#C9CDEB'))
         rc_ = arch_recess(b)
         tt, dd = b.mixc(rc_, tt, recess_col()), b.mixc(rc_, dd, recess_col())
     return tt, dd
@@ -1245,7 +1264,7 @@ def roof_tint(b, g):
     Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
     flat = b.mapr(Nz, 0.85, 0.95, 0, 1)
     stripe = b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.45)), 0.16, 0.2, 1, 0)
-    base, dense = (srgb('#DA683B'), srgb('#B94C34')) if AM else (srgb('#E2673B'), srgb('#B94A3C'))
+    base, dense = ((srgb('#D8744A'), srgb('#AC5238')) if TARGET else (srgb('#DA683B'), srgb('#B94C34'))) if AM else (srgb('#E2673B'), srgb('#B94A3C'))
     row = b.math('FLOOR', b.math('DIVIDE', Pz, 0.45))
     s2_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
     tile = b.math('FLOOR', b.math('DIVIDE', s2_, 1.1))
@@ -1323,15 +1342,17 @@ def ground_tint(b, g):
     if ITALY:
         # less green: a third of the saturation goes, silvery olive groves, ochre dry grass and limestone patches
         hs_ = b.n('ShaderNodeHueSaturation')
-        hs_.inputs['Saturation'].default_value = 0.74
-        hs_.inputs['Value'].default_value = 0.97
+        hs_.inputs['Saturation'].default_value = 1.0 if TARGET else 0.74
+        hs_.inputs['Value'].default_value = 0.86 if TARGET else 0.97
+        if TARGET:
+            hs_.inputs['Hue'].default_value = 0.46
         b.nt.links.new(c, hs_.inputs['Color'])
         c = hs_.outputs[0]
         flat_i = b.mapr(Nz, 0.55, 0.8, 0, 1)
         dry = b.math('MULTIPLY', b.mapr(noise(1 / 26.0, 1.0, (23, 5, 8)), 0.58, 0.70, 0, 0.42), flat_i)
-        c = b.mixc(dry, c, srgb('#D4D890'))
+        c = b.mixc(dry, c, srgb('#CDBB6A') if TARGET else srgb('#D4D890'))
         silver = b.math('MULTIPLY', b.mapr(noise(1 / 40.0, 1.0, (31, 9, 2)), 0.50, 0.62, 0, 0.65), flat_i)
-        c = b.mixc(silver, c, srgb('#B8C4A4'))
+        c = b.mixc(silver, c, srgb('#A9AE72') if TARGET else srgb('#B8C4A4'))
         lime = b.math('MULTIPLY', b.mapr(Nz, 0.7, 0.45, 0, 1), b.mapr(noise(1 / 9.0, 2.0, (5, 3, 1)), 0.45, 0.58, 0, 0.7))
         c = b.mixc(lime, c, srgb('#E3DCCB'))
     # r5: lemon pergola canopy (leaf dabs + lemons) and pale timber posts
@@ -1355,7 +1376,7 @@ def slope_tint(b, g):
     b.nt.links.new(b.vm('MULTIPLY', geo.outputs['Position'], (0.5, 0.5, 0.06)).outputs[0], nz.inputs['Vector'])
     nz.inputs['Scale'].default_value = 1.0
     nz.inputs['Detail'].default_value = 1.0
-    rc = b.mixc(b.mapr(nz.outputs[0], 0.4, 0.6, 0, 1), srgb('#E3E6C4') if ITALY else srgb('#EAD9B8'), srgb('#D4DAAE') if ITALY else srgb('#DCC9A2'))     # vertical strokes
+    rc = b.mixc(b.mapr(nz.outputs[0], 0.4, 0.6, 0, 1), (srgb('#D6C294') if TARGET else srgb('#E3E6C4')) if ITALY else srgb('#EAD9B8'), (srgb('#BBAA84') if TARGET else srgb('#D4DAAE')) if ITALY else srgb('#DCC9A2'))     # vertical strokes
     def big(sc_, off):
         n_ = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
         b.nt.links.new(b.vm('SCALE', b.vm('ADD', geo.outputs['Position'], off).outputs[0], sc_).outputs[0], n_.inputs['Vector'])
@@ -1365,7 +1386,7 @@ def slope_tint(b, g):
     olive = b.mapr(big(1 / 42.0, (11.0, 3.0, 7.0)), 0.52, 0.62, 0, 0.5, smooth=True)       # darker olive groves
     olive = b.math('MULTIPLY', olive, b.mapr(Nz, 0.55, 0.75, 0, 1))
     lemon = b.math('MULTIPLY', b.mapr(big(1 / 30.0, (41.0, 17.0, 5.0)), 0.54, 0.62, 0, 0.42, smooth=True), b.mapr(Nz, 0.7, 0.85, 0, 1))   # lemon terraces
-    t = b.mixc(lemon, b.mixc(olive, t, srgb('#8E9E76') if ITALY else srgb('#5F8249')), srgb('#CBD27E') if ITALY else srgb('#C6D066'))
+    t = b.mixc(lemon, b.mixc(olive, t, srgb('#8E9E76') if ITALY else srgb('#5F8249')), (srgb('#B8AC4C') if TARGET else srgb('#CBD27E')) if ITALY else srgb('#C6D066'))
     d = b.mixc(lemon, b.mixc(olive, d, mul('#5F8249', '#C4D0EA')), mul('#C6D066', '#C4D0EA'))
     return b.mixc(rock, t, rc), b.mixc(rock, d, b.mixc(1.0, srgb('#D2D8B0') if ITALY else srgb('#C9B894'), srgb('#C4D0EA'), blend='MULTIPLY'))
 
@@ -1482,8 +1503,8 @@ def sea_tint(b, g):
     r2, r8, r40 = sp.outputs[0], sp.outputs[1], sp.outputs[2]
     nmid = b.mapr(r40, 0.03, 0.14, 0, 1)
     nnear = b.mapr(r8, 0.04, 0.22, 0, 1)
-    c = (b.mixc(nmid, srgb('#1F55BE'), srgb('#3480D6')) if ITALY else b.mixc(nmid, srgb('#134896'), srgb('#1E7FC8'))) if AM else b.mixc(nmid, srgb('#1B4FAE'), srgb('#1F8FD3'))
-    c = b.mixc(nnear, c, (srgb('#2FD0D0') if ITALY else srgb('#3FC4CC')) if AM else srgb('#49C6D8'))
+    c = ((b.mixc(nmid, srgb('#214F8C'), srgb('#3A8FBC')) if TARGET else b.mixc(nmid, srgb('#1F55BE'), srgb('#3480D6'))) if ITALY else b.mixc(nmid, srgb('#134896'), srgb('#1E7FC8'))) if AM else b.mixc(nmid, srgb('#1B4FAE'), srgb('#1F8FD3'))
+    c = b.mixc(nnear, c, (srgb('#52C4BE') if TARGET else srgb('#2FD0D0') if ITALY else srgb('#3FC4CC')) if AM else srgb('#49C6D8'))
     # ripples stretched along X
     n1 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
     b.nt.links.new(b.vm('MULTIPLY', geo.outputs['Position'], (0.05, 0.4, 1.0)).outputs[0], n1.inputs['Vector'])
@@ -1497,6 +1518,13 @@ def sea_tint(b, g):
     n2.inputs['Detail'].default_value = 0.0
     glint = b.math('MULTIPLY', b.mapr(n2.outputs[0], 0.76, 0.80, 0, 1), 0.3)
     c = b.mixc(glint, c, PAPER)
+    if TARGET:
+        # sun-glint path east of the church: pale streaks over a soft band
+        gband = b.math('MULTIPLY', b.mapr(b.math('ABSOLUTE', b.math('SUBTRACT', Px, 100.0)), 45.0, 12.0, 0, 1), b.mapr(Py, -22.0, -40.0, 0, 1))
+        gband = b.math('MULTIPLY', gband, b.mapr(Py, -170.0, -90.0, 0, 1))
+        gstr = b.mapr(n2.outputs[0], 0.50, 0.64, 0, 1)
+        c = b.mixc(b.math('MULTIPLY', gband, b.math('MULTIPLY', gstr, 0.85)), c, srgb('#EFF7F2'))
+        c = b.mixc(b.math('MULTIPLY', gband, 0.3), c, srgb('#7BBBC6'))
     # foam: bands off the shore broken by noise
     n3 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
     b.nt.links.new(b.vm('SCALE', geo.outputs['Position'], 0.35).outputs[0], n3.inputs['Vector'])
@@ -2239,7 +2267,7 @@ def collect_ink_sets():
     names = [o.name for o in obj if o.type == 'MESH']
     pick = lambda pred: [obj[n] for n in names if pred(n)]
     focus = pick(lambda n: n in ('landmarks', 'shore', 'gk_bastion_niches', 'gk_anchor', 'gk_anchor_rock') or n.startswith('gk_tower_'))
-    far = pick(lambda n: n == 'terrain' or n == 'gk_cliff_w' or n.startswith('gk_left_') or n in ('gk_terraces', 'gk_bando', 'gk_cypresses'))
+    far = pick(lambda n: n == 'terrain' or n == 'gk_cliff_w' or (TARGET and n in R7_FAR) or n.startswith('gk_left_') or n in ('gk_terraces', 'gk_bando', 'gk_cypresses'))
     fs = set(o.name for o in focus) | set(o.name for o in far)
     skip = ('gk_sea', 'glass', 'gk_long_house_glass', 'gull', 'gk_dragone_rocks', 'gk_parapet_posts', 'gk_tower_t4_frames')
     town = [obj[n] for n in names if n not in fs and n not in skip and not n.startswith('gk_festival')]
@@ -2449,6 +2477,9 @@ def bake_ink(name, ink_mask, paint0, base=None):
             else:
                 px = pcurve(d, [(0, 2.0), (40, 2.0), (150, 1.7), (400, 1.3), (5000, 1.3)]) * S * (1.0 if mat_i == 0 else 0.8) * float(np.clip(seglen / (70 * S), 0.5, 1.0))
                 op = pcurve(d, [(0, 0.9), (60, 0.85), (300, 0.6), (5000, 0.6)])
+            if TARGET and lname == 'far':
+                px *= 0.65         # landscape (terraces, cliffs): softer, thinner line than the buildings
+                op *= 0.55
             # jitter, smoothed along the stroke
             n = len(pts)
             jx = smooth_noise(n, rs, 0.7 * S, win=25)
@@ -2993,6 +3024,8 @@ for name in VIEWS:
     _pm = np.abs(raw - PAPER_RGB).max(-1, keepdims=True) > 0.03
     fin = np.where(_pm, np.clip(_g + (fin - _g) * 1.46, 0, 1), fin)
     fin = np.where(_pm, np.clip((fin - 0.55) * GK_CONTRAST + 0.55, 0, 1), fin)
+    if TARGET:
+        fin = np.where(_pm, np.clip(fin, 0, 1) ** TG_GAMMA * np.array(TG_WARM, np.float32), fin)
     write_rgb(OUT + '%s.png' % name, fin)
     write_rgb(OUT + '%s.jpg' % name, fin, quality=92)
     # info for the check script

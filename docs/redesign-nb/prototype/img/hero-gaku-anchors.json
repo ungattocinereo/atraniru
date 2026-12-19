@@ -1,0 +1,31 @@
+{
+ "_comment": "Placeholder anchors (K1-v2, paper margin cropped). ax/ay = church centre as fraction of image; cw/ch = church bbox size as fraction. Replace with renders/final/anchors.json values.",
+ "source": "hero-gaku/style4/K1-v2.jpg crop (300, 200, 2340, 1240)",
+ "hero-gaku-k1.webp": {
+  "w": 2560,
+  "h": 1305,
+  "ar": 1.9617,
+  "ax": 0.6779,
+  "ay": 0.4755,
+  "cw": 0.1324,
+  "ch": 0.4202
+ },
+ "hero-gaku-k1-tablet.webp": {
+  "w": 1600,
+  "h": 1200,
+  "ar": 1.3333,
+  "ax": 0.5263,
+  "ay": 0.4755,
+  "cw": 0.1947,
+  "ch": 0.4202
+ },
+ "hero-gaku-k1-phone.webp": {
+  "w": 900,
+  "h": 1600,
+  "ar": 0.5625,
+  "ax": 0.5009,
+  "ay": 0.4755,
+  "cw": 0.4615,
+  "ch": 0.4202
+ }
+}

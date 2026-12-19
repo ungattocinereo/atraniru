@@ -1,8 +1,11 @@
-import re,json
-t=open('/home/user/nb/gen/tpl.html').read()
+import re,json,os
+# Пути относительно репозитория; иконки Phosphor: npm pack @phosphor-icons/core && tar xzf ... -> PH_DIR
+HERE=os.path.dirname(os.path.abspath(__file__))
+PH=os.environ.get('PH_DIR','/tmp/ph/package')
+t=open(os.path.join(HERE,'tpl.html')).read()
 def icon(m):
     n,s=m.group(1),m.group(2)
-    svg=open(f'/tmp/ph/package/assets/fill/{n}-fill.svg').read()
+    svg=open(f'{PH}/assets/fill/{n}-fill.svg').read()
     inner=re.search(r'<svg[^>]*>(.*)</svg>',svg,re.S).group(1)
     inner=re.sub(r'<(\w+)([^>]*)/>',r'<\1\2></\1>',inner)
     return f'<svg width="{s}" height="{s}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">{inner}</svg>'
@@ -23,5 +26,5 @@ t=t.replace('__APTS__',json.dumps(A,ensure_ascii=False)).replace('__N__',str(len
 PK=[["Где оставить машину на побережье","Транспорт"],["Золотой час в Атрани","Фото"],["Да, монетку действительно подкидывают","«Орёл и решка»"],["Как купить билет на автобус","Транспорт"],["Долина Трамонти: вино и моцарелла","Еда и вино"],["Закат на набережной","Места"],["Парковаться здесь реально сложно","Транспорт"],["Локальные хозяйства","Еда и вино"],["Панорама двух городков","Тропы и виды"],["От Сорренто до Равелло за один день","Маршруты"],["Интересные факты об Атрани","Жизнь города"],["Как сэкономить деньги и нервы","Советы"]]
 t=t.replace('__PICKS__',json.dumps(PK,ensure_ascii=False))
 for fn,sf in [('Main.dc.html','Noto Serif Display')]:
-    open('/home/user/nb/project/'+fn,'w').write(t.replace('__SERIF__',sf))
+    open(os.path.join(HERE,'..','prototype',fn),'w').write(t.replace('__SERIF__',sf))
 print(len(t), 'missing' if '@@' in t else 'ok')

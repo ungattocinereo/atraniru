@@ -42,7 +42,8 @@ ITALY = os.environ.get('GK_LOOK', '') in ('italy', 'target')
 # GK_LOOK=target (round 5): italy, graded to the owner's painted target (greg-target-2026-12-19): richer warm light, cyan-blue sea, olive-yellow slopes
 TARGET = os.environ.get('GK_LOOK', '') == 'target'
 TG_GAMMA = float(os.environ.get('GK_TG_GAMMA', '1.4'))      # target grade: darker mids
-TG_WARM = (1.0, 0.985, 0.95)
+TG_WARM = (1.0, 0.995, 0.985)
+TG_SAT = float(os.environ.get('GK_TG_SAT', '1.26'))   # target grade: land saturation (blue-dominant pixels keep 1.46)
 GK_SHADOW = float(os.environ.get('GK_SHADOW', ('1.6' if TARGET else '1.05') if ITALY else '1.0'))        # multiplier for cast shadow strength, own (shadow side) tint and occlusion
 GK_CONTRAST = float(os.environ.get('GK_CONTRAST', ('1.2' if TARGET else '1.12') if ITALY else '1.13'))    # slope of the final curve around mid grey 0.55
 LIVE_EXPORT = os.environ.get('GK_LIVE_EXPORT', '')
@@ -439,9 +440,9 @@ R6_TINT = {'R6_TERR': '#EDBBA6', 'R6_CHIM': '#F4E8D4', 'R6_SHG': '#3F8F6E', 'R6_
            'R6_LW': '#FDFBF5', 'R6_LC': '#F2705E', 'R6_LB': '#2F6FD0', 'R6_LL': '#F7E48B', 'R6_POT': '#E39A82', 'R6_GER': '#E04A7E',
            'R6_PERG': '#DCCFB2', 'R6_VINE': '#9CC25C', 'R6_LEM': '#F6D83C', 'R6_AWA': '#FDFBF5', 'R6_AWB': '#F2705E', 'R6_MAJ': '#F1CB45',
            'R6_BGM': '#D8479B', 'R6_BGV': '#9A5FD0',
-           'R7_MTOP': '#587A3C', 'R7_MWALL': '#D8CFB4', 'R7_MFOOT': '#5E6E4A', 'R7_STAIR': '#F1E6C8', 'R7_OLIVE': '#4F6B3A', 'R7_NET': '#37522F',
+           'R7_MTOP': '#587A3C', 'R7_MWALL': '#B3AE98', 'R7_MFOOT': '#5E6E4A', 'R7_STAIR': '#F1E6C8', 'R7_OLIVE': '#4F6B3A', 'R7_NET': '#37522F',
            'R7_BUSH': '#617436', 'R7_CYP': '#2E4C36', 'R7_HHW': '#F8EDD6', 'R7_HHP': '#F0B0A8', 'R7_HHC': '#E58F6E', 'R7_HHR': '#D8744A',
-           'R7_CLIFF': '#BDB097', 'R7_CLIFFD': '#9A98B2', 'R7_BOULDER': '#E6DCC6', 'R7_BOULDERD': '#A9A6BE', 'R7_CLUMP': '#4F6B3A', 'R7_MTOPDRY': '#B0A458', 'R7_MTOPDK': '#6A8044', 'R7_TUFT': '#86A040', 'R7_WIN': '#2B4A8C', 'R7_WFR': '#F4EBD6'}
+           'R7_CLIFF': '#BDB097', 'R7_CLIFFD': '#A59CAC', 'R7_BOULDER': '#E6DCC6', 'R7_BOULDERD': '#A9A6BE', 'R7_CLUMP': '#4F6B3A', 'R7_MTOPDRY': '#B0A458', 'R7_MTOPDK': '#6A8044', 'R7_TUFT': '#86A040', 'R7_WIN': '#2B4A8C', 'R7_WFR': '#F4EBD6'}
 if ITALY:
     R6_TINT.update({'R6_BGM': '#D6338A', 'R6_BGV': '#D6338A', 'R6_TERR': '#F1DDD6'})
 R7_NOINK = ('gk_r7_macere_tops', 'gk_r7_olives', 'gk_r7_nets', 'gk_r7_bushes', 'gk_r7_tufts', 'gk_r7_stairs', 'gk_r7_cypress', 'gk_r7_windows', 'gk_r7_doors', 'gk_r7_shutters')     # r7: landscape bits and windows carry no outline
@@ -1386,7 +1387,7 @@ def slope_tint(b, g):
     olive = b.mapr(big(1 / 42.0, (11.0, 3.0, 7.0)), 0.52, 0.62, 0, 0.5, smooth=True)       # darker olive groves
     olive = b.math('MULTIPLY', olive, b.mapr(Nz, 0.55, 0.75, 0, 1))
     lemon = b.math('MULTIPLY', b.mapr(big(1 / 30.0, (41.0, 17.0, 5.0)), 0.54, 0.62, 0, 0.42, smooth=True), b.mapr(Nz, 0.7, 0.85, 0, 1))   # lemon terraces
-    t = b.mixc(lemon, b.mixc(olive, t, srgb('#8E9E76') if ITALY else srgb('#5F8249')), (srgb('#B8AC4C') if TARGET else srgb('#CBD27E')) if ITALY else srgb('#C6D066'))
+    t = b.mixc(lemon, b.mixc(olive, t, srgb('#8E9E76') if ITALY else srgb('#5F8249')), (srgb('#A8A458') if TARGET else srgb('#CBD27E')) if ITALY else srgb('#C6D066'))
     d = b.mixc(lemon, b.mixc(olive, d, mul('#5F8249', '#C4D0EA')), mul('#C6D066', '#C4D0EA'))
     return b.mixc(rock, t, rc), b.mixc(rock, d, b.mixc(1.0, srgb('#D2D8B0') if ITALY else srgb('#C9B894'), srgb('#C4D0EA'), blend='MULTIPLY'))
 
@@ -1617,7 +1618,7 @@ for _k, _h in R6_TINT.items():
 mk_mat('ANCHOR', srgb('#C4583A'), srgb('#A85248'), 1.0, 1.0, 0.3)
 mk_mat('DARK', srgb('#1C2B56'), srgb('#1C2B56'), 1.0, 1.0, 0.0)
 mk_mat('FLAT', srgb('#DDD6CC'), mul('#DDD6CC', '#BCC9DE'), 1.0, 0.9, 0.0, scale=(0.01, 0.03, 0.03))
-mk_mat('SAND', srgb('#F3DCA8'), mul('#F3DCA8', '#BCC9DE'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
+mk_mat('SAND', srgb('#F2E4C4' if TARGET else '#F3DCA8'), mul('#F2E4C4' if TARGET else '#F3DCA8', '#BCC9DE'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
 mk_mat('SLOPE', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=slope_tint)
 mk_mat('CYP', srgb('#2A5B45'), mul('#2A5B45', '#BCC9DE'), 1.0, 1.0, 0.0, scale=(0.02, 0.02, 0.02), building=0.0)
 mk_mat('SEA', None, None, 1.0, 0.9, 0.5, scale=(0.006, 0.03, 0.04), tint_nodes=sea_tint)
@@ -3041,7 +3042,11 @@ for name in VIEWS:
     fin = np.clip(raw * grain_for(W, H), 0, 1)
     _g = fin.mean(-1, keepdims=True)
     _pm = np.abs(raw - PAPER_RGB).max(-1, keepdims=True) > 0.03
-    fin = np.where(_pm, np.clip(_g + (fin - _g) * 1.46, 0, 1), fin)
+    _sat = 1.46
+    if TARGET:
+        _bl = np.clip((fin[..., 2:3] - fin[..., 0:1] - 0.05) / 0.15, 0, 1)
+        _sat = TG_SAT + (1.46 - TG_SAT) * _bl
+    fin = np.where(_pm, np.clip(_g + (fin - _g) * _sat, 0, 1), fin)
     fin = np.where(_pm, np.clip((fin - 0.55) * GK_CONTRAST + 0.55, 0, 1), fin)
     if TARGET:
         fin = np.where(_pm, np.clip(fin, 0, 1) ** TG_GAMMA * np.array(TG_WARM, np.float32), fin)

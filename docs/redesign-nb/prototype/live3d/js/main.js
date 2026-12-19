@@ -1,7 +1,7 @@
 // Live 3D hero: glue. Loads the asset set, builds the town + ink, runs the render loop, wires the intro and the life layers.
 // If anything fails (no WebGL2, Save-Data, load error) the canvas is removed and the still picture stays.
 import * as THREE from 'three';
-import { createTown, loadGeometry, projectorCamera } from './town.js';
+import { createTown, createSway, loadGeometry } from './town.js';
 import { createInk, loadInk } from './ink.js';
 import { createCamera } from './camera.js';
 import { createIntro } from './intro.js';
@@ -50,6 +50,7 @@ async function start() {
   renderer.setClearColor(0xFBF8F1, 0);
   let prCap = cfg.prCap, prScale = 1;
   const scene = new THREE.Scene();
+  let dirty = true, running = false, raf = 0, last = 0, sinceRender = 0, inView = true, paused = false, ready = false;
 
   // ---- assets in parallel
   const loader = new THREE.TextureLoader();
@@ -64,12 +65,15 @@ async function start() {
     Promise.all(manifest.projectors.map(p => loader.loadAsync(base + p.file))),
   ]);
 
-  const town = createTown(THREE, renderer, { manifest, geometry, textures, depthWidth: cfg.depthWidth, debug, pivot });
+  const lifeData = await lifeP;
+  // umbrella sway needs the island boxes of life.json; off with reduced motion
+  const sway = createSway(THREE, lifeData && lifeData.umbrella_boxes, reduced ? 0 : 0.22);
+  const town = createTown(THREE, renderer, { manifest, geometry, textures, depthWidth: cfg.depthWidth, debug, pivot, sway });
   scene.add(town.mesh);
   const centreIdx = Math.max(0, manifest.projectors.findIndex(p => p.tag === 'C'));
   const centreCam = town.projectors[centreIdx];
   const eye = new THREE.Vector3().setFromMatrixPosition(centreCam.matrixWorld);
-  const ink = createInk(THREE, inkData, setName === 'phone' ? { eye, pivot } : { eye, pivot, widthScale: 1.25, minPx: 1.4 });
+  const ink = createInk(THREE, inkData, setName === 'phone' ? { eye, pivot, sway } : { eye, pivot, sway, widthScale: 1.25, minPx: 1.4 });
   scene.add(ink.mesh);
 
   const cam = createCamera(THREE, { canvas, manifest, setName, pivot, centre: centreCam, reduced, onInteract: () => wake() });
@@ -79,10 +83,10 @@ async function start() {
 
   // ---- life layers (optional)
   let life = null;
-  const lifeMod = await lifeModP, lifeData = await lifeP;
+  const lifeMod = await lifeModP;
   if (lifeMod && typeof lifeMod.create === 'function') {
     try {
-      life = await lifeMod.create({ THREE, scene, camera: cam.view, renderer, manifest, life: lifeData, tier: env.tier, pivot, getAz: () => cam.az, getZoom: () => cam.zoom });
+      life = await lifeMod.create({ THREE, scene, camera: cam.view, renderer, manifest, life: lifeData, tier: env.tier, pivot, getAz: () => cam.az, getZoom: () => cam.zoom, setCloudShadow: (i, x, y, rx, ry, s) => { town.setCloudShadow(i, x, y, rx, ry, s); dirty = true; } });
       life && life.setQuality && life.setQuality(cfg.life);
       life && life.setVisible && life.setVisible(0);
     } catch (e) { console.warn('[live3d] life layer failed, continuing without it', e); life = null; }
@@ -101,7 +105,6 @@ async function start() {
   }
   new ResizeObserver(() => { sizeDirty = true; wake(); }).observe(canvas);
 
-  let dirty = true, running = false, raf = 0, last = 0, sinceRender = 0, inView = true, paused = false, ready = false;
   // ---- intro
   const setVar = (el, k, v) => el && el.style.setProperty(k, v.toFixed(3));
   const intro = createIntro({
@@ -124,6 +127,7 @@ async function start() {
   function wake() { if (!running && shouldRun()) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } }
   function render(dt) {
     cam.apply(cw, ch);
+    sway.setTime(clock());
     if (life) { try { life.update(clock(), fixedTime == null ? dt : 0); } catch (e) { console.warn('[live3d] life update failed, removed', e); try { life.dispose(); } catch (_) {} life = null; } }
     renderer.render(scene, cam.view);
     const now = performance.now(); frameTimes.push(now); while (frameTimes.length && now - frameTimes[0] > 1000) frameTimes.shift();
@@ -138,7 +142,7 @@ async function start() {
     const introMoved = intro.tick(dt);
     const c = cam.update(dt);
     const full = c.interactive || introMoved || resized || dirty || now < benchUntil;
-    const ambient = !full && (c.moving || (life && !reduced && !paused));
+    const ambient = !full && (c.moving || ((life || sway.enabled) && !reduced && !paused));
     if (full || (ambient && sinceRender >= 1 / cfg.ambientFps - .004)) {
       render(sinceRender); sinceRender = 0; dirty = false;
       // adaptive resolution: if full-rate frames stay slow, lower the pixel ratio a step (never below 1)
@@ -149,7 +153,7 @@ async function start() {
       }
     }
     // with nothing animating and no life layer, stop asking for frames until something wakes us
-    if (!full && !ambient && !life) { running = false; return; }
+    if (!full && !ambient && !life && !(sway.enabled && !reduced)) { running = false; return; }
     raf = requestAnimationFrame(frame);
   }
   new IntersectionObserver(es => { inView = es[0].isIntersecting; if (inView) { dirty = true; wake(); } }).observe(heroEl);
@@ -167,6 +171,8 @@ async function start() {
     setZoom(z) { cam.setZoom(z); dirty = true; wake(); },
     setTime(t) { fixedTime = t; dirty = true; wake(); },
     intro(x) { intro.set(x); wake(); }, replay() { intro.replay(); wake(); },
+    setCloudShadow(i, x, y, rx, ry, s) { town.setCloudShadow(i, x, y, rx, ry, s); dirty = true; wake(); },
+    setSway(a) { sway.setAmp(a); dirty = true; wake(); },
     setContrast(v) { town.setContrast(v); dirty = true; wake(); },
     setDebug(v) { town.setDebug(v); dirty = true; wake(); },
     setMinPx(v) { ink.uniforms.uMinPx.value = v; dirty = true; wake(); },

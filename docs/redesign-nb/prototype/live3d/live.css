@@ -54,3 +54,10 @@ html:not(.live-js) .hero-title{opacity:1}
 .hero h1.live-title{color:#14203A!important;text-shadow:0 0 18px color-mix(in srgb,var(--paper) 70%,transparent),0 0 18px color-mix(in srgb,var(--paper) 70%,transparent)}
 .live-title .t-hello{color:#14203A}
 .root.night .hero h1.live-title,.root.night .live-title .t-hello{color:var(--ink)!important}
+
+/* title: no layout shift when the web font arrives or the title fades in (opacity/transform only).
+   The fallback is Georgia scaled to the width of Noto Serif Display (measured: 322.6 / 350.3 = 92 %),
+   and the h1 box has a fixed height, so only glyph shapes change inside it. */
+@font-face{font-family:'Noto Serif Display Fallback';src:local('Georgia'),local('Times New Roman');size-adjust:92%}
+.hero h1.live-title{font-family:'Noto Serif Display','Noto Serif Display Fallback',Georgia,serif;height:calc(var(--fs) * 1.02);line-height:1.02}
+.live-title .t-hello{font-family:'Noto Serif Display','Noto Serif Display Fallback',Georgia,serif}

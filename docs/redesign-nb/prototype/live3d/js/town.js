@@ -81,9 +81,62 @@ export async function loadGeometry(THREE, manifest, base) {
   return geom;
 }
 
+// ---------------------------------------------------------------- umbrella sway
+
+// Beach umbrellas are painted on real geometry. A small mask texture over the umbrella field (built from the
+// island boxes of life.json) tells the vertex shaders where an umbrella stands, where its sand level is and
+// its own phase / direction / period. Only the drawn position moves (poles stay planted, canopies tilt); the paint
+// lookup keeps the undisplaced world position, so every canopy carries its own paint. The ink uses the same function.
+export function createSway(THREE, boxes, amp = 0.12) {
+  const RES = 0.2;
+  let enabled = Array.isArray(boxes) && boxes.length > 0;
+  const uniforms = { uSwayTex: { value: null }, uSwayRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uTime: { value: 0 }, uSwayAmp: { value: 0 } };
+  if (enabled) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [a, b] of boxes) { x0 = Math.min(x0, a[0]); y0 = Math.min(y0, a[1]); x1 = Math.max(x1, b[0]); y1 = Math.max(y1, b[1]); }
+    x0 -= .5; y0 -= .5; x1 += .5; y1 += .5;
+    const W = Math.ceil((x1 - x0) / RES), H = Math.ceil((y1 - y0) / RES);
+    const data = new Uint8Array(W * H * 4);
+    const hash = k => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+    boxes.forEach(([a, b], i) => {
+      const ref = a[2];   // sand level of this umbrella
+      const r = Math.round((Math.min(1, Math.max(0, (ref + 2) / 16)) * .98 + .02) * 255);
+      const g = Math.round(hash(i + 1) * 255), bb = Math.round(hash(i + 101) * 255), al = Math.round(hash(i + 201) * 255);
+      const ix0 = Math.max(0, Math.floor((a[0] - x0) / RES)), ix1 = Math.min(W - 1, Math.ceil((b[0] - x0) / RES));
+      const iy0 = Math.max(0, Math.floor((a[1] - y0) / RES)), iy1 = Math.min(H - 1, Math.ceil((b[1] - y0) / RES));
+      for (let y = iy0; y <= iy1; y++) for (let x = ix0; x <= ix1; x++) { const o = (y * W + x) * 4; data[o] = r; data[o + 1] = g; data[o + 2] = bb; data[o + 3] = al; }
+    });
+    const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+    tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+    uniforms.uSwayTex.value = tex;
+    uniforms.uSwayRect.value.set(x0, y0, W * RES, H * RES);
+    uniforms.uSwayAmp.value = amp;
+  } else {
+    const tex = new THREE.DataTexture(new Uint8Array(4), 1, 1); tex.needsUpdate = true; uniforms.uSwayTex.value = tex;
+  }
+  const glsl = `
+    uniform sampler2D uSwayTex; uniform vec4 uSwayRect; uniform float uTime, uSwayAmp;
+    vec3 swayOffset(vec3 p){
+      if (uSwayAmp <= 0.) return vec3(0.);
+      vec2 uv = (p.xy - uSwayRect.xy) / uSwayRect.zw;
+      if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) return vec3(0.);
+      vec4 m = texture2D(uSwayTex, uv);
+      if (m.r < .01) return vec3(0.);
+      float ref = (m.r - .02) / .98 * 16. - 2.;
+      float h = smoothstep(ref + 1.2, ref + 2.4, p.z);              // poles stay planted, canopies tilt
+      float per = 3. + 2. * m.a;                                    // 3-5 s
+      float gust = 1. + .5 * pow(max(0., sin(p.x * .06 - uTime * .5)), 3.);   // a stronger puff travelling along x
+      float ang = m.b * 6.2831853;
+      vec2 dir = normalize(vec2(.8, .3) + .6 * vec2(cos(ang), sin(ang)));
+      float s = sin(uTime * 6.2831853 / per + m.g * 6.2831853);
+      return vec3(dir * s * h * uSwayAmp * gust, 0.);
+    }`;
+  return { uniforms, glsl, enabled, setAmp(v) { if (enabled) uniforms.uSwayAmp.value = v; }, setTime(v) { uniforms.uTime.value = v; } };
+}
+
 // ---------------------------------------------------------------- the town
 
-export function createTown(THREE, renderer, { manifest, geometry, textures, depthWidth = 2048, debug = 0, pivot }) {
+export function createTown(THREE, renderer, { manifest, geometry, textures, depthWidth = 2048, debug = 0, pivot, sway }) {
   const proj = manifest.projectors;
   const N = proj.length;
   if (N < 1 || N > 5) throw new Error('1..5 projectors supported');
@@ -137,7 +190,9 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
     uTex: { value: textures }, uDepth: { value: targets.map(t => t.depthTexture) },
     uWash: { value: 1 }, uContrast: { value: 1 }, uDebug: { value: debug },
     uEdge: { value: 1.25 }, uSharp: { value: 8 }, uCBonus: { value: .4 }, uBonus: { value: proj.map(p => p.tag === 'C' ? 1 : 0) },
-    uDeep: { value: 1 }, uPivot: { value: pivot.clone() },
+    uDeep: { value: 1 },
+    uCloud: { value: [new THREE.Vector4(0, 0, 1, 1), new THREE.Vector4(0, 0, 1, 1)] }, uCloudS: { value: [0, 0] },
+    ...sway.uniforms, uPivot: { value: pivot.clone() },
     uBias: { value: 0 }, uSpan: { value: maxD + amp + soft }, uSoft: { value: soft }, uAmp: { value: amp }, uNoise: { value: 1 / (maxD * 0.07) },
   };
 
@@ -175,13 +230,14 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
 
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, blending: THREE.NoBlending, transparent: false, uniforms,
-    vertexShader: `varying vec3 vW; void main(){ vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`,
+    vertexShader: `varying vec3 vW; ${sway.glsl}
+      void main(){ vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position + swayOffset(position), 1.); }`,
     fragmentShader: `
       precision highp float;
       varying vec3 vW;
       uniform mat4 uPV[${N}]; uniform vec3 uPos[${N}]; uniform vec2 uNF[${N}]; uniform vec2 uTexel[${N}];
       uniform sampler2D uTex[${N}]; uniform highp sampler2D uDepth[${N}];
-      uniform float uWash, uContrast, uDebug, uEdge, uSpan, uSoft, uAmp, uNoise, uSharp, uCBonus, uDeep, uBias; uniform float uBonus[${N}]; uniform vec3 uPivot;
+      uniform float uWash, uContrast, uDebug, uEdge, uSpan, uSoft, uAmp, uNoise, uSharp, uCBonus, uDeep, uBias; uniform float uBonus[${N}]; uniform vec4 uCloud[2]; uniform float uCloudS[2]; uniform vec3 uPivot;
       const vec3 PAPER = vec3(.984, .973, .945);
       float lin(float d, vec2 nf){ float z = d * 2. - 1.; return 2. * nf.x * nf.y / (nf.y + nf.x - z * (nf.y - nf.x)); }
       float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -208,6 +264,14 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
         }
         // gentle S-curve around mid grey, for tuning only (1 = untouched)
         col = clamp(mix(col, col * col * (3. - 2. * col), clamp(uContrast - 1., -1., 1.)), 0., 1.);
+        // cloud shadows: a soft ellipse in world XY (falls off over its outer 45 %) glazes the paint towards cobalt
+        for (int k = 0; k < 2; k++) {
+          if (uCloudS[k] > 0.) {
+            float rr = length((vW.xy - uCloud[k].xy) / uCloud[k].zw);
+            float f = (1. - smoothstep(.55, 1., rr)) * uCloudS[k];
+            col = mix(col, col * vec3(.56, .65, .84), f);
+          }
+        }
         float a = 1.;
         // intro: pale (55 % strength) while the wash spreads, colour deepens to full afterwards
         col = mix(PAPER, col, mix(.55, 1., uDeep));
@@ -229,6 +293,7 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
 
   return {
     mesh, material, uniforms, projectors: pcams, extent: maxD,
+    setCloudShadow(i, x, y, rx, ry, s) { uniforms.uCloud.value[i].set(x, y, Math.max(rx, 1), Math.max(ry, 1)); uniforms.uCloudS.value[i] = s; },
     setWash(v) { uniforms.uWash.value = v; },
     setDeep(v) { uniforms.uDeep.value = v; uniforms.uBias.value = (1 - v) * 3; },
     setContrast(v) { uniforms.uContrast.value = v; },

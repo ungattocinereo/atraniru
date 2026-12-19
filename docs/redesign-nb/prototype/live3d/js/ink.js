@@ -49,7 +49,7 @@ export async function loadInk(manifest, base) {
 // ---------------------------------------------------------------- ribbons
 
 // pull: metres the ribbon is moved towards the CURRENT camera along its own view ray (no screen shift at any azimuth)
-export function createInk(THREE, data, { eye, pivot, pull = 1.2, widthScale = 1, taperTo = 0.35, taperFrac = 0.12, minPx = 1.0 }) {
+export function createInk(THREE, data, { sway = null, eye, pivot, pull = 1.2, widthScale = 1, taperTo = 0.35, taperFrac = 0.12, minPx = 1.0 }) {
   const strokes = data.strokes;
   const NCOL = Math.max(1, data.colors.length);
   const cols = data.colors.map(c => new THREE.Vector3(...c.map(v => Math.pow(Math.max(v, 0), 1 / 2.2))));
@@ -108,6 +108,7 @@ export function createInk(THREE, data, { eye, pivot, pull = 1.2, widthScale = 1,
   geo.setIndex(new THREE.BufferAttribute(index, 1));
 
   const uniforms = {
+    ...(sway ? sway.uniforms : { uSwayTex: { value: null }, uSwayRect: { value: new THREE.Vector4() }, uTime: { value: 0 }, uSwayAmp: { value: 0 } }),
     uDraw: { value: 1 }, uOpacity: { value: 1 }, uPull: { value: pull }, uWidth: { value: 1 }, uBoost: { value: 0 }, uHeight: { value: 900 }, uMinPx: { value: minPx },
     uCols: { value: cols },
   };
@@ -115,12 +116,13 @@ export function createInk(THREE, data, { eye, pivot, pull = 1.2, widthScale = 1,
     transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide, uniforms,
     defines: { NCOL },
     vertexShader: `
+      ${sway ? sway.glsl : 'vec3 swayOffset(vec3 p){ return vec3(0.); }'}
       attribute vec3 aSide; attribute vec2 aW; attribute vec4 aStroke;
       uniform float uHeight, uMinPx, uPull, uWidth, uBoost; uniform vec3 uCols[NCOL];
       varying vec3 vC; varying float vA, vU, vOrd, vV, vHalfPx;
       void main(){
         // move the ribbon towards the current eye along the view ray: sits in front of its surface, no parallax
-        vec3 pos0 = position - normalize(position - cameraPosition) * uPull;
+        vec3 pos0 = position + swayOffset(position) - normalize(position - cameraPosition) * uPull;
         vec4 c = projectionMatrix * viewMatrix * vec4(pos0, 1.);
         // world units per screen pixel at this point
         float wpp = 2. * c.w / (projectionMatrix[1][1] * uHeight);

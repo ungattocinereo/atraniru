@@ -58,3 +58,14 @@ Plan: `live3d-plan.md`. Preview server: `python3 -m http.server 4361` in `docs/r
 - Checked by the lead after the last changes: desktop 1440×900 and phone 390×844 at the centre view; console clean.
 - Not done yet: second pass of both judges on the fixed version; test on a real phone; tablet check; the old SS163
   through the town has no exported centre line (cars use a hand-made one); cloud shadow on the hill.
+
+## Checkpoint 5 (19 Dec, 13:57 Italy time)
+
+- Decisions: turn stays ±8° / ±5°; plain wheel scrolls the page; everything is anchored in the world.
+- Gulls: every gull flies a fixed loop in the world; four in the foreground over the shore on desktop, two on phone,
+  in frame across the whole turn. They are drawn larger than life (10 m and 6.5 m span) to read at this distance.
+- Cloud: redrawn with heads and layers, now a real cloud in the world above the bay; its soft cobalt shadow slides
+  over the slope. At full zoom it leaves the frame.
+- Umbrellas sway slightly (canopies tilt, poles stay planted). Title space is reserved from first paint (no shift).
+- Checked by the lead at 1440×900 and 390×844, centre view: 61 fps, 6 draw calls on desktop; console clean.
+- Next: second pass of both judges.

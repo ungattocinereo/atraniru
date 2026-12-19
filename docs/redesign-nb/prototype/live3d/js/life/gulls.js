@@ -20,17 +20,20 @@ const DEFS = [
 ];
 const ORDER_PHONE = [0, 1, 2];
 
-// FOREGROUND gulls: true size (span SPAN m) physically close to the eye (about 100-300 m), placed by a screen target
-// (NDC cx,cy of the loop centre, ax,ay loop half-size in NDC) and a target size in pixels, so on screen they hover over the
-// beach / shore / water in the lower-middle of the frame. d (metres from the eye) is derived from the size, the lens and zoom.
-// az parallax: the loop centre slides by par NDC per degree of orbit. p: the phone layout.
-const SPAN = 1.5;
+// FOREGROUND gulls: fixed closed loops in WORLD space, 130-300 m in front of the beach (about 1450 m from the eye), 30-62 m above
+// the sea, so on screen they hover over the shore and the water in front of the beach. At that distance a real 1.5 m gull would
+// be 7 px, so the span is 10 m (sc 2.08): about 35-45 px of quad width, 20-26 px of visible wings. The loop axes: u along the screen-right horizontal (tilt 0.268), v in depth.
+// Centres were solved from the az 0 / zoom 1 desktop camera (screen targets nx,ny = -0.02,-0.50 / 0.20,-0.63 / 0.38,-0.74 / 0.62,-0.56).
+// The last two are the phone loops. Nothing depends on the camera, lens or zoom.
 const NEAR = [
-  { cx: 0.04, cy: -0.50, ax: 0.20, ay: 0.06, px: 37, par: 0.022, ad: 14, tilt: 0.08, T: 43, ph: 0.10, bt: 8.0, bo: 0.5, p: { cx: -0.25, cy: -0.45, ax: 0.30, ay: 0.05, px: 38 } },
-  { cx: 0.30, cy: -0.72, ax: 0.22, ay: 0.05, px: 42, par: 0.030, ad: 16, tilt: -0.06, T: 55, ph: 0.55, bt: 9.2, bo: 2.2, p: { cx: 0.30, cy: -0.60, ax: 0.25, ay: 0.05, px: 34 } },
-  { cx: -0.06, cy: -0.68, ax: 0.14, ay: 0.05, px: 36, par: 0.016, ad: 12, tilt: 0.12, T: 37, ph: 0.80, bt: 7.1, bo: 4.0 },
-  { cx: 0.52, cy: -0.56, ax: 0.12, ay: 0.05, px: 37, par: 0.026, ad: 12, tilt: -0.1, T: 49, ph: 0.30, bt: 6.6, bo: 1.3 },
+  { cx: 42.7, cy: -183.1, cz: 62, rx: 30, ry: 12, tilt: 0.268, T: 43, ph: 0.10, bt: 8.0, bo: 0.5, ad: 10 },
+  { cx: 70.0, cy: -156.9, cz: 42, rx: 28, ry: 10, tilt: 0.268, T: 37, ph: 0.80, bt: 7.1, bo: 4.0, ad: 8 },
+  { cx: 95.6, cy: -147.5, cz: 30, rx: 32, ry: 9, tilt: 0.268, T: 55, ph: 0.55, bt: 9.2, bo: 2.2, ad: 8 },
+  { cx: 131.7, cy: -147.8, cz: 52, rx: 22, ry: 10, tilt: 0.268, T: 49, ph: 0.30, bt: 6.6, bo: 1.3, ad: 9 },
+  { cx: 83.6, cy: -133.5, cz: 45, rx: 14, ry: 6, tilt: 0.268, T: 45, ph: 0.20, bt: 8.5, bo: 1.0, ad: 8, phone: 1 },
+  { cx: 110.4, cy: -136.2, cz: 32, rx: 12, ry: 5, tilt: 0.268, T: 51, ph: 0.65, bt: 7.7, bo: 3.1, ad: 8, phone: 1 },
 ];
+const SPAN_NEAR = 10, SPAN_FLOCK = 6.5;
 
 const V = new Float64Array(8); // x,y,z, dx,dy,dz, psi
 function curve(g, th) {
@@ -46,30 +49,20 @@ function curve(g, th) {
   V[6] = Math.atan2(V[4], V[3]);
 }
 
-// foreground gulls: V holds NDC position / velocity (per radian) and the depth offset; convert to world about the current eye
-function nearToWorld(g, c) {
-  const nx = V[0] - c.az * g.par, ny = V[1], d = g.dB + V[2];
-  const kx = d / c.p0, ky = d / c.p5, ax = (nx + c.p8) * kx, ay = (ny + c.p9) * ky;
-  const vx = V[3] * kx, vy = V[4] * ky, vd = V[5];
-  V[0] = c.ex + c.rx * ax + c.ux * ay + c.fx * d; V[1] = c.ey + c.ry * ax + c.uy * ay + c.fy * d; V[2] = c.ez + c.rz * ax + c.uz * ay + c.fz * d;
-  V[3] = c.rx * vx + c.ux * vy + c.fx * vd; V[4] = c.ry * vx + c.uy * vy + c.fy * vd; V[5] = c.rz * vx + c.uz * vy + c.fz * vd;
-}
-
 export class Gulls {
   constructor(pool, cells, data, nFly, nPerch, order) {
-    this.near = [];
+    this.pool = pool; this.cells = cells; this.list = []; this.near = [];
     NEAR.forEach((D, k) => {
-      const g = Object.assign({}, D); g.near = 1; g.sc = SPAN / 4.8; g.cz = 0; g.hv = D.ad / 0.15; g.d0 = D; g.rx = D.ax; g.ry = D.ay;
+      const g = Object.assign({}, D); g.near = 1; g.sc = SPAN_NEAR / 4.8; g.hv = Math.min(D.ad, 22) / 0.15 * 0.5;
       g.a1 = k * 1.3 + 0.7; g.a2 = k * 2.9 + 0.3; g.a3 = k * 1.1 + 1.6;
-      g.iL = pool.alloc(); g.iR = pool.alloc(); g.iB = pool.alloc(); g.flip = 1; g.active = 0; g.dB = 200;
+      g.iL = pool.alloc(); g.iR = pool.alloc(); g.iB = pool.alloc(); g.flip = 1; g.active = 0;
       this.near.push(g);
     });
-    this.pool = pool; this.cells = cells; this.list = [];
     const idx = order || DEFS.map((_, i) => i);
     for (let k = 0; k < nFly; k++) {
       const D = DEFS[idx[k]];
       const g = Object.assign({}, D);
-      g.cx = D.tx + TOC[0] * D.d; g.cy = D.ty + TOC[1] * D.d; g.cz = D.tz + D.h; g.hv = Math.min(D.h, 22);
+      g.cx = D.tx + TOC[0] * D.d; g.cy = D.ty + TOC[1] * D.d; g.cz = D.tz + D.h; g.hv = Math.min(D.h, 22); g.sc = SPAN_FLOCK / 4.8;
       g.a1 = k * 1.7 + 0.4; g.a2 = k * 2.3 + 1.1; g.a3 = k * 0.9 + 2.0;
       g.iL = pool.alloc(); g.iR = pool.alloc(); g.iB = pool.alloc(); g.flip = 1; g.active = 1;
       this.list.push(g);
@@ -82,11 +75,8 @@ export class Gulls {
     this.n = nFly;
   }
   setNear(n, phone) {
-    this.near.forEach((g, i) => {
-      g.active = i < n ? 1 : 0;
-      const o = phone && g.d0.p ? g.d0.p : g.d0;
-      g.cx = o.cx; g.cy = o.cy; g.rx = o.ax; g.ry = o.ay; g.px = o.px;
-    });
+    let c = 0;
+    this.near.forEach((g) => { g.active = (!!g.phone === !!phone && c < n) ? 1 : 0; if (g.active) c++; });
   }
   setCount(nFly, nPerch) {
     this.list.forEach((g, i) => { g.active = i < nFly ? 1 : 0; });
@@ -99,9 +89,7 @@ export class Gulls {
       const g = k < nF ? this.list[k] : this.near[k - nF];
       if (!g.active) { P.hide(g.iL); P.hide(g.iR); P.hide(g.iB); continue; }
       const th = TAU * (t / g.T + g.ph);
-      if (g.near) g.dB = SPAN * cam.p0 * cam.hw / (g.px * cam.z07);
       curve(g, th);
-      if (g.near) nearToWorld(g, cam);
       const sc = g.sc || 1, near = g.near;
       const x = V[0], y = V[1], z = V[2];
       const hl = Math.hypot(V[3], V[4], V[5]) || 1;
@@ -127,18 +115,18 @@ export class Gulls {
       const bob = sc * (q < burstLen ? 0.35 * Math.sin(TAU * 2.5 * q * bc - 0.6 + 1.2) * Math.sqrt(Math.sin(Math.PI * q / burstLen)) : 0);
       const rollRot = roll * (1 - side) * (df < 0 ? -1 : 1);
       const sweep = -g.flip * 0.4 * side;
-      const fl = lerp(1, near ? 0.74 : 0.4, side);
+      const fl = lerp(1, near ? 0.74 : 0.7, side);
       const rotR = flap * (1 - 0.5 * side) + side * 1.0 + sweep + rollRot;
       const rotL = -(flap * (1 - 0.5 * side) + side * 1.0) + sweep + rollRot;
       const sh = 0.22 * sc * (1 - 0.75 * side);
       const cs = Math.cos(rollRot), sn = Math.sin(rollRot);
       // shoulders in the screen plane
-      const bx = x + cam.ux * bob, by = y + cam.uy * bob, bz = z + cam.uz * bob;
+      const bx = x, by = y, bz = z + bob; // body anchor: pure world position (flap bob is vertical in the world)
       const rX = cam.rx * cs + cam.ux * sn, rY = cam.ry * cs + cam.uy * sn, rZ = cam.rz * cs + cam.uz * sn;
-      const cw = near ? cells.gullWingN : cells.gullWing, cb = near ? cells.gullBodyN : cells.gullBody, pu = near ? 0 : 2;
+      const cw = cells.gullWingN, cb = cells.gullBodyN, pu = 0;
       P.set(g.iR, cw, bx + rX * sh, by + rY * sh, bz + rZ * sh, rotR, 2.4 * sc * fl, 0.95 * sc, 0.016, 0.37, 1, 1, pu);
       P.set(g.iL, cw, bx - rX * sh, by - rY * sh, bz - rZ * sh, rotL, 2.4 * sc * fl, 0.95 * sc, 0.016, 0.37, -1, 1, pu);
-      P.set(g.iB, cb, bx, by, bz, rollRot * 0.5, 1.5 * sc * lerp(0.5, 1, side), 0.8 * sc, 0.47, 0.5, g.flip, 1, near ? 0 : 2.3);
+      P.set(g.iB, cb, bx, by, bz, rollRot * 0.5, 1.5 * sc * lerp(0.5, 1, side), 0.8 * sc, 0.47, 0.5, g.flip, 1, 0);
     }
     for (let k = 0; k < this.perch.length; k++) {
       const p = this.perch[k];

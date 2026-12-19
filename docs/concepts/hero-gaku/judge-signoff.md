@@ -98,3 +98,76 @@ garden. Paving is closer to the place than grass. A small green patch is still l
 6. Houses 5, 6, 8-13 of the sheet were never pinned to single photos (confidence M/L); their storeys and window
    columns are plausible but not verified one by one.
 7. Not built: the recessed attic of the pink palazzo; the thin white house beside it is a low box, not 5 storeys.
+
+## Judge R — final hero
+
+Checked on the three full-bleed renders in `build/atrani-gaku/review/final/` (desktop 6400x2743, tablet 3200x2400,
+phone 1800x3200), at full resolution, against `realism-sheet.md`. These renders were made from the r4 geometry.
+
+### Counts
+
+| Item | Sheet | Desktop | Tablet | Phone |
+|---|---|---|---|---|
+| Bell tower | square shaft, belfry with 1 bell arch per face, balustrade, octagon with arches, top tier with oculi, flat cap, cross; no clock | match | match | match |
+| Dome | one majolica dome on a drum with windows, no side cupolas | match | match | match |
+| West arcade under the road | 5 | 5 | 5 | out of frame |
+| Bridge over the cove | 3 arches | 3 | out of frame | out of frame |
+| Central beach arcade | 8 + tunnel arch | 8 + 1 | 8 + 1 | right 4 + 1 in frame, the rest cut by the left edge |
+| Bastion niches | 3 | 3 | 3 | 3 |
+| Piazza clock | round clock on the white gable of San Salvatore de' Birecto, staircase, arched passage | present | present | out of frame |
+| Anchor on the rocks under the bastion arch | present, red | present | present | present |
+
+Verdict on counts: PASS on all three frames. Nothing is miscounted; the items marked "out of frame" are cut by the
+crop, not missing.
+
+### Geometry for the full-bleed frame (r5)
+
+The sheet of paper used to hide the west slope and the west headland. Built into `blender/Atrani-gaku-r5.blend`
+(`Atrani-gaku.blend` is not touched). The final renders do not show these changes yet: they need a re-render from r5.
+
+1. West headland, bottom-left corner. The cliff faces were 30 m2 each and read as wedges: the cliff is now split
+   9 times finer and relaxed (811 faces to about 11 000). The "dark opening" was a grotto cutter that came out of the
+   back of the 7 m cliff shell, so the sea showed through it: the shell is 13 m thick now and the grotto is a closed
+   dark vault with a clean arch. The cliff and the SS163 deck ended inside the frame (y -240 and -260): both now run
+   to y -335, past the frame edge. A lump of the old headland that stood in the sea in front of the cliff is removed.
+2. Left third. The loose boulders and standing slabs on the slope are removed (72 islands). The bare parts of the
+   slope got dry-stone terrace walls on every 6 m contour (566 segments, only where the hillside had no carved
+   terraces), six plain white houses (W1 to W6, one with a hipped tile roof) and 35 lemon pergolas on the benches
+   next to them. Positions are plausible from the photos of that side, not surveyed. The walls and pergolas are in
+   `gk_terraces`, the houses in `gk_left_houses`, so the style pass treats them as it treats the existing ones.
+3. Top edge. The houses and the road cut by the top of the frame are complete solids with roofs and windows; nothing
+   is half-built. The single house at the top right stands on a steep slope and shows its foundation wedge; it is a
+   whole object.
+
+Not changed: the wide carved terraces of the terrain itself at the far left (steps of 6 to 8 m). They read as
+terraces, but coarser than the new walls beside them.
+
+Clay checks from the hero cameras (same eye and aim rule as `GK_HERO` in `style2.py`):
+`build/atrani-gaku/clay/r5-HERO-D.jpg`, `r5-HERO-T.jpg`, `r5-HERO-P.jpg`, `r5-HEADW.jpg` (headland close-up),
+`r5-TOPW.jpg` (plan of the west slope), `r5-K1.jpg`, `r5-K3.jpg`; before: `r4-HERO-D.jpg`.
+
+## Judge G — final hero
+
+Renders on the r5 geometry, variant CD, full bleed, one sun (215°/30°), K1 eye:
+`build/atrani-gaku/review/final/{desktop,tablet,phone}.{png,jpg,webp}` and `preview-*.jpg`.
+
+- **No paper, no margins.** Paint reaches all four edges in all three frames; enclosed paper-white patches: 0.
+  Grain and the reserved light streaks inside walls stay.
+- **Stroke scale.** Line width and dab size are set in scene metres, so they are the same on the church in all
+  three frames; the closer frames only show them larger. Ink share 0.018 / 0.018 / 0.013.
+- **r5 additions.**
+  - White houses W1–W6: cream-white like the town, not paper white, with a faint cooler side. Their windows are
+    loose blue squares at 1:1; fine at hero size, crude in a zoom (geometry, Judge R).
+  - Pergolas: canopy is now lemon green with leaf dabs and yellow dots on pale timber posts
+    (new face attribute `gk_perg`, baked from the box sizes in `gk_terraces`). Before the fix the canopy had the
+    same paint as the ground and read as a table.
+  - Dry-stone terrace walls: pale calm stone bands, no ink scribble.
+  - Coarse carved steps of the far-left terrain: the blotchy stone/green noise on the risers is replaced by one
+    calm olive wash west of x = −85. The steps are still visible as large flat facets at 1:1.
+  - West headland (`gk_cliff_w`): smooth shaded in memory at render time, the triangle pattern is gone.
+- **Checks that still fail.** Paper share and border (by design in full bleed); cast hue 0.31 / 0.35 / 0.35
+  (target 0.40); detail density 16.8 / 15.0 / 9.5 (limit 8) — the calm slope next to the dense town.
+- **Not checked.** K1–K3 and CHURCH were not re-rendered on r5; the pergola and riser changes also apply there.
+
+**Verdict: accept for the site hero.** Open items are geometry: window layout of W1–W6 and the facet size of
+the far-left terrain.

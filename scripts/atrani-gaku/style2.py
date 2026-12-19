@@ -20,6 +20,19 @@ VIEWS = argv[1].split(',') if len(argv) > 1 and argv[1] not in ('', 'all') else 
 W = int(argv[2]) if len(argv) > 2 else 2560
 H = W * 9 // 16
 S = W / 2560.0                       # all pixel sizes scale with this
+# Final website hero (GK_HERO=desktop|tablet|phone): K1 eye, only lens, aspect and aim change, the dome of the church
+# sits at a fixed fraction of the frame. GK_FULLBLEED=1: no paper sheet, the painting fills the frame.
+FULL = os.environ.get('GK_FULLBLEED') == '1'
+GK_HERO = os.environ.get('GK_HERO', '')
+#        name: (width, height, horizontal fov, dome x, dome y as fractions of the frame)
+HERO_DEF = {'desktop': (6400, 2743, 17.0, 0.72, 0.45), 'tablet': (3200, 2400, 8.0, 0.60, 0.45), 'phone': (1800, 3200, 4.4, 0.55, 0.43)}
+if GK_HERO:
+    _hw, _hh, HERO_FOV, HERO_FX, HERO_FY = HERO_DEF[GK_HERO]
+    W = int(argv[2]) if len(argv) > 2 else _hw
+    H = int(round(W * _hh / _hw))
+    # line, dab and blur sizes stay the same in metres of the scene as in K1 at 2560 px (fov 15)
+    S = (W / math.tan(math.radians(HERO_FOV) / 2)) / (2560.0 / math.tan(math.radians(15.0) / 2))
+    VIEWS = ['HERO']
 SAMPLES = int(os.environ.get('GK_SAMPLES', '128' if W >= 2000 else '16'))
 OUT = OUT.rstrip('/') + '/'
 os.makedirs(OUT, exist_ok=True)
@@ -34,6 +47,11 @@ CAMS = {
     'K3': (27.0, 16.5, 1500, (30, 25, 30), 12.5),
     'CHURCH': (20.0, 12.0, 500, (70, 15, 50), 13.0),
 }
+if GK_HERO:
+    CAMS['HERO'] = CAMS['K1'][:4] + (HERO_FOV,)
+HERO_AIM = {}
+# line weight factor: the hero frames came out about 1.5x heavier than K1 at the same zoom
+INK_W = float(os.environ.get('GK_INK_W', '0.68' if GK_HERO else '1.0'))
 SUN_AZ, SUN_EL = 240.0, 30.0
 # colour test variants (cumulative), default '' = signed-off style3 unchanged:
 # A light and shadow (low side sun, three value steps), B + warm light / cobalt shadow, C + depth, detail protection, occlusion
@@ -43,7 +61,7 @@ VLV = {'': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 3, 'CD': 3}[GK_VARIANT]
 BROKEN = {'D': 1.0, 'CD': 0.5}.get(GK_VARIANT, 0.0)
 if VLV:
     CHURCH_SUN = (252.0, 30.0)
-    SUN_AZ, SUN_EL = 215.0, 30.0       # one sun for all cameras: 252 put the town in own shadow from K1-K3
+    SUN_AZ, SUN_EL = float(os.environ.get('GK_SUN_AZ', '215')), 30.0       # one sun for all cameras: 252 put the town in own shadow from K1-K3
 
 
 def srgb(h):
@@ -141,6 +159,28 @@ def set_camera(name):
     cam.rotation_euler = (t - eye).to_track_quat('-Z', 'Y').to_euler()
     cd.angle = math.radians(fov)
     bpy.context.view_layer.update()
+    if name == 'HERO':
+        # aim so that the dome centre lands on (HERO_FX, HERO_FY); the eye does not move
+        if 'pts' not in HERO_AIM:
+            lmv = np.array([bpy.data.objects['landmarks'].matrix_world @ v_.co for v_ in bpy.data.objects['landmarks'].data.vertices])
+            dmi = [i_ for i_, m_ in enumerate(bpy.data.objects['landmarks'].data.materials) if m_ and 'cupola' in m_.name.lower() or (m_ and 'dome' in m_.name.lower()) or (m_ and 'maiolic' in m_.name.lower())]
+            me_ = bpy.data.objects['landmarks'].data
+            dv = np.array([lmv[vi] for p_ in me_.polygons if p_.material_index in dmi for vi in p_.vertices]) if dmi else np.zeros((0, 3))
+            tw = np.concatenate([[o_.matrix_world @ v_.co for v_ in o_.data.vertices] for o_ in bpy.data.objects if o_.name.startswith('gk_tower_')])
+            tw = np.array(tw)
+            HERO_AIM['pts'] = {'dome_centre': dv.mean(0) if len(dv) else None, 'tower_top': np.array([tw[:, 0].mean(), tw[:, 1].mean(), tw[:, 2].max()])}
+        dome = HERO_AIM['pts']['dome_centre']
+        tt = Vector(dome)
+        for _ in range(8):
+            cam.rotation_euler = (tt - eye).to_track_quat('-Z', 'Y').to_euler()
+            bpy.context.view_layer.update()
+            px_, z_ = project(np.array(dome)[None])
+            ex, ey = px_[0, 0] / W - HERO_FX, px_[0, 1] / H - HERO_FY
+            mw = cam.matrix_world
+            right, up = Vector(mw.col[0][:3]), Vector(mw.col[1][:3])
+            wpx = 2 * z_[0] * math.tan(cd.angle / 2)          # metres across the frame width at the dome
+            tt = tt + right * (ex * wpx) - up * (ey * wpx * H / W)
+        HERO_AIM['px'] = {k_: [round(float(q), 1) for q in project(np.array(v_)[None])[0][0]] for k_, v_ in HERO_AIM['pts'].items()}
 
 
 def project(pts, name=None):
@@ -441,6 +481,28 @@ for o in bpy.data.objects:
         fc[np.isin(fc, ['WALL', 'STONE'])] = 'GROUND'
     if o.name in ('gk_terraces', 'gk_cliff_w'):
         fc[fc == 'WALL'] = 'GROUND'
+    if o.name == 'gk_terraces':
+        # r5: lemon pergolas are loose 8-vertex boxes in this object - a thin slab (canopy) on thin posts.
+        # gk_perg: 1 = canopy, 0.5 = post, 0 = dry-stone wall
+        try:
+            nv_ = len(me.vertices)
+            vco = np.empty(nv_ * 3, np.float32)
+            me.vertices.foreach_get('co', vco)
+            vco = vco.reshape(-1, 3)
+            if nv_ % 8 == 0:
+                bx = vco.reshape(-1, 8, 3)
+                dim = bx.max(1) - bx.min(1)
+                slab = (dim[:, 2] < 0.45) & (dim[:, 0] * dim[:, 1] > 6.0)
+                post = (np.maximum(dim[:, 0], dim[:, 1]) < 0.8) & (dim[:, 2] > 1.0)
+                v0 = np.array([p_.vertices[0] for p_ in me.polygons]) // 8
+                set_face_attr(me, 'gk_twall', np.ones(len(me.polygons), np.float32))
+                set_face_attr(me, 'gk_perg', np.where(slab[v0], 1.0, np.where(post[v0], 0.5, 0.0)).astype(np.float32))
+                LOG('pergola canopies', int(slab.sum()), 'posts', int(post.sum()))
+        except Exception as e_:
+            LOG('WARNING gk_perg bake failed', e_)
+    if o.name == 'gk_cliff_w' and FULL:
+        # r5: the finer west headland is flat shaded - smooth it in memory so the light does not break into triangles
+        me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
     if o.name == 'terrain':
         try:
             alb = corner_albedo(me)[ls]
@@ -1126,6 +1188,10 @@ def ground_tint(b, g):
         nz.inputs['Scale'].default_value = 1.0
         nz.inputs['Detail'].default_value = detail
         return nz.outputs[0]
+    pga = b.n('ShaderNodeAttribute', attribute_name='gk_perg')
+    pg = pga.outputs['Fac']
+    wla = b.n('ShaderNodeAttribute', attribute_name='gk_twall')
+    pg_wall = wla.outputs['Fac']
     deep = b.mapr(noise(1 / 35.0), 0.45, 0.58, 0, 0.75)
     sage = b.mixc(deep, srgb('#9AA872') if AM else srgb('#8FB37E'), srgb('#3F6A45') if AM else srgb('#4C8A5A'))
     # soft painted vegetation masses over the terrace geometry
@@ -1162,6 +1228,16 @@ def ground_tint(b, g):
     rock = b.math('MAXIMUM', rock, b.math('MULTIPLY', cliff, b.mapr(noise(1 / 12.0, 2.0, (2, 8, 3)), 0.4, 0.55, 0, 1)))
     stone_c = b.mixc(b.math('MULTIPLY', b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.5)), 0.0, 0.08, 1, 0), 0.12), srgb('#E4D8BE'), srgb('#9C9A8C'))
     c = b.mixc(rock, c, stone_c)
+    # r5: west slope - the coarse carved steps of the terrain (6-8 m) get one calm olive wash, not blotchy stone
+    west = b.math('MULTIPLY', b.mapr(Px, -85, -110, 0, 1, smooth=True), b.mapr(Pz, 14, 22, 0, 1))
+    riser = b.math('MULTIPLY', b.math('MULTIPLY', west, b.mapr(Nz, 0.6, 0.4, 0, 1, smooth=True)), b.math('SUBTRACT', 1.0, pg_wall))
+    calm = b.mixc(b.mapr(noise(1 / 18.0, 1.0, (4, 4, 9)), 0.4, 0.62, 0, 1, smooth=True), srgb('#8FA862'), srgb('#7C9A5C'))
+    c = b.mixc(b.math('MULTIPLY', riser, 0.85), c, calm)
+    # r5: lemon pergola canopy (leaf dabs + lemons) and pale timber posts
+    canopy = b.mixc(crown, srgb('#C3D56C'), srgb('#7FA650'))
+    canopy = b.mixc(b.mapr(vo.outputs['Distance'], 0.2, 0.24, 1, 0), canopy, srgb('#F6D83C'))
+    c = b.mixc(b.mapr(pg, 0.75, 0.9, 0, 1), c, canopy)
+    c = b.mixc(b.math('MULTIPLY', b.mapr(pg, 0.25, 0.4, 0, 1), b.mapr(pg, 0.75, 0.6, 0, 1)), c, srgb('#D9CCAE'))
     return c, b.mixc(1.0, c, srgb('#D5DCE6') if AM else SHADE, blend='MULTIPLY')
 
 
@@ -1707,7 +1783,7 @@ STROKES = {
 STROKES['K2'] = STROKES['K1']
 STROKES['K3'] = STROKES['K1']
 STROKES['CHURCH'] = [(0.30, 0.97, 0.45, 220, 2.0), (0.78, 0.97, 0.40, 200, -2.0), (0.10, 0.45, 0.30, 190, 86.0), (0.90, 0.40, 0.30, 190, 94.0)]
-SHAPE = {'K1': (0.50, 0.50, 0.46, 0.45), 'K2': (0.50, 0.50, 0.46, 0.45), 'K3': (0.53, 0.50, 0.45, 0.45), 'CHURCH': (0.50, 0.50, 0.47, 0.46)}
+SHAPE = {'HERO': (0.5, 0.5, 0.6, 0.6), 'K1': (0.50, 0.50, 0.46, 0.45), 'K2': (0.50, 0.50, 0.46, 0.45), 'K3': (0.53, 0.50, 0.45, 0.45), 'CHURCH': (0.50, 0.50, 0.47, 0.46)}
 
 
 _EN = {}
@@ -1732,6 +1808,8 @@ def build_shape(name, grow=0.0):
     uy = np.abs(yy / H - cy) / (ay + grow / H)
     rr = (ux ** ex + uy ** ex) ** (1.0 / ex)
     inside = rr <= 1.0 + edge_noise()
+    if FULL:
+        inside = np.ones_like(inside)
     for (sx, sy, ln, wd, ang) in []:
         cxp, cyp = sx * W, sy * H
         half = ln * W / 2
@@ -1755,6 +1833,8 @@ def edge_ramp():
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     top, side = 56 * S, 90 * S
     r = np.clip((yy - top) / (40 * S), 0, 1) * np.clip((xx - side) / (40 * S), 0, 1) * np.clip((W - side - xx) / (40 * S), 0, 1) * np.clip((H - top - yy) / (40 * S), 0, 1)
+    if FULL:
+        r = np.ones_like(r)
     return r
 
 
@@ -1825,12 +1905,18 @@ def apply_cam_params(name):
     for mt_ in MATS.values():
         for n in mt_.node_tree.nodes:
             if n.bl_idname == 'ShaderNodeGroup' and 'HideBody' in n.inputs:
-                n.inputs['HideBody'].default_value = 0.0 if name == 'CHURCH' else 1.0
+                n.inputs['HideBody'].default_value = 0.0 if (name == 'CHURCH' or FULL) else 1.0
                 n.inputs['AerD'].default_value = CAMS[name][2]
     for mn in ('WALL', 'ROOF'):
         for n in MATS[mn].node_tree.nodes:
             if n.bl_idname == 'ShaderNodeGroup':
                 n.inputs['Building'].default_value = 0.0 if name == 'CHURCH' else 1.0
+    if FULL:
+        # full bleed: no bare paper far from the focus (the brush cover thins out there), in any class
+        for mt_ in MATS.values():
+            for n in mt_.node_tree.nodes:
+                if n.bl_idname == 'ShaderNodeGroup' and 'Cover1' in n.inputs and n.inputs['Cover0'].default_value > 0.5:
+                    n.inputs['Cover1'].default_value = max(n.inputs['Cover1'].default_value, 1.0)
     for mn in ('GROUND', 'SLOPE'):
         for n in MATS[mn].node_tree.nodes:
             if n.bl_idname == 'ShaderNodeGroup':
@@ -1904,7 +1990,7 @@ def bake_sheet(cmask, name=None):
             xf_ = np.clip(pxf[:, 0].astype(int), 0, W - 1)
             yf_ = np.clip(pxf[:, 1].astype(int), 0, H - 1)
             v = np.where(low_, (cmask[yf_, xf_] > 0.3).astype(np.float32), v)
-        if name != 'CHURCH' and (o.name == 'town' or o.name.startswith('gk_roof_')):
+        if name != 'CHURCH' and not FULL and (o.name == 'town' or o.name.startswith('gk_roof_')):
             part = np.ones(n, bool)
             if 'gk_isbody' in me.attributes:
                 ib = np.empty(n, np.float32)
@@ -1918,9 +2004,11 @@ def bake_sheet(cmask, name=None):
                     n_follow += int((m & (v > 0.5)).sum())
                     v[m] = 0.0
                 found_ |= m
+        if FULL:
+            v[:] = 1.0          # full bleed: every body is whole and visible
         if o.name == 'terrain':
             v[:] = 1.0          # style3 round 4: the hill is never a hidden body (pale streak above the town)
-        if o.name == 'town' and name != 'CHURCH':
+        if o.name == 'town' and name != 'CHURCH' and not FULL:
             # hidden islands of the town, by their real per-face result (covers islands that are not in BODIES)
             gmn = np.full((len(uk), 3), 1e9); gmx = np.full((len(uk), 3), -1e9)
             np.minimum.at(gmn, invb, pcf); np.maximum.at(gmx, invb, pcf)
@@ -1955,7 +2043,7 @@ def bake_sheet(cmask, name=None):
             m = (~found) & (pcg[:, 0] > bb[0] - 0.8) & (pcg[:, 0] < bb[2] + 0.8) & (pcg[:, 1] > bb[1] - 0.8) & (pcg[:, 1] < bb[3] + 0.8) & (pcg[:, 2] > bb[4] - 1.0) & (pcg[:, 2] < bb[5] + 1.0)
             shg[m] = shb[i_]
             found |= m
-        if name == 'CHURCH':
+        if name == 'CHURCH' or FULL:
             shg[:] = 1.0
         set_face_attr(go_.data, 'gk_cb', np.ones(len(pcg)))
         set_face_attr(go_.data, 'gk_sh', shg)
@@ -2298,7 +2386,7 @@ else:
 
 
 def _rad(t, mpp):
-    return t[3] * mpp / 2 * t[8]
+    return t[3] * mpp / 2 * t[8] * INK_W
 
 
 def set_points(dr, P, R, O):
@@ -2701,7 +2789,7 @@ for name in VIEWS:
     er = isolated_patches(np.maximum(coloured, pnt), thr=0.5)
     er &= lum_ > 0.5
     LOG('isolated patches erased px', int(er.sum()))
-    if name == 'CHURCH':
+    if name == 'CHURCH' or FULL:
         er[:] = False
     else:
         raw[er] = PAPER_RGB
@@ -2772,6 +2860,8 @@ for name in VIEWS:
         if o.name.startswith('boat.'):
             bb = np.array([o.matrix_world @ Vector(c) for c in o.bound_box])
             boxes['boats'].append(box_of(bb))
+    if name == 'HERO':
+        json.dump({'size': [W, H], 'fov_h': HERO_FOV, 'sun': [SUN_AZ, SUN_EL], **HERO_AIM['px']}, open(OUT + 'anchors-%s.json' % GK_HERO, 'w'), indent=1)
     info[name] = {'focus_px': [float(fpx[0][0]), float(fpx[0][1])], 'boxes': boxes, 'ink_stats': stats, 'render_s': rt,
                   'total_s': time.time() - tv, 'W': W, 'H': H, 'body_counts': body_counts, 'focus': list(FOCUS), 'focus_note': FOCUS_NOTE}
     json.dump(info[name], open(OUT + '%s-info.json' % name, 'w'), indent=1)

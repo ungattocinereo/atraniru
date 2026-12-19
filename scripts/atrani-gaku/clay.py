@@ -37,7 +37,13 @@ VIEWS = {
     'K1E': (14.0, 19.5, 1650, (45, 35, 32), 5.5, (1600, 900)),     # same, church side
     'K3UP': (27.0, 16.5, 1500, (-95, 150, 45), 4.0, (1600, 900)),   # K3 eye direction, zoomed: upper west houses
     'TOP': (0.0, 89.9, 1000, (0, 10, 0), 22.0, (1400, 1400)),
+    'HEADW': (14.0, 19.5, 1650, (-140, -170, 12), 3.6, (1600, 900)),   # K1 eye direction, zoomed: west headland and road end
+    'TOPW': (0.0, 89.9, 1400, (-200, -20, 0), 22.0, (1400, 1400)),   # plan of the west slope
+    'HERO-D': (14.0, 19.5, 1650, (0, 30, 30), 17.0, (2100, 900)),     # website hero, desktop 21:9
+    'HERO-T': (14.0, 19.5, 1650, (0, 30, 30), 9.5, (1200, 900)),      # tablet 4:3
+    'HERO-P': (14.0, 19.5, 1650, (0, 30, 30), 5.6, (900, 1600)),      # phone 9:16
 }
+HERO_AT = {'HERO-D': (0.72, 0.45), 'HERO-T': (0.60, 0.45), 'HERO-P': (0.62, 0.42)}   # dome centre, fractions of the frame
 SUN_AZ, SUN_EL = 240.0, 38.0   # compass azimuth (from north, clockwise), elevation
 
 sc = bpy.context.scene
@@ -88,6 +94,26 @@ for name, (a, e, d, tgt, fov, res) in VIEWS.items():
     cam.rotation_euler = (t - eye).to_track_quat('-Z', 'Y').to_euler()
     cam_data.angle = math.radians(fov)
     sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100
+    if name in HERO_AT:
+        # website hero frames: K1 eye, the camera is turned so the dome centre lands at a fixed fraction of the frame
+        # (same rule as set_camera() in style2.py)
+        fx, fy = HERO_AT[name]
+        lm = bpy.data.objects['landmarks']
+        dmi = [i for i, m in enumerate(lm.data.materials) if m and any(k in m.name.lower() for k in ('cupola', 'dome', 'maiolic'))]
+        dv = [lm.matrix_world @ lm.data.vertices[vi].co for p in lm.data.polygons if p.material_index in dmi for vi in p.vertices]
+        dome = sum(dv, Vector()) / len(dv)
+        tt = dome.copy()
+        for _ in range(8):
+            cam.rotation_euler = (tt - eye).to_track_quat('-Z', 'Y').to_euler()
+            bpy.context.view_layer.update()
+            mw = cam.matrix_world
+            right, up, back = Vector(mw.col[0][:3]), Vector(mw.col[1][:3]), Vector(mw.col[2][:3])
+            rel = dome - eye
+            zc = -rel.dot(back)
+            wpx = 2 * zc * math.tan(cam_data.angle / 2)
+            ex = 0.5 + rel.dot(right) / wpx - fx
+            ey = 0.5 - rel.dot(up) / (wpx * res[1] / res[0]) - fy
+            tt = tt + right * (ex * wpx) - up * (ey * wpx * res[1] / res[0])
     sc.render.filepath = str(OUT / f'{TAG}-{name}.jpg')
     bpy.ops.render.render(write_still=True)
     print('RENDERED', sc.render.filepath, 'eye', tuple(round(x) for x in eye))

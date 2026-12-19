@@ -1,0 +1,78 @@
+{
+  "note": "Pixel positions from the top-left corner of each master, projected from the 3D points with the render camera. Same eye as K1 (azimuth 14, elevation 19.5, distance 1650 m from target 0,30,30); only horizontal fov, aspect and aim differ. Sun azimuth 215, elevation 30 in all three.",
+  "renders": {
+    "desktop": {
+      "file": "desktop.png",
+      "size": [
+        6400,
+        2743
+      ],
+      "fov_h_deg": 17.0,
+      "dome_centre_px": [
+        4608.0,
+        1234.3
+      ],
+      "tower_top_px": [
+        4876.0,
+        884.9
+      ],
+      "dome_centre_frac": [
+        0.72,
+        0.45
+      ],
+      "tower_top_frac": [
+        0.7619,
+        0.3226
+      ]
+    },
+    "tablet": {
+      "file": "tablet.png",
+      "size": [
+        3200,
+        2400
+      ],
+      "fov_h_deg": 8.0,
+      "dome_centre_px": [
+        1920.0,
+        1080.0
+      ],
+      "tower_top_px": [
+        2198.2,
+        702.5
+      ],
+      "dome_centre_frac": [
+        0.6,
+        0.45
+      ],
+      "tower_top_frac": [
+        0.6869,
+        0.2927
+      ]
+    },
+    "phone": {
+      "file": "phone.png",
+      "size": [
+        1800,
+        3200
+      ],
+      "fov_h_deg": 4.4,
+      "dome_centre_px": [
+        990.0,
+        1376.0
+      ],
+      "tower_top_px": [
+        1273.5,
+        988.6
+      ],
+      "dome_centre_frac": [
+        0.55,
+        0.43
+      ],
+      "tower_top_frac": [
+        0.7075,
+        0.3089
+      ]
+    }
+  },
+  "verified": "Re-projected on the r5 geometry (2026-12-19): all values unchanged."
+}

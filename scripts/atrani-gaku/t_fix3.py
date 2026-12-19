@@ -186,6 +186,15 @@ def west_bay_wedges():
     gk.log(f'R3 west bays: {n} terrain faces above the bay floors deleted')
 
 
+def west_boulders():
+    """Final hero: loose boulders (12- and 18-vertex lumps and standing slabs, 3-10 m) lie scattered over the bare slope west of the town.
+    The photos show terraces and scrub there, no field of boulders. Runs after cypresses(), which picks its trees by
+    island number."""
+    gk.delete_islands(bpy.data.objects['terrain'], lambda n, mn, mx: n in (12, 18) and mx[0] < -125.0 and mn[1] > -300.0
+                      and mx[1] < 120.0 and (mx - mn).max() < 14.0 and (mx[2] - mn[2]) < 12.0, 'hero: boulders on the west slope')
+    gk.forget('terrain')
+
+
 def run():
     cut_bump()
     cypresses(gk.coll())
@@ -194,4 +203,5 @@ def run():
     piazza_paving()
     deck_leftovers()
     west_bay_wedges()
+    west_boulders()
     gk.forget()

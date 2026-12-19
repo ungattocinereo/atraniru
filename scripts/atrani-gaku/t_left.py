@@ -13,13 +13,13 @@ import lkit
 from meshkit import Part, arch_cutter, boolean_cut
 
 # cliff-foot line C and its continuation (T4d, T5)
-C_LINE = [(-89, -128), (-101, -137), (-126, -151), (-148, -155), (-166, -163), (-170, -172), (-172, -190), (-172, -240)]
+C_LINE = [(-89, -128), (-101, -137), (-126, -151), (-148, -155), (-166, -163), (-170, -172), (-172, -190), (-172, -240), (-173, -335)]
 # road centrelines used only as the top edge of the cliff (lower road west part, then SS163 west)
 ROAD_TOP = [(-82, -111, 11.0), (-96, -124, 13.0), (-112, -134, 15.5), (-128, -141, 18.0), (-145, -143, 18.5),
-            (-163, -150, 19.0), (-178, -164, 19.5), (-181, -185, 20.0), (-181, -225, 20.0), (-181, -245, 20.0)]
+            (-163, -150, 19.0), (-178, -164, 19.5), (-181, -185, 20.0), (-181, -225, 20.0), (-181, -245, 20.0), (-182, -340, 20.0)]
 SS163W = [(-75, -96, 16.0), (-88, -104, 16.5), (-100, -116, 17.0), (-112, -128, 17.5), (-128, -141, 18.0),
           (-145, -143, 18.5), (-163, -150, 19.0)]
-BACK = 7.0          # cliff solid thickness inland
+BACK = 13.0         # cliff solid thickness inland (7 m let the 6 m deep grotto cutters come out of the back face)
 ROAD_EDGE = 3.9     # centreline -> outer face of deck + parapet
 
 
@@ -127,6 +127,8 @@ def build_cliff(coll):
     poly2 = [(p[0], p[1]) for p in top] + [(foot[i][0] + seaw[i][0] * 10.0, foot[i][1] + seaw[i][1] * 10.0) for i in reversed(range(n))]
     gk.delete_faces(terrain, lambda c, nrm: x0 - 12 < c.x < x1 + 12 and y0 - 12 < c.y < y1 + 12 and
                     (lkit.pip(c.x, c.y, poly) or (c.z > -0.5 and lkit.pip(c.x, c.y, poly2))), 'cliff band')
+    # south of y -195 the old headland still stood in the sea in front of the new cliff (a lump at z 9, 12 m out)
+    gk.delete_faces(terrain, lambda c, nrm: -171.5 < c.x < -100.0 and c.y < -195.0 and c.z > -0.5, 'old headland seaward of the cliff')
     gk.forget('terrain')
     # grottoes
     cutters = []; boxes = []
@@ -170,6 +172,25 @@ def build_cliff(coll):
                 if -6.05 <= dn <= 0.15 or abs(du) >= hw - 0.1:
                     pgn.material_index = 1; dark += 1
     gk.log(f'cliff: dark grotto faces {dark}; final faces {len(me.polygons)}')
+    # final hero: the 6 m stations gave rock faces of 30 m2 that read as coarse wedges in the full-bleed frame.
+    # Every face is split in 9, the rock surface relaxed and given a small grain; grotto faces, the waterline row
+    # and the top (road) edge stay where they are.
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='ALTERNATE')
+    bm.normal_update()
+    pin = set()
+    for f in bm.faces:
+        if f.material_index == 1 or f.normal.z > 0.8 or f.normal.z < -0.8:
+            pin.update(v.index for v in f.verts)
+    free = [v for v in bm.verts if v.index not in pin and v.co.z > -1.9]
+    for _ in range(3):
+        bmesh.ops.smooth_vert(bm, verts=free, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.normal_update()
+    for v in free:
+        v.co += v.normal * rg.uniform(-0.3, 0.3)
+    bm.to_mesh(me); bm.free(); me.update()
+    gk.log(f'cliff: refined to {len(me.polygons)} faces, {len(free)} free verts')
     return ob, top, foot
 
 
@@ -238,7 +259,7 @@ def build_houses(coll, houses):
         part.obox((cx, cy), u, L, D, z0, roof, 0)
         # parapet 0.8 (not on hipped H2)
         t = 0.3
-        if h['id'] != 'H2':
+        if h['id'] != 'H2' and not h.get('hip'):
             for sgn in (-1, 1):
                 part.obox((cx + n[0] * sgn * (D / 2 - t / 2), cy + n[1] * sgn * (D / 2 - t / 2)), u, L, t, roof, roof + 0.8, 0)
                 part.obox((cx + u[0] * sgn * (L / 2 - t / 2), cy + u[1] * sgn * (L / 2 - t / 2)), u, t, D - 2 * t, roof, roof + 0.8, 0) \
@@ -289,6 +310,49 @@ def build_houses(coll, houses):
     gk.log('houses: ' + ', '.join(f"{h['id']} z0 {h['z0']:.1f} roof {h['roof']:.1f}" for h in houses))
 
 
+# ---------------------------------------------------------------- west slope (final hero, left third of the frame)
+# The full-bleed hero shows the slope west of the town (x -290..-130, y -175..5) that the paper sheet used to hide.
+# It was a bare smooth hillside with boulders. In the photos that side is lemon terraces on dry-stone walls, a few
+# plain white houses and pergolas. Positions are plausible, not surveyed.
+WEST_HOUSES = [  # id, centre, (long, deep), height, hipped tile roof
+    ('W1', (-188, -96), (10, 7), 7.0, False),
+    ('W2', (-214, -72), (9, 7), 9.5, True),
+    ('W3', (-176, -52), (11, 7), 7.0, False),
+    ('W4', (-236, -112), (8, 6), 6.5, False),
+    ('W5', (-203, -30), (9, 7), 9.5, False),
+    ('W6', (-252, -58), (8, 6), 6.5, False),
+]
+WEST_BOX = (-290.0, -128.0, -175.0, 5.0)        # x0, x1, y0, y1
+WEST_LEVELS = list(range(26, 140, 6))           # one wall every 6 m of height
+
+
+def uphill(x, y):
+    g = (terr(x + 3, y, 0.0) - terr(x - 3, y, 0.0), terr(x, y + 3, 0.0) - terr(x, y - 3, 0.0))
+    L = math.hypot(*g) or 1.0
+    return (g[0] / L, g[1] / L), L / 6.0
+
+
+def place_west_houses():
+    out = []
+    for hid, c, (L, D), H, hip in WEST_HOUSES:
+        n, slope = uphill(*c)
+        u = (-n[1], n[0])
+        out.append(dict(id=hid, c=c, u=u, n=n, L=L, D=D, H=H, hip=hip))
+        gk.log(f'{hid} west slope house at {c}, ground {terr(c[0], c[1], 0):.1f}, slope {slope:.2f}')
+    return out
+
+
+def smooth_slope(x, y, n):
+    """True where the hillside is one plain slope (no carved terrace steps, no boulder) and not a cliff."""
+    zs = [terr(x + n[0] * t, y + n[1] * t, None) for t in (-4.0, -2.0, 0.0, 2.0, 4.0)]
+    if any(z is None for z in zs):
+        return False
+    g = (zs[4] - zs[0]) / 8.0
+    if not 0.18 < g < 1.1:
+        return False
+    return max(abs(zs[k] - (zs[0] + g * 2.0 * k)) for k in range(5)) < 0.6
+
+
 # ---------------------------------------------------------------- terraces
 def build_terraces(coll, houses):
     X0, X1, Y0, Y1 = -160.0, -95.0, -125.0, -60.0
@@ -336,8 +400,73 @@ def build_terraces(coll, houses):
                 P.obox((mx - nx * 0.0, my - ny * 0.0), (ux, uy), L + 0.4, 0.7, min(zdown, c) - 0.7, c + 0.8, 0)
                 P.obox((mx + nx * 3.0, my + ny * 3.0), (ux, uy), L + 0.4, 5.2, c - 1.2, c + 0.8, 0)
                 count += 1
+    # ---- west slope: walls on every WEST_LEVELS contour, only on plain slope; same wall + bench pieces as above
+    wx0, wx1, wy0, wy1 = WEST_BOX
+    xs = np.arange(wx0, wx1 + 0.01, 2.5); ys = np.arange(wy0, wy1 + 0.01, 2.5)
+    Z = np.zeros((len(xs), len(ys)))
+    for i, x in enumerate(xs):
+        for j, y in enumerate(ys):
+            Z[i, j] = terr(float(x), float(y), 0.0)
+    wcount = 0
+    keep_out = [dict(c=(-150.0, -20.0), u=(1.0, 0.0), n=(0.0, 1.0), L=22.0, D=22.0)]      # chapel Santa Maria del Bando
+    benches = []
+    for c in WEST_LEVELS:
+        for i in range(len(xs) - 1):
+            for j in range(len(ys) - 1):
+                if xs[i] > -162.0 and -127.0 < ys[j] < -58.0:
+                    continue                                   # the block above already has its terraces
+                cs = [(xs[i], ys[j], Z[i, j]), (xs[i + 1], ys[j], Z[i + 1, j]),
+                      (xs[i + 1], ys[j + 1], Z[i + 1, j + 1]), (xs[i], ys[j + 1], Z[i, j + 1])]
+                if not (min(q[2] for q in cs) < c < max(q[2] for q in cs)):
+                    continue
+                pts = []
+                for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                    za, zb = cs[a][2], cs[b][2]
+                    if (za - c) * (zb - c) < 0:
+                        t = (c - za) / (zb - za)
+                        pts.append((cs[a][0] + (cs[b][0] - cs[a][0]) * t, cs[a][1] + (cs[b][1] - cs[a][1]) * t))
+                if len(pts) != 2:
+                    continue
+                (x0, y0), (x1, y1) = pts
+                L = math.hypot(x1 - x0, y1 - y0)
+                if L < 0.5:
+                    continue
+                ux, uy = (x1 - x0) / L, (y1 - y0) / L
+                mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+                nx, ny = -uy, ux
+                if terr(mx + nx * 2, my + ny * 2, c) < terr(mx - nx * 2, my - ny * 2, c):
+                    nx, ny = -nx, -ny
+                if not smooth_slope(mx, my, (nx, ny)):
+                    continue
+                hs = houses + keep_out
+                if any(abs((mx - h['c'][0]) * h['u'][0] + (my - h['c'][1]) * h['u'][1]) < h['L'] / 2 + 3.0 and
+                       abs((mx - h['c'][0]) * h['n'][0] + (my - h['c'][1]) * h['n'][1]) < h['D'] / 2 + 4.5 for h in hs):
+                    continue
+                zdown = terr(mx - nx * 1.5, my - ny * 1.5, c - 1)
+                P.obox((mx, my), (ux, uy), L + 0.5, 0.7, min(zdown, c) - 0.7, c + 0.9, 0)
+                P.obox((mx + nx * 2.6, my + ny * 2.6), (ux, uy), L + 0.5, 4.6, c - 1.2, c + 0.9, 0)
+                benches.append((mx + nx * 2.4, my + ny * 2.4, c + 0.9, ux, uy))
+                wcount += 1
+    # lemon pergolas: a flat canopy on posts on the bench next to each west house and on a few more benches.
+    # They live in gk_terraces on purpose: the style pass paints that object as ground and vegetation, so the canopy
+    # comes out as a green slab above the wall.
+    rgp = gk.rng('pergolas')
+    npg = 0
+    used = []
+    for bx, by, bz, ux, uy in benches:
+        near = min(math.hypot(bx - h['c'][0], by - h['c'][1]) for h in houses) if houses else 99.0
+        want = (9.0 < near < 22.0) or rgp.random() < 0.005
+        if not want or any(math.hypot(bx - q[0], by - q[1]) < 13.0 for q in used):
+            continue
+        used.append((bx, by))
+        Lp = rgp.uniform(7.0, 11.0)
+        for a in (-Lp / 2 + 0.2, 0.0, Lp / 2 - 0.2):
+            for b in (-1.5, 1.5):
+                P.obox((bx + ux * a - uy * b, by + uy * a + ux * b), (ux, uy), 0.18, 0.18, bz - 0.2, bz + 2.5, 0)
+        P.obox((bx, by), (ux, uy), Lp, 3.6, bz + 2.5, bz + 2.75, 0)
+        npg += 1
     P.to_object('gk_terraces', coll, [wallm])
-    gk.log(f'terraces: {count} segments, skipped {skipped}')
+    gk.log(f'terraces: {count} segments, skipped {skipped}; west slope {wcount} segments, {npg} pergolas')
 
 
 # ---------------------------------------------------------------- chapel
@@ -404,7 +533,7 @@ def run():
         return nv <= 13 and -170 < mn[0] and mx[0] < -78 and -152 < mn[1] and mx[1] < -52
     gk.delete_islands(terrain, pred_tree, 'left tree blobs')
     gk.forget('terrain')
-    houses = place_houses()
+    houses = place_houses() + place_west_houses()
     build_houses(coll, houses)
     build_terraces(coll, houses)
     build_chapel(coll)

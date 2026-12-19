@@ -36,3 +36,16 @@ Plan: `live3d-plan.md`. Preview server: `python3 -m http.server 4361` in `docs/r
 - Must fix (in work): cloud (rings, too low), gulls and walkers too big, cars drawn side-on, stepped seams and smears
   at the ends of the turn, a hole in one west house at +8°, intro (line must be the event), phone title haze.
 - In work now: rebake with the new contrast and five frames on desktop, viewer and life fixes.
+
+## Checkpoint 3 (19 Dec, 12:25 Italy time)
+
+- Rebake in: shadows ×1.45, final curve 1.18 (1.20 pushed the lights over the judge's limit), painted cars removed
+  (moving ones replace them), the hole in the west house closed, five frames on desktop (centre, ±4°, ±8°), extra
+  ink for walls that only show when the town turns.
+- Viewer: soft blend between frames (no stepped seams), frames chosen by how well a wall faces them, intro reordered
+  (pale wash, then fast contours, then full colour), phone title haze cut, title in navy.
+- Life: cloud redrawn and moved to the top band behind the menu; cars as wash blocks seen from above; people as two
+  dabs; boats from above; foam on the real waterline when the data is there.
+- Checked by the lead at 1440×900, azimuth −8 / 0 / +8: clean, 61 fps, 6 draw calls.
+- Sizes: desktop set 4.9 MB (paint 3.8, geometry 0.65, ink 0.37), phone set 1.7 MB (paint 1.2, geometry 0.34, ink 0.18).
+- Open: gulls are not readable at normal zoom (fix in work); second pass of the judges.

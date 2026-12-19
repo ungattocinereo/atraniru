@@ -44,6 +44,82 @@
    "far": 6000
   },
   {
+   "tag": "L4",
+   "file": "paint-L4.webp",
+   "size": [
+    2048,
+    1024
+   ],
+   "fov_h_deg": 22.000000043023345,
+   "az_offset_deg": -4.0,
+   "matrix_world": [
+    [
+     0.9806665778160095,
+     -0.0652974545955658,
+     0.18447023630142212,
+     270.08514404296875
+    ],
+    [
+     0.19568604230880737,
+     0.3272334933280945,
+     -0.9244593977928162,
+     -1501.7291259765625
+    ],
+    [
+     4.955427179709204e-09,
+     0.9426847100257874,
+     0.3336847722530365,
+     580.7813110351562
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "near": 300,
+   "far": 6000
+  },
+  {
+   "tag": "R4",
+   "file": "paint-R4.webp",
+   "size": [
+    2048,
+    1024
+   ],
+   "fov_h_deg": 22.000000043023345,
+   "az_offset_deg": 4.0,
+   "matrix_world": [
+    [
+     0.9429553151130676,
+     -0.11166702210903168,
+     0.31363314390182495,
+     480.6322021484375
+    ],
+    [
+     0.33291932940483093,
+     0.3162839412689209,
+     -0.8883294463157654,
+     -1449.23388671875
+    ],
+    [
+     -1.88963085179239e-08,
+     0.9420695304870605,
+     0.3354177176952362,
+     580.7813110351562
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "near": 300,
+   "far": 6000
+  },
+  {
    "tag": "L",
    "file": "paint-L.webp",
    "size": [
@@ -124,8 +200,8 @@
   "file": "geom.glb",
   "format": "glb-draco",
   "up": "Z",
-  "verts": 274138,
-  "tris": 387844,
+  "verts": 274066,
+  "tris": 387736,
   "bbox_min": [
    -1500,
    -1500,
@@ -137,7 +213,7 @@
    386.66253662109375
   ],
   "draco_position_bits": 16,
-  "bytes": 650568,
+  "bytes": 650424,
   "index": "geom.json",
   "note": "merged positions-only mesh; triangle order is Draco order, geom.json ranges describe the raw bake order only; unculled raw tris/verts in geom.json"
  },
@@ -176,9 +252,14 @@
     0.18447498977184296
    ]
   ],
-  "strokes": 1376,
-  "points": 19348,
-  "bytes": 335804,
+  "strokes": 1628,
+  "points": 21413,
+  "strokes_by_source": {
+   "C": 1398,
+   "L": 108,
+   "R": 122
+  },
+  "bytes": 372172,
   "layout": "little endian: u32 nStrokes, u32 nPoints, u32 count[nStrokes], u8 material[nStrokes] padded to 4, f32 xyz[nPoints*3], f32 radius[nPoints], u8 opacity[nPoints] padded to 4 (opacity 0..255)"
  },
  "pivot": [
@@ -196,11 +277,11 @@
   30.0
  ],
  "bake": {
-  "shadow": 1.0,
-  "contrast": 1.13,
-  "hide": "",
+  "shadow": 1.45,
+  "contrast": 1.18,
+  "hide": "gk2_car,gk2_scoot",
   "samples": 64,
-  "webp_quality": 86
+  "webp_quality": 84
  },
  "view": {
   "fov_h_deg": 17.0,

@@ -124,8 +124,8 @@
   "file": "geom.glb",
   "format": "glb-draco",
   "up": "Z",
-  "verts": 150609,
-  "tris": 211339,
+  "verts": 150601,
+  "tris": 211327,
   "bbox_min": [
    -1500,
    -1500,
@@ -136,8 +136,8 @@
    1500,
    168.1836700439453
   ],
-  "draco_position_bits": 14,
-  "bytes": 252248,
+  "draco_position_bits": 16,
+  "bytes": 336020,
   "index": "geom.json",
   "note": "merged positions-only mesh, culled to the union of the three phone frustums + margin"
  },
@@ -176,9 +176,12 @@
     0.18447498977184296
    ]
   ],
-  "strokes": 902,
-  "points": 10107,
-  "bytes": 176340,
+  "strokes": 915,
+  "points": 10078,
+  "strokes_by_source": {
+   "C": 915
+  },
+  "bytes": 175912,
   "layout": "little endian: u32 nStrokes, u32 nPoints, u32 count[nStrokes], u8 material[nStrokes] padded to 4, f32 xyz[nPoints*3], f32 radius[nPoints], u8 opacity[nPoints] padded to 4 (opacity 0..255)"
  },
  "pivot": [
@@ -196,11 +199,11 @@
   30.0
  ],
  "bake": {
-  "shadow": 1.0,
-  "contrast": 1.13,
-  "hide": "",
+  "shadow": 1.45,
+  "contrast": 1.18,
+  "hide": "gk2_car,gk2_scoot",
   "samples": 48,
-  "webp_quality": 80
+  "webp_quality": 84
  },
  "view": {
   "fov_h_deg": 4.4,
@@ -212,7 +215,7 @@
   "az_deg": 5,
   "zoom": [
    0.9,
-   1.4
+   1.3
   ]
  }
 }

@@ -171,6 +171,70 @@ if os.environ.get('GK_LIVE_GEOM') == '1':
         LOG('live ink', len(_strokes), 'strokes')
 
 # ---------------------------------------------------------------------------------------------------------------
+# GK_LIVE_INKNOVEL=path.bin (side cameras): the ink strokes of THIS camera that the centre camera cannot see, as ink-bin-v1.
+# A stroke counts as novel when most of its sampled points are occluded from the centre eye by more than 2 m.
+if os.environ.get('GK_LIVE_INKNOVEL'):
+    _a0, _e0, _d0, _t0, _f0 = CAMS['K1']
+    _ar, _er = math.radians(_a0), math.radians(_e0)
+    _eye0 = Vector(_t0) + _d0 * Vector((math.sin(_ar) * math.cos(_er), -math.cos(_ar) * math.cos(_er), math.sin(_er)))
+    _dgn = bpy.context.evaluated_depsgraph_get()
+    _gp = bpy.data.objects['gk_ink']
+    _cols = [list(m_.grease_pencil.color)[:3] for m_ in _gp.data.materials]
+    _skipn = ('glass', 'gk_long_house_glass', 'gull')
+
+    def _occluded(pt):
+        v = Vector(pt) - _eye0
+        dist = v.length
+        dn = v / dist
+        org = _eye0.copy()
+        for _ in range(4):
+            ok_, loc_, n_, i_, ob_, m_ = sc.ray_cast(_dgn, org, dn)
+            if not ok_:
+                return False
+            hd = (loc_ - _eye0).length
+            if hd > dist - 2.0:
+                return False
+            if ob_.name in _skipn or ob_.name.startswith('gk_festival'):
+                org = loc_ + dn * 0.05
+                continue
+            return True
+        return False
+    _nov, _tot = [], 0
+    for _ly in _gp.data.layers:
+        if _ly.name != 'ink':
+            continue
+        _dr = _ly.frames[0].drawing
+        _np = len(_dr.attributes['position'].data)
+        if not _np:
+            continue
+        _pp = np.empty(_np * 3, np.float32); _dr.attributes['position'].data.foreach_get('vector', _pp)
+        _rr = np.empty(_np, np.float32); _dr.attributes['radius'].data.foreach_get('value', _rr)
+        _oo = np.empty(_np, np.float32); _dr.attributes['opacity'].data.foreach_get('value', _oo)
+        _of = np.array([x.value for x in _dr.curve_offsets], dtype=np.int64)
+        _mi = np.zeros(len(_of) - 1, np.int32)
+        if _dr.attributes.get('material_index'):
+            _dr.attributes['material_index'].data.foreach_get('value', _mi)
+        _pp = _pp.reshape(-1, 3)
+        for _i in range(len(_of) - 1):
+            _a, _b = int(_of[_i]), int(_of[_i + 1])
+            _tot += 1
+            _idx = np.unique(np.linspace(_a, _b - 1, min(6, _b - _a)).astype(int))
+            _occ = sum(_occluded(tuple(_pp[k_])) for k_ in _idx)
+            if _occ * 2 > len(_idx):
+                _nov.append({'mat': int(_mi[_i]), 'pa': _pp[_a:_b], 'ra': _rr[_a:_b], 'oa': _oo[_a:_b]})
+    _ns = len(_nov)
+    _npt = int(sum(len(q_['pa']) for q_ in _nov))
+    with open(os.environ['GK_LIVE_INKNOVEL'], 'wb') as _f:
+        _f.write(struct.pack('<II', _ns, _npt))
+        _f.write(np.array([len(q_['pa']) for q_ in _nov], '<u4').tobytes())
+        _f.write(np.array([q_['mat'] for q_ in _nov], np.uint8).tobytes() + b'\0' * ((-_ns) % 4))
+        if _ns:
+            _f.write(np.concatenate([q_['pa'] for q_ in _nov]).astype('<f4').tobytes())
+            _f.write(np.concatenate([q_['ra'] for q_ in _nov]).astype('<f4').tobytes())
+            _f.write(np.clip(np.round(np.concatenate([q_['oa'] for q_ in _nov]) * 255), 0, 255).astype(np.uint8).tobytes() + b'\0' * ((-_npt) % 4))
+    LOG('live ink novel (not seen from the centre eye)', _ns, 'of', _tot, 'strokes', _npt, 'points')
+
+# ---------------------------------------------------------------------------------------------------------------
 # life.json: world coordinates (Blender, Z up, metres) for the life layer of the browser. GK_LIVE_LIFE=path/life.json
 if os.environ.get('GK_LIVE_LIFE'):
     from mathutils.bvhtree import BVHTree
@@ -347,7 +411,8 @@ if os.environ.get('GK_LIVE_LIFE'):
                         _e.setdefault(a, []).append(b)
         chains = []
         used = set()
-        for a0 in list(_e.keys()):
+        _tg = set(b_ for v_ in _e.values() for b_ in v_)
+        for a0 in [k_ for k_ in _e.keys() if k_ not in _tg] + [k_ for k_ in _e.keys() if k_ in _tg]:
             for b0 in _e[a0]:
                 if (a0, b0) in used:
                     continue
@@ -387,6 +452,61 @@ if os.environ.get('GK_LIVE_LIFE'):
     _shl = [[[_R1(p[0]), _R1(p[1])] for p in _dp([_w(c) for c in ch_], 1.2)] for ch_ in _sh]
     _life['beach']['shoreline'] = _shl[0] if _shl else []
     _life['beach']['shorelines'] = _shl
+    # real waterline: land/sea mask on a 1 m grid from rays (first hit is gk_sea = water); the sea component connected to the
+    # south edge; its boundary against land inside the grid is chained, smoothed and resampled every 2 m, west to east.
+    _hx0, _hy0, _hx1, _hy1, _hs = -80.0, -130.0, 118.0, 12.0, 1.0
+    _hnx, _hny = int((_hx1 - _hx0) / _hs) + 1, int((_hy1 - _hy0) / _hs) + 1
+    _wat = np.zeros((_hny, _hnx), bool)
+    _hobj = np.empty((_hny, _hnx), object)
+    _hz = np.zeros((_hny, _hnx), np.float32)
+    for _j in range(_hny):
+        for _i in range(_hnx):
+            _gz, _gn, _nz = ground_at(_hx0 + _i * _hs, _hy0 + _j * _hs, 150.0)
+            _hobj[_j, _i] = _gn
+            _hz[_j, _i] = -9 if _gz is None else _gz
+            _wat[_j, _i] = bool(_gn is None or _gn == 'gk_sea' or (_gz is not None and _gz < -0.05))
+    _sea2 = np.zeros_like(_wat)
+    _stk = [(0, _i) for _i in range(_hnx) if _wat[0, _i]]
+    for _q in _stk:
+        _sea2[_q] = True
+    while _stk:
+        _j, _i = _stk.pop()
+        for _dj, _di in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            _jj, _ii = _j + _dj, _i + _di
+            if 0 <= _jj < _hny and 0 <= _ii < _hnx and _wat[_jj, _ii] and not _sea2[_jj, _ii]:
+                _sea2[_jj, _ii] = True
+                _stk.append((_jj, _ii))
+    _hw = lambda c: (_hx0 + c[0] * _hs, _hy0 + c[1] * _hs)
+    _hch = _loops(_sea2, lambda j, i: 0 <= j < _hny and 0 <= i < _hnx and not _sea2[j, i])
+    LOG('shore chains', sorted([len(c) for c in _hch], reverse=True)[:12], 'sea cells', int(_sea2.sum()), 'water cells', int(_wat.sum()), 'grid', _hnx, _hny)
+    _hch = [c for c in _hch if len(c) > 20]
+    _hbest = max(_hch, key=len)
+    _hp = np.array([_hw(c) for c in _hbest])
+    if _hp[0][0] > _hp[-1][0]:
+        _hp = _hp[::-1]
+    # the chain may carry stray ends along the grid frame: keep as is, smooth with a 5-point mean, resample every 2 m
+    _k = 5
+    _sm_ = np.array([_hp[max(0, i - _k):i + _k + 1].mean(0) for i in range(len(_hp))])
+    _cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_sm_, axis=0), axis=1))])
+    _tt = np.arange(0, _cum[-1], 2.0)
+    _rs = np.stack([np.interp(_tt, _cum, _sm_[:, 0]), np.interp(_tt, _cum, _sm_[:, 1])], 1)
+    _ROCK = ('gk_spit', 'gk_rocks', 'gk_dragone_rocks', 'gk_anchor_rock', 'gk_cliff_w')
+    _WALL = ('gk_quay', 'gk_bridge', 'gk_lower_road', 'gk_platform', 'gk_bastion', 'landmarks', 'town', 'gk_anchor', 'gk_west', 'gk_dragone')
+    _kinds = []
+    for (x_, y_) in _rs:
+        _ci, _cj = int(round((x_ - _hx0) / _hs)), int(round((y_ - _hy0) / _hs))
+        _nm = None
+        for _r in (1, 2, 3):
+            for _dj in range(-_r, _r + 1):
+                for _di in range(-_r, _r + 1):
+                    _jj, _ii = _cj + _dj, _ci + _di
+                    if 0 <= _jj < _hny and 0 <= _ii < _hnx and not _wat[_jj, _ii] and _hobj[_jj, _ii] and _nm is None:
+                        _nm = _hobj[_jj, _ii]
+            if _nm:
+                break
+        _kinds.append('rock' if (_nm or '').startswith(_ROCK) else ('wall' if (_nm or '').startswith(_WALL) else 'sand'))
+    _life['shoreline'] = [[_R1(p[0]), _R1(p[1])] for p in _rs]
+    _life['shoreline_kind'] = _kinds
     # structures that sit on the beach: breakwater, quay, platform, stream bed
     def _struct(on, key):
         _o = bpy.data.objects.get(on)
@@ -414,6 +534,7 @@ if os.environ.get('GK_LIVE_LIFE'):
         'beach': 'sand_polygon: outline of the biggest sand patch [[x,y]...] (closed, sand level z 0.2..2.5); sand_polygons: all patches >= 150 m2 (largest first; the Dragone stream splits the beach in two); shoreline: longest polyline along the water edge, shorelines: all pieces; sand_cell_m: grid used (outlines are within about 1.5 m)',
         'breakwater': 'gk_spit and rocks: {object, outline (convex hull xy), top_z, bbox_min, bbox_max}',
         'quay': 'gk_quay in the same format (top about 1.2)', 'platform': 'gk_platform (the bastion terrace) same format', 'stream_bed': 'bed of the Dragone stream across the beach, same format',
-        'church': 'dome_centre and tower_top (x,y,z)'}
+        'church': 'dome_centre and tower_top (x,y,z)',
+        'shoreline': 'ONE ordered polyline [[x,y]...], west to east, a point every 2 m, along the real sea/land boundary at z=0 of the model (1 m grid, smoothed); follows quay, groynes, spit and rocks; shoreline_kind: per point sand / rock / wall (type of the land object next to the point)'}
     json.dump(_life, open(os.environ['GK_LIVE_LIFE'], 'w'), separators=(',', ':'))
     LOG('live life', len(_rd), 'roads', len(_cars), 'cars', len(_boats), 'boats', len(_life['people']), 'people', len(_life['umbrellas']), 'umbrellas')

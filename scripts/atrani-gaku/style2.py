@@ -1781,6 +1781,22 @@ if _LIVE_HIDE:
             _o.hide_render = True
             _nh += 1
     LOG('live hide', _LIVE_HIDE, _nh, 'objects')
+if GK_HERO == 'live':
+    # live-3D fix (realism review): the west-edge house at (-123..-108, -20..0) sits in the slope; terrain in front of its wall
+    # shows as an arch-shaped gap with green hill. Lower the few terrain vertices around it (in memory only).
+    _te = bpy.data.objects['terrain']
+    _tco = np.empty(len(_te.data.vertices) * 3, np.float32)
+    _te.data.vertices.foreach_get('co', _tco)
+    _tco = _tco.reshape(-1, 3)
+    def _sm(t_):
+        t_ = np.clip(t_, 0, 1)
+        return t_ * t_ * (3 - 2 * t_)
+    _wf = _sm((_tco[:, 0] + 127.0) / 4.0) * _sm((-104.0 - _tco[:, 0]) / 4.0) * _sm((_tco[:, 1] + 24.0) / 4.0) * _sm((4.0 - _tco[:, 1]) / 4.0)
+    _tco[:, 2] -= 6.0 * _wf
+    _te.data.vertices.foreach_set('co', _tco.ravel())
+    _te.data.update()
+    bpy.context.view_layer.update()
+    LOG('live west-house terrain fix', int((_wf > 0).sum()), 'verts')
 
 # ---------------------------------------------------------------- sheet mask (section 7)
 def blur(a, sigma):
@@ -2152,6 +2168,8 @@ def lineart_strokes(include, source_all, layer_name, contour=True, crease=False)
     for o in source_all:
         try:
             o.lineart.usage = 'INCLUDE' if o.name in inc else 'OCCLUSION_ONLY'
+            if _LIVE_HIDE and o.name.startswith(tuple(_LIVE_HIDE)):
+                o.lineart.usage = 'EXCLUDE'
         except Exception as e:
             LOG('lineart usage', e)
     gd = bpy.data.grease_pencils.new('gk_la_tmp')
@@ -2216,7 +2234,7 @@ def bake_ink(name, ink_mask, paint0, base=None):
         except Exception:
             pass
     for o in bpy.data.objects:
-        if o.type == 'MESH' and (o.name in ('glass', 'gk_long_house_glass', 'gull') or o.name.startswith('gk_festival')):
+        if o.type == 'MESH' and (o.name in ('glass', 'gk_long_house_glass', 'gull') or o.name.startswith('gk_festival') or (_LIVE_HIDE and o.name.startswith(tuple(_LIVE_HIDE)))):
             try:
                 o.lineart.usage = 'EXCLUDE'
             except Exception:

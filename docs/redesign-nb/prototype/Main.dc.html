@@ -109,6 +109,9 @@ a{color:inherit;text-decoration:none}
   left:clamp(100cqw - var(--w), var(--cx) - var(--ax)*var(--w), 0px);
   top:clamp(100cqh - var(--h), var(--cy) - var(--ay)*var(--h), 0px)}}
 .hero-scrim{position:absolute;z-index:2;left:50%;top:0;width:min(1100px,150vw);height:clamp(300px,50vh,460px);transform:translateX(-50%);pointer-events:none;background:radial-gradient(closest-side at 50% 54%,color-mix(in srgb,var(--paper) 86%,transparent),color-mix(in srgb,var(--paper) 62%,transparent) 55%,transparent)}
+@media (min-width:1100px) and (min-aspect-ratio:5/4){
+  .hero .hero-title{margin-top:auto;text-align:left!important;padding:0 clamp(24px,4vw,72px) clamp(32px,7vh,80px)!important;max-width:60vw}
+  .hero-scrim{left:0;top:auto;bottom:0;transform:none;width:min(1000px,62vw);height:clamp(320px,52vh,520px);background:radial-gradient(closest-side at 30% 70%,color-mix(in srgb,var(--paper) 90%,transparent),color-mix(in srgb,var(--paper) 66%,transparent) 55%,transparent)}}
 .hero h1,.hero p.it{text-shadow:0 0 22px color-mix(in srgb,var(--paper) 90%,transparent),0 0 8px color-mix(in srgb,var(--paper) 85%,transparent)}
 .hero p.it{color:color-mix(in srgb,var(--ink) 78%,var(--paper))!important;font-weight:500}
 .hero-pill{background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);border-radius:999px;box-shadow:0 10px 30px -20px rgba(15,25,40,.45)}
@@ -135,7 +138,7 @@ a{color:inherit;text-decoration:none}
 <a class="btn" href="#footer" style="padding: 12px 20px; font-size: 14px"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228.88,26.19a9,9,0,0,0-9.16-1.57L17.06,103.93a14.22,14.22,0,0,0,2.43,27.21L72,141.45V200a15.92,15.92,0,0,0,10,14.83,15.91,15.91,0,0,0,17.51-3.73l25.32-26.26L165,220a15.88,15.88,0,0,0,10.51,4,16.3,16.3,0,0,0,5-.79,15.85,15.85,0,0,0,10.67-11.63L231.77,35A9,9,0,0,0,228.88,26.19ZM175.53,208,92.85,135.5l119-85.29Z"></path></svg><span class="btn-t">Написать нам</span></a>
 </nav>
 </header>
-<div style="position: relative; z-index: 2; text-align: center; padding: 2vh 16px 0">
+<div class="hero-title" style="position: relative; z-index: 2; text-align: center; padding: 2vh 16px 0">
 <h1 class="serif" style="font-size: clamp(64px, 10.5vw, 168px); font-weight: 400; color: var(--ink); letter-spacing: -.03em">Атрани</h1>
 <p class="it" style="margin: 12px 0 0; font-size: clamp(20px, 2vw, 28px); line-height: 1.3; color: var(--muted)">самый маленький город Италии</p>
 </div>

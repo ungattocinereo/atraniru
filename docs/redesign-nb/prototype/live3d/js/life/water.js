@@ -69,9 +69,9 @@ export class Water {
           float s2 = dot(vP, d2) / 210. - uT * 0.007;
           float b2 = smoothstep(0.7, 1.0, 0.5 + 0.5 * sin(s2 * 6.2832 + 1.0));
           float e = smoothstep(0., 70., min(min(vP.x - uR.x, uR.z - vP.x), min(vP.y - uR.y, uR.w - vP.y)));
-          float a = (0.075 * b * (0.35 + 0.65 * m) + 0.05 * b2 * (1. - m * 0.5)) * e * uVis;
+          float a = (0.04 * b * (0.35 + 0.65 * m) + 0.025 * b2 * (1. - m * 0.5)) * e * uVis;
           if (a < 0.002) discard;
-          vec3 col = vec3(0.80, 0.93, 0.97);
+          vec3 col = vec3(0.62, 0.80, 0.95);
           gl_FragColor = vec4(col * a, a);
         }`,
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,

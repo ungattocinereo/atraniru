@@ -69,9 +69,9 @@ class Mesh:
         return 2 * len(self.f)
 
 
-def patches(world):
+def patches(world, name='town', min_area=14):
     """Camera-facing vertical wall patches of `town`: dict(n, t, d, faces, u0,u1,z0,z1)."""
-    town = bpy.data.objects['town']
+    town = bpy.data.objects[name]
     bm = bmesh.new(); bm.from_mesh(town.data); bm.faces.ensure_lookup_table()
     ch = Vector((world.cam.x, world.cam.y, 0)).normalized()
     ok = lambda f: abs(f.normal.z) < 0.08 and f.normal.x * ch.x + f.normal.y * ch.y > 0.12  # noqa: E731
@@ -89,7 +89,7 @@ def patches(world):
                     if a.normal.dot(b.normal) > 0.995 and abs((b.calc_center_median() - a.calc_center_median()).dot(a.normal)) < 0.25:
                         seen.add(b.index); comp.append(b); st.append(b)
         area = sum(g.calc_area() for g in comp)
-        if area < 14:
+        if area < min_area:
             continue
         n = sum((g.normal * g.calc_area() for g in comp), Vector()); n.z = 0; n.normalize()
         t = Vector((-n.y, n.x, 0))
@@ -103,12 +103,31 @@ def patches(world):
     return out
 
 
-def wall_ok(world, p, n, plane_tol=0.35):
+def wall_ok(world, p, n, plane_tol=0.35, bv=None):
     """Ray at the wall: returns hit loc if a wall facing n is hit close to expectation."""
-    loc, nrm, _, dist = world.town.ray_cast(p + n * 1.2, -n)
+    loc, nrm, _, dist = (bv or world.town).ray_cast(p + n * 1.2, -n)
     if loc is None or nrm.dot(n) < 0.9 or dist > 1.2 + plane_tol or dist < 1.2 - plane_tol:
         return None
     return loc
+
+
+def nearest_surface(bv, x, y, z0, up=8.0):
+    """Height of the upward-facing surface closest to z0 (within +-up) at x,y, by stepping ray casts down."""
+    best = None
+    z = z0 + up
+    for _ in range(12):
+        h = bv.ray_cast(Vector((x, y, z)), Vector((0, 0, -1)))
+        if h[0] is None:
+            break
+        if h[1].z > 0.7 and (best is None or abs(h[0].z - z0) < abs(best - z0)):
+            best = h[0].z
+        z = h[0].z - 0.05
+        if z < z0 - up:
+            break
+    return best
+
+
+DBG = {'fac': 0, 'gz': 0, 'near': 0, 'tall': 0}
 
 
 def build(ctx=None):
@@ -119,12 +138,21 @@ def build(ctx=None):
         mat.setdefault(k, gk.mat(k))
     rng = gk.rng('r7houses')
     pa = patches(world)
+    jobs = [(p, None, 'town') for p in pa]
+    hill_n = []
+    for hn in ('gk_left_houses', 'gk_white_house', 'gk_r7_hillhouses'):
+        if bpy.data.objects.get(hn) is not None and bpy.data.objects[hn].type == 'MESH':
+            hb = W._bvh([hn])
+            hp = patches(world, hn, 6)
+            jobs += [(q, hb, hn) for q in hp]; hill_n.append((hn, len(hp)))
+    gk.log('r7 houses: hill sources', hill_n)
+    ground_bv = W._bvh(['town', 'terrain', 'shore', 'gk_lower_road', 'gk_ss163_east', 'gk_ss163_west', 'gk_bridge'])
     cx0, cy0 = world.church
     win, frm, door, shu, awn = Mesh(), Mesh(), Mesh(), Mesh(), Mesh()
     stats = dict(facades=0, columns=0, windows=0, shutters=0, doors=0, awnings=0)
     covered = []; facades = []
     placed_w = []
-    for p in pa:
+    for p, bvh, sname in jobs:
         n, t = p['n'], p['t']
         ctr = (p['u0'] + p['u1']) / 2
         mid = Vector((0, 0, 0))
@@ -133,7 +161,7 @@ def build(ctx=None):
         if math.hypot(base.x - cx0, base.y - cy0) < CHURCH_R:
             continue
         width, height = p['u1'] - p['u0'], p['z1'] - p['z0']
-        if width < 3.2 or height < 3.2:
+        if width < (3.2 if sname == 'town' else 2.8) or height < 2.9:
             continue
         ncol = max(2, min(6, int((width - 2 * MARGIN) / 2.6) + 1)) if width >= 5.0 else 1
         pitch = (width - 2 * MARGIN) / ncol if ncol > 1 else 0
@@ -141,12 +169,30 @@ def build(ctx=None):
         if ncol > 1:
             pitch = (width - 2 * MARGIN) / ncol
             us = [p['u0'] + MARGIN + pitch * (k + 0.5) for k in range(ncol)]
-        nrow = max(1, int((height - 0.9) / STORY))
+        gz = None
+        gts = []
+        for uu in (p['u0'] + 1.5, ctr, p['u1'] - 1.5):
+            q0 = n * p['d'] + t * uu
+            for _k in (1.0, 2.0):
+                gt = world.down(q0.x + n.x * _k, q0.y + n.y * _k, world.terrain)
+                if gt is None:
+                    continue
+                sv = nearest_surface(ground_bv, q0.x + n.x * _k, q0.y + n.y * _k, p['z0'] + max(gt - p['z0'], 0.0))
+                gts.append(sv if (sv is not None and abs(sv - gt) < 2.5) else gt)
+                break
+        if gts:
+            gz = sorted(gts)[len(gts) // 2]
+        zb = gz if (gz is not None and gz > p['z0'] and gz - p['z0'] < height - STORY - 0.9) else p['z0']
+        gnd = gz is not None and abs(zb - gz) < 0.9
+        height_eff = p['z1'] - zb
+        nrow = max(1, int((height_eff - 0.9) / STORY))
         r_f = gk.rng(f'fac:{round(base.x / 6)}:{round(base.y / 6)}:{round(p["z0"] / 4)}')
         shcol = r_f.choices(['r6_shutter_green', 'r6_shutter_blue', 'r6_shutter_grey'], [0.42, 0.33, 0.25])[0] if r_f.random() < 0.62 else None
         skip = {(k, r) for k in range(ncol) for r in range(nrow) if rng.random() < 0.07}
-        gz = world.down(base.x, base.y, world.terrain)
-        door_col = {k for k in range(ncol) if rng.random() < 0.4} if (height >= 4.5 and gz is not None and abs(p['z0'] - gz) < 2.0) else set()
+        DBG['fac'] += 1; DBG['gz'] += gz is not None; DBG['near'] += (gz is not None and (-0.6 <= gz - p['z0'] <= 2.5 or abs(p['z0'] - gz) < 0.9)); DBG['tall'] += height >= 3.9
+        door_col = set()
+        if height_eff >= 3.9 and gnd and rng.random() < (0.3 if sname == 'town' else 0.25):
+            door_col = {rng.randrange(ncol)}
         placed = 0; used_cols = set()
         for k, u in enumerate(us):
             for r in range(nrow):
@@ -155,15 +201,15 @@ def build(ctx=None):
                 isdoor = r == 0 and k in door_col
                 h = 2.1 if isdoor else WIN_H
                 w = 1.15 if isdoor else WIN_W
-                zc = p['z0'] + (0.05 + h / 2 if isdoor else 0.9 + WIN_H / 2) + r * STORY
-                if zc + h / 2 > p['z1'] - 0.4:
+                zc = zb + (0.05 + h / 2 if isdoor else 0.9 + WIN_H / 2) + r * STORY
+                if zc + h / 2 > p['z1'] - 0.4 or zc - h / 2 < zb - 0.2:
                     continue
                 pos = n * p['d'] + t * u
                 c = Vector((pos.x, pos.y, zc))
                 good = True; hit0 = None
                 for du, dz in ((0, 0), (-w / 2, -h / 2), (w / 2, -h / 2), (-w / 2, h / 2), (w / 2, h / 2)):
                     q = c + t * du + Vector((0, 0, dz))
-                    hl = wall_ok(world, q, n)
+                    hl = wall_ok(world, q, n, bv=bvh)
                     if hl is None:
                         good = False; break
                     if hit0 is None:
@@ -185,14 +231,16 @@ def build(ctx=None):
                     if shcol and (k + r) % 1 == 0:
                         for s in (-1, 1):
                             sc = c + t * s * (w / 2 + 0.38)
-                            hl = wall_ok(world, sc, n)
+                            hl = wall_ok(world, sc, n, bv=bvh)
                             if hl is not None and abs((hl - c).dot(n) - off) < 0.15:
                                 shu.rect(sc, t, n, 0.5, h + 0.1, off + 0.08, SHI[shcol])
                                 stats['shutters'] += 1
                 used_cols.add(k); placed += 1
         if placed:
+            stats['hill' if sname != 'town' else 'town_fac'] = stats.get('hill' if sname != 'town' else 'town_fac', 0) + 1
             stats['facades'] += 1; stats['columns'] += len(used_cols)
-            covered += p['idx']
+            if sname == 'town':
+                covered += p['idx']
             facades.append(dict(n=[round(n.x, 3), round(n.y, 3)], d=round(p['d'], 2), u=[round(p['u0'], 1), round(p['u1'], 1)],
                                 z=[round(p['z0'], 1), round(p['z1'], 1)], cols=len(used_cols), rows=nrow))
     # swap objects
@@ -237,6 +285,7 @@ def build(ctx=None):
     (OUTD / 'houses-facades.json').write_text(json.dumps(facades))
     added = win.tris() + door.tris() + shu.tris() + awn.tris()
     stats.update(tris_added=added, old_glass_removed=old_removed, covered_faces=int(vals.sum()))
+    gk.log('r7 houses dbg', DBG)
     gk.log('r7 houses', stats)
     return stats
 
@@ -267,7 +316,8 @@ if __name__ == '__main__':
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     out = Path(argv[0]) if argv else MAIN / 'blender' / 'Atrani-gaku-r7-houses.blend'
     assert out.name not in ('Atrani.blend', 'Atrani-web.blend', 'Atrani-gaku.blend', 'Atrani-gaku-r5.blend', 'Atrani-gaku-r6.blend')
-    bpy.ops.wm.open_mainfile(filepath=str(SRC))
+    src = Path(argv[1]) if len(argv) > 1 else SRC
+    bpy.ops.wm.open_mainfile(filepath=str(src))
     bpy.ops.wm.save_as_mainfile(filepath=str(out), copy=False)
     build()
     bpy.ops.wm.save_as_mainfile(filepath=str(out))

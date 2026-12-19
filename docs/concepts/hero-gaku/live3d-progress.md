@@ -27,3 +27,12 @@ Plan: `live3d-plan.md`. Preview server: `python3 -m http.server 4361` in `docs/r
   geometry 0.65 MB, ink 0.34 MB), phone set 1.5 MB.
 - Known weak points: the cloud is bubbly and sits too low; contrast level not picked yet; judges have not reviewed.
 - Next: judges' reviews, contrast pick, phone check.
+
+## Checkpoint 2 (19 Dec, 12:10 Italy time)
+
+- Both judges reviewed the first version: `live3d-style.md`, `live3d-realism.md`.
+- Pass: counts (tower, dome, arcades, anchor, San Salvatore), centre look on desktop and phone, zoom, phone framing.
+- Contrast picked by the style judge: shadows ×1.45, final curve 1.20.
+- Must fix (in work): cloud (rings, too low), gulls and walkers too big, cars drawn side-on, stepped seams and smears
+  at the ends of the turn, a hole in one west house at +8°, intro (line must be the event), phone title haze.
+- In work now: rebake with the new contrast and five frames on desktop, viewer and life fixes.

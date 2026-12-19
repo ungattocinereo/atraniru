@@ -16,9 +16,9 @@ export function detectEnv(params) {
 }
 
 const TIERS = {
-  desktop: { prCap: 2, depthWidth: 2048, ambientFps: 60, life: 'high' },
+  desktop: { prCap: 2, depthWidth: 4096, ambientFps: 60, life: 'high' },
   tablet: { prCap: 2, depthWidth: 2048, ambientFps: 60, life: 'high' },
-  phone: { prCap: 2, depthWidth: 1024, ambientFps: 30, life: 'medium' },
+  phone: { prCap: 2, depthWidth: 2048, ambientFps: 30, life: 'medium' },
   low: { prCap: 1.5, depthWidth: 1024, ambientFps: 30, life: 'low' },
 };
 

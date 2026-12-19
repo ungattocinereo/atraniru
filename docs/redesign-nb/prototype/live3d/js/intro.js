@@ -1,7 +1,8 @@
 // Intro timeline (live3d-plan.md section 5), about 2.4 s once the assets are ready:
-//   0.0-0.9 s  colour blooms from paper, spreading from the church (uWash)
-//   0.5-1.9 s  the navy contours draw themselves, church first, hills last (uDraw)
-//   1.6-2.4 s  title rises, life layers fade in
+//   0.0-0.6 s  pale wash (55 % strength, soft) spreads from the church with a wet pigment rim (uWash)
+//   0.4-1.4 s  the navy contours draw themselves fast, church first, hills last, drawn 1.3x wider (uDraw, uWidth)
+//   1.2-2.0 s  colour deepens to full and sharpens, ink settles (uDeep)
+//   1.8-2.4 s  title rises, life layers fade in
 // Everything is a pure function of the timeline position x (0..1), so intro(x) can show any moment statically.
 
 const DURATION = 2.4;
@@ -11,15 +12,17 @@ const sine = t => .5 - .5 * Math.cos(Math.PI * t);
 const smooth = t => t * t * (3 - 2 * t);
 
 export function introState(x, reduced = false) {
-  if (reduced) return { wash: 1, draw: 1, title: 1, life: 1, still: 0 };
-  const wash = sine(seg(x, 0, .9));
+  if (reduced) return { wash: 1, deep: 1, draw: 1, inkW: 1, title: 1, life: 1, still: 0 };
+  const deep = smooth(seg(x, 1.2, 2.0));
   return {
-    wash,
-    draw: smooth(seg(x, .5, 1.9)),
-    title: smooth(seg(x, 1.6, 2.4)),
-    life: smooth(seg(x, 1.6, 2.4)),
-    // the pale placeholder fades out while the colour blooms over it
-    still: 1 - smooth(seg(x, .1, .8)),
+    wash: sine(seg(x, 0, .6)),            // pale wash spreads from the church with a wet front
+    draw: seg(x, .4, 1.4),                // contours draw fast, church first
+    inkW: 1 + .3 * (1 - deep),            // ink 1.3x wider while it draws, settling to normal
+    deep,                                 // colour deepens to full strength and sharpens
+    title: smooth(seg(x, 1.8, 2.4)),
+    life: smooth(seg(x, 1.8, 2.4)),
+    // the pale placeholder stays until the wash has covered it (the canvas is opaque behind the front), then goes
+    still: 1 - smooth(seg(x, .6, .75)),
   };
 }
 

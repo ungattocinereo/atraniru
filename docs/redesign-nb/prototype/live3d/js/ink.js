@@ -48,7 +48,8 @@ export async function loadInk(manifest, base) {
 
 // ---------------------------------------------------------------- ribbons
 
-export function createInk(THREE, data, { eye, pivot, pull = 2.5, taperTo = 0.35, taperFrac = 0.12, minPx = 1.0 }) {
+// pull: metres the ribbon is moved towards the CURRENT camera along its own view ray (no screen shift at any azimuth)
+export function createInk(THREE, data, { eye, pivot, pull = 1.2, widthScale = 1, taperTo = 0.35, taperFrac = 0.12, minPx = 1.0 }) {
   const strokes = data.strokes;
   const NCOL = Math.max(1, data.colors.length);
   const cols = data.colors.map(c => new THREE.Vector3(...c.map(v => Math.pow(Math.max(v, 0), 1 / 2.2))));
@@ -86,8 +87,7 @@ export function createInk(THREE, data, { eye, pivot, pull = 2.5, taperTo = 0.35,
       // end taper: width falls to taperTo over the last taperFrac of the length at both ends
       const u = L[k] / len;
       const e = Math.min(u, 1 - u) / taperFrac;
-      const hw = s.r[k] * (taperTo + (1 - taperTo) * sstep(0, 1, e));
-      C.addScaledVector(vd, -pull);
+      const hw = s.r[k] * widthScale * (taperTo + (1 - taperTo) * sstep(0, 1, e));
       for (let j = 0; j < 2; j++) {
         const v = j ? -1 : 1, o = vi * 3;
         position[o] = C.x; position[o + 1] = C.y; position[o + 2] = C.z;
@@ -108,7 +108,7 @@ export function createInk(THREE, data, { eye, pivot, pull = 2.5, taperTo = 0.35,
   geo.setIndex(new THREE.BufferAttribute(index, 1));
 
   const uniforms = {
-    uDraw: { value: 1 }, uOpacity: { value: 1 }, uHeight: { value: 900 }, uMinPx: { value: minPx },
+    uDraw: { value: 1 }, uOpacity: { value: 1 }, uPull: { value: pull }, uWidth: { value: 1 }, uBoost: { value: 0 }, uHeight: { value: 900 }, uMinPx: { value: minPx },
     uCols: { value: cols },
   };
   const material = new THREE.ShaderMaterial({
@@ -116,18 +116,20 @@ export function createInk(THREE, data, { eye, pivot, pull = 2.5, taperTo = 0.35,
     defines: { NCOL },
     vertexShader: `
       attribute vec3 aSide; attribute vec2 aW; attribute vec4 aStroke;
-      uniform float uHeight, uMinPx; uniform vec3 uCols[NCOL];
+      uniform float uHeight, uMinPx, uPull, uWidth, uBoost; uniform vec3 uCols[NCOL];
       varying vec3 vC; varying float vA, vU, vOrd, vV, vHalfPx;
       void main(){
-        vec4 c = projectionMatrix * viewMatrix * vec4(position, 1.);
+        // move the ribbon towards the current eye along the view ray: sits in front of its surface, no parallax
+        vec3 pos0 = position - normalize(position - cameraPosition) * uPull;
+        vec4 c = projectionMatrix * viewMatrix * vec4(pos0, 1.);
         // world units per screen pixel at this point
         float wpp = 2. * c.w / (projectionMatrix[1][1] * uHeight);
-        float hw = aW.x, hwE = max(hw, .5 * uMinPx * wpp);
+        float hw = aW.x * uWidth, hwE = max(hw, .5 * uMinPx * uWidth * wpp);
         float thin = hw / hwE;                       // below 1 where the line is widened to the minimum
         float halfPx = hwE / wpp;
-        vec3 p = position + aSide * aW.y * (hwE + .5 * wpp);   // half a pixel extra for the antialiased edge
+        vec3 p = pos0 + aSide * aW.y * (hwE + .5 * wpp);   // half a pixel extra for the antialiased edge
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
-        vC = uCols[int(aStroke.z + .5)];
+        vC = mix(uCols[int(aStroke.z + .5)], uCols[0], uBoost);   // uCols[0] is the darkest navy (#14203A)
         vA = aStroke.w * pow(thin, .6);
         vU = aStroke.x; vOrd = aStroke.y; vV = aW.y; vHalfPx = halfPx;
       }`,
@@ -153,6 +155,8 @@ export function createInk(THREE, data, { eye, pivot, pull = 2.5, taperTo = 0.35,
     mesh, material, uniforms, strokes: strokes.length, vertices: nVert,
     setDraw(v) { uniforms.uDraw.value = v; },
     setOpacity(v) { uniforms.uOpacity.value = v; },
+    setWidth(v) { uniforms.uWidth.value = v; },
+    setBoost(v) { uniforms.uBoost.value = v; },
     setHeight(px) { uniforms.uHeight.value = px; },
     dispose() { geo.dispose(); material.dispose(); },
   };

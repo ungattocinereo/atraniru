@@ -43,9 +43,9 @@ export class Water {
           float d2 = (v - c2) / 0.11; float trail = exp(-d2 * d2 * 1.5) * (0.5 + 0.5 * cos(ph));
           vec2 lu = vec2(u * 0.06, v * 1.7 + 0.15 * sin(ph));
           float lace = texture2D(uLace, lu).r;
-          float a = s * (0.62 * band * (0.55 + 0.6 * lace) + 0.34 * trail * lace) * smoothstep(0., .08, v) * (1. - smoothstep(.9, 1., v));
+          float a = s * (0.6 * band * (0.55 + 0.6 * lace) + 0.34 * trail * lace) * smoothstep(0., .08, v) * (1. - smoothstep(.9, 1., v));
           vec3 col = mix(vec3(0.60, 0.88, 0.86), vec3(0.98, 0.99, 0.96), clamp(band * 0.9 + lace * 0.2, 0., 1.));
-          a *= uVis; if (a < 0.003) discard;
+          a = min(a, 0.9) * uVis; if (a < 0.003) discard;
           gl_FragColor = vec4(col * a, a);
         }`,
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,

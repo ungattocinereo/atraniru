@@ -3,10 +3,10 @@
 // no overtaking, no collisions.
 import { Path, smooth, clamp, lerp } from './util.js';
 
+const CAR = { w: 4.4, h: 2.2, ax: 0.5, ay: 0.12 };
 const KINDS = {
-  carCream: { w: 5.5, h: 2.45, ax: 0.5, ay: 0.08 }, carCobalt: { w: 5.5, h: 2.45, ax: 0.5, ay: 0.08 }, carRose: { w: 5.5, h: 2.45, ax: 0.5, ay: 0.08 },
-  carLemon: { w: 5.5, h: 2.45, ax: 0.5, ay: 0.08 }, carMint: { w: 5.5, h: 2.45, ax: 0.5, ay: 0.08 },
-  bus: { w: 13, h: 4.1, ax: 0.5, ay: 0.08 }, scooter: { w: 3.1, h: 2.7, ax: 0.5, ay: 0.08 },
+  carCream: CAR, carCobalt: CAR, carRose: CAR, carLemon: CAR, carMint: CAR,
+  bus: { w: 11, h: 3.4, ax: 0.5, ay: 0.12 }, scooter: { w: 2.0, h: 1.75, ax: 0.5, ay: 0.12 },
 };
 // order matters: the first three are kept on the phone. [kind, direction, route]
 const FLEET = [
@@ -43,7 +43,7 @@ export class Cars {
       this.list.push({
         i: pool.alloc(), kind: f[0], dir, route: rt, R, Lc, speed: rt ? 3.6 : (dir > 0 ? 4.9 : 5.3),
         s0: ((slot + (dir > 0 ? 0.15 : 0.62)) / n) * Lc, flip: 1, active: 1,
-        lane: (f[0] === 'scooter' ? 1.2 : 1.75),
+        lane: (f[0] === 'scooter' ? 1.6 : 2.2),
       });
     });
   }

@@ -11,8 +11,8 @@ import { Water } from './water.js';
 import { Cloud } from './cloud.js';
 
 const COUNTS = {
-  desktop: { gulls: 7, perch: 2, cars: 9, walkers: 14, swim: 4, child: 1, moored: 5, cross: 1, cloud2: 1, bands: 1 },
-  tablet:  { gulls: 6, perch: 2, cars: 7, walkers: 10, swim: 3, child: 1, moored: 4, cross: 1, cloud2: 0, bands: 1 },
+  desktop: { gulls: 10, perch: 2, cars: 9, walkers: 14, swim: 4, child: 1, moored: 3, cross: 1, cloud2: 1, bands: 1 },
+  tablet:  { gulls: 8, perch: 2, cars: 7, walkers: 10, swim: 3, child: 1, moored: 3, cross: 1, cloud2: 0, bands: 1 },
   phone:   { gulls: 3, perch: 1, cars: 3, walkers: 5, swim: 2, child: 0, moored: 1, cross: 1, cloud2: 0, bands: 0 },
   low:     { gulls: 2, perch: 0, cars: 2, walkers: 3, swim: 1, child: 0, moored: 1, cross: 0, cloud2: 0, bands: 0 },
 };
@@ -22,7 +22,7 @@ export async function create(ctx) {
   const data = adapt(ctx.life);
   const atlas = buildAtlas(THREE);
   const pool = new SpritePool(THREE, atlas, 128);
-  const gulls = new Gulls(pool, atlas.cells, data, 7, 2, null);
+  const gulls = new Gulls(pool, atlas.cells, data, 10, 2, null);
   const cars = new Cars(pool, atlas.cells, data);
   const beach = new Beach(pool, atlas.cells, data);
   const boats = new Boats(pool, atlas.cells, data);
@@ -38,7 +38,7 @@ export async function create(ctx) {
     const c = COUNTS[l];
     gulls.setCount(c.gulls, c.perch); cars.setCount(c.cars);
     beach.setCount(c.walkers, c.swim, c.child); boats.setCount(c.moored, c.cross);
-    cloud.on[1] = c.cloud2; water.setBands(!!c.bands);
+    cloud.on[1] = c.cloud2; if (l === 'phone' || l === 'low') cloud.setLayout(0.07, 0.7); else cloud.setLayout(0.16, 0.46); water.setBands(!!c.bands);
   }
   setQuality(tier || 'desktop');
 

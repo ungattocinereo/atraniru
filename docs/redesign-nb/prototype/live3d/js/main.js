@@ -53,7 +53,10 @@ async function start() {
 
   // ---- assets in parallel
   const loader = new THREE.TextureLoader();
-  const lifeP = fetch(base + 'life.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  // life.json lives in the manifest-named file; the phone set may share the desktop one (world coordinates are the same)
+  const lifeFile = (manifest.life && manifest.life.file) || 'life.json';
+  const getLife = async u => { try { const r = await fetch(u); return r.ok ? r.json() : null; } catch (e) { return null; } };
+  const lifeP = getLife(base + lifeFile).then(j => j || getLife(root + 'desktop/life.json'));
   const lifeModP = import('./life/index.js').catch(() => null);
   const [geometry, inkData, textures] = await Promise.all([
     loadGeometry(THREE, manifest, base),
@@ -66,10 +69,11 @@ async function start() {
   const centreIdx = Math.max(0, manifest.projectors.findIndex(p => p.tag === 'C'));
   const centreCam = town.projectors[centreIdx];
   const eye = new THREE.Vector3().setFromMatrixPosition(centreCam.matrixWorld);
-  const ink = createInk(THREE, inkData, { eye, pivot });
+  const ink = createInk(THREE, inkData, setName === 'phone' ? { eye, pivot } : { eye, pivot, widthScale: 1.25, minPx: 1.4 });
   scene.add(ink.mesh);
 
   const cam = createCamera(THREE, { canvas, manifest, setName, pivot, centre: centreCam, reduced, onInteract: () => wake() });
+  cam.setCoverage(town.projectors.map(pc => new THREE.Matrix4().multiplyMatrices(pc.projectionMatrix, pc.matrixWorldInverse)));
   let fixedTime = null, t0 = performance.now() / 1000;
   const clock = () => fixedTime ?? (performance.now() / 1000 - t0);
 
@@ -103,8 +107,8 @@ async function start() {
   const intro = createIntro({
     reduced,
     onState(s) {
-      town.setWash(s.wash); ink.setDraw(s.draw);
-      ink.setOpacity(1);
+      town.setWash(s.wash); town.setDeep(s.deep); ink.setDraw(s.draw);
+      ink.setWidth(s.inkW); ink.setBoost(s.deep < 1 ? 1 - s.deep : 0);
       setVar(artEl, '--still', s.still);
       setVar(titleEl, '--ti', s.title);
       life && life.setVisible && life.setVisible(s.life);

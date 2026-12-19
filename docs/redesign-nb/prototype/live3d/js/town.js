@@ -96,8 +96,9 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
   const dscene = new THREE.Scene(); dscene.add(depthMesh);
   const prevTarget = renderer.getRenderTarget();
   const targets = pcams.map(pc => {
-    const w = depthWidth, h = Math.round(depthWidth / pc.aspect);
-    const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
+    // depth width follows the paint frame (capped by the tier); 16-bit depth is enough for the 1.2 m tolerance
+    const i = pcams.indexOf(pc), w = Math.min(depthWidth, proj[i].size[0]), h = Math.round(w / pc.aspect);
+    const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true, format: THREE.RedFormat, type: THREE.UnsignedByteType, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedShortType) });
     rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter;
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(dscene, pc);
     return rt;
@@ -126,7 +127,7 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
       if (d > maxD) maxD = d;
     }
   }
-  const soft = maxD * 0.2, amp = maxD * 0.2;
+  const soft = 12, amp = maxD * 0.1;   // front band about 12 m (30-50 px), fingers up to 10 % of the reach
 
   const uniforms = {
     uPV: { value: pcams.map(pc => new THREE.Matrix4().multiplyMatrices(pc.projectionMatrix, pc.matrixWorldInverse)) },
@@ -135,35 +136,42 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
     uTexel: { value: targets.map(t => new THREE.Vector2(1 / t.width, 1 / t.height)) },
     uTex: { value: textures }, uDepth: { value: targets.map(t => t.depthTexture) },
     uWash: { value: 1 }, uContrast: { value: 1 }, uDebug: { value: debug },
-    uEdge: { value: 1 }, uPivot: { value: pivot.clone() },
-    uSpan: { value: maxD + amp + soft }, uSoft: { value: soft }, uAmp: { value: amp }, uNoise: { value: 1 / (maxD * 0.12) },
+    uEdge: { value: 1.25 }, uSharp: { value: 8 }, uCBonus: { value: .4 }, uBonus: { value: proj.map(p => p.tag === 'C' ? 1 : 0) },
+    uDeep: { value: 1 }, uPivot: { value: pivot.clone() },
+    uBias: { value: 0 }, uSpan: { value: maxD + amp + soft }, uSoft: { value: soft }, uAmp: { value: amp }, uNoise: { value: 1 / (maxD * 0.07) },
   };
 
   const blocks = [];
   for (let i = 0; i < N; i++) {
+    const D = (o) => `lin(texture2D(uDepth[${i}], uv + ${o}).r, uNF[${i}])`;
     blocks.push(`{
       vec4 c = uPV[${i}] * vec4(vW, 1.);
       vec3 p = c.xyz / c.w; vec2 uv = p.xy * .5 + .5;
       float inside = step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.) * step(0., c.w);
       float facing = dot(n, normalize(uPos[${i}] - vW));
       float zf = lin(p.z * .5 + .5, uNF[${i}]);
-      // the nearest depth among this texel and its 4 neighbours: next to a depth edge the point counts as hidden,
-      // so the paint of a front object does not spill onto the surface behind it
+      // soft visibility: 5 depth taps 1.25 texels apart, each a smooth step on the depth difference; averaged and
+      // cubed, so a point next to a depth edge loses its weight over 2-3 texels (no hard staircase, no spill)
       vec2 t = uTexel[${i}] * uEdge;
-      float zs = min(min(lin(texture2D(uDepth[${i}], uv).r, uNF[${i}]), lin(texture2D(uDepth[${i}], uv + vec2(t.x, 0.)).r, uNF[${i}])),
-                     min(min(lin(texture2D(uDepth[${i}], uv - vec2(t.x, 0.)).r, uNF[${i}]), lin(texture2D(uDepth[${i}], uv + vec2(0., t.y)).r, uNF[${i}])),
-                         lin(texture2D(uDepth[${i}], uv - vec2(0., t.y)).r, uNF[${i}])));
-      float vis = step(zf, zs + 1.2 + 6. * (1. - clamp(facing, 0., 1.)));
+      float tol = 1.2 + 6. * (1. - clamp(facing, 0., 1.));
+      float v = 0.;
+      v += 1. - smoothstep(tol, 2. * tol, zf - ${D('vec2(0.)')});
+      v += 1. - smoothstep(tol, 2. * tol, zf - ${D('vec2(t.x, 0.)')});
+      v += 1. - smoothstep(tol, 2. * tol, zf - ${D('vec2(-t.x, 0.)')});
+      v += 1. - smoothstep(tol, 2. * tol, zf - ${D('vec2(0., t.y)')});
+      v += 1. - smoothstep(tol, 2. * tol, zf - ${D('vec2(0., -t.y)')});
+      v = v * .2; v = v * v * v;
       float edge = mix(.3, 1., smoothstep(0., .04, min(min(uv.x, 1. - uv.x), min(uv.y, 1. - uv.y))));
-      float bonus = ${i === 0 ? '.22' : '0.'};
-      float s = inside * vis * (max(facing, .02) + bonus) * edge;
-      vec3 tc = texture2D(uTex[${i}], uv).rgb;
-      if (s > best) { best = s; col = tc; bi = ${i}.; }
-      // soft fallback: when no frame sees the point, the frame that faces it best (inside the picture)
-      float f2 = inside * (.1 + max(facing, 0.) + bonus) * edge;
-      if (f2 > fbs) { fbs = f2; fb = tc; fbi = ${i}.; }
+      // the centre frame gets a bonus only where it sees the surface reasonably face-on
+      float bonus = uBonus[${i}] * uCBonus * smoothstep(.2, .5, facing);
+      S[${i}] = inside * v * (max(facing, .02) + bonus) * edge;
+      F[${i}] = inside * (.1 + max(facing, 0.) + bonus) * edge;
+      T[${i}] = texture2D(uTex[${i}], uv, uBias).rgb;
     }`);
   }
+  const combine = [];
+  for (let i = 0; i < N; i++) combine.push(`{ float sc = useFb ? F[${i}] / mf : S[${i}] / m; float w = pow(sc, uSharp); acc += T[${i}] * w; wt += w; if (sc > bw) { bw = sc; bi = ${i}.; } }`);
+  const maxes = Array.from({ length: N }, (_, i) => `m = max(m, S[${i}]); mf = max(mf, F[${i}]);`).join(' ');
 
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, blending: THREE.NoBlending, transparent: false, uniforms,
@@ -173,7 +181,7 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
       varying vec3 vW;
       uniform mat4 uPV[${N}]; uniform vec3 uPos[${N}]; uniform vec2 uNF[${N}]; uniform vec2 uTexel[${N}];
       uniform sampler2D uTex[${N}]; uniform highp sampler2D uDepth[${N}];
-      uniform float uWash, uContrast, uDebug, uEdge, uSpan, uSoft, uAmp, uNoise; uniform vec3 uPivot;
+      uniform float uWash, uContrast, uDebug, uEdge, uSpan, uSoft, uAmp, uNoise, uSharp, uCBonus, uDeep, uBias; uniform float uBonus[${N}]; uniform vec3 uPivot;
       const vec3 PAPER = vec3(.984, .973, .945);
       float lin(float d, vec2 nf){ float z = d * 2. - 1.; return 2. * nf.x * nf.y / (nf.y + nf.x - z * (nf.y - nf.x)); }
       float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -185,28 +193,33 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
       void main(){
         vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
         if (dot(n, cameraPosition - vW) < 0.) n = -n;
-        vec3 col = PAPER; float best = -1., bi = -1.;
-        vec3 fb = PAPER; float fbs = -1., fbi = -1.;
+        float S[${N}]; float F[${N}]; vec3 T[${N}];
         ${blocks.join('\n')}
-        if (best <= 0.) { col = fb; bi = fbi + 10.; }
+        // blend the frames by weight (visibility x facing, sharpened); depends only on the world point
+        float m = 1e-6, mf = 1e-6; ${maxes}
+        bool useFb = m < .01;
+        vec3 acc = vec3(0.); float wt = 0., bw = -1., bi = 0.;
+        ${combine.join('\n        ')}
+        vec3 col = wt > 0. ? acc / wt : PAPER;
+        if (mf <= 1e-5) col = PAPER;
         if (uDebug > .5) {
-          float k = mod(bi, 10.);
-          vec3 tint = k < .5 ? vec3(.55,.9,.55) : k < 1.5 ? vec3(.95,.55,.55) : k < 2.5 ? vec3(.55,.6,.95) : k < 3.5 ? vec3(.95,.9,.5) : vec3(.9,.55,.9);
-          col = mix(col, tint, bi >= 10. ? .85 : .5);
+          vec3 tint = bi < .5 ? vec3(.55,.9,.55) : bi < 1.5 ? vec3(.95,.55,.55) : bi < 2.5 ? vec3(.55,.6,.95) : bi < 3.5 ? vec3(.95,.9,.5) : vec3(.9,.55,.9);
+          col = mix(col, tint, useFb ? .85 : .5);
         }
         // gentle S-curve around mid grey, for tuning only (1 = untouched)
         col = clamp(mix(col, col * col * (3. - 2. * col), clamp(uContrast - 1., -1., 1.)), 0., 1.);
         float a = 1.;
+        // intro: pale (55 % strength) while the wash spreads, colour deepens to full afterwards
+        col = mix(PAPER, col, mix(.55, 1., uDeep));
         if (uWash < .9999) {
-          // watery reveal spreading from the church; the edge is shaped by noise fixed in world space
+          // wet front from the church: narrow band, darker pigment rim, fingered by noise fixed in world space
           float d = distance(vW, uPivot);
           vec3 q = vW * uNoise;
           float nz = vnoise(q) * .62 + vnoise(q * 2.7 + 5.1) * .38;
           float r = clamp((uWash * uSpan - (d + nz * uAmp)) / uSoft, 0., 1.);
-          // slightly paler just before full colour (wet paint), then it settles
-          float wet = smoothstep(.45, .8, r) * (1. - smoothstep(.88, 1., r));
-          col = mix(PAPER, mix(col, PAPER, .16 * wet), smoothstep(.04, .85, r));
-          a = smoothstep(0., .3, r);
+          float rim = smoothstep(0., .45, r) * (1. - smoothstep(.45, 1., r));
+          col *= 1. - .1 * rim;
+          a = smoothstep(0., .2, r);
         }
         gl_FragColor = vec4(col * a, a);
       }`,
@@ -217,6 +230,7 @@ export function createTown(THREE, renderer, { manifest, geometry, textures, dept
   return {
     mesh, material, uniforms, projectors: pcams, extent: maxD,
     setWash(v) { uniforms.uWash.value = v; },
+    setDeep(v) { uniforms.uDeep.value = v; uniforms.uBias.value = (1 - v) * 3; },
     setContrast(v) { uniforms.uContrast.value = v; },
     setDebug(v) { uniforms.uDebug.value = v ? 1 : 0; },
     triangles: geometry.index ? geometry.index.count / 3 : geometry.getAttribute('position').count / 3,

@@ -63,6 +63,48 @@ export function createCamera(THREE, { canvas, manifest, setName, pivot, centre, 
     };
   }
 
+  // ---- coverage: the view must never show beyond the union of the projector frames
+  let covPV = null; const covEye = new THREE.Vector3(), covDir = new THREE.Vector3(), covP = new THREE.Vector3();
+  const BORDER = []; for (let i = 0; i <= 8; i++) { const u = i / 4 - 1; BORDER.push([u, -1], [u, 1], [-1, u], [1, u]); }
+  function inFrames(p) {
+    for (const pv of covPV) {
+      const e = pv.elements, w = e[3] * p.x + e[7] * p.y + e[11] * p.z + e[15];
+      if (w <= 0) continue;
+      const nx = (e[0] * p.x + e[4] * p.y + e[8] * p.z + e[12]) / w, ny = (e[1] * p.x + e[5] * p.y + e[9] * p.z + e[13]) / w;
+      if (Math.abs(nx) <= .97 && Math.abs(ny) <= .97) return true;
+    }
+    return false;
+  }
+  // border rays of the current view, tested at the town depth, on the sea plane (z = 0) and far away
+  function covered() {
+    covEye.setFromMatrixPosition(view.matrixWorld);
+    const D = covEye.distanceTo(pivot);
+    for (const [x, y] of BORDER) {
+      covDir.set(x, y, 1).applyMatrix4(view.projectionMatrixInverse).normalize().transformDirection(view.matrixWorld);
+      if (!inFrames(covP.copy(covEye).addScaledVector(covDir, D))) return false;
+      if (!inFrames(covP.copy(covEye).addScaledVector(covDir, D * 2))) return false;
+      if (covDir.z < -1e-3) { const tg = -covEye.z / covDir.z; if (tg > 0 && tg < 6000 && !inFrames(covP.copy(covEye).addScaledVector(covDir, tg))) return false; }
+    }
+    return true;
+  }
+
+  // projection for a given zoom, with the lens shift that keeps the dome at (fx, fy)
+  function build(zoom, w, h) {
+    // keep the vertical angle of the master picture, never wider than the master; the shorter side crops
+    const tanH = Math.tan(s.fovH * Math.PI / 360) / zoom;
+    const aspect = w / h;
+    const tV = Math.min(tanH / s.ar, tanH / aspect), tH = tV * aspect;
+    const d = tmpV.copy(pivot).applyMatrix4(view.matrixWorldInverse);
+    const nx = (d.x / -d.z) / tH, ny = (d.y / -d.z) / tV;
+    const sx = nx - (s.fx * 2 - 1), sy = ny - (1 - s.fy * 2);
+    const n = view.near, fa = view.far;
+    view.projectionMatrix.makePerspective((-1 + sx) * tH * n, (1 + sx) * tH * n, (1 + sy) * tV * n, (-1 + sy) * tV * n, n, fa);
+    view.projectionMatrixInverse.copy(view.projectionMatrix).invert();
+    view.aspect = aspect;
+    view.fov = 2 * Math.atan(tV) * 180 / Math.PI;
+  }
+
+  let floorKey = '', zFloor = 0;
   function apply(w, h) {
     s.w = w; s.h = h;
     const f = frame(w, h);
@@ -74,19 +116,24 @@ export function createCamera(THREE, { canvas, manifest, setName, pivot, centre, 
     rotC.makeTranslation(-pivot.x, -pivot.y, 0);
     view.matrix.copy(rotA).multiply(rotB).multiply(rotC).multiply(mC);
     view.matrixWorld.copy(view.matrix); view.matrixWorldInverse.copy(view.matrix).invert();
-    // keep the vertical angle of the master picture, never wider than the master; the shorter side crops
-    const tanH = Math.tan(s.fovH * Math.PI / 360) / s.zoom;
-    const aspect = w / h;
-    const tV = Math.min(tanH / s.ar, tanH / aspect), tH = tV * aspect;
-    // lens shift so that the dome sits at (fx, fy) of the frame
-    const d = tmpV.copy(pivot).applyMatrix4(view.matrixWorldInverse);
-    const nx = (d.x / -d.z) / tH, ny = (d.y / -d.z) / tV;
-    const sx = nx - (s.fx * 2 - 1), sy = ny - (1 - s.fy * 2);
-    const n = view.near, fa = view.far;
-    view.projectionMatrix.makePerspective((-1 + sx) * tH * n, (1 + sx) * tH * n, (1 + sy) * tV * n, (-1 + sy) * tV * n, n, fa);
-    view.projectionMatrixInverse.copy(view.projectionMatrix).invert();
-    view.aspect = aspect;
-    view.fov = 2 * Math.atan(tV) * 180 / Math.PI;
+    let z = s.zoom;
+    if (covPV) {
+      // smallest zoom at which the view stays inside the frames (bisection; cached while az and size do not change)
+      const key = az.toFixed(3) + '|' + w + '|' + h + '|' + s.fovH.toFixed(3);
+      if (key !== floorKey) {
+        floorKey = key;
+        build(.5, w, h);
+        if (covered()) zFloor = .5;
+        else {
+          let lo = .5, hi = 4;
+          for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; build(m, w, h); if (covered()) hi = m; else lo = m; }
+          zFloor = hi;
+        }
+      }
+      z = Math.max(z, zFloor);
+    }
+    s.zoomEff = z;
+    build(z, w, h);
   }
 
   const touch = () => { s.interacted = true; s.lastInput = s.t; onInteract(); };
@@ -160,7 +207,8 @@ export function createCamera(THREE, { canvas, manifest, setName, pivot, centre, 
 
   return {
     view, state: s, apply, update, frame,
-    get az() { return s.azNow ?? s.az; }, get zoom() { return s.zoom; },
+    get az() { return s.azNow ?? s.az; }, get zoom() { return s.zoomEff ?? s.zoom; }, get zoomFloor() { return zFloor; },
+    setCoverage(pvs) { covPV = pvs; floorKey = ''; },
     maxAz, zoomLimits: [zMin, zMax],
     setAz(d) { s.az = s.azT = clamp(d, -maxAz, maxAz); s.azV.v = 0; s.sway = s.swayT = 0; s.interacted = true; s.lastInput = s.t; },
     setZoom(z) { s.zoom = s.zoomT = clamp(z, zMin, zMax); s.zoomV.v = 0; },

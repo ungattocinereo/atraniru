@@ -44,3 +44,13 @@ html:not(.live-js) .hero-title{opacity:1}
   .hero-art canvas#live-canvas{animation:live-fade .4s ease-out both}
 }
 @keyframes live-fade{from{opacity:0}to{opacity:1}}
+
+/* scrim: lighter than the still's page. Narrow screens: a short soft glow at the top only (never reaches the bell tower);
+   the title itself carries a paper glow through text-shadow. Wide desktop: lighter and lower. */
+.hero .hero-scrim{height:clamp(110px,18vh,150px);background:radial-gradient(closest-side at 50% 50%,color-mix(in srgb,var(--paper) 55%,transparent),transparent)}
+@media (min-width:1100px) and (min-aspect-ratio:5/4){
+  .hero .hero-scrim{height:36vh;background:radial-gradient(closest-side at 30% 70%,color-mix(in srgb,var(--paper) 60%,transparent),color-mix(in srgb,var(--paper) 35%,transparent) 55%,transparent)}
+}
+.hero h1.live-title{color:#14203A!important;text-shadow:0 0 18px color-mix(in srgb,var(--paper) 70%,transparent),0 0 18px color-mix(in srgb,var(--paper) 70%,transparent)}
+.live-title .t-hello{color:#14203A}
+.root.night .hero h1.live-title,.root.night .live-title .t-hello{color:var(--ink)!important}

@@ -20,7 +20,7 @@ export class Boats {
       const rock = 0.035 * Math.sin(t * 1.15 + b.k * 1.7) + 0.015 * Math.sin(t * 2.3 + b.k);
       const bob = 0.12 * Math.sin(t * 1.15 + b.k * 1.7 + 1.0);
       const yaw = 1 + 0.04 * Math.sin(t * 0.31 + b.k * 2.1);
-      P.set(b.i, cells[b.kind], b.x, b.y, 0.1 + bob, rock, 6.5 * yaw, 3.0, 0.5, 0.22, b.face, 1, 0.8);
+      P.set(b.i, cells[b.kind], b.x, b.y, 0.1 + bob, rock, 5.6 * yaw, 2.65, 0.5, 0.5, b.face, 1, 0.8);
     }
     const c = this.cross;
     if (c.active) {
@@ -29,7 +29,7 @@ export class Boats {
       const a = smooth(0, 0.05, f) * (1 - smooth(0.95, 1, f));
       const dr = o[3] * cam.rx + o[4] * cam.ry; const flip = dr >= 0 ? 1 : -1;
       const bob = 0.1 * Math.sin(t * 1.5), rock = 0.03 * Math.sin(t * 1.9);
-      P.set(c.i, cells.boatCobalt, o[0], o[1], 0.1 + bob, rock, 7.2, 3.4, 0.5, 0.22, flip, a, 0.8);
+      P.set(c.i, cells.boatCobalt, o[0], o[1], 0.1 + bob, rock, 6.0, 2.85, 0.5, 0.5, flip, a, 0.8);
       // wake: behind the stern, a flat pale V (the cell's right end is the stern)
       P.set(c.w, cells.wake, o[0] - o[3] * 2.6, o[1] - o[4] * 2.6, 0.2, 0, 20, 3.2, 0.98, 0.5, flip, a * 0.8, 0.4);
     } else { P.hide(c.i); P.hide(c.w); }

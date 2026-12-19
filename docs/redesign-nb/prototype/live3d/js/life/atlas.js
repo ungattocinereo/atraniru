@@ -57,120 +57,95 @@ export function buildAtlas(THREE) {
   const grad = (ctx, x0, y0, x1, y1, stops) => { const gr = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(s => gr.addColorStop(s[0], s[1])); return gr; };
 
   // ---------- gulls ----------
-  // wing: root at the left edge (anchor), tip right. Width 256, height 96.
+  // thin, broken navy hand line (dashes with small gaps), tapered look by lower alpha
+  function inkB(ctx, lw) {
+    ctx.strokeStyle = NAVY; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.globalAlpha = 0.8;
+    ctx.setLineDash([lw * 9, lw * 0.9, lw * 5, lw * 0.7, lw * 12, lw * 1.2]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  const TIP = '#2B3A63', SHADE = '#C9D3EE';
   cell('gullWing', 256, 96, (ctx, w, h) => {
     const top = [[4, 58], [50, 38], [108, 24], [160, 32], [214, 46], [252, 56]];
     const bot = [[252, 56], [222, 64], [192, 66], [172, 74], [140, 70], [112, 78], [74, 76], [34, 72], [4, 66]];
     const poly = top.concat(bot.slice(1));
-    ctx.fillStyle = grad(ctx, 0, 20, 0, 80, [[0, C.white], [0.55, C.cream], [1, C.lilac]]);
+    ctx.fillStyle = grad(ctx, 0, 20, 0, 80, [[0, C.white], [0.55, C.cream], [1, SHADE]]);
     shape(ctx, poly, true, 0.7); ctx.fill();
-    // cobalt wash under the trailing edge
     ctx.save(); shape(ctx, poly, true, 0); ctx.clip();
-    ctx.fillStyle = 'rgba(120,150,215,0.55)'; ctx.beginPath(); ctx.ellipse(120, 92, 150, 26, -0.05, 0, 7); ctx.fill();
-    // navy wing tip
-    ctx.fillStyle = 'rgba(20,32,58,0.92)'; ctx.beginPath(); ctx.moveTo(196, 30); ctx.lineTo(256, 44); ctx.lineTo(256, 70); ctx.lineTo(206, 66); ctx.quadraticCurveTo(198, 50, 196, 30); ctx.fill();
+    ctx.fillStyle = 'rgba(120,150,215,0.5)'; ctx.beginPath(); ctx.ellipse(120, 92, 150, 26, -0.05, 0, 7); ctx.fill();
+    ctx.fillStyle = TIP; ctx.globalAlpha = 0.92; ctx.beginPath(); ctx.moveTo(196, 30); ctx.lineTo(256, 44); ctx.lineTo(256, 70); ctx.lineTo(206, 66); ctx.quadraticCurveTo(198, 50, 196, 30); ctx.fill(); ctx.globalAlpha = 1;
     ctx.restore();
-    shape(ctx, poly, true, 0.7); ink(ctx, 3.6);
-    // two feather lines
-    ctx.beginPath(); ctx.moveTo(150, 36); ctx.quadraticCurveTo(170, 50, 196, 56); ctx.moveTo(112, 38); ctx.quadraticCurveTo(140, 52, 168, 62); ink(ctx, 2.2);
+    shape(ctx, poly, true, 0.7); inkB(ctx, 6);
   });
   cell('gullBody', 128, 72, (ctx) => {
-    // tail
-    shape(ctx, [[6, 36], [30, 30], [40, 42], [30, 50], [8, 46]], true, 0.6); ctx.fillStyle = C.cream; ctx.fill(); ink(ctx, 3);
-    // body
+    shape(ctx, [[6, 36], [30, 30], [40, 42], [30, 50], [8, 46]], true, 0.6); ctx.fillStyle = C.cream; ctx.fill(); inkB(ctx, 4);
     const body = [[22, 38], [48, 24], [82, 25], [100, 34], [88, 50], [56, 56], [30, 50]];
-    ctx.fillStyle = grad(ctx, 0, 22, 0, 58, [[0, C.white], [0.6, C.cream], [1, C.lilac]]);
+    ctx.fillStyle = grad(ctx, 0, 22, 0, 58, [[0, C.white], [0.6, C.cream], [1, SHADE]]);
     shape(ctx, body, true, 0.7); ctx.fill();
-    ctx.save(); shape(ctx, body, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(130,155,215,0.5)'; ctx.beginPath(); ctx.ellipse(62, 58, 44, 12, 0, 0, 7); ctx.fill(); ctx.restore();
-    shape(ctx, body, true, 0.7); ink(ctx, 3.4);
-    // head
-    ctx.beginPath(); ctx.arc(104, 31, 12, 0, 7); ctx.fillStyle = C.white; ctx.fill(); ink(ctx, 3.2);
-    // beak
-    ctx.beginPath(); ctx.moveTo(114, 28); ctx.lineTo(127, 33); ctx.lineTo(114, 38); ctx.closePath(); ctx.fillStyle = C.amber; ctx.fill(); ink(ctx, 2.4);
-    ctx.beginPath(); ctx.arc(106, 28, 1.8, 0, 7); ctx.fillStyle = NAVY; ctx.fill();
+    ctx.save(); shape(ctx, body, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(130,155,215,0.45)'; ctx.beginPath(); ctx.ellipse(62, 58, 44, 12, 0, 0, 7); ctx.fill(); ctx.restore();
+    shape(ctx, body, true, 0.7); inkB(ctx, 4.5);
+    ctx.beginPath(); ctx.arc(104, 31, 12, 0, 7); ctx.fillStyle = C.white; ctx.fill(); inkB(ctx, 4);
+    ctx.beginPath(); ctx.moveTo(114, 28); ctx.lineTo(127, 33); ctx.lineTo(114, 38); ctx.closePath(); ctx.fillStyle = C.amber; ctx.fill();
+    ctx.beginPath(); ctx.arc(106, 28, 2.4, 0, 7); ctx.fillStyle = NAVY; ctx.fill();
   });
   cell('gullPerch', 100, 112, (ctx) => {
-    // legs
-    ctx.beginPath(); ctx.moveTo(44, 78); ctx.lineTo(42, 104); ctx.moveTo(56, 78); ctx.lineTo(58, 104); ink(ctx, 3);
-    ctx.beginPath(); ctx.moveTo(38, 104); ctx.lineTo(46, 104); ctx.moveTo(54, 104); ctx.lineTo(62, 104); ink(ctx, 2.6);
-    // standing body, head right
+    ctx.beginPath(); ctx.moveTo(44, 78); ctx.lineTo(42, 104); ctx.moveTo(56, 78); ctx.lineTo(58, 104); inkB(ctx, 4);
     const body = [[22, 66], [28, 44], [48, 34], [70, 38], [78, 56], [66, 78], [44, 84], [26, 78]];
-    ctx.fillStyle = grad(ctx, 0, 34, 0, 84, [[0, C.white], [0.6, C.cream], [1, C.lilac]]);
+    ctx.fillStyle = grad(ctx, 0, 34, 0, 84, [[0, C.white], [0.6, C.cream], [1, SHADE]]);
     shape(ctx, body, true, 0.6); ctx.fill();
-    ctx.save(); shape(ctx, body, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(130,155,215,0.5)'; ctx.beginPath(); ctx.ellipse(46, 88, 36, 12, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(20,32,58,0.85)'; ctx.beginPath(); ctx.moveTo(14, 70); ctx.lineTo(40, 62); ctx.lineTo(30, 80); ctx.fill(); ctx.restore();
-    shape(ctx, body, true, 0.6); ink(ctx, 3.2);
-    // folded wing line
-    ctx.beginPath(); ctx.moveTo(30, 52); ctx.quadraticCurveTo(52, 56, 66, 70); ink(ctx, 2.2);
-    // head
-    ctx.beginPath(); ctx.arc(72, 32, 11, 0, 7); ctx.fillStyle = C.white; ctx.fill(); ink(ctx, 3);
-    ctx.beginPath(); ctx.moveTo(81, 28); ctx.lineTo(95, 33); ctx.lineTo(81, 38); ctx.closePath(); ctx.fillStyle = C.amber; ctx.fill(); ink(ctx, 2.2);
-    ctx.beginPath(); ctx.arc(74, 29, 1.7, 0, 7); ctx.fillStyle = NAVY; ctx.fill();
+    ctx.save(); shape(ctx, body, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(130,155,215,0.45)'; ctx.beginPath(); ctx.ellipse(46, 88, 36, 12, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = TIP; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.moveTo(14, 70); ctx.lineTo(40, 62); ctx.lineTo(30, 80); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
+    shape(ctx, body, true, 0.6); inkB(ctx, 4);
+    ctx.beginPath(); ctx.arc(72, 32, 11, 0, 7); ctx.fillStyle = C.white; ctx.fill(); inkB(ctx, 3.6);
+    ctx.beginPath(); ctx.moveTo(81, 28); ctx.lineTo(95, 33); ctx.lineTo(81, 38); ctx.closePath(); ctx.fillStyle = C.amber; ctx.fill();
+    ctx.beginPath(); ctx.arc(74, 29, 2.2, 0, 7); ctx.fillStyle = NAVY; ctx.fill();
   });
 
-  // ---------- vehicles (side view, facing right) ----------
-  function wheel(ctx, x, y, r) {
-    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = 'rgba(20,32,58,0.88)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, 7); ctx.fillStyle = C.cream; ctx.fill();
-  }
-  function car(name, col, colL, colD, sprite) {
-    cell(name, 128, 56, (ctx, w, h) => {
-      // soft ground shadow
-      ctx.fillStyle = 'rgba(70,90,150,0.28)'; ctx.beginPath(); ctx.ellipse(64, 51, 54, 4.5, 0, 0, 7); ctx.fill();
-      const lower = [[6, 40], [8, 28], [26, 24], [102, 24], [122, 30], [124, 42], [110, 46], [18, 46]];
-      const cab = [[28, 25], [38, 8], [86, 8], [102, 25]];
-      wash(ctx, cab, col, [colL, colD], 0.5, 128, 56); shape(ctx, cab, true, 0.5); ink(ctx, 3.2);
-      // windows
-      shape(ctx, [[40, 22], [47, 12], [62, 12], [62, 22]], true, 0.3); ctx.fillStyle = C.sky; ctx.fill(); ink(ctx, 2);
-      shape(ctx, [[67, 22], [67, 12], [83, 12], [94, 22]], true, 0.3); ctx.fillStyle = C.sky; ctx.fill(); ink(ctx, 2);
-      wash(ctx, lower, col, [colL, colD, C.cream], 0.6, 128, 56); shape(ctx, lower, true, 0.6); ink(ctx, 3.4);
-      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(12, 29, 100, 3);
-      wheel(ctx, 32, 46, 9); wheel(ctx, 98, 46, 9);
-      ctx.beginPath(); ctx.arc(32, 46, 9, 0, 7); ink(ctx, 2.2); ctx.beginPath(); ctx.arc(98, 46, 9, 0, 7); ink(ctx, 2.2);
+  // ---------- vehicles: three-quarter from above, soft wash blocks, no wheels, no full outline ----------
+  const SHADOW = 'rgba(94,129,177,0.45)'; // #5E81B1 at 45 %
+  function lighten(hex, k) { const n = parseInt(hex.slice(1), 16); const f = c => Math.round(c + (255 - c) * k); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+  function car(name, col) {
+    cell(name, 128, 64, (ctx) => {
+      ctx.fillStyle = SHADOW; ctx.beginPath(); ctx.ellipse(66, 54, 56, 8, 0, 0, 7); ctx.fill();
+      const side = [[6, 38], [10, 28], [24, 24], [104, 24], [122, 30], [124, 44], [112, 50], [14, 50]];
+      wash(ctx, side, col, [lighten(col, 0.25), col, SHADE], 1.0, 128, 64);
+      // roof: lighter dab
+      const roof = [[26, 24], [38, 8], [90, 8], [108, 24]];
+      wash(ctx, roof, lighten(col, 0.38), [lighten(col, 0.6), lighten(col, 0.2)], 1.0, 128, 64);
+      // glass: pale cobalt dab at the side of the cabin
+      ctx.fillStyle = 'rgba(174,200,236,0.7)'; shape(ctx, [[40, 25], [46, 14], [88, 14], [100, 25]], true, 0.6); ctx.fill();
+      // lower shade band
+      ctx.save(); shape(ctx, side, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(94,129,177,0.3)'; ctx.fillRect(0, 42, 128, 12); ctx.restore();
+      // one broken navy stroke on the shadow side
+      ctx.beginPath(); ctx.moveTo(14, 51); ctx.quadraticCurveTo(60, 56, 112, 51); ctx.strokeStyle = NAVY; ctx.globalAlpha = 0.7; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.setLineDash([46, 5, 20, 6]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     });
   }
-  car('carCream', C.cream, C.white, C.creamD);
-  car('carCobalt', C.cobalt, C.cobaltL, '#3358A8');
-  car('carRose', C.rose, C.roseL, '#C06A63');
-  car('carLemon', C.lemon, '#F8E79A', '#D9B43C');
-  car('carMint', C.mint, '#BFE8D8', '#5FAF98');
-
+  car('carCream', '#F3E7C8'); car('carCobalt', '#5B86C8'); car('carRose', '#E7A8A0'); car('carLemon', '#F2D66B'); car('carMint', '#8FCFB8');
   cell('bus', 256, 80, (ctx) => {
-    ctx.fillStyle = 'rgba(70,90,150,0.28)'; ctx.beginPath(); ctx.ellipse(128, 74, 116, 5, 0, 0, 7); ctx.fill();
-    const body = [[6, 62], [6, 14], [14, 6], [238, 6], [250, 14], [252, 62], [240, 68], [16, 68]];
-    wash(ctx, body, C.cobalt, [C.cobaltL, '#3358A8', C.lilac], 0.8, 256, 80); shape(ctx, body, true, 0.8); ink(ctx, 3.6);
-    ctx.fillStyle = C.cream; ctx.fillRect(8, 46, 242, 7); // cream stripe
-    for (let i = 0; i < 7; i++) { shape(ctx, [[20 + i * 31, 16], [46 + i * 31, 16], [46 + i * 31, 38], [20 + i * 31, 38]], true, 0.3); ctx.fillStyle = C.sky; ctx.fill(); ink(ctx, 2.2); }
-    shape(ctx, [[222, 16], [246, 16], [248, 38], [222, 38]], true, 0.3); ctx.fillStyle = C.sky; ctx.fill(); ink(ctx, 2.2);
-    wheel(ctx, 54, 68, 10); wheel(ctx, 200, 68, 10);
+    ctx.fillStyle = SHADOW; ctx.beginPath(); ctx.ellipse(130, 70, 118, 8, 0, 0, 7); ctx.fill();
+    const body = [[6, 58], [6, 22], [16, 16], [238, 16], [250, 22], [252, 58], [240, 64], [16, 64]];
+    wash(ctx, body, '#4F7FC2', ['#7FA3D8', '#3F6AAD', SHADE], 1.2, 256, 80);
+    const roof = [[14, 16], [22, 4], [236, 4], [248, 16]];
+    wash(ctx, roof, '#FBF8EE', ['#EEF1F8', '#FFFFFF'], 1.0, 256, 80);
+    ctx.fillStyle = 'rgba(176,204,240,0.75)'; shape(ctx, [[18, 24], [236, 24], [236, 38], [18, 38]], true, 0.6); ctx.fill();
+    ctx.save(); shape(ctx, body, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(94,129,177,0.3)'; ctx.fillRect(0, 54, 256, 14); ctx.restore();
+    ctx.beginPath(); ctx.moveTo(16, 65); ctx.quadraticCurveTo(128, 70, 240, 65); ctx.strokeStyle = NAVY; ctx.globalAlpha = 0.7; ctx.lineWidth = 4.5; ctx.lineCap = 'round'; ctx.setLineDash([90, 6, 50, 7]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   });
   cell('scooter', 64, 56, (ctx) => {
-    ctx.fillStyle = 'rgba(70,90,150,0.28)'; ctx.beginPath(); ctx.ellipse(32, 52, 24, 3.5, 0, 0, 7); ctx.fill();
-    wheel(ctx, 14, 46, 7); wheel(ctx, 50, 46, 7);
-    shape(ctx, [[10, 40], [18, 30], [44, 32], [52, 40], [46, 44], [16, 44]], true, 0.4); ctx.fillStyle = C.terra; ctx.fill(); ink(ctx, 2.8);
-    ctx.beginPath(); ctx.moveTo(46, 32); ctx.lineTo(48, 18); ctx.lineTo(54, 18); ink(ctx, 2.6);
-    shape(ctx, [[26, 30], [30, 14], [38, 12], [40, 30]], true, 0.3); ctx.fillStyle = C.rose; ctx.fill(); ink(ctx, 2.4);
-    ctx.beginPath(); ctx.arc(34, 8, 5.5, 0, 7); ctx.fillStyle = C.skin; ctx.fill(); ink(ctx, 2.2);
+    ctx.fillStyle = SHADOW; ctx.beginPath(); ctx.ellipse(32, 50, 24, 5, 0, 0, 7); ctx.fill();
+    wash(ctx, [[8, 42], [14, 32], [46, 32], [56, 40], [50, 46], [14, 46]], C.terra, ['#EE9A78', '#C45F3C'], 0.6, 64, 56);
+    wash(ctx, [[24, 32], [28, 14], [38, 12], [42, 32]], C.rose, [C.roseL, '#C06A63'], 0.5, 64, 56);
+    ctx.beginPath(); ctx.arc(33, 8, 6, 0, 7); ctx.fillStyle = '#E9B79A'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(12, 47); ctx.lineTo(52, 47); ctx.strokeStyle = NAVY; ctx.globalAlpha = 0.6; ctx.lineWidth = 3; ctx.setLineDash([20, 4, 12]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   });
 
-  // ---------- people ----------
-  const suits = { terra: C.terra, cobalt: C.cobalt, lemon: C.lemon, rose: C.rose };
+  // ---------- people: two dabs (skin dot + body dab), no outline, soft cobalt foot shadow ----------
+  const suits = { coral: '#E8674F', cobalt: '#4F7FC2', lemon: '#F2D66B', teal: '#3FB5A8' };
   for (const k in suits) {
     for (let f = 0; f < 2; f++) {
       cell('p_' + k + f, 32, 72, (ctx) => {
-        ctx.fillStyle = 'rgba(70,90,150,0.25)'; ctx.beginPath(); ctx.ellipse(16, 68, 11, 3, 0, 0, 7); ctx.fill();
-        // legs
-        const a = f ? [11, 22] : [14, 18];
-        ctx.lineCap = 'round'; ctx.lineWidth = 4.2; ctx.strokeStyle = C.skin;
-        ctx.beginPath(); ctx.moveTo(14, 42); ctx.lineTo(a[0], 66); ctx.moveTo(18, 42); ctx.lineTo(a[1], 66); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(14, 42); ctx.lineTo(a[0], 66); ctx.moveTo(18, 42); ctx.lineTo(a[1], 66); ctx.lineWidth = 1.4; ctx.strokeStyle = NAVY; ctx.stroke();
-        // body in swimsuit colour
-        shape(ctx, [[10, 20], [22, 20], [23, 44], [9, 44]], true, 0.2); ctx.fillStyle = suits[k]; ctx.fill(); ink(ctx, 2.4);
-        // arms
-        ctx.beginPath(); ctx.moveTo(10, 22); ctx.lineTo(f ? 6 : 8, 38); ctx.moveTo(22, 22); ctx.lineTo(f ? 24 : 26, 38); ctx.lineWidth = 3; ctx.strokeStyle = C.skin; ctx.stroke();
-        // head
-        ctx.beginPath(); ctx.arc(16, 11, 7, 0, 7); ctx.fillStyle = C.skin; ctx.fill(); ink(ctx, 2.4);
-        ctx.beginPath(); ctx.arc(16, 8, 6, Math.PI, 0); ctx.fillStyle = '#7B5A4A'; ctx.globalAlpha = 0.0; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(79,127,194,0.4)'; ctx.beginPath(); ctx.ellipse(16, 66, 12, 4, 0, 0, 7); ctx.fill();
+        const lean = f ? 2.5 : -2.5;
+        wash(ctx, [[9, 20], [23, 20], [24 + lean, 56], [8 + lean, 56]], suits[k], [lighten(suits[k], 0.3), suits[k]], 0.8, 32, 72);
+        ctx.beginPath(); ctx.arc(16 + lean * 0.2, 10, 6.5, 0, 7); ctx.fillStyle = '#E9B79A'; ctx.fill();
       });
     }
   }
@@ -185,30 +160,28 @@ export function buildAtlas(THREE) {
     ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(165,227,218,0.35)'; ctx.beginPath(); ctx.ellipse(48, 20, 40, 12, 0, 0, 7); ctx.stroke();
   });
 
-  // ---------- boats ----------
-  function boat(name, stripe, cabin) {
+
+  // ---------- boats: seen from above like the painted ones: white oval, one colour stripe, loose navy ellipse ----------
+  function boat(name, stripe) {
     cell(name, 160, 76, (ctx) => {
-      ctx.fillStyle = 'rgba(40,110,170,0.35)'; ctx.beginPath(); ctx.ellipse(80, 62, 66, 7, 0, 0, 7); ctx.fill();
-      if (cabin) {
-        shape(ctx, [[64, 34], [72, 14], [106, 14], [116, 34]], true, 0.4); ctx.fillStyle = C.white; ctx.fill(); ink(ctx, 2.8);
-        shape(ctx, [[74, 30], [78, 19], [100, 19], [106, 30]], true, 0.3); ctx.fillStyle = C.sky; ctx.fill(); ink(ctx, 1.8);
-      }
-      const hull = [[8, 34], [60, 31], [120, 31], [152, 28], [138, 54], [112, 62], [40, 62], [20, 52]];
-      ctx.fillStyle = grad(ctx, 0, 30, 0, 62, [[0, C.white], [0.7, C.cream], [1, C.lilac]]);
-      shape(ctx, hull, true, 0.6); ctx.fill();
+      ctx.fillStyle = 'rgba(40,110,170,0.35)'; ctx.beginPath(); ctx.ellipse(82, 46, 70, 14, 0, 0, 7); ctx.fill();
+      const hull = [[6, 38], [30, 22], [100, 17], [154, 38], [100, 59], [30, 54]];
+      ctx.fillStyle = grad(ctx, 0, 17, 0, 59, [[0, C.white], [0.7, C.cream], [1, SHADE]]);
+      shape(ctx, hull, true, 0.8); ctx.fill();
       ctx.save(); shape(ctx, hull, true, 0); ctx.clip();
-      ctx.fillStyle = stripe; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(0, 41); ctx.lineTo(160, 37); ctx.lineTo(160, 46); ctx.lineTo(0, 50); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.fillStyle = 'rgba(110,140,205,0.45)'; ctx.fillRect(0, 54, 160, 12);
+      ctx.fillStyle = stripe; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(0, 33); ctx.lineTo(160, 33); ctx.lineTo(160, 42); ctx.lineTo(0, 42); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(110,140,205,0.4)'; ctx.fillRect(0, 50, 160, 12);
       ctx.restore();
-      shape(ctx, hull, true, 0.6); ink(ctx, 3.4);
+      shape(ctx, hull, true, 1.4); ctx.strokeStyle = NAVY; ctx.globalAlpha = 0.8; ctx.lineWidth = 4.5; ctx.setLineDash([60, 5, 36, 6]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     });
   }
-  boat('boatTerra', C.terra, false); boat('boatCobalt', C.cobalt, true); boat('boatLemon', C.lemon, false);
+  boat('boatTerra', C.terra); boat('boatCobalt', C.cobalt); boat('boatLemon', C.lemon);
   cell('wake', 256, 40, (ctx) => {
     const gr = ctx.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(250,253,250,0.85)');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(254, 20); ctx.lineTo(8, 6); ctx.lineTo(8, 34); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = gr; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(254, 20); ctx.lineTo(20, 5); ctx.moveTo(254, 20); ctx.lineTo(20, 35); ctx.stroke();
   });
+
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.NoColorSpace; tex.premultiplyAlpha = true; tex.generateMipmaps = true;

@@ -1,0 +1,663 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  heroImage: string;
+  heroAlt?: string;
+  category: string;
+  date: string;
+  dateFormatted: string;
+  readTime: string;
+  authorName?: string;
+  authorRole?: string;
+  tags?: string[];
+  excerpt?: string;
+}
+
+const {
+  title,
+  description = '',
+  heroImage,
+  heroAlt = '',
+  category,
+  date,
+  dateFormatted,
+  readTime,
+  authorName = 'Алина',
+  authorRole = 'Автор блога АМАЛЬФИГЕТЬ',
+  tags = [],
+  excerpt = '',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:title" content={`${title} — АМАЛЬФИГЕТЬ`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content={heroImage} />
+
+    <title>{title} — АМАЛЬФИГЕТЬ</title>
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div class="reading-progress" id="progress"></div>
+    <a href="#main" class="skip-link">Перейти к содержимому</a>
+
+    <header class="header" role="banner">
+      <a href="/" class="logo">ATRANI.RU</a>
+      <nav class="nav" role="navigation">
+        <a href="/experiences">Экскурсии</a>
+        <a href="/apartments">Апартаменты</a>
+        <a href="/blog">Блог</a>
+        <a href="/contacts">Контакты</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <article>
+        <header class="article-hero">
+          <div class="article-hero-bg">
+            <img src={heroImage} alt={heroAlt} />
+          </div>
+          <div class="article-hero-content">
+            <div class="article-meta">
+              <span class="article-category">{category}</span>
+              <time class="article-date" datetime={date}>{dateFormatted}</time>
+              <span class="article-read-time">{readTime}</span>
+            </div>
+            <h1 class="article-title">{title}</h1>
+            {excerpt && <p class="article-excerpt">{excerpt}</p>}
+            <div class="author-block">
+              <div class="author-info">
+                <span class="author-name">{authorName}</span>
+                <span class="author-role">{authorRole}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="article-content">
+          <slot />
+
+          {tags.length > 0 && (
+            <div class="article-tags reveal">
+              {tags.map(tag => (
+                <a href="#" class="tag">{tag}</a>
+              ))}
+            </div>
+          )}
+
+          <div class="share-block reveal">
+            <span class="share-label">Поделиться</span>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" aria-label="Поделиться в Telegram">TG</a>
+              <a href="#" class="share-btn" aria-label="Поделиться в WhatsApp">WA</a>
+              <a href="#" class="share-btn" aria-label="Поделиться в Facebook">FB</a>
+            </div>
+          </div>
+
+          <div class="author-bio reveal">
+            <div class="author-bio-content">
+              <h4>{authorName}</h4>
+              <p>Автор блога АМАЛЬФИГЕТЬ. Пишу о жизни и приключениях на Амальфитанском побережье — честно, с любовью и без туристических клише.</p>
+              <div class="author-bio-links">
+                <a href="/blog">Все статьи автора</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <section class="newsletter">
+        <div class="newsletter-content">
+          <h2 class="newsletter-title">Италия в вашей почте</h2>
+          <p class="newsletter-text">Раз в неделю — новые маршруты, секретные места и истории из жизни на побережье. Без спама, только полезное.</p>
+          <form class="newsletter-form">
+            <input type="email" class="newsletter-input" placeholder="Ваш email" required />
+            <button type="submit" class="newsletter-btn">Подписаться</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo">ATRANI.RU</a>
+          <p>Ваш проводник по Амальфитанскому побережью</p>
+        </div>
+        <div class="footer-col">
+          <h4>Навигация</h4>
+          <ul>
+            <li><a href="/">Главная</a></li>
+            <li><a href="/apartments">Апартаменты</a></li>
+            <li><a href="/blog">Блог</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Услуги</h4>
+          <ul>
+            <li><a href="/experiences">Экскурсии</a></li>
+            <li><a href="/transport">Транспорт</a></li>
+            <li><a href="/contacts">Контакты</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Контакты</h4>
+          <p>Атрани, Италия</p>
+          <a href="mailto:info@atrani.ru">info@atrani.ru</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2014–2026 CristallPont S.R.L. Все права защищены.</p>
+        <div class="social-links">
+          <a href="#" aria-label="Instagram">Instagram</a>
+          <a href="#" aria-label="Facebook">Facebook</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Reading progress
+      const progressBar = document.getElementById('progress');
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = (scrollTop / docHeight) * 100;
+        if (progressBar) progressBar.style.width = progress + '%';
+      });
+
+      // Reveal on scroll
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @import '../styles/global.css';
+</style>
+
+<style>
+  /* Reading Progress Bar */
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 4px;
+    background: var(--color-orange);
+    z-index: 1000;
+    transition: width 0.1s;
+  }
+
+  /* Article Hero */
+  .article-hero {
+    padding: 160px 40px 80px;
+    background: var(--color-navy-deep);
+    color: white;
+    position: relative;
+    overflow: hidden;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .article-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(5,10,20,0.95) 0%, rgba(5,10,20,0.7) 50%, rgba(5,10,20,0.4) 100%);
+    z-index: 1;
+  }
+
+  .article-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .article-hero-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .article-hero-content {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .article-category {
+    display: inline-block;
+    padding: 8px 16px;
+    background: var(--color-orange);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: white;
+  }
+
+  .article-date {
+    font-size: 14px;
+    color: var(--color-gray);
+  }
+
+  .article-read-time {
+    font-size: 14px;
+    color: var(--color-gray);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .article-read-time::before {
+    content: '◷';
+    font-size: 16px;
+  }
+
+  .article-title {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+  }
+
+  .article-excerpt {
+    font-size: 20px;
+    color: var(--color-gray);
+    max-width: 700px;
+  }
+
+  .author-block {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .author-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .author-name {
+    font-weight: 600;
+    color: white;
+  }
+
+  .author-role {
+    font-size: 14px;
+    color: var(--color-gray);
+  }
+
+  /* Article Content */
+  .article-content {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 80px 40px;
+  }
+
+  .article-content :global(p) {
+    margin-bottom: 28px;
+    color: var(--color-gray-dark);
+    font-size: 18px;
+    line-height: 1.8;
+  }
+
+  .article-content :global(p:first-of-type::first-letter) {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 800;
+    float: left;
+    line-height: 0.8;
+    margin-right: 12px;
+    margin-top: 8px;
+    color: var(--color-navy);
+  }
+
+  .article-content :global(h2) {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin: 56px 0 24px;
+    color: var(--color-navy);
+  }
+
+  .article-content :global(h3) {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    margin: 40px 0 16px;
+    color: var(--color-navy);
+  }
+
+  .article-content :global(blockquote) {
+    margin: 48px 0;
+    padding: 32px 40px;
+    background: transparent;
+    border: 2px solid var(--color-navy);
+    border-left: 4px solid var(--color-orange);
+    position: relative;
+  }
+
+  .article-content :global(blockquote::before) {
+    content: '\201C';
+    position: absolute;
+    top: -10px;
+    left: 24px;
+    font-family: var(--font-display);
+    font-size: 80px;
+    font-weight: 900;
+    color: var(--color-orange);
+    line-height: 1;
+    opacity: 0.4;
+  }
+
+  .article-content :global(blockquote p) {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 16px;
+    color: var(--color-navy);
+  }
+
+  .article-content :global(blockquote cite) {
+    font-style: normal;
+    font-size: 14px;
+    color: var(--color-gray);
+  }
+
+  /* In-article figures */
+  .article-content :global(figure) {
+    margin: 48px -80px;
+  }
+
+  .article-content :global(figure img) {
+    width: 100%;
+    display: block;
+  }
+
+  .article-content :global(figcaption) {
+    padding: 16px 0;
+    font-size: 14px;
+    color: var(--color-gray);
+    border-bottom: 1px solid var(--color-gray-light);
+  }
+
+  /* Photo Gallery */
+  .article-content :global(.photo-gallery) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 48px -80px;
+  }
+
+  .article-content :global(.photo-gallery img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    aspect-ratio: 4/3;
+    display: block;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .article-content :global(.photo-gallery img:hover) {
+    transform: scale(1.02);
+  }
+
+  .article-content :global(.photo-gallery .gallery-wide) {
+    grid-column: 1 / -1;
+  }
+
+  /* Tags */
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--color-gray-light);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 8px 16px;
+    background: var(--color-gray-light);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-navy);
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .tag:hover {
+    background: var(--color-navy);
+    color: white;
+  }
+
+  /* Share */
+  .share-block {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 32px;
+    padding: 24px 0;
+    border-top: 1px solid var(--color-gray-light);
+    border-bottom: 1px solid var(--color-gray-light);
+  }
+
+  .share-label {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--color-gray);
+  }
+
+  .share-buttons {
+    display: flex;
+    gap: 12px;
+  }
+
+  .share-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-navy);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s var(--ease-out);
+  }
+
+  .share-btn:hover {
+    background: var(--color-orange);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  /* Author Bio */
+  .author-bio {
+    display: flex;
+    gap: 24px;
+    margin-top: 48px;
+    padding: 32px;
+    background: transparent;
+    border: 2px solid var(--color-navy);
+    position: relative;
+  }
+
+  .author-bio::before {
+    content: 'Об авторе';
+    position: absolute;
+    top: -12px;
+    left: 24px;
+    background: white;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--color-orange);
+  }
+
+  .author-bio-content h4 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--color-navy);
+  }
+
+  .author-bio-content p {
+    font-size: 15px;
+    color: var(--color-gray-dark);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+
+  .author-bio-links {
+    display: flex;
+    gap: 16px;
+  }
+
+  .author-bio-links a {
+    font-size: 13px;
+    color: var(--color-orange);
+    text-decoration: none;
+  }
+
+  /* Newsletter */
+  .newsletter {
+    background: var(--color-orange);
+    padding: 80px 40px;
+    text-align: center;
+  }
+
+  .newsletter-content {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .newsletter-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 16px;
+  }
+
+  .newsletter-text {
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 32px;
+  }
+
+  .newsletter-form {
+    display: flex;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .newsletter-input {
+    flex: 1;
+    padding: 16px 20px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    border: none;
+    background: white;
+  }
+
+  .newsletter-input:focus {
+    outline: none;
+  }
+
+  .newsletter-btn {
+    padding: 16px 28px;
+    background: var(--color-navy-deep);
+    color: white;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .newsletter-btn:hover {
+    background: var(--color-navy);
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .article-content :global(figure),
+    .article-content :global(.photo-gallery) {
+      margin: 48px 0;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .article-hero {
+      padding: 120px 20px 60px;
+    }
+
+    .article-content {
+      padding: 60px 20px;
+    }
+
+    .article-content :global(.photo-gallery) {
+      grid-template-columns: 1fr;
+    }
+
+    .author-bio {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .newsletter-form {
+      flex-direction: column;
+    }
+
+    .share-block {
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-start;
+    }
+  }
+</style>

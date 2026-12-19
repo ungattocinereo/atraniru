@@ -1265,13 +1265,13 @@ def roof_tint(b, g):
     Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
     flat = b.mapr(Nz, 0.85, 0.95, 0, 1)
     stripe = b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.45)), 0.16, 0.2, 1, 0)
-    base, dense = ((srgb('#DC9468'), srgb('#BC7250')) if TARGET else (srgb('#DA683B'), srgb('#B94C34'))) if AM else (srgb('#E2673B'), srgb('#B94A3C'))
+    base, dense = ((srgb('#CC9068'), srgb('#AE6E50')) if TARGET else (srgb('#DA683B'), srgb('#B94C34'))) if AM else (srgb('#E2673B'), srgb('#B94A3C'))
     row = b.math('FLOOR', b.math('DIVIDE', Pz, 0.45))
     s2_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
     tile = b.math('FLOOR', b.math('DIVIDE', s2_, 1.1))
     th = hash3(b, row, tile, 5.0)
     rh = hash3(b, row, 3.0, 9.0)
-    base = b.mixc(b.math('MULTIPLY', rh, 0.45), base, srgb('#EBA25E') if TARGET else srgb('#EE9448'))
+    base = b.mixc(b.math('MULTIPLY', rh, 0.45), base, srgb('#DCA068') if TARGET else srgb('#EE9448'))
     base = b.mixc(b.mapr(th, 0.55, 1.0, 0.0, 0.55), base, srgb('#F4C08C') if TARGET else srgb('#F6B878'))
     base = b.mixc(b.mapr(th, 0.25, 0.0, 0.0, 0.35), base, srgb('#C98558') if TARGET else srgb('#C8503A'))
     dense = b.mixc(b.math('MULTIPLY', rh, 0.35), dense, srgb('#C8704A'))
@@ -1343,15 +1343,15 @@ def ground_tint(b, g):
     if ITALY:
         # less green: a third of the saturation goes, silvery olive groves, ochre dry grass and limestone patches
         hs_ = b.n('ShaderNodeHueSaturation')
-        hs_.inputs['Saturation'].default_value = 1.0 if TARGET else 0.74
-        hs_.inputs['Value'].default_value = 0.86 if TARGET else 0.97
+        hs_.inputs['Saturation'].default_value = 0.8 if TARGET else 0.74
+        hs_.inputs['Value'].default_value = 0.78 if TARGET else 0.97
         if TARGET:
             hs_.inputs['Hue'].default_value = 0.46
         b.nt.links.new(c, hs_.inputs['Color'])
         c = hs_.outputs[0]
         flat_i = b.mapr(Nz, 0.55, 0.8, 0, 1)
-        dry = b.math('MULTIPLY', b.mapr(noise(1 / 26.0, 1.0, (23, 5, 8)), 0.58, 0.70, 0, 0.42), flat_i)
-        c = b.mixc(dry, c, srgb('#CDBB6A') if TARGET else srgb('#D4D890'))
+        dry = b.math('MULTIPLY', b.mapr(noise(1 / 26.0, 1.0, (23, 5, 8)), 0.58, 0.70, 0, 0.25 if TARGET else 0.42), flat_i)
+        c = b.mixc(dry, c, srgb('#BDB470') if TARGET else srgb('#D4D890'))
         silver = b.math('MULTIPLY', b.mapr(noise(1 / 40.0, 1.0, (31, 9, 2)), 0.50, 0.62, 0, 0.65), flat_i)
         c = b.mixc(silver, c, srgb('#A9AE72') if TARGET else srgb('#B8C4A4'))
         lime = b.math('MULTIPLY', b.mapr(Nz, 0.7, 0.45, 0, 1), b.mapr(noise(1 / 9.0, 2.0, (5, 3, 1)), 0.45, 0.58, 0, 0.7))
@@ -1590,7 +1590,7 @@ def stone_tint(b, g):
         joint = b.mapr(b.math('FRACT', b.math('ADD', b.math('DIVIDE', sx_, 1.7), b.math('MULTIPLY', b.math('FLOOR', b.math('DIVIDE', Pz, 0.9)), 0.37))), 0.0, 0.04, 1, 0)
         sw = b.mixc(b.math('MULTIPLY', b.math('MAXIMUM', course, joint), 0.3), sw, srgb('#7A7B86'))
         t = b.mixc(wallf, t, sw)
-    d = b.mixc(1.0, t, srgb('#C8CCE2') if TARGET else srgb('#B9C7E0'), blend='MULTIPLY')
+    d = b.mixc(1.0, t, srgb('#D0CFE0') if TARGET else srgb('#B9C7E0'), blend='MULTIPLY')
     return t, d
 
 
@@ -1618,7 +1618,7 @@ for _k, _h in R6_TINT.items():
 mk_mat('ANCHOR', srgb('#C4583A'), srgb('#A85248'), 1.0, 1.0, 0.3)
 mk_mat('DARK', srgb('#1C2B56'), srgb('#1C2B56'), 1.0, 1.0, 0.0)
 mk_mat('FLAT', srgb('#DDD6CC'), mul('#DDD6CC', '#BCC9DE'), 1.0, 0.9, 0.0, scale=(0.01, 0.03, 0.03))
-mk_mat('SAND', srgb('#F2E4C4' if TARGET else '#F3DCA8'), mul('#F2E4C4' if TARGET else '#F3DCA8', '#BCC9DE'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
+mk_mat('SAND', srgb('#F2E8D0' if TARGET else '#F3DCA8'), mul('#F2E8D0' if TARGET else '#F3DCA8', '#BCC9DE'), 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03))
 mk_mat('SLOPE', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=slope_tint)
 mk_mat('CYP', srgb('#2A5B45'), mul('#2A5B45', '#BCC9DE'), 1.0, 1.0, 0.0, scale=(0.02, 0.02, 0.02), building=0.0)
 mk_mat('SEA', None, None, 1.0, 0.9, 0.5, scale=(0.006, 0.03, 0.04), tint_nodes=sea_tint)

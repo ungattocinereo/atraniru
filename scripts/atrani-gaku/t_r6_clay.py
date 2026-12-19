@@ -16,6 +16,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 # name: (azimuth of the eye seen from the target, deg, 0 = south/-Y, + = east), elevation, distance, target, fov, res
 VIEWS = {
+    'FOOT': (14.0, 22.0, 300, (85, -12, 3), 12.0, (1600, 900)),
+    'BREAK': (14.0, 22.0, 300, (-40, -160, 0), 12.0, (1600, 900)),
     'ST1': (14.0, 22.0, 350, (-74, 0, 22), 11.0, (1600, 900)),
     'ST2': (14.0, 22.0, 350, (-120, 30, 55), 11.0, (1600, 900)),
     'ST3': (14.0, 22.0, 350, (115, 150, 38), 11.0, (1600, 900)),

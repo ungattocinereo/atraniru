@@ -43,7 +43,7 @@ ITALY = os.environ.get('GK_LOOK', '') in ('italy', 'target')
 TARGET = os.environ.get('GK_LOOK', '') == 'target'
 TG_GAMMA = float(os.environ.get('GK_TG_GAMMA', '1.3'))      # target grade: darker mids
 TG_WARM = (1.0, 0.985, 0.95)
-GK_SHADOW = float(os.environ.get('GK_SHADOW', ('1.3' if TARGET else '1.05') if ITALY else '1.0'))        # multiplier for cast shadow strength, own (shadow side) tint and occlusion
+GK_SHADOW = float(os.environ.get('GK_SHADOW', ('1.6' if TARGET else '1.05') if ITALY else '1.0'))        # multiplier for cast shadow strength, own (shadow side) tint and occlusion
 GK_CONTRAST = float(os.environ.get('GK_CONTRAST', ('1.2' if TARGET else '1.12') if ITALY else '1.13'))    # slope of the final curve around mid grey 0.55
 LIVE_EXPORT = os.environ.get('GK_LIVE_EXPORT', '')
 if GK_HERO:
@@ -433,15 +433,15 @@ R6_CLS = {   # r6 geometry (blender/Atrani-gaku-r6.blend): material name -> clas
     # r7 (hills and real windows), table: material -> class
     'r7_macera_top': 'R7_MTOP', 'r7_macera_wall': 'R7_MWALL', 'r7_macera_foot': 'R7_MFOOT', 'r7_stair': 'R7_STAIR', 'r7_olive': 'R7_OLIVE',
     'r7_net': 'R7_NET', 'r7_bush': 'R7_BUSH', 'r7_cypress': 'R7_CYP', 'r7_hillhouse_white': 'R7_HHW', 'r7_hillhouse_pink': 'R7_HHP',
-    'r7_hillhouse_coral': 'R7_HHC', 'r7_hillhouse_roof': 'R7_HHR', 'r7_cliff_rock': 'R7_CLIFF', 'r7_tuft': 'R7_TUFT',
+    'r7_hillhouse_coral': 'R7_HHC', 'r7_hillhouse_roof': 'R7_HHR', 'r7_cliff_rock': 'R7_CLIFF', 'r7_cliff_rock_dark': 'R7_CLIFFD', 'r7_boulder': 'R7_BOULDER', 'r7_boulder_dark': 'R7_BOULDERD', 'r7_clump': 'R7_CLUMP', 'r7_macera_top_dry': 'R7_MTOPDRY', 'r7_macera_top_dark': 'R7_MTOPDK', 'r7_tuft': 'R7_TUFT',
     'r7_window': 'R7_WIN', 'r7_window_frame': 'R7_WFR', 'r7_door_green': 'R6_SHG', 'r7_door_blue': 'R6_SHB'}
 R6_TINT = {'R6_TERR': '#EDBBA6', 'R6_CHIM': '#F4E8D4', 'R6_SHG': '#3F8F6E', 'R6_SHB': '#3F74B8', 'R6_SHL': '#A9A3C8',
            'R6_LW': '#FDFBF5', 'R6_LC': '#F2705E', 'R6_LB': '#2F6FD0', 'R6_LL': '#F7E48B', 'R6_POT': '#E39A82', 'R6_GER': '#E04A7E',
            'R6_PERG': '#DCCFB2', 'R6_VINE': '#9CC25C', 'R6_LEM': '#F6D83C', 'R6_AWA': '#FDFBF5', 'R6_AWB': '#F2705E', 'R6_MAJ': '#F1CB45',
            'R6_BGM': '#D8479B', 'R6_BGV': '#9A5FD0',
-           'R7_MTOP': '#7F9040', 'R7_MWALL': '#CDBF98', 'R7_MFOOT': '#7A82A4', 'R7_STAIR': '#F1E6C8', 'R7_OLIVE': '#4A5A2C', 'R7_NET': '#37522F',
+           'R7_MTOP': '#6A7C3C', 'R7_MWALL': '#D8CFB4', 'R7_MFOOT': '#5E6E4A', 'R7_STAIR': '#F1E6C8', 'R7_OLIVE': '#4F6B3A', 'R7_NET': '#37522F',
            'R7_BUSH': '#617436', 'R7_CYP': '#2E4C36', 'R7_HHW': '#F8EDD6', 'R7_HHP': '#F0B0A8', 'R7_HHC': '#E58F6E', 'R7_HHR': '#D8744A',
-           'R7_CLIFF': '#BCA67F', 'R7_TUFT': '#86A040', 'R7_WIN': '#2B4A8C', 'R7_WFR': '#F4EBD6'}
+           'R7_CLIFF': '#ABA698', 'R7_CLIFFD': '#7F7F9C', 'R7_BOULDER': '#E6DCC6', 'R7_BOULDERD': '#A9A6BE', 'R7_CLUMP': '#4F6B3A', 'R7_MTOPDRY': '#C9B45A', 'R7_MTOPDK': '#7C8A45', 'R7_TUFT': '#86A040', 'R7_WIN': '#2B4A8C', 'R7_WFR': '#F4EBD6'}
 if ITALY:
     R6_TINT.update({'R6_BGM': '#D6338A', 'R6_BGV': '#D6338A', 'R6_TERR': '#F1DDD6'})
 R7_NOINK = ('gk_r7_macere_tops', 'gk_r7_olives', 'gk_r7_nets', 'gk_r7_bushes', 'gk_r7_tufts', 'gk_r7_stairs', 'gk_r7_cypress', 'gk_r7_windows', 'gk_r7_doors', 'gk_r7_shutters')     # r7: landscape bits and windows carry no outline
@@ -843,11 +843,11 @@ def build_group():
         return c
     tint_v = vary(gi.outputs['Tint'], 0.6)
     dense_v = vary(gi.outputs['Dense'], 1.0)
-    dense_v = b.mixc(0.35 if ITALY else 0.7, dense_v, srgb('#D6E0F4') if ITALY else srgb('#C4D0EA'), blend='MULTIPLY')      # firmer step lit wall / shadow wall
+    dense_v = b.mixc((0.8 if TARGET else 0.35) if ITALY else 0.7, dense_v, (srgb('#BCC6E6') if TARGET else srgb('#D6E0F4')) if ITALY else srgb('#C4D0EA'), blend='MULTIPLY')      # firmer step lit wall / shadow wall
     warm = gam(b.mixc(0.18 if AM else 0.12, gam(tint_v, 0.4545), gam(WARM, 0.4545)), 2.2)
     if VLV >= 1:
         # A: the shadow wall is clearly darker and never bare paper; lit walls take a half-tone by their angle to the sun
-        dense_v = b.mixc(b.mapr(gi.outputs['Building'], 0, 1, 0.15 * GK_SHADOW, min(0.55 * GK_SHADOW, 0.92)), dense_v, srgb('#B4C3E6') if VLV < 2 else (srgb('#C9D6F4') if ITALY else srgb('#A3BCF2')), blend='MULTIPLY')
+        dense_v = b.mixc(b.mapr(gi.outputs['Building'], 0, 1, 0.15 * GK_SHADOW, min(0.55 * GK_SHADOW, 0.92)), dense_v, srgb('#B4C3E6') if VLV < 2 else ((srgb('#A9B5DC') if TARGET else srgb('#C9D6F4')) if ITALY else srgb('#A3BCF2')), blend='MULTIPLY')
         half = b.math('MULTIPLY', b.mapr(ns, 0.14, 0.62, 0.50, 0.0, smooth=True), facing)
         mid = b.mixc(1.0, tint_v, srgb('#DCE3F0') if VLV < 2 else srgb('#D3E0F6'), blend='MULTIPLY')
         warm = b.mixc(half, warm, mid)
@@ -925,7 +925,7 @@ def build_group():
     ao.inputs['Distance'].default_value = 5.0
     ao.samples = 4
     ao.only_local = False
-    aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.3, 0.75, 1.0, 0.0), 0.42 * GK_SHADOW)
+    aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.3, 0.75, 1.0, 0.0), 0.42 * min(GK_SHADOW, 1.15))
     out = b.mixc(aodark, out, srgb('#7F97D0') if ITALY else srgb('#3F63A6'))
     if VLV >= 3:
         # C: soft occlusion in corners, under eaves, in windows and arches
@@ -934,7 +934,7 @@ def build_group():
         ao2.samples = 8
         ao2.only_local = False
         onp = b.mapr(density, 0.02, 0.3, 0, 1)       # only on paint: the paper margin stays paper
-        out = b.mixc(b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(ao2.outputs['AO'], 0.35, 0.85, 1.0, 0.0), 0.38 * GK_SHADOW), onp), out, srgb('#6F8AC8') if ITALY else srgb('#34529C'))
+        out = b.mixc(b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(ao2.outputs['AO'], 0.35, 0.85, 1.0, 0.0), 0.38 * min(GK_SHADOW, 1.15)), onp), out, srgb('#6F8AC8') if ITALY else srgb('#34529C'))
         # C: aerial perspective by distance from the camera: lighter, bluer, less chroma
         cdn = b.n('ShaderNodeCameraData')
         vd = cdn.outputs['View Distance']
@@ -1264,18 +1264,18 @@ def roof_tint(b, g):
     Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
     flat = b.mapr(Nz, 0.85, 0.95, 0, 1)
     stripe = b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.45)), 0.16, 0.2, 1, 0)
-    base, dense = ((srgb('#D8744A'), srgb('#AC5238')) if TARGET else (srgb('#DA683B'), srgb('#B94C34'))) if AM else (srgb('#E2673B'), srgb('#B94A3C'))
+    base, dense = ((srgb('#E8A06A'), srgb('#C97B52')) if TARGET else (srgb('#DA683B'), srgb('#B94C34'))) if AM else (srgb('#E2673B'), srgb('#B94A3C'))
     row = b.math('FLOOR', b.math('DIVIDE', Pz, 0.45))
     s2_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
     tile = b.math('FLOOR', b.math('DIVIDE', s2_, 1.1))
     th = hash3(b, row, tile, 5.0)
     rh = hash3(b, row, 3.0, 9.0)
-    base = b.mixc(b.math('MULTIPLY', rh, 0.45), base, srgb('#EE9448'))
-    base = b.mixc(b.mapr(th, 0.55, 1.0, 0.0, 0.55), base, srgb('#F6B878'))
-    base = b.mixc(b.mapr(th, 0.25, 0.0, 0.0, 0.35), base, srgb('#C8503A'))
+    base = b.mixc(b.math('MULTIPLY', rh, 0.45), base, srgb('#EBA25E') if TARGET else srgb('#EE9448'))
+    base = b.mixc(b.mapr(th, 0.55, 1.0, 0.0, 0.55), base, srgb('#F4C08C') if TARGET else srgb('#F6B878'))
+    base = b.mixc(b.mapr(th, 0.25, 0.0, 0.0, 0.35), base, srgb('#C98558') if TARGET else srgb('#C8503A'))
     dense = b.mixc(b.math('MULTIPLY', rh, 0.35), dense, srgb('#C8704A'))
-    tl = b.mixc(b.math('MULTIPLY', stripe, 0.36), base, srgb('#B24A38'))
-    dl = b.mixc(b.math('MULTIPLY', stripe, 0.36), dense, srgb('#8E3F46'))
+    tl = b.mixc(b.math('MULTIPLY', stripe, 0.5 if TARGET else 0.36), base, srgb('#C27650') if TARGET else srgb('#B24A38'))
+    dl = b.mixc(b.math('MULTIPLY', stripe, 0.5 if TARGET else 0.36), dense, srgb('#9A5A4A') if TARGET else srgb('#8E3F46'))
     sd = attr(b, 'gk_seed')
     fl = (srgb('#FBF4E4') if ITALY else b.mixc(b.mapr(sd, 0.5, 0.501, 0, 1), srgb('#F7F1E4'), srgb('#EDE0C8'))) if AM else b.mixc(b.mapr(sd, 0.5, 0.501, 0, 1), srgb('#EBC1A2'), srgb('#CFC8DE'))
     fld = b.mixc(1.0, fl, srgb('#C9CDEB') if ITALY else SHADE, blend='MULTIPLY')
@@ -1376,7 +1376,7 @@ def slope_tint(b, g):
     b.nt.links.new(b.vm('MULTIPLY', geo.outputs['Position'], (0.5, 0.5, 0.06)).outputs[0], nz.inputs['Vector'])
     nz.inputs['Scale'].default_value = 1.0
     nz.inputs['Detail'].default_value = 1.0
-    rc = b.mixc(b.mapr(nz.outputs[0], 0.4, 0.6, 0, 1), (srgb('#D6C294') if TARGET else srgb('#E3E6C4')) if ITALY else srgb('#EAD9B8'), (srgb('#BBAA84') if TARGET else srgb('#D4DAAE')) if ITALY else srgb('#DCC9A2'))     # vertical strokes
+    rc = b.mixc(b.mapr(nz.outputs[0], 0.4, 0.6, 0, 1), (srgb('#CBC2A6') if TARGET else srgb('#E3E6C4')) if ITALY else srgb('#EAD9B8'), (srgb('#A9A28E') if TARGET else srgb('#D4DAAE')) if ITALY else srgb('#DCC9A2'))     # vertical strokes
     def big(sc_, off):
         n_ = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
         b.nt.links.new(b.vm('SCALE', b.vm('ADD', geo.outputs['Position'], off).outputs[0], sc_).outputs[0], n_.inputs['Vector'])
@@ -1501,10 +1501,10 @@ def sea_tint(b, g):
     sp = b.n('ShaderNodeSeparateColor')
     b.nt.links.new(im.outputs['Color'], sp.inputs[0])
     r2, r8, r40 = sp.outputs[0], sp.outputs[1], sp.outputs[2]
-    nmid = b.mapr(r40, 0.03, 0.14, 0, 1)
-    nnear = b.mapr(r8, 0.04, 0.22, 0, 1)
-    c = ((b.mixc(nmid, srgb('#214F8C'), srgb('#3A8FBC')) if TARGET else b.mixc(nmid, srgb('#1F55BE'), srgb('#3480D6'))) if ITALY else b.mixc(nmid, srgb('#134896'), srgb('#1E7FC8'))) if AM else b.mixc(nmid, srgb('#1B4FAE'), srgb('#1F8FD3'))
-    c = b.mixc(nnear, c, (srgb('#52C4BE') if TARGET else srgb('#2FD0D0') if ITALY else srgb('#3FC4CC')) if AM else srgb('#49C6D8'))
+    nmid = b.mapr(r40, 0.10, 0.34, 0, 1) if TARGET else b.mapr(r40, 0.03, 0.14, 0, 1)
+    nnear = b.mapr(r8, 0.12, 0.40, 0, 1) if TARGET else b.mapr(r8, 0.04, 0.22, 0, 1)
+    c = ((b.mixc(nmid, srgb('#1F66BA'), srgb('#2E92CC')) if TARGET else b.mixc(nmid, srgb('#1F55BE'), srgb('#3480D6'))) if ITALY else b.mixc(nmid, srgb('#134896'), srgb('#1E7FC8'))) if AM else b.mixc(nmid, srgb('#1B4FAE'), srgb('#1F8FD3'))
+    c = b.mixc(nnear, c, (srgb('#3FD0C4') if TARGET else srgb('#2FD0D0') if ITALY else srgb('#3FC4CC')) if AM else srgb('#49C6D8'))
     # ripples stretched along X
     n1 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
     b.nt.links.new(b.vm('MULTIPLY', geo.outputs['Position'], (0.05, 0.4, 1.0)).outputs[0], n1.inputs['Vector'])
@@ -1512,6 +1512,8 @@ def sea_tint(b, g):
     n1.inputs['Detail'].default_value = 1.0
     dark = b.math('MULTIPLY', b.mapr(n1.outputs[0], 0.50, 0.60, 0, 1), 0.45)
     c = b.mixc(dark, c, srgb('#17479C'))
+    if TARGET:
+        c = b.mixc(b.mapr(Py, -90.0, -220.0, 0, 0.55), c, srgb('#1B4A98'))        # darker ultramarine toward the bottom edge
     n2 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
     b.nt.links.new(b.vm('MULTIPLY', b.vm('ADD', geo.outputs['Position'], (31.0, 7.0, 3.0)).outputs[0], (0.15, 0.9, 1.0)).outputs[0], n2.inputs['Vector'])
     n2.inputs['Scale'].default_value = 1.0
@@ -1521,10 +1523,10 @@ def sea_tint(b, g):
     if TARGET:
         # sun-glint path east of the church: pale streaks over a soft band
         gband = b.math('MULTIPLY', b.mapr(b.math('ABSOLUTE', b.math('SUBTRACT', Px, 100.0)), 45.0, 12.0, 0, 1), b.mapr(Py, -22.0, -40.0, 0, 1))
-        gband = b.math('MULTIPLY', gband, b.mapr(Py, -170.0, -90.0, 0, 1))
+        gband = b.math('MULTIPLY', gband, b.mapr(Py, -380.0, -90.0, 0, 1))
         gstr = b.mapr(n2.outputs[0], 0.50, 0.64, 0, 1)
-        c = b.mixc(b.math('MULTIPLY', gband, b.math('MULTIPLY', gstr, 0.85)), c, srgb('#EFF7F2'))
-        c = b.mixc(b.math('MULTIPLY', gband, 0.3), c, srgb('#7BBBC6'))
+        c = b.mixc(b.math('MULTIPLY', gband, b.math('MULTIPLY', gstr, 0.9)), c, srgb('#F2FAF5'))
+        c = b.mixc(b.math('MULTIPLY', gband, 0.12), c, srgb('#7BBBC6'))
     # foam: bands off the shore broken by noise
     n3 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
     b.nt.links.new(b.vm('SCALE', geo.outputs['Position'], 0.35).outputs[0], n3.inputs['Vector'])
@@ -1570,7 +1572,24 @@ def stone_tint(b, g):
     t = b.mixc(roof, base, rc)
     wallf = b.math('MULTIPLY', b.mapr(b.math('ABSOLUTE', Nz), 0.30, 0.20, 0, 1), b.mapr(Pz, 1.5, 3.0, 0, 1))
     t = b.mixc(wallf, t, srgb('#CBCDCB'))              # masonry walls: blue-grey, so the bastion arches read
-    d = b.mixc(1.0, t, srgb('#B9C7E0'), blend='MULTIPLY')
+    if TARGET:
+        # warm grey masonry with ochre and blue-grey patches and block courses (world-anchored)
+        P_ = geo.outputs['Position']
+        def nz_(sc, off, det=2.0):
+            n_ = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
+            b.nt.links.new(b.vm('SCALE', b.vm('ADD', P_, off).outputs[0], sc).outputs[0], n_.inputs['Vector'])
+            n_.inputs['Scale'].default_value = 1.0
+            n_.inputs['Detail'].default_value = det
+            return n_.outputs[0]
+        sw = b.mixc(b.mapr(nz_(1 / 6.0, (3.0, 9.0, 2.0)), 0.45, 0.62, 0, 1), srgb('#B4B1AB'), srgb('#9D9DA1'))
+        sw = b.mixc(b.mapr(nz_(1 / 9.0, (17.0, 5.0, 8.0)), 0.55, 0.68, 0, 0.7), sw, srgb('#C8B08A'))
+        sw = b.mixc(b.mapr(nz_(1 / 7.0, (41.0, 23.0, 4.0)), 0.58, 0.70, 0, 0.6), sw, srgb('#8D96AE'))
+        sx_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
+        course = b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.9)), 0.0, 0.05, 1, 0)
+        joint = b.mapr(b.math('FRACT', b.math('ADD', b.math('DIVIDE', sx_, 1.7), b.math('MULTIPLY', b.math('FLOOR', b.math('DIVIDE', Pz, 0.9)), 0.37))), 0.0, 0.04, 1, 0)
+        sw = b.mixc(b.math('MULTIPLY', b.math('MAXIMUM', course, joint), 0.3), sw, srgb('#7A7B86'))
+        t = b.mixc(wallf, t, sw)
+    d = b.mixc(1.0, t, srgb('#BAC2DE') if TARGET else srgb('#B9C7E0'), blend='MULTIPLY')
     return t, d
 
 

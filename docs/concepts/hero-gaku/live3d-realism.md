@@ -222,3 +222,61 @@ centre (opening about 7 m), painted umbrella 4 m across, painted bather 1.2-1.5 
 - Cars on the west arcade deck at three different times.
 - Foam against the waterline at t = 0 and t = 3 (half a cycle apart).
 - Cloud at zoom 0.9, az -8, 0, +8.
+
+---
+
+# Second pass (Judge R, 19 Dec 2026)
+
+Rebuilt page, hard reload. Desktop 1440x900 (427 698 triangles) at az -8, 0, +8, zoom 0.9 and 1; phone 390x844
+(230 043 triangles) at az 0, ±5, zoom 0.9, 1 and 1.3 (the new limit); life frozen at t = 0, 3, 20, 45, 80, 130 s.
+Close looks by magnifying the canvas 1.7-3.2 times.
+
+Not checked in this pass: desktop zoom 1.5; motion from video; the crossing boat and the cloud shadow were not caught
+in the sampled frames, and no car was on the east bend in them, so "east route ends at the paved bend" is taken from
+the change list, not seen.
+
+## Verdict table, second pass
+
+| # | Item | First pass | Now | One line |
+|---|---|---|---|---|
+| 1a | Bell tower 3 + 2, no clock | pass | pass | Unchanged at all angles, desktop and phone |
+| 1b | One dome | pass | pass | |
+| 1c | Arcades 5 / 8 + tunnel / 3 | pass | pass | Counts unchanged after the rebake |
+| 1d | Anchor | pass | pass | |
+| 1e | San Salvatore clock gable | pass | pass | |
+| 1f | Hole in the west house at az +8 | fix (must) | polish | The green gap under the house is closed; the house now stands on a slanted base, with a small notch left at its foot. Not noticeable at normal size |
+| 1g | Smear at az ±8 | fix | polish | West valley at az +8 now has ink and readable houses, still blue because it is in shadow. Jagged dark strips on the west ridge, top-left, are still there at az -8 and +8 (hill only, not town) |
+| 1h | End of terrain or sea | pass | pass | Nothing at az ±8, zoom 0.9 |
+| 2 | Phone framing | pass | pass | Church and tower are the subject at az 0, ±5, zoom 0.9-1.3; title clear of the tower |
+| 3a | Gulls | fix (must) | pass | Now V-shaped flying marks with no standing body. Large ones read about 3.5-5.5 m, small ones about 3 m; they read as gulls in the air in front of the shore, not birds on the sand. Flock sits off the rock spit and the east rocks, where the photos show it |
+| 3b | Cars | fix | pass | Bus seen on the west arcade deck at t = 45 (no longer vanishing); cars on the central deck and the church bend. Soft blue blocks: light, but a little hard to read as cars (polish, style judge) |
+| 3c | Beach people | fix | pass | Two-dab figures about 2 m, in scale with the painted bathers; seen on the sand, at the umbrella edge and on the sun platform; none on boulders or under the bastion |
+| 3d | Boats | pass | pass | Seen from above like the painted ones |
+| 3e | Foam | fix | pass | Follows the waterline in the cove, round the groynes and along the east rocks; the change between t = 0 and t = 3 is visible |
+| 3f | Cloud | fix | pass | Stays in the top band at zoom 0.9 and 1, az -8, 0, +8; no second cloud on the roofs. At zoom 0.9, t = 130 it brushes the topmost houses (polish) |
+| 4 | Scale | fix | pass | Gulls are larger than life by choice and read as near birds; everything else in scale |
+| 5 | Local eye | polish | polish | Car park at the foot of the west arcade is now empty (painted cars removed); the 10 m break in SS163 east of the church remains |
+
+"To confirm" list from the first pass: az ±8 whole frame: done, no holes; gull and walker sizes: done; cars on the
+west arcade deck: seen at one time (t = 45), not three; foam at t = 0 and 3: done; cloud at zoom 0.9, three angles:
+done.
+
+## Must-fixes
+
+None.
+
+## Polish, in order
+
+1. Bake agent: 8-10 parked cars on the square at the foot of the west arcade and the white building (it is full in
+   life, `_CNR3528`), in the same wash-block style as the moving cars.
+2. Bake agent: close the 10 m gap in SS163 between the church bend and the cliff deck.
+3. Bake agent: jagged dark strips on the west ridge, top-left, at az ±8.
+4. Bake agent: small notch at the foot of the far-west house at az +8.
+5. Life agent: cloud 20-30 px higher at zoom 0.9 so it never touches the topmost houses.
+6. Life agent with the style judge: give the car blocks a hint of a window or two wheels so they read as cars at
+   zoom 1.3-1.5.
+7. Viewer agent: faint second contour on the church at phone zoom 1.3, az ±5 (weaker than at 1.4).
+
+## Fit to show
+
+Yes: the day version is fit to show the owner on desktop and phone; what is left is polish.

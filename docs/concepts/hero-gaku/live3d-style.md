@@ -178,3 +178,74 @@ The live contrast uniform (`setContrast`) stays at neutral; do not use it to add
 - Paint is fixed to the world: nothing swims between −8° and +8°.
 - Zoom range 0.9–1.5 and the framing on both screens.
 - Phone canvas: closest to the approved still of all views.
+
+---
+
+# Second pass (19 Dec 2026, after the fixes)
+
+Same method: 1440×900 and 390×844, pixel ratio 2, hard reload, canvas crops at device pixels plus whole-page
+screenshots. Checked az −8, −4, 0, +4, +8 (phone −5, 0, +5), zoom 0.9 and 1.5, times 0, 20, 45, 63, 80,
+`intro(0, .15, .3, .45, .6, .8, 1)` and one `replay()` on desktop, `intro(.4)` on phone.
+"Must" here means: the owner would see it as wrong at normal use.
+
+## 1. Verdicts
+
+| # | Item | First pass | Now | One line |
+|---|---|---|---|---|
+| 1a | Centre view, desktop | pass, polish | **pass** | Ink weight now matches the still. Contrast separates the blocks, shadows cobalt, lights warm. |
+| 1b | Centre view, phone | pass (canvas) | **pass** | Clean, no haze; closest view to the approved still. |
+| 2a | Turning ±8° / ±5° | fix (must) | **pass, with polish** | Saw-tooth seams gone, church clean at −8° and +8°, boat outlines stay on the boats. A few stray ink ticks float on the slope by the tower. |
+| 2b | Zoom 0.9 / 1.5 | pass | **pass** | No model edge; at 1.5 soft but painterly. |
+| 3 | Contrast | decision | **pass** | 1.45 / 1.18 accepted (1.18 was my stated fallback). No grey, black or brown seen. |
+| 4a | Cloud | fix (must) | **pass, with polish** | Soft, fluffy, flat cobalt base, sits in the menu band, moves little when turning. Still see-through over the top houses. |
+| 4b | Cars | fix (must) | **fix (must), small** | Right drawing now (wash blocks from above), but too small and pale: at each time sampled only one or two faint dabs were on the visible road. |
+| 4c | Beach people | fix (must) | **pass** | Two-dab figures, same hand as the baked sunbathers, right scale. |
+| 4d | Gulls | polish | **pass, with polish** | Navy line, good shapes, clearly the foreground. The largest are 2.7 umbrellas wide. |
+| 4e | Boats | polish | **pass** | Live boats now top-view ovals like the baked ones. |
+| 4f | Foam, sea bands | pass | **pass** | Unchanged in look. Movement not judged from stills. |
+| 5 | Intro | fix (must) | **pass** | Pale soft wash, then navy contours draw from the church outwards, then colour deepens, then the title. No white flash. 382 frames in 3.2 s, one 42 ms hitch. |
+| 6a | Title, desktop | pass, polish | **pass** | Navy, lighter scrim, cliff and road visible behind it. |
+| 6b | Title, phone | fix (must) | **pass, with polish** | Scrim gone, tower and terraces clear. The small line is thin over the striped terraces. |
+
+## 2. Remaining must-fix (one)
+
+1. **Life agent: cars must be seen.** Evidence, desktop az 0, crop x 0–720, y 520–970: at time 0 one scooter
+   (x 85, y 730) and one lemon car (x 150, y 735); at time 80 one cobalt car (x 75, y 705) and one lemon car
+   (x 325, y 715); at time 45 one pale car and one scooter; at time 20 only the bus. Each car is about 15 px long
+   and cream, lemon or pale blue on a cream road, so it disappears. The owner asked for cars driving along the road
+   and will look for them.
+   - Size: draw them larger than life, as was done for the gulls: car 6.0 × 2.7 m, scooter 2.6 × 1.6 m, bus
+     12.5 × 3.6 m.
+   - Colour: full-strength bodies only. Use rose `#E7A8A0` → `#E27F78`, mint `#5FC2A6`, cobalt `#4F7FC2`,
+     coral `#E8674F`, lemon `#F0C93C`. Drop the cream car. Keep the paper-white roof dab.
+   - Shadow: cobalt dab `#5E81B1` at 55% under and to the side of each vehicle (same direction as the building
+     shadows), so the car lifts off the road.
+   - Count: at every moment at least three vehicles on the visible stretches (SS163 west bend x 0–560, y 690–760,
+     and the arcade road x 560–1010, y 560–580). Add vehicles or re-phase them; 12 in the fleet on desktop,
+     4 on phone.
+   - Bus: now a rounded blue lozenge with a white top, which reads as a tub. Make it a rectangle with slightly
+     rounded corners, white roof stripe along its length, one dark-cobalt windscreen dab at the front.
+
+## 3. Polish (not blocking)
+
+2. **Life agent: cloud opacity.** At az 0, time 20 (crop x 240–960, y 0–450) the upper houses show through the
+   cloud body at about 40%. Raise the core opacity to 0.9; keep the soft edge.
+3. **Viewer agent: stray ink by the tower.** Five to six short ticks and one diagonal stroke float on the green
+   slope left of the tower (az 0: about x 970–1090, y 300–370; similar at ±8°). They come from the extra
+   side-camera ink. Drop strokes shorter than about 3 m that have no building surface within 1 m, or limit the
+   side-camera ink to building objects.
+4. **Viewer agent: double contour on the bell tower at −8°.** Centre and side strokes both show on the lantern and
+   the shaft edges. It reads as a sketchy line and is acceptable; if cleaned, fade the centre-camera silhouette
+   strokes of the tower beyond ±5°.
+5. **Life agent: gull size.** Largest gulls are about 40 px wide beside 15 px umbrellas (time 63, x 555–600,
+   y 660–690). Cap the foreground group at about 30 px at zoom 1 (25% smaller); keep the count.
+6. **Viewer agent: phone small title line.** «добро пожаловать в» (15 px) crosses pale terrace stripes at az −5°.
+   Add a soft paper glow: `text-shadow: 0 0 10px` paper at 80%, twice. No scrim.
+7. **Bake agent: desktop paint sharpness** (first-pass item 8) is unchanged; still only polish.
+
+## 4. Fit to show
+
+Yes: the day version is fit to show the owner now. The one must-fix (cars too small and pale) takes a short
+life-layer change and is better done before the showing, because cars are a thing the owner asked for by name.
+Not judged: smoothness of motion by eye for gulls, walkers, foam and umbrella sway (only frozen frames and the
+timed intro replay were checked).

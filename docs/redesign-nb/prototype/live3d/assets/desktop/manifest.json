@@ -213,7 +213,7 @@
    386.66253662109375
   ],
   "draco_position_bits": 16,
-  "bytes": 707828,
+  "bytes": 708040,
   "index": "geom.json",
   "note": "merged positions-only mesh; triangle order is Draco order, geom.json ranges describe the raw bake order only; unculled raw tris/verts in geom.json"
  },
@@ -252,14 +252,14 @@
     0.18447498977184296
    ]
   ],
-  "strokes": 1785,
-  "points": 22995,
+  "strokes": 1758,
+  "points": 22521,
   "strokes_by_source": {
-   "C": 1490,
-   "L": 145,
-   "R": 150
+   "C": 1487,
+   "L": 137,
+   "R": 134
   },
-  "bytes": 399852,
+  "bytes": 391660,
   "layout": "little endian: u32 nStrokes, u32 nPoints, u32 count[nStrokes], u8 material[nStrokes] padded to 4, f32 xyz[nPoints*3], f32 radius[nPoints], u8 opacity[nPoints] padded to 4 (opacity 0..255)"
  },
  "pivot": [

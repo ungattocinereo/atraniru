@@ -324,7 +324,7 @@ def bake_bodies(o, k):
     tints = np.random.RandomState(SEED + 31 * k + 5).random_sample(n)
     d = np.linalg.norm(cen - np.array(FOCUS), axis=1)
     cb = np.ones_like(d)
-    WTS = (np.array([0.19, 0.19, 0.13, 0.12, 0.12, 0.09, 0.10, 0.06]) if ITALY else np.full(8, 0.125)) if AM else np.array([0.20, 0.16, 0.16, 0.14, 0.08, 0.08, 0.10, 0.08])
+    WTS = (np.array([0.15, 0.15, 0.13, 0.12, 0.14, 0.11, 0.12, 0.08]) if ITALY else np.full(8, 0.125)) if AM else np.array([0.20, 0.16, 0.16, 0.14, 0.08, 0.08, 0.10, 0.08])
     st = np.searchsorted(np.cumsum(WTS), tints).clip(0, 7)
     rr = np.random.RandomState(SEED + 55 * k)
     bl = list(bodies[np.argsort(cen[bodies, 0])])
@@ -334,7 +334,25 @@ def bake_bodies(o, k):
             if not near:
                 break
             st[bb] = rr.choice(8, p=WTS)
-    if not ITALY:
+    if ITALY:
+        # round 4: coloured houses are single accents between white ones, never blocks; big bodies are never yellow
+        _kept = []
+        for bb in bl:
+            if st[bb] < 2:
+                continue
+            _big = size[bb, 0] * size[bb, 1] > 150.0
+            if _big and st[bb] in (3, 5):
+                st[bb] = rr.choice([0, 1])
+                continue
+            _c = cen[bb, :2]
+            _near = [q for q in _kept if np.hypot(*(cen[q, :2] - _c)) < 4.5]
+            _pink = st[bb] in (4, 6) and any(st[q] in (4, 6) and np.hypot(*(cen[q, :2] - _c)) < 22.0 for q in _kept)
+            if _near or _pink:
+                st[bb] = rr.choice([0, 1])
+            else:
+                _kept.append(bb)
+        LOG('italy facades: white/cream share', float((st[bodies] < 2).mean()), 'bodies', len(bodies))
+    else:
         st[cen[:, 0] < -75.0] %= 4          # west side of town is white and cream
     if o.name == 'landmarks':
         st[:] = 0 if AM else 5
@@ -412,7 +430,9 @@ R6_TINT = {'R6_TERR': '#EDBBA6', 'R6_CHIM': '#F4E8D4', 'R6_SHG': '#3F8F6E', 'R6_
            'R6_LW': '#FDFBF5', 'R6_LC': '#F2705E', 'R6_LB': '#2F6FD0', 'R6_LL': '#F7E48B', 'R6_POT': '#E39A82', 'R6_GER': '#E04A7E',
            'R6_PERG': '#DCCFB2', 'R6_VINE': '#9CC25C', 'R6_LEM': '#F6D83C', 'R6_AWA': '#FDFBF5', 'R6_AWB': '#F2705E', 'R6_MAJ': '#F1CB45',
            'R6_BGM': '#D8479B', 'R6_BGV': '#9A5FD0'}
-R6_NOINK = ('gk_r6_laundry', 'gk_r6_pots', 'gk_r6_bougain', 'gk_r6_shutters', 'gk_r6_chimneys', 'gk_r6_pergolas')    # tiny props: occlusion only, no outline
+if ITALY:
+    R6_TINT.update({'R6_BGM': '#D6338A', 'R6_BGV': '#D6338A', 'R6_TERR': '#F1DDD6'})
+R6_NOINK = (('gk_tower_t5_frames',) if ITALY else ()) + ('gk_r6_laundry', 'gk_r6_pots', 'gk_r6_bougain', 'gk_r6_shutters', 'gk_r6_chimneys', 'gk_r6_pergolas')    # tiny props: occlusion only, no outline
 
 
 def cls_of_material(mn):
@@ -1115,7 +1135,7 @@ def church(b, base, dense):
     b.nt.links.new(b.vm('SCALE', geo.outputs['Position'], 1 / 4.0).outputs[0], nz.inputs['Vector'])
     nz.inputs['Scale'].default_value = 1.0
     nz.inputs['Detail'].default_value = 3.0
-    wv = b.mixc(b.mapr(nz.outputs[0], 0.35, 0.65, 0, 1), srgb('#F6E2C2'), srgb('#FFFFFF'))
+    wv = b.mixc(b.mapr(nz.outputs[0], 0.35, 0.65, 0, 1), srgb('#FBEBCB') if ITALY else srgb('#F6E2C2'), srgb('#FFFFFF'))
     def build(basec, shade):
         c = b.mixc(1.0, basec, wv, blend='MULTIPLY')
         c = b.mixc(flank, c, srgb('#EFA48C'))
@@ -1126,13 +1146,16 @@ def church(b, base, dense):
         c = b.mixc(corn, c, srgb('#EAD3A6'))
         c = b.mixc(frame, c, srgb('#FBF3E6'))
         if shade:
-            c = b.mixc(1.0, c, SHADE, blend='MULTIPLY')
+            c = b.mixc(1.0, c, srgb('#E6DEF0') if ITALY else SHADE, blend='MULTIPLY')
         gl = srgb('#3F5FA8')
         c = b.mixc(glass, c, gl)
         c = b.mixc(gable, c, srgb('#FCF8EE') if not shade else mul('#FCF8EE', '#C9D4EA'))
         c = b.mixc(clock_face, c, srgb('#FFFDF6'))
         return b.mixc(clock_ink, c, srgb('#2B4A7A'))
     return build(base, False), build(base, True)
+
+
+OCULI = [(87.28, 40.45), (86.51, 42.31), (84.65, 43.08), (82.79, 42.31), (82.02, 40.45), (82.79, 38.59), (84.65, 37.82), (86.51, 38.59)]
 
 
 def tower_tint(b, g):
@@ -1155,7 +1178,15 @@ def tower_tint(b, g):
     def build(framec, panelc, coursec):
         c = b.mixc(panel, framec, panelc)
         return b.mixc(b.math('MULTIPLY', course, 0.17), c, coursec)
-    return build(srgb('#DFA53E'), srgb('#F6E7C4'), srgb('#C98F3A')), build(srgb('#C9964E'), mul('#F6E7C4', '#B9C7E0'), srgb('#B88A52'))
+    tl_, td_ = build(srgb('#DFA53E'), srgb('#F6E7C4'), srgb('#C98F3A')), build(srgb('#C9964E'), mul('#F6E7C4', '#B9C7E0'), srgb('#B88A52'))
+    if ITALY:
+        # round 4: the octagonal top storey has plain dark-navy round openings, no clock-face disc, no ring, no marks
+        om = 0.0
+        for _cx, _cy in OCULI:
+            om = b.math('MAXIMUM', om, b.mapr(b.vm('DISTANCE', geo.outputs['Position'], (_cx, _cy, 69.3)).outputs['Value'], 0.95, 0.85, 0, 1))
+        navy = srgb('#23407F')
+        tl_, td_ = b.mixc(om, tl_, navy), b.mixc(om, td_, navy)
+    return tl_, td_
 
 
 def wall_ramp(b):
@@ -1175,13 +1206,37 @@ def wall_ramp(b):
     return ramp.outputs[0]
 
 
+def arch_recess(b):
+    # round 4: the back walls seen through the beach arcade arches (south-facing, y 2..12, z < 11, x -40..40)
+    geo = b.n('ShaderNodeNewGeometry')
+    Px, Py, Pz = sep3(b, geo.outputs['Position'])
+    Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
+    m = b.math('MULTIPLY', b.math('MULTIPLY', inrange(b, Px, -40.0, 40.0, 1.0), inrange(b, Py, -9.0, 12.5, 0.5)), b.mapr(Pz, 11.6, 11.0, 0, 1))
+    m = b.math('MULTIPLY', m, b.mapr(Ny, -0.3, -0.5, 0, 1))
+    return b.math('MULTIPLY', m, b.mapr(b.math('ABSOLUTE', Nz), 0.35, 0.2, 0, 1))
+
+
+RECESS = None
+
+
+def recess_col():
+    return mul('#E9C9A8', '#BFCBEA')       # peach back wall under lilac-cobalt at about 50 %
+
+
 def wall_tint(b, g):
     r = wall_ramp(b)
     dense = b.mixc(1.0, r, SHADE, blend='MULTIPLY')
     t1, d1 = facade(b, r, dense)
     t2, d2 = church(b, r, dense)
     cm = b.mapr(attr(b, 'gk_pw'), 1.5, 1.9, 0, 1)
-    return b.mixc(cm, t1, t2), b.mixc(cm, d1, d2)
+    tt, dd = b.mixc(cm, t1, t2), b.mixc(cm, d1, d2)
+    if ITALY:
+        _nz = sep3(b, b.n('ShaderNodeNewGeometry').outputs['Normal'])[2]
+        _top = b.math('MULTIPLY', b.mapr(_nz, 0.8, 0.92, 0, 1), 0.9)       # flat roofs: whitewash, cooler than the facades
+        tt, dd = b.mixc(_top, tt, srgb('#FAF5EC')), b.mixc(_top, dd, mul('#FAF5EC', '#C9CDEB'))
+        rc_ = arch_recess(b)
+        tt, dd = b.mixc(rc_, tt, recess_col()), b.mixc(rc_, dd, recess_col())
+    return tt, dd
 
 
 def roof_tint(b, g):
@@ -1203,8 +1258,8 @@ def roof_tint(b, g):
     tl = b.mixc(b.math('MULTIPLY', stripe, 0.36), base, srgb('#B24A38'))
     dl = b.mixc(b.math('MULTIPLY', stripe, 0.36), dense, srgb('#8E3F46'))
     sd = attr(b, 'gk_seed')
-    fl = b.mixc(b.mapr(sd, 0.5, 0.501, 0, 1), srgb('#F7F1E4'), srgb('#EDE0C8')) if AM else b.mixc(b.mapr(sd, 0.5, 0.501, 0, 1), srgb('#EBC1A2'), srgb('#CFC8DE'))
-    fld = b.mixc(1.0, fl, SHADE, blend='MULTIPLY')
+    fl = (srgb('#FBF4E4') if ITALY else b.mixc(b.mapr(sd, 0.5, 0.501, 0, 1), srgb('#F7F1E4'), srgb('#EDE0C8'))) if AM else b.mixc(b.mapr(sd, 0.5, 0.501, 0, 1), srgb('#EBC1A2'), srgb('#CFC8DE'))
+    fld = b.mixc(1.0, fl, srgb('#C9CDEB') if ITALY else SHADE, blend='MULTIPLY')
     return b.mixc(flat, tl, fl), b.mixc(flat, dl, fld)
 
 
@@ -1245,8 +1300,8 @@ def ground_tint(b, g):
     perg = b.math('MULTIPLY', b.mapr(row, 0.10, 0.14, 0, 1), b.mapr(row, 0.30, 0.34, 1, 0))
     pm = b.math('MULTIPLY', perg, b.mapr(noise(1 / 22.0, 1.0, (7, 1, 4)), 0.38, 0.46, 0, 1))
     pdots = b.math('MULTIPLY', b.math('MULTIPLY', pm, b.mapr(cs.outputs[1], 0.5, 0.52, 0, 1)), b.mapr(vo.outputs['Distance'], 0.3, 0.34, 1, 0))
-    tcol = b.mixc(b.math('MULTIPLY', pm, 0.6), tcol, srgb('#A4BF7E'))
-    tcol = b.mixc(pdots, tcol, srgb('#F6D83C'))
+    tcol = b.mixc(b.math('MULTIPLY', pm, 0.6), tcol, srgb('#A6C47E') if ITALY else srgb('#A4BF7E'))
+    tcol = b.mixc(pdots, tcol, srgb('#E3D060') if ITALY else srgb('#F6D83C'))
     c = b.mixc(b.math('MULTIPLY', terr, 0.9), sage, tcol)
     wl = b.math('FRACT', b.math('ADD', b.math('DIVIDE', Pz, 3.0), b.math('MULTIPLY', noise(1 / 14.0, 1.0, (9, 2, 6)), 0.5)))
     wline = b.math('MULTIPLY', b.mapr(wl, 0.0, 0.02, 0, 1), b.mapr(wl, 0.05, 0.08, 1, 0))
@@ -1274,14 +1329,14 @@ def ground_tint(b, g):
         c = hs_.outputs[0]
         flat_i = b.mapr(Nz, 0.55, 0.8, 0, 1)
         dry = b.math('MULTIPLY', b.mapr(noise(1 / 26.0, 1.0, (23, 5, 8)), 0.58, 0.70, 0, 0.42), flat_i)
-        c = b.mixc(dry, c, srgb('#E6CF95'))
+        c = b.mixc(dry, c, srgb('#D4D890'))
         silver = b.math('MULTIPLY', b.mapr(noise(1 / 40.0, 1.0, (31, 9, 2)), 0.50, 0.62, 0, 0.65), flat_i)
         c = b.mixc(silver, c, srgb('#B8C4A4'))
         lime = b.math('MULTIPLY', b.mapr(Nz, 0.7, 0.45, 0, 1), b.mapr(noise(1 / 9.0, 2.0, (5, 3, 1)), 0.45, 0.58, 0, 0.7))
         c = b.mixc(lime, c, srgb('#E3DCCB'))
     # r5: lemon pergola canopy (leaf dabs + lemons) and pale timber posts
-    canopy = b.mixc(crown, srgb('#CFE06A') if ITALY else srgb('#C3D56C'), srgb('#8FB85A') if ITALY else srgb('#7FA650'))
-    canopy = b.mixc(b.mapr(vo.outputs['Distance'], 0.2, 0.24, 1, 0), canopy, srgb('#F6D83C'))
+    canopy = b.mixc(crown, srgb('#A9CD6E') if ITALY else srgb('#C3D56C'), srgb('#7FB454') if ITALY else srgb('#7FA650'))
+    canopy = b.mixc(b.mapr(vo.outputs['Distance'], 0.2, 0.24, 1, 0), canopy, srgb('#8FBF5A') if ITALY else srgb('#F6D83C'))
     c = b.mixc(b.mapr(pg, 0.75, 0.9, 0, 1), c, canopy)
     c = b.mixc(b.math('MULTIPLY', b.mapr(pg, 0.25, 0.4, 0, 1), b.mapr(pg, 0.75, 0.6, 0, 1)), c, srgb('#D9CCAE'))
     return c, b.mixc(1.0, c, srgb('#D5DCE6') if AM else SHADE, blend='MULTIPLY')
@@ -1300,7 +1355,7 @@ def slope_tint(b, g):
     b.nt.links.new(b.vm('MULTIPLY', geo.outputs['Position'], (0.5, 0.5, 0.06)).outputs[0], nz.inputs['Vector'])
     nz.inputs['Scale'].default_value = 1.0
     nz.inputs['Detail'].default_value = 1.0
-    rc = b.mixc(b.mapr(nz.outputs[0], 0.4, 0.6, 0, 1), srgb('#EAD9B8'), srgb('#DCC9A2'))     # vertical strokes
+    rc = b.mixc(b.mapr(nz.outputs[0], 0.4, 0.6, 0, 1), srgb('#E3E6C4') if ITALY else srgb('#EAD9B8'), srgb('#D4DAAE') if ITALY else srgb('#DCC9A2'))     # vertical strokes
     def big(sc_, off):
         n_ = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
         b.nt.links.new(b.vm('SCALE', b.vm('ADD', geo.outputs['Position'], off).outputs[0], sc_).outputs[0], n_.inputs['Vector'])
@@ -1310,9 +1365,9 @@ def slope_tint(b, g):
     olive = b.mapr(big(1 / 42.0, (11.0, 3.0, 7.0)), 0.52, 0.62, 0, 0.5, smooth=True)       # darker olive groves
     olive = b.math('MULTIPLY', olive, b.mapr(Nz, 0.55, 0.75, 0, 1))
     lemon = b.math('MULTIPLY', b.mapr(big(1 / 30.0, (41.0, 17.0, 5.0)), 0.54, 0.62, 0, 0.42, smooth=True), b.mapr(Nz, 0.7, 0.85, 0, 1))   # lemon terraces
-    t = b.mixc(lemon, b.mixc(olive, t, srgb('#8E9E76') if ITALY else srgb('#5F8249')), srgb('#D6DB74') if ITALY else srgb('#C6D066'))
+    t = b.mixc(lemon, b.mixc(olive, t, srgb('#8E9E76') if ITALY else srgb('#5F8249')), srgb('#CBD27E') if ITALY else srgb('#C6D066'))
     d = b.mixc(lemon, b.mixc(olive, d, mul('#5F8249', '#C4D0EA')), mul('#C6D066', '#C4D0EA'))
-    return b.mixc(rock, t, rc), b.mixc(rock, d, b.mixc(1.0, srgb('#C9B894'), srgb('#C4D0EA'), blend='MULTIPLY'))
+    return b.mixc(rock, t, rc), b.mixc(rock, d, b.mixc(1.0, srgb('#D2D8B0') if ITALY else srgb('#C9B894'), srgb('#C4D0EA'), blend='MULTIPLY'))
 
 
 def mulshade(hexc):
@@ -1427,8 +1482,8 @@ def sea_tint(b, g):
     r2, r8, r40 = sp.outputs[0], sp.outputs[1], sp.outputs[2]
     nmid = b.mapr(r40, 0.03, 0.14, 0, 1)
     nnear = b.mapr(r8, 0.04, 0.22, 0, 1)
-    c = b.mixc(nmid, srgb('#134896'), srgb('#1E7FC8')) if AM else b.mixc(nmid, srgb('#1B4FAE'), srgb('#1F8FD3'))
-    c = b.mixc(nnear, c, srgb('#3FC4CC') if AM else srgb('#49C6D8'))
+    c = (b.mixc(nmid, srgb('#1F55BE'), srgb('#3480D6')) if ITALY else b.mixc(nmid, srgb('#134896'), srgb('#1E7FC8'))) if AM else b.mixc(nmid, srgb('#1B4FAE'), srgb('#1F8FD3'))
+    c = b.mixc(nnear, c, (srgb('#2FD0D0') if ITALY else srgb('#3FC4CC')) if AM else srgb('#49C6D8'))
     # ripples stretched along X
     n1 = b.n('ShaderNodeTexNoise', noise_dimensions='3D')
     b.nt.links.new(b.vm('MULTIPLY', geo.outputs['Position'], (0.05, 0.4, 1.0)).outputs[0], n1.inputs['Vector'])
@@ -1470,6 +1525,9 @@ def window_tint(b, g):
     small = inrange(b, Pz, dzmin - 3.6, dzmin - 2.2, 0.03)
     c = b.mixc(drum, c, b.mixc(small, srgb('#F3E2BF'), srgb('#2B4288')))
     cd_ = b.mixc(drum, c, b.mixc(small, mul('#F3E2BF', '#B9C7E0'), srgb('#2B4288')))
+    if ITALY:
+        rc_ = arch_recess(b)
+        c, cd_ = b.mixc(rc_, c, recess_col()), b.mixc(rc_, cd_, recess_col())
     return c, cd_
 
 
@@ -1500,12 +1558,13 @@ def ground_hi_tint(b, g):
     t, d = b.mixc(hi, t, srgb('#93AE64')), b.mixc(hi, d, mul('#93AE64', '#C4D0EA'))
     # piazza and the lanes around it are paved (realism review 2, item 4)
     pz = b.math('MULTIPLY', b.math('MULTIPLY', inrange(b, Px, -34.0, 34.0, 1.0), inrange(b, Py, 22.0, 60.0, 1.0)), inrange(b, Pz, 5.0, 19.0, 0.5))
-    return b.mixc(pz, t, srgb('#EADFC8')), b.mixc(pz, d, mul('#EADFC8', '#C4D0EA'))
+    _pc = '#F3E6CC' if ITALY else '#EADFC8'
+    return b.mixc(pz, t, srgb(_pc)), b.mixc(pz, d, mul(_pc, '#C4D0EA'))
 
 
 mk_mat('GROUND', None, None, 1.0, 0.9, 0.40, scale=(0.012, 0.012, 0.004), tint_nodes=ground_hi_tint)
 mk_mat('STONE', None, None, 1.0, 0.9, 1.0, scale=(0.01, 0.03, 0.03), tint_nodes=stone_tint)
-mk_mat('VAULT', srgb('#F7F1E4'), mul('#F7F1E4', '#CFD8E6'), 1.0, 0.9, 1.0)
+mk_mat('VAULT', srgb('#FBF4E4' if ITALY else '#F7F1E4'), mul('#FBF4E4', '#C9CDEB') if ITALY else mul('#F7F1E4', '#CFD8E6'), 1.0, 0.9, 1.0)
 for _k, _h in R6_TINT.items():
     mk_mat(_k, srgb(_h), mul(_h, '#CFD8F0' if ITALY else '#C2C8F2'), 1.0, 1.0, 1.0)
 mk_mat('ANCHOR', srgb('#C4583A'), srgb('#A85248'), 1.0, 1.0, 0.3)

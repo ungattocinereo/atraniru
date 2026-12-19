@@ -79,7 +79,7 @@ except Exception:
     pass
 # clay: every non-sea material flat light grey; sea blue
 for m in bpy.data.materials:
-    if m.name != 'gaku_sea' and 'dark' not in m.name and not m.name.startswith('r6_'):
+    if m.name != 'gaku_sea' and 'dark' not in m.name and not m.name.startswith(('r6_', 'r7_')):
         m.diffuse_color = (0.86, 0.85, 0.83, 1)
 az = math.radians(SUN_AZ); el = math.radians(SUN_EL)
 to_sun = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))

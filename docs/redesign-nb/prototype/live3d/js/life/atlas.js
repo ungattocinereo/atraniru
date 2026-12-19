@@ -102,38 +102,44 @@ export function buildAtlas(THREE) {
   });
 
   // ---------- vehicles: three-quarter from above, soft wash blocks, no wheels, no full outline ----------
-  const SHADOW = 'rgba(94,129,177,0.45)'; // #5E81B1 at 45 %
+  const SHADOW = 'rgba(94,129,177,0.55)'; // #5E81B1 at 55 %: the cast shadow is a separate sprite (cell vShadow) offset along the sun
   function lighten(hex, k) { const n = parseInt(hex.slice(1), 16); const f = c => Math.round(c + (255 - c) * k); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+  function darken(hex, k) { const n = parseInt(hex.slice(1), 16); const f = c => Math.round(c * (1 - k)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+  // cast shadow dab: soft cobalt ellipse, solid in the middle
+  cell('vShadow', 128, 48, (ctx) => {
+    ctx.save(); ctx.translate(64, 24); ctx.scale(1, 0.36);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 62); g.addColorStop(0, SHADOW); g.addColorStop(0.62, SHADOW); g.addColorStop(1, 'rgba(94,129,177,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 62, 0, 7); ctx.fill(); ctx.restore();
+  });
   function car(name, col) {
     cell(name, 128, 64, (ctx) => {
-      ctx.fillStyle = SHADOW; ctx.beginPath(); ctx.ellipse(66, 54, 56, 8, 0, 0, 7); ctx.fill();
       const side = [[6, 38], [10, 28], [24, 24], [104, 24], [122, 30], [124, 44], [112, 50], [14, 50]];
-      wash(ctx, side, col, [lighten(col, 0.25), col, SHADE], 1.0, 128, 64);
-      // roof: lighter dab
+      wash(ctx, side, col, [lighten(col, 0.14), col, darken(col, 0.14)], 1.0, 128, 64);
+      // roof: paper-white dab
       const roof = [[26, 24], [38, 8], [90, 8], [108, 24]];
-      wash(ctx, roof, lighten(col, 0.38), [lighten(col, 0.6), lighten(col, 0.2)], 1.0, 128, 64);
+      wash(ctx, roof, '#FBF8EE', ['#FFFFFF', '#EEF1F8'], 1.0, 128, 64);
       // glass: pale cobalt dab at the side of the cabin
-      ctx.fillStyle = 'rgba(174,200,236,0.7)'; shape(ctx, [[40, 25], [46, 14], [88, 14], [100, 25]], true, 0.6); ctx.fill();
+      ctx.fillStyle = 'rgba(94,129,177,0.7)'; shape(ctx, [[40, 25], [46, 14], [88, 14], [100, 25]], true, 0.6); ctx.fill();
       // lower shade band
-      ctx.save(); shape(ctx, side, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(94,129,177,0.3)'; ctx.fillRect(0, 42, 128, 12); ctx.restore();
+      ctx.save(); shape(ctx, side, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(63,106,173,0.2)'; ctx.fillRect(0, 42, 128, 12); ctx.restore();
       // one broken navy stroke on the shadow side
       ctx.beginPath(); ctx.moveTo(14, 51); ctx.quadraticCurveTo(60, 56, 112, 51); ctx.strokeStyle = NAVY; ctx.globalAlpha = 0.7; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.setLineDash([46, 5, 20, 6]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     });
   }
-  car('carCream', '#F3E7C8'); car('carCobalt', '#5B86C8'); car('carRose', '#E7A8A0'); car('carLemon', '#F2D66B'); car('carMint', '#8FCFB8');
+  car('carRose', '#E27F78'); car('carMint', '#5FC2A6'); car('carCobalt', '#4F7FC2'); car('carCoral', '#E8674F'); car('carLemon', '#F0C93C');
+  // SITA bus: rounded rectangle, white roof stripe, one dark-cobalt windscreen dab, a pale window band
   cell('bus', 256, 80, (ctx) => {
-    ctx.fillStyle = SHADOW; ctx.beginPath(); ctx.ellipse(130, 70, 118, 8, 0, 0, 7); ctx.fill();
-    const body = [[6, 58], [6, 22], [16, 16], [238, 16], [250, 22], [252, 58], [240, 64], [16, 64]];
-    wash(ctx, body, '#4F7FC2', ['#7FA3D8', '#3F6AAD', SHADE], 1.2, 256, 80);
-    const roof = [[14, 16], [22, 4], [236, 4], [248, 16]];
+    const body = [[6, 56], [6, 26], [14, 16], [240, 16], [250, 26], [252, 56], [242, 64], [16, 64]];
+    wash(ctx, body, '#4F7FC2', ['#6F96D2', '#3F6AAD'], 1.2, 256, 80);
+    const roof = [[16, 16], [22, 6], [234, 6], [242, 16]];
     wash(ctx, roof, '#FBF8EE', ['#EEF1F8', '#FFFFFF'], 1.0, 256, 80);
-    ctx.fillStyle = 'rgba(176,204,240,0.75)'; shape(ctx, [[18, 24], [236, 24], [236, 38], [18, 38]], true, 0.6); ctx.fill();
-    ctx.save(); shape(ctx, body, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(94,129,177,0.3)'; ctx.fillRect(0, 54, 256, 14); ctx.restore();
+    ctx.fillStyle = 'rgba(190,212,242,0.8)'; shape(ctx, [[22, 28], [196, 28], [196, 40], [22, 40]], true, 0.6); ctx.fill();
+    ctx.fillStyle = '#2B4C8C'; shape(ctx, [[204, 26], [244, 28], [246, 44], [204, 44]], true, 0.6); ctx.fill();
+    ctx.save(); shape(ctx, body, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(43,76,140,0.28)'; ctx.fillRect(0, 54, 256, 14); ctx.restore();
     ctx.beginPath(); ctx.moveTo(16, 65); ctx.quadraticCurveTo(128, 70, 240, 65); ctx.strokeStyle = NAVY; ctx.globalAlpha = 0.7; ctx.lineWidth = 4.5; ctx.lineCap = 'round'; ctx.setLineDash([90, 6, 50, 7]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   });
   cell('scooter', 64, 56, (ctx) => {
-    ctx.fillStyle = SHADOW; ctx.beginPath(); ctx.ellipse(32, 50, 24, 5, 0, 0, 7); ctx.fill();
-    wash(ctx, [[8, 42], [14, 32], [46, 32], [56, 40], [50, 46], [14, 46]], C.terra, ['#EE9A78', '#C45F3C'], 0.6, 64, 56);
+    wash(ctx, [[8, 42], [14, 32], [46, 32], [56, 40], [50, 46], [14, 46]], '#E8674F', ['#EE8A6E', '#C45F3C'], 0.6, 64, 56);
     wash(ctx, [[24, 32], [28, 14], [38, 12], [42, 32]], C.rose, [C.roseL, '#C06A63'], 0.5, 64, 56);
     ctx.beginPath(); ctx.arc(33, 8, 6, 0, 7); ctx.fillStyle = '#E9B79A'; ctx.fill();
     ctx.beginPath(); ctx.moveTo(12, 47); ctx.lineTo(52, 47); ctx.strokeStyle = NAVY; ctx.globalAlpha = 0.6; ctx.lineWidth = 3; ctx.setLineDash([20, 4, 12]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;

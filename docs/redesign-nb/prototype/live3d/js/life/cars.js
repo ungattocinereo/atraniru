@@ -3,14 +3,15 @@
 // no overtaking, no collisions.
 import { Path, smooth, clamp, lerp } from './util.js';
 
-const CAR = { w: 4.4, h: 2.2, ax: 0.5, ay: 0.12 };
+const CAR = { w: 6.0, h: 2.7, ax: 0.5, ay: 0.12 };
 const KINDS = {
-  carCream: CAR, carCobalt: CAR, carRose: CAR, carLemon: CAR, carMint: CAR,
-  bus: { w: 11, h: 3.4, ax: 0.5, ay: 0.12 }, scooter: { w: 2.0, h: 1.75, ax: 0.5, ay: 0.12 },
+  carRose: CAR, carMint: CAR, carCobalt: CAR, carCoral: CAR, carLemon: CAR,
+  bus: { w: 12.5, h: 3.6, ax: 0.5, ay: 0.12 }, scooter: { w: 2.6, h: 2.3, ax: 0.5, ay: 0.12 },
 };
-// order matters: the first three are kept on the phone. [kind, direction, route]
+// [kind, direction, route]; the first four are kept on the phone (spread over both routes and both directions)
 const FLEET = [
-  ['carCream', 1, 0], ['carCobalt', -1, 0], ['bus', 1, 0], ['carRose', -1, 0], ['scooter', 1, 0], ['carLemon', 1, 1], ['carMint', -1, 0], ['scooter', -1, 1], ['carCobalt', 1, 0],
+  ['bus', 1, 0], ['carRose', -1, 0], ['carCoral', 1, 0], ['scooter', -1, 1],
+  ['carCobalt', -1, 0], ['carLemon', 1, 0], ['carMint', -1, 0], ['scooter', 1, 0], ['carCobalt', 1, 1], ['carMint', 1, 1], ['carRose', 1, 0], ['carLemon', -1, 0],
 ];
 
 // resample [x,y,z,covered] to ~4 m spacing, blur the "covered" flag so cars fade in/out of tunnels over ~10 m
@@ -41,7 +42,7 @@ export class Cars {
       const slot = seen[rt][di]++, n = cnt[rt][di], R = this.routes[rt];
       const Lc = R.L + 70;
       this.list.push({
-        i: pool.alloc(), kind: f[0], dir, route: rt, R, Lc, speed: rt ? 3.6 : (dir > 0 ? 4.9 : 5.3),
+        sh: pool.alloc(), i: pool.alloc(), kind: f[0], dir, route: rt, R, Lc, speed: rt ? 3.6 : (dir > 0 ? 4.9 : 5.3),
         s0: ((slot + (dir > 0 ? 0.15 : 0.62)) / n) * Lc, flip: 1, active: 1,
         lane: (f[0] === 'scooter' ? 1.6 : 2.2),
       });
@@ -52,9 +53,9 @@ export class Cars {
     const P = this.pool, o = this.tmp;
     for (let k = 0; k < this.list.length; k++) {
       const v = this.list[k], p = v.R, L = p.L;
-      if (!v.active) { P.hide(v.i); continue; }
+      if (!v.active) { P.hide(v.i); P.hide(v.sh); continue; }
       let s = (v.s0 + v.speed * t) % v.Lc; if (s < 0) s += v.Lc;
-      if (s > L) { P.hide(v.i); continue; }
+      if (s > L) { P.hide(v.i); P.hide(v.sh); continue; }
       const ss = v.dir > 0 ? s : L - s;
       p.at(ss, o);
       const dx = o[3] * v.dir, dy = o[4] * v.dir, dz = o[5] * v.dir;
@@ -68,7 +69,9 @@ export class Cars {
       if (Math.abs(side) > 0.12) v.flip = side >= 0 ? 1 : -1;
       const wscale = lerp(0.5, 1, clamp(Math.abs(side) / 0.7, 0, 1));
       const bob = 0.03 * Math.sin(t * 5 + k * 2);
-      P.set(v.i, this.cells[v.kind], x, y, z + 0.1 + bob, 0, K.w * wscale, K.h, K.ax, K.ay, v.flip, a, 2.2);
+      // cast shadow: a cobalt dab pushed along the sun's shadow direction (north-east, like the building shadows)
+      P.set(v.sh, this.cells.vShadow, x + 0.5 * K.h, y + 0.71 * K.h, z + 0.4, 0, K.w * 1.05, K.h * 1.1, 0.5, 0.4, 1, a, 5.5);
+      P.set(v.i, this.cells[v.kind], x, y, z + 0.9 + bob, 0, K.w * wscale, K.h, K.ax, K.ay, v.flip, a, 6.0);
     }
   }
 }

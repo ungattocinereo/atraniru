@@ -69,3 +69,16 @@ Plan: `live3d-plan.md`. Preview server: `python3 -m http.server 4361` in `docs/r
 - Umbrellas sway slightly (canopies tilt, poles stay planted). Title space is reserved from first paint (no shift).
 - Checked by the lead at 1440×900 and 390×844, centre view: 61 fps, 6 draw calls on desktop; console clean.
 - Next: second pass of both judges.
+
+## Checkpoint 6 (19 Dec, 14:04 Italy time): judges' second pass
+
+- Realism judge: no must-fixes; fit to show the owner. Counts, phone framing, gulls, cars, people, boats, foam and
+  cloud all pass.
+- Style judge: fit to show; one must-fix (cars too small and pale), now fixed: cars 6 m in full colour with cobalt
+  shadows, bus with roof stripe and windscreen, 12 vehicles on desktop and 4 on phone. The fix was checked by the lead
+  at 1440×900 (−8° / 0 / +8°), not re-judged.
+- Polish left (not blocking): parked cars on the square under the west arcade; 10 m break in SS163 east of the
+  church; jagged strips on the west ridge at the ends of the turn; stray ink ticks on the slope by the tower; faint
+  double contour on the tower at −8° and on phone at full zoom; phone small title line needs a soft paper glow;
+  desktop paint could be sharper; cloud clipped at the top at +8°.
+- Not tested: a real phone or tablet; motion judged from frozen frames only.

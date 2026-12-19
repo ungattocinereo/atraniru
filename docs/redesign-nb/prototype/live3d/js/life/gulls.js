@@ -22,7 +22,7 @@ const ORDER_PHONE = [0, 1, 2];
 
 // FOREGROUND gulls: fixed closed loops in WORLD space, 130-300 m in front of the beach (about 1450 m from the eye), 30-62 m above
 // the sea, so on screen they hover over the shore and the water in front of the beach. At that distance a real 1.5 m gull would
-// be 7 px, so the span is 10 m (sc 2.08): about 35-45 px of quad width, 20-26 px of visible wings. The loop axes: u along the screen-right horizontal (tilt 0.268), v in depth.
+// be 7 px, so the span is 7.5 m (sc 1.56): about 35-45 px of quad width, 20-26 px of visible wings. The loop axes: u along the screen-right horizontal (tilt 0.268), v in depth.
 // Centres were solved from the az 0 / zoom 1 desktop camera (screen targets nx,ny = -0.02,-0.50 / 0.20,-0.63 / 0.38,-0.74 / 0.62,-0.56).
 // The last two are the phone loops. Nothing depends on the camera, lens or zoom.
 const NEAR = [
@@ -33,7 +33,7 @@ const NEAR = [
   { cx: 83.6, cy: -133.5, cz: 45, rx: 14, ry: 6, tilt: 0.268, T: 45, ph: 0.20, bt: 8.5, bo: 1.0, ad: 8, phone: 1 },
   { cx: 110.4, cy: -136.2, cz: 32, rx: 12, ry: 5, tilt: 0.268, T: 51, ph: 0.65, bt: 7.7, bo: 3.1, ad: 8, phone: 1 },
 ];
-const SPAN_NEAR = 10, SPAN_FLOCK = 6.5;
+const SPAN_NEAR = 7.5, SPAN_FLOCK = 6.5;
 
 const V = new Float64Array(8); // x,y,z, dx,dy,dz, psi
 function curve(g, th) {

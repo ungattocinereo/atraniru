@@ -11,17 +11,17 @@ import { Water } from './water.js';
 import { Cloud } from './cloud.js';
 
 const COUNTS = {
-  desktop: { gulls: 8, near: 4, perch: 2, cars: 9, walkers: 14, swim: 4, child: 1, moored: 3, cross: 1, cloud2: 1, bands: 1 },
-  tablet:  { gulls: 6, near: 3, perch: 2, cars: 7, walkers: 10, swim: 3, child: 1, moored: 3, cross: 1, cloud2: 0, bands: 1 },
-  phone:   { gulls: 2, near: 2, perch: 1, cars: 3, walkers: 5, swim: 2, child: 0, moored: 1, cross: 1, cloud2: 0, bands: 0 },
-  low:     { gulls: 2, near: 1, perch: 0, cars: 2, walkers: 3, swim: 1, child: 0, moored: 1, cross: 0, cloud2: 0, bands: 0 },
+  desktop: { gulls: 8, near: 4, perch: 2, cars: 12, walkers: 14, swim: 4, child: 1, moored: 3, cross: 1, cloud2: 1, bands: 1 },
+  tablet:  { gulls: 6, near: 3, perch: 2, cars: 8, walkers: 10, swim: 3, child: 1, moored: 3, cross: 1, cloud2: 0, bands: 1 },
+  phone:   { gulls: 2, near: 2, perch: 1, cars: 4, walkers: 5, swim: 2, child: 0, moored: 1, cross: 1, cloud2: 0, bands: 0 },
+  low:     { gulls: 2, near: 1, perch: 0, cars: 3, walkers: 3, swim: 1, child: 0, moored: 1, cross: 0, cloud2: 0, bands: 0 },
 };
 
 export async function create(ctx) {
   const { THREE, scene, camera, tier } = ctx;
   const data = adapt(ctx.life);
   const atlas = buildAtlas(THREE);
-  const pool = new SpritePool(THREE, atlas, 128);
+  const pool = new SpritePool(THREE, atlas, 192);
   const gulls = new Gulls(pool, atlas.cells, data, 8, 2, (tier === 'phone' || tier === 'low') ? [6, 7, 8, 9, 0, 3, 5, 2] : [0, 3, 5, 6, 2, 7, 8, 9]);
   const cars = new Cars(pool, atlas.cells, data);
   const beach = new Beach(pool, atlas.cells, data);

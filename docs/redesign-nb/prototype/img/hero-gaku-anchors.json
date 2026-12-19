@@ -1,0 +1,30 @@
+{
+ "_comment": "Final renders (renders/final on claude/project-thread-whlcwl). ax/ay church bbox centre, cw/ch bbox size, as fractions.",
+ "hero-gaku-k1.webp": {
+  "w": 3200,
+  "h": 1372,
+  "ar": 2.3332,
+  "ax": 0.725,
+  "ay": 0.505,
+  "cw": 0.094,
+  "ch": 0.33
+ },
+ "hero-gaku-k1-tablet.webp": {
+  "w": 1800,
+  "h": 1350,
+  "ar": 1.3333,
+  "ax": 0.61,
+  "ay": 0.517,
+  "cw": 0.2,
+  "ch": 0.47
+ },
+ "hero-gaku-k1-phone.webp": {
+  "w": 1200,
+  "h": 2133,
+  "ar": 0.5625,
+  "ax": 0.569,
+  "ay": 0.481,
+  "cw": 0.363,
+  "ch": 0.29
+ }
+}

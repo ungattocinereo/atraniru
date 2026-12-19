@@ -39,7 +39,7 @@ Rejected:
 - Orbit left/right around the vertical axis through the dome: ±8° on desktop and tablet, ±5° on phone (to be confirmed
   by the realism judge at the ends). Drag with mouse or finger; a slow idle sway of ±1.5° until the first touch.
 - Zoom 0.9× to 1.5×: pinch, Ctrl/⌘ + wheel (trackpad pinch), and two small buttons. A plain wheel scrolls the page.
-- Phone: horizontal drag turns the town, vertical drag scrolls the page. No pinch zoom on the page itself is blocked.
+- Phone: horizontal drag turns the town, vertical drag scrolls the page; the page's own pinch zoom is not blocked.
 - Framing as in `renders/final/anchors.json`: the dome stays at the same fraction of the frame; horizontal angle
   17° (desktop), 8° (tablet), 4.4° (phone). In between the angle changes smoothly with the screen width.
 

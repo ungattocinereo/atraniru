@@ -35,6 +35,9 @@ if GK_HERO == 'live':
     HERO_DEF['live'] = (int(_lv[0]), int(_lv[1]), _lv[2], _lv[3], _lv[4])
     LIVE_AZ = _lv[5]
 NOINK = os.environ.get('GK_NOINK') == '1'
+# contrast / shadow knobs (live3d-plan.md section 7); 1.0 and 1.13 are the signed-off look
+GK_SHADOW = float(os.environ.get('GK_SHADOW', '1.0'))        # multiplier for cast shadow strength, own (shadow side) tint and occlusion
+GK_CONTRAST = float(os.environ.get('GK_CONTRAST', '1.13'))    # slope of the final curve around mid grey 0.55
 LIVE_EXPORT = os.environ.get('GK_LIVE_EXPORT', '')
 if GK_HERO:
     _hw, _hh, HERO_FOV, HERO_FX, HERO_FY = HERO_DEF[GK_HERO]
@@ -791,7 +794,7 @@ def build_group():
     warm = gam(b.mixc(0.18 if AM else 0.12, gam(tint_v, 0.4545), gam(WARM, 0.4545)), 2.2)
     if VLV >= 1:
         # A: the shadow wall is clearly darker and never bare paper; lit walls take a half-tone by their angle to the sun
-        dense_v = b.mixc(b.mapr(gi.outputs['Building'], 0, 1, 0.15, 0.55), dense_v, srgb('#B4C3E6') if VLV < 2 else srgb('#A3BCF2'), blend='MULTIPLY')
+        dense_v = b.mixc(b.mapr(gi.outputs['Building'], 0, 1, 0.15 * GK_SHADOW, min(0.55 * GK_SHADOW, 0.92)), dense_v, srgb('#B4C3E6') if VLV < 2 else srgb('#A3BCF2'), blend='MULTIPLY')
         half = b.math('MULTIPLY', b.mapr(ns, 0.14, 0.62, 0.50, 0.0, smooth=True), facing)
         mid = b.mixc(1.0, tint_v, srgb('#DCE3F0') if VLV < 2 else srgb('#D3E0F6'), blend='MULTIPLY')
         warm = b.mixc(half, warm, mid)
@@ -856,7 +859,7 @@ def build_group():
         gn_ = wnoise(b.vm('MULTIPLY', b.vm('ADD', P, (61.0, 7.0, 3.0)).outputs[0], (0.16, 0.07, 0.16)).outputs[0], 1.0)
         scol = b.mixc(b.mapr(gn_, 0.50, 0.62, 0, 0.6, smooth=True), scol, srgb('#77BDC9'))
     if VLV >= 1:
-        sstr = b.math('MULTIPLY', sstr, 1.25, clamp=True)
+        sstr = b.math('MULTIPLY', sstr, 1.25 * GK_SHADOW, clamp=True)
     if VLV >= 2:
         scol = b.mixc(0.6, scol, srgb('#7C9FE6'))        # B: cobalt cast shadow, not grey
     out = b.mixc(sstr, c2, scol, blend='MULTIPLY')
@@ -869,7 +872,7 @@ def build_group():
     ao.inputs['Distance'].default_value = 5.0
     ao.samples = 4
     ao.only_local = False
-    aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.3, 0.75, 1.0, 0.0), 0.42)
+    aodark = b.math('MULTIPLY', b.mapr(ao.outputs['AO'], 0.3, 0.75, 1.0, 0.0), 0.42 * GK_SHADOW)
     out = b.mixc(aodark, out, srgb('#3F63A6'))
     if VLV >= 3:
         # C: soft occlusion in corners, under eaves, in windows and arches
@@ -878,7 +881,7 @@ def build_group():
         ao2.samples = 8
         ao2.only_local = False
         onp = b.mapr(density, 0.02, 0.3, 0, 1)       # only on paint: the paper margin stays paper
-        out = b.mixc(b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(ao2.outputs['AO'], 0.35, 0.85, 1.0, 0.0), 0.38), onp), out, srgb('#34529C'))
+        out = b.mixc(b.math('MULTIPLY', b.math('MULTIPLY', b.mapr(ao2.outputs['AO'], 0.35, 0.85, 1.0, 0.0), 0.38 * GK_SHADOW), onp), out, srgb('#34529C'))
         # C: aerial perspective by distance from the camera: lighter, bluer, less chroma
         cdn = b.n('ShaderNodeCameraData')
         vd = cdn.outputs['View Distance']
@@ -1769,6 +1772,15 @@ for (x, y, z) in []:
     nhs += 1
 LIFE['small_houses'] = nhs
 LOG('life', LIFE)
+# live-3D: GK_LIVE_HIDE="prefix1,prefix2" takes objects whose name starts with a prefix out of the render and out of the exported geometry
+_LIVE_HIDE = [q_ for q_ in os.environ.get('GK_LIVE_HIDE', '').split(',') if q_]
+if _LIVE_HIDE:
+    _nh = 0
+    for _o in bpy.data.objects:
+        if _o.name.startswith(tuple(_LIVE_HIDE)):
+            _o.hide_render = True
+            _nh += 1
+    LOG('live hide', _LIVE_HIDE, _nh, 'objects')
 
 # ---------------------------------------------------------------- sheet mask (section 7)
 def blur(a, sigma):
@@ -2851,7 +2863,7 @@ for name in VIEWS:
     _g = fin.mean(-1, keepdims=True)
     _pm = np.abs(raw - PAPER_RGB).max(-1, keepdims=True) > 0.03
     fin = np.where(_pm, np.clip(_g + (fin - _g) * 1.46, 0, 1), fin)
-    fin = np.where(_pm, np.clip((fin - 0.55) * 1.13 + 0.55, 0, 1), fin)
+    fin = np.where(_pm, np.clip((fin - 0.55) * GK_CONTRAST + 0.55, 0, 1), fin)
     write_rgb(OUT + '%s.png' % name, fin)
     write_rgb(OUT + '%s.jpg' % name, fin, quality=92)
     # info for the check script

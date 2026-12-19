@@ -17,3 +17,13 @@ Plan: `live3d-plan.md`. Preview server: `python3 -m http.server 4361` in `docs/r
   test frames; no life, no intro, old title.
 - Measured: 424 000 triangles, 120 fps on the Mac; one 2048 px frame renders in 20 s.
 - Next: checkpoint 1 at about 12:45 (desktop assets, real page with the new title).
+
+## Checkpoint 1 (19 Dec, 12:00 Italy time)
+
+- Live page: http://localhost:4361/hero-gaku-live.html (drag to turn, Ctrl/⌘ + wheel or the +/− buttons to zoom).
+- Done: desktop and phone asset sets, page with orbit, zoom, intro, new title, first version of all life layers
+  (gulls, cloud, cars, beach people, boats, foam).
+- Measured on the Mac at 1440×900: 6 draw calls, 424 000 triangles, 61 fps. Desktop set 5.2 MB (paint 3.2 MB,
+  geometry 0.65 MB, ink 0.34 MB), phone set 1.5 MB.
+- Known weak points: the cloud is bubbly and sits too low; contrast level not picked yet; judges have not reviewed.
+- Next: judges' reviews, contrast pick, phone check.

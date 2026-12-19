@@ -324,7 +324,7 @@ def bake_bodies(o, k):
     tints = np.random.RandomState(SEED + 31 * k + 5).random_sample(n)
     d = np.linalg.norm(cen - np.array(FOCUS), axis=1)
     cb = np.ones_like(d)
-    WTS = (np.array([0.15, 0.15, 0.13, 0.12, 0.14, 0.11, 0.12, 0.08]) if ITALY else np.full(8, 0.125)) if AM else np.array([0.20, 0.16, 0.16, 0.14, 0.08, 0.08, 0.10, 0.08])
+    WTS = (np.array([0.13, 0.13, 0.14, 0.12, 0.15, 0.12, 0.12, 0.09]) if ITALY else np.full(8, 0.125)) if AM else np.array([0.20, 0.16, 0.16, 0.14, 0.08, 0.08, 0.10, 0.08])
     st = np.searchsorted(np.cumsum(WTS), tints).clip(0, 7)
     rr = np.random.RandomState(SEED + 55 * k)
     bl = list(bodies[np.argsort(cen[bodies, 0])])
@@ -345,8 +345,8 @@ def bake_bodies(o, k):
                 st[bb] = rr.choice([0, 1])
                 continue
             _c = cen[bb, :2]
-            _near = [q for q in _kept if np.hypot(*(cen[q, :2] - _c)) < 4.5]
-            _pink = st[bb] in (4, 6) and any(st[q] in (4, 6) and np.hypot(*(cen[q, :2] - _c)) < 22.0 for q in _kept)
+            _near = [q for q in _kept if np.hypot(*(cen[q, :2] - _c)) < 2.5]
+            _pink = st[bb] in (4, 6) and any(st[q] in (4, 6) and np.hypot(*(cen[q, :2] - _c)) < 12.0 for q in _kept)
             if _near or _pink:
                 st[bb] = rr.choice([0, 1])
             else:
@@ -1003,7 +1003,7 @@ def mul(hexa, hexb):
     return tuple(a[i] * b[i] for i in range(3)) + (1,)
 
 
-SHADE = (srgb('#CCD8F0') if ITALY else srgb('#B9C7E0')) if AM else srgb('#C2C8F2')
+SHADE = (srgb('#C2CFEE') if ITALY else srgb('#B9C7E0')) if AM else srgb('#C2C8F2')
 SHADE2 = srgb('#C2CCDC') if AM else srgb('#C4C8EA')
 
 
@@ -1193,7 +1193,7 @@ def wall_ramp(b):
     at = b.n('ShaderNodeAttribute', attribute_name='gk_t', attribute_type='GEOMETRY')
     ramp = b.n('ShaderNodeValToRGB')
     ramp.color_ramp.interpolation = 'CONSTANT'
-    cols = (['#FAF1DE', '#FBF4E6', '#F5BC8E', '#F0C65E', '#EF9F9A', '#F6DF68', '#E27E5A', '#BFE3D0'] if ITALY else ['#FAF1DE', '#FBF4E6', '#F8EDD8', '#F9EEDA', '#F6E3A8', '#F3C9A0', '#EFAE96', '#E6BE78']) if AM else ['#F7E3B4', '#F8D66B', '#F5B585', '#EE9AA8', '#B7A5E3', '#FCF3E0', '#F2A765', '#DDA6D6']
+    cols = (['#FAF1DE', '#FBF4E6', '#F6AC74', '#F0BA38', '#EC8590', '#F6DA40', '#E0653C', '#9FDCC2'] if ITALY else ['#FAF1DE', '#FBF4E6', '#F8EDD8', '#F9EEDA', '#F6E3A8', '#F3C9A0', '#EFAE96', '#E6BE78']) if AM else ['#F7E3B4', '#F8D66B', '#F5B585', '#EE9AA8', '#B7A5E3', '#FCF3E0', '#F2A765', '#DDA6D6']
     el_ = ramp.color_ramp.elements
     el_[0].position = 0.0
     el_[0].color = srgb(cols[0])
@@ -1335,8 +1335,8 @@ def ground_tint(b, g):
         lime = b.math('MULTIPLY', b.mapr(Nz, 0.7, 0.45, 0, 1), b.mapr(noise(1 / 9.0, 2.0, (5, 3, 1)), 0.45, 0.58, 0, 0.7))
         c = b.mixc(lime, c, srgb('#E3DCCB'))
     # r5: lemon pergola canopy (leaf dabs + lemons) and pale timber posts
-    canopy = b.mixc(crown, srgb('#A9CD6E') if ITALY else srgb('#C3D56C'), srgb('#7FB454') if ITALY else srgb('#7FA650'))
-    canopy = b.mixc(b.mapr(vo.outputs['Distance'], 0.2, 0.24, 1, 0), canopy, srgb('#8FBF5A') if ITALY else srgb('#F6D83C'))
+    canopy = b.mixc(crown, srgb('#A0BC74') if ITALY else srgb('#C3D56C'), srgb('#78A056') if ITALY else srgb('#7FA650'))
+    canopy = b.mixc(b.mapr(vo.outputs['Distance'], 0.2, 0.24, 1, 0), canopy, srgb('#88B25C') if ITALY else srgb('#F6D83C'))
     c = b.mixc(b.mapr(pg, 0.75, 0.9, 0, 1), c, canopy)
     c = b.mixc(b.math('MULTIPLY', b.mapr(pg, 0.25, 0.4, 0, 1), b.mapr(pg, 0.75, 0.6, 0, 1)), c, srgb('#D9CCAE'))
     return c, b.mixc(1.0, c, srgb('#D5DCE6') if AM else SHADE, blend='MULTIPLY')

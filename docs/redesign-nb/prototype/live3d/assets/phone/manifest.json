@@ -137,7 +137,7 @@
    168.1836700439453
   ],
   "draco_position_bits": 16,
-  "bytes": 368996,
+  "bytes": 369380,
   "index": "geom.json",
   "note": "merged positions-only mesh, culled to the union of the three phone frustums + margin"
  },
@@ -176,12 +176,12 @@
     0.18447498977184296
    ]
   ],
-  "strokes": 968,
-  "points": 10611,
+  "strokes": 961,
+  "points": 10472,
   "strokes_by_source": {
-   "C": 968
+   "C": 961
   },
-  "bytes": 185236,
+  "bytes": 182840,
   "layout": "little endian: u32 nStrokes, u32 nPoints, u32 count[nStrokes], u8 material[nStrokes] padded to 4, f32 xyz[nPoints*3], f32 radius[nPoints], u8 opacity[nPoints] padded to 4 (opacity 0..255)"
  },
  "pivot": [

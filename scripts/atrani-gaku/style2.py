@@ -41,7 +41,7 @@ NOINK = os.environ.get('GK_NOINK') == '1'
 ITALY = os.environ.get('GK_LOOK', '') in ('italy', 'target')
 # GK_LOOK=target (round 5): italy, graded to the owner's painted target (greg-target-2026-12-19): richer warm light, cyan-blue sea, olive-yellow slopes
 TARGET = os.environ.get('GK_LOOK', '') == 'target'
-TG_GAMMA = float(os.environ.get('GK_TG_GAMMA', '1.3'))      # target grade: darker mids
+TG_GAMMA = float(os.environ.get('GK_TG_GAMMA', '1.4'))      # target grade: darker mids
 TG_WARM = (1.0, 0.985, 0.95)
 GK_SHADOW = float(os.environ.get('GK_SHADOW', ('1.6' if TARGET else '1.05') if ITALY else '1.0'))        # multiplier for cast shadow strength, own (shadow side) tint and occlusion
 GK_CONTRAST = float(os.environ.get('GK_CONTRAST', ('1.2' if TARGET else '1.12') if ITALY else '1.13'))    # slope of the final curve around mid grey 0.55
@@ -439,9 +439,9 @@ R6_TINT = {'R6_TERR': '#EDBBA6', 'R6_CHIM': '#F4E8D4', 'R6_SHG': '#3F8F6E', 'R6_
            'R6_LW': '#FDFBF5', 'R6_LC': '#F2705E', 'R6_LB': '#2F6FD0', 'R6_LL': '#F7E48B', 'R6_POT': '#E39A82', 'R6_GER': '#E04A7E',
            'R6_PERG': '#DCCFB2', 'R6_VINE': '#9CC25C', 'R6_LEM': '#F6D83C', 'R6_AWA': '#FDFBF5', 'R6_AWB': '#F2705E', 'R6_MAJ': '#F1CB45',
            'R6_BGM': '#D8479B', 'R6_BGV': '#9A5FD0',
-           'R7_MTOP': '#6A7C3C', 'R7_MWALL': '#D8CFB4', 'R7_MFOOT': '#5E6E4A', 'R7_STAIR': '#F1E6C8', 'R7_OLIVE': '#4F6B3A', 'R7_NET': '#37522F',
+           'R7_MTOP': '#587A3C', 'R7_MWALL': '#D8CFB4', 'R7_MFOOT': '#5E6E4A', 'R7_STAIR': '#F1E6C8', 'R7_OLIVE': '#4F6B3A', 'R7_NET': '#37522F',
            'R7_BUSH': '#617436', 'R7_CYP': '#2E4C36', 'R7_HHW': '#F8EDD6', 'R7_HHP': '#F0B0A8', 'R7_HHC': '#E58F6E', 'R7_HHR': '#D8744A',
-           'R7_CLIFF': '#ABA698', 'R7_CLIFFD': '#7F7F9C', 'R7_BOULDER': '#E6DCC6', 'R7_BOULDERD': '#A9A6BE', 'R7_CLUMP': '#4F6B3A', 'R7_MTOPDRY': '#C9B45A', 'R7_MTOPDK': '#7C8A45', 'R7_TUFT': '#86A040', 'R7_WIN': '#2B4A8C', 'R7_WFR': '#F4EBD6'}
+           'R7_CLIFF': '#BDB097', 'R7_CLIFFD': '#9A98B2', 'R7_BOULDER': '#E6DCC6', 'R7_BOULDERD': '#A9A6BE', 'R7_CLUMP': '#4F6B3A', 'R7_MTOPDRY': '#B0A458', 'R7_MTOPDK': '#6A8044', 'R7_TUFT': '#86A040', 'R7_WIN': '#2B4A8C', 'R7_WFR': '#F4EBD6'}
 if ITALY:
     R6_TINT.update({'R6_BGM': '#D6338A', 'R6_BGV': '#D6338A', 'R6_TERR': '#F1DDD6'})
 R7_NOINK = ('gk_r7_macere_tops', 'gk_r7_olives', 'gk_r7_nets', 'gk_r7_bushes', 'gk_r7_tufts', 'gk_r7_stairs', 'gk_r7_cypress', 'gk_r7_windows', 'gk_r7_doors', 'gk_r7_shutters')     # r7: landscape bits and windows carry no outline
@@ -1264,7 +1264,7 @@ def roof_tint(b, g):
     Nx, Ny, Nz = sep3(b, geo.outputs['Normal'])
     flat = b.mapr(Nz, 0.85, 0.95, 0, 1)
     stripe = b.mapr(b.math('FRACT', b.math('DIVIDE', Pz, 0.45)), 0.16, 0.2, 1, 0)
-    base, dense = ((srgb('#E8A06A'), srgb('#C97B52')) if TARGET else (srgb('#DA683B'), srgb('#B94C34'))) if AM else (srgb('#E2673B'), srgb('#B94A3C'))
+    base, dense = ((srgb('#DC9468'), srgb('#BC7250')) if TARGET else (srgb('#DA683B'), srgb('#B94C34'))) if AM else (srgb('#E2673B'), srgb('#B94A3C'))
     row = b.math('FLOOR', b.math('DIVIDE', Pz, 0.45))
     s2_ = b.math('ADD', b.math('MULTIPLY', Px, b.math('MULTIPLY', Ny, -1.0)), b.math('MULTIPLY', Py, Nx))
     tile = b.math('FLOOR', b.math('DIVIDE', s2_, 1.1))
@@ -1589,7 +1589,7 @@ def stone_tint(b, g):
         joint = b.mapr(b.math('FRACT', b.math('ADD', b.math('DIVIDE', sx_, 1.7), b.math('MULTIPLY', b.math('FLOOR', b.math('DIVIDE', Pz, 0.9)), 0.37))), 0.0, 0.04, 1, 0)
         sw = b.mixc(b.math('MULTIPLY', b.math('MAXIMUM', course, joint), 0.3), sw, srgb('#7A7B86'))
         t = b.mixc(wallf, t, sw)
-    d = b.mixc(1.0, t, srgb('#BAC2DE') if TARGET else srgb('#B9C7E0'), blend='MULTIPLY')
+    d = b.mixc(1.0, t, srgb('#C8CCE2') if TARGET else srgb('#B9C7E0'), blend='MULTIPLY')
     return t, d
 
 

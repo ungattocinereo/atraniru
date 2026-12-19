@@ -82,3 +82,15 @@ Plan: `live3d-plan.md`. Preview server: `python3 -m http.server 4361` in `docs/r
   double contour on the tower at −8° and on phone at full zoom; phone small title line needs a soft paper glow;
   desktop paint could be sharper; cloud clipped at the top at +8°.
 - Not tested: a real phone or tablet; motion judged from frozen frames only.
+
+## Checkpoint 7 (2026-12-19): Italian look on r6 geometry
+
+Owner-approved round: roofs and vaults on houses, small details, Italian colours with less green, graphic light.
+
+- Geometry `Atrani-gaku-r6.blend` (built by `scripts/atrani-gaku/t_r6.py` from r5): 57 barrel-vault roofs, 18 small house domes (none near the church dome), flat terraces with parapets, 40 chimney caps, 666 shutters, 13 laundry lines, 98 pots, 9 pergolas, awnings, 8 majolica panels, 17 bougainvillea blots, 8 stair flights. +35 632 triangles.
+- Look `GK_LOOK=italy` in `style2.py` (unset = previous look): high even sun (el 62, az 200), terrain and cliffs cast no shadow, short blue/lilac cast glaze, town not in shadow; facades about 38 % white/cream plus peach, ochre, rose, lemon, coral, mint; slopes less saturated with silvery olive, dry ochre grass and limestone patches; umbrellas and boat hulls in coral/cobalt/lemon. Defaults GK_SHADOW 1.05, GK_CONTRAST 1.12 (replaces the 1.45 / 1.18 darkness approach).
+- Rebake command: `GK_LOOK=italy LIVE_BLEND=<repo>/blender/Atrani-gaku-r6.blend scripts/atrani-gaku/live_bake.sh desktop|phone`.
+- Measured: desktop paint 3.70 MB, geometry 0.71 MB (423 368 triangles), ink 0.40 MB (1785 strokes), 6 draw calls. Phone paint 1.18 MB, geometry 0.37 MB (231 179 triangles, 5 % over the 220k target), ink 0.19 MB (996 strokes), 5 draw calls.
+- Before/after screenshots: `docs/concepts/hero-gaku/live3d-shots/{before,after}-desktop-1440x900.png`, `{before,after}-phone-390x844.png`.
+- Known weak points: hills still olive-yellow overall; white vaults separate weakly from white facades at this distance; west terraces flatter without the blue shadow mass. Judges' pass on this look: pending.
+- Preview: http://localhost:4361/hero-gaku-live.html

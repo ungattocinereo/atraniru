@@ -22,7 +22,7 @@ SET="${1:-}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WT="$(cd "$HERE/../.." && pwd)"                       # the gaku worktree
 ROOT="${LIVE_ROOT:-$(cd "$WT/.." && pwd)}"            # main checkout (holds blender/ and build/)
-BLEND="$ROOT/blender/Atrani-gaku.blend"
+BLEND="${LIVE_BLEND:-$ROOT/blender/Atrani-gaku.blend}"
 BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
 MAGICK="${MAGICK:-/opt/homebrew/bin/magick}"
 ASSETS="${LIVE_ASSETS:-$WT/docs/redesign-nb/prototype/live3d/assets/$SET}"
@@ -32,7 +32,8 @@ Q="${WEBP_Q:-86}"
 MAXJ="${LIVE_JOBS:-3}"
 # round-2 picks (style judge + realism judge); override by exporting the variables
 export GK_LIVE_DRACO_BITS="${GK_LIVE_DRACO_BITS:-16}"
-export GK_SHADOW="${GK_SHADOW:-1.45}" GK_CONTRAST="${GK_CONTRAST:-1.18}" GK_LIVE_HIDE="${GK_LIVE_HIDE-gk2_car,gk2_scoot}"
+if [ "${GK_LOOK:-}" = "italy" ]; then export GK_LOOK; export GK_SHADOW="${GK_SHADOW:-1.05}" GK_CONTRAST="${GK_CONTRAST:-1.12}"; else export GK_SHADOW="${GK_SHADOW:-1.45}" GK_CONTRAST="${GK_CONTRAST:-1.18}"; fi
+export GK_LIVE_HIDE="${GK_LIVE_HIDE-gk2_car,gk2_scoot}"
 mkdir -p "$ASSETS" "$BUILD"
 
 # per-set parameters: tag -> "width height az"
@@ -185,7 +186,7 @@ man = {
     'ink': {'file': 'ink.bin', 'format': 'ink-bin-v1', 'colors_linear': ik['colors_linear'], 'strokes': ik['strokes'], 'points': ik['points'], 'strokes_by_source': sources, 'bytes': os.path.getsize(f'{assets}/ink.bin'),
             'layout': 'little endian: u32 nStrokes, u32 nPoints, u32 count[nStrokes], u8 material[nStrokes] padded to 4, f32 xyz[nPoints*3], f32 radius[nPoints], u8 opacity[nPoints] padded to 4 (opacity 0..255)'},
     'pivot': pts['dome_centre'], 'tower_top': pts['tower_top'], 'sun': cam['C']['sun'],
-    'bake': {'shadow': float(os.environ.get('GK_SHADOW', '1.0')), 'contrast': float(os.environ.get('GK_CONTRAST', '1.13')), 'hide': os.environ.get('GK_LIVE_HIDE', ''),
+    'bake': {'shadow': float(os.environ.get('GK_SHADOW', '1.0')), 'contrast': float(os.environ.get('GK_CONTRAST', '1.13')), 'hide': os.environ.get('GK_LIVE_HIDE', ''), 'look': os.environ.get('GK_LOOK', ''), 'blend': os.path.basename(os.environ.get('LIVE_BLEND', 'Atrani-gaku.blend')),
              'samples': int(os.environ.get('GK_SAMPLES', '48' if phone else '64')), 'webp_quality': int(os.environ.get('WEBP_Q', '86'))},
 }
 if phone:

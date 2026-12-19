@@ -26,6 +26,16 @@ FULL = os.environ.get('GK_FULLBLEED') == '1'
 GK_HERO = os.environ.get('GK_HERO', '')
 #        name: (width, height, horizontal fov, dome x, dome y as fractions of the frame)
 HERO_DEF = {'desktop': (6400, 2743, 17.0, 0.72, 0.45), 'tablet': (3200, 2400, 8.0, 0.60, 0.45), 'phone': (1800, 3200, 4.4, 0.55, 0.43)}
+# Live 3D projectors (live3d-plan.md): GK_HERO=live GK_LIVE="width,height,fov_h,dome_x,dome_y,azimuth_offset";
+# GK_NOINK=1 leaves the ink out of the final frame (the browser draws it as 3D strokes); GK_LIVE_EXPORT=dir writes
+# the geometry (GLB), the ink strokes and the camera for the browser.
+LIVE_AZ = 0.0
+if GK_HERO == 'live':
+    _lv = [float(q) for q in os.environ['GK_LIVE'].split(',')]
+    HERO_DEF['live'] = (int(_lv[0]), int(_lv[1]), _lv[2], _lv[3], _lv[4])
+    LIVE_AZ = _lv[5]
+NOINK = os.environ.get('GK_NOINK') == '1'
+LIVE_EXPORT = os.environ.get('GK_LIVE_EXPORT', '')
 if GK_HERO:
     _hw, _hh, HERO_FOV, HERO_FX, HERO_FY = HERO_DEF[GK_HERO]
     W = int(argv[2]) if len(argv) > 2 else _hw
@@ -48,7 +58,7 @@ CAMS = {
     'CHURCH': (20.0, 12.0, 500, (70, 15, 50), 13.0),
 }
 if GK_HERO:
-    CAMS['HERO'] = CAMS['K1'][:4] + (HERO_FOV,)
+    CAMS['HERO'] = (CAMS['K1'][0] + LIVE_AZ,) + CAMS['K1'][1:4] + (HERO_FOV,)
 HERO_AIM = {}
 # line weight factor: the hero frames came out about 1.5x heavier than K1 at the same zoom
 INK_W = float(os.environ.get('GK_INK_W', '0.68' if GK_HERO else '1.0'))
@@ -2766,7 +2776,9 @@ for name in VIEWS:
         write_gray_png(OUT + '%s-%s.png' % (name, tag), a[:, :, 0] * al)
         os.remove(OUT + '.tmp-%s-%s.png' % (name, tag))
     set_mask_mode(0, 0)
-    vis_state(True)
+    vis_state(not NOINK)
+    if LIVE_EXPORT:
+        exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live_export.py')).read())
     rt = render_to(OUT + '.tmp-%s.png' % name, samples=SAMPLES)
     a = read_img(OUT + '.tmp-%s.png' % name)
     os.remove(OUT + '.tmp-%s.png' % name)

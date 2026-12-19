@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>live3d: route prototype</title>
+<style>html,body{margin:0;height:100%;background:#FBF8F1;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:pan-y;cursor:grab}
+#hud{position:fixed;left:8px;bottom:8px;font:12px/1.3 monospace;color:#14203A;background:#fffc;padding:4px 8px;border-radius:6px}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="hud"></div>
+<script type="module">
+// Route prototype (live3d-plan.md): the painted frames of three Blender cameras (C, L, R) are projected back onto the
+// real geometry; every surface point always takes its colour from the same frame, so the paint is fixed in the world.
+// The ink is drawn as 3D ribbons built from the Grease Pencil strokes.
+import * as THREE from 'three';
+const A = 'assets/proto/';
+const q = new URLSearchParams(location.search);
+const TAGS = ['C', 'L', 'R'];
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setClearColor(0xFBF8F1, 1);
+const scene = new THREE.Scene();
+
+const [cams, geomBuf, ink, texs] = await Promise.all([
+  Promise.all(TAGS.map(t => fetch(A + `cam-${t}.json`).then(r => r.json()))),
+  fetch(A + 'geom.bin').then(r => r.arrayBuffer()),
+  fetch(A + 'ink-C.json').then(r => r.json()),
+  Promise.all(TAGS.map(t => new THREE.TextureLoader().loadAsync(A + `paint-${t}.webp`))),
+]);
+texs.forEach(t => { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; });
+
+// Blender is Z up; the scene keeps Blender world coordinates and the cameras use the Blender matrices directly.
+function camFromJson(j) {
+  const cam = new THREE.PerspectiveCamera(1, j.size[0] / j.size[1], 300, 6000);
+  const fh = j.fov_h_deg * Math.PI / 180;
+  cam.fov = 2 * Math.atan(Math.tan(fh / 2) / cam.aspect) * 180 / Math.PI;
+  cam.matrixAutoUpdate = false;
+  const m = j.matrix_world;
+  cam.matrix.set(...m[0], ...m[1], ...m[2], ...m[3]);
+  cam.matrixWorld.copy(cam.matrix);
+  cam.matrixWorldInverse.copy(cam.matrix).invert();
+  cam.updateProjectionMatrix();
+  return cam;
+}
+const pcams = cams.map(camFromJson);
+
+const dv = new DataView(geomBuf);
+const nv = dv.getUint32(0, true), nt = dv.getUint32(4, true);
+const geom = new THREE.BufferGeometry();
+geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(geomBuf, 8, nv * 3), 3));
+geom.setIndex(new THREE.BufferAttribute(new Uint32Array(geomBuf, 8 + nv * 12, nt * 3), 1));
+geom.computeBoundingSphere();
+
+// depth of the scene from each projector, drawn once
+const depthMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+const depthMesh = new THREE.Mesh(geom, depthMat);
+depthMesh.frustumCulled = false;
+const dscene = new THREE.Scene(); dscene.add(depthMesh);
+const DS = 2048;
+const rts = pcams.map((pc, i) => {
+  const rt = new THREE.WebGLRenderTarget(DS, Math.round(DS / pc.aspect), { depthTexture: new THREE.DepthTexture(DS, Math.round(DS / pc.aspect), THREE.UnsignedIntType), depthBuffer: true });
+  rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter;
+  renderer.setRenderTarget(rt); renderer.clear(); renderer.render(dscene, pc);
+  return rt;
+});
+renderer.setRenderTarget(null);
+
+const N = TAGS.length;
+const mat = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  uniforms: {
+    uPV: { value: pcams.map(pc => new THREE.Matrix4().multiplyMatrices(pc.projectionMatrix, pc.matrixWorldInverse)) },
+    uPos: { value: pcams.map(pc => new THREE.Vector3().setFromMatrixPosition(pc.matrixWorld)) },
+    uTex: { value: texs }, uDepth: { value: rts.map(r => r.depthTexture) },
+    uNF: { value: new THREE.Vector2(300, 6000) }, uDebug: { value: +(q.get('debug') || 0) },
+  },
+  vertexShader: `varying vec3 vW; void main(){ vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position,1.); }`,
+  fragmentShader: `
+    precision highp float;
+    varying vec3 vW;
+    uniform mat4 uPV[${N}]; uniform vec3 uPos[${N}]; uniform sampler2D uTex[${N}]; uniform highp sampler2D uDepth[${N}];
+    uniform vec2 uNF; uniform float uDebug;
+    float lin(float d){ float z = d*2.-1.; return 2.*uNF.x*uNF.y/(uNF.y+uNF.x - z*(uNF.y-uNF.x)); }
+    void main(){
+      vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+      if (dot(n, cameraPosition - vW) < 0.) n = -n;
+      vec3 col = vec3(0.984,0.973,0.945); float best = -1.; float bi = -1.;
+      vec3 fb = col; float fbs = -1.;
+      ${TAGS.map((t, i) => `{
+        vec4 c = uPV[${i}] * vec4(vW,1.);
+        vec3 p = c.xyz / c.w; vec2 uv = p.xy*.5+.5;
+        float inside = step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.)*step(0.,c.w);
+        vec3 toP = normalize(uPos[${i}] - vW);
+        float facing = dot(n, toP);
+        float zs = lin(texture2D(uDepth[${i}], uv).r), zf = lin(p.z*.5+.5);
+        float vis = step(zf, zs + 1.2 + 6.*(1.-clamp(facing,0.,1.)));
+        float s = inside * vis * (max(facing,0.02) + ${i === 0 ? '0.22' : '0.0'});
+        vec3 tc = texture2D(uTex[${i}], uv).rgb;
+        if (s > best) { best = s; col = tc; bi = ${i}.; }
+        float f2 = inside * (0.1 + max(facing,0.) + ${i === 0 ? '0.2' : '0.0'});
+        if (f2 > fbs) { fbs = f2; fb = tc; }
+      }`).join('\n')}
+      if (best <= 0.) { col = fb; bi = 3.; }
+      if (uDebug > .5) col = mix(col, bi<.5?vec3(.6,.9,.6): bi<1.5?vec3(.9,.6,.6): bi<2.5?vec3(.6,.6,.95):vec3(1.,0.,1.), .55);
+      gl_FragColor = vec4(col, 1.);
+    }`,
+});
+const town = new THREE.Mesh(geom, mat); town.frustumCulled = false; scene.add(town);
+
+// ink ribbons, flat, facing the centre camera
+const viewC = new THREE.Vector3(0, 0, -1).transformDirection(pcams[0].matrixWorld);
+const eyeC = new THREE.Vector3().setFromMatrixPosition(pcams[0].matrixWorld);
+{
+  const pos = [], colr = [], alpha = [], idx = [], uu = [];
+  const cols = ink.colors_linear.map(c => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace));
+  const tmp = new THREE.Vector3(), tan = new THREE.Vector3(), side = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), vd = new THREE.Vector3();
+  let si = 0;
+  for (const s of ink.strokes) {
+    const P = s.p; if (P.length < 2 || s.layer !== 'ink') continue;
+    const c = cols[s.mat] || cols[0]; const base = pos.length / 3;
+    let len = 0; const L = [0];
+    for (let k = 1; k < P.length; k++) { len += Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1], P[k][2] - P[k - 1][2]); L.push(len); }
+    for (let k = 0; k < P.length; k++) {
+      a.fromArray(P[Math.max(k - 1, 0)]); b.fromArray(P[Math.min(k + 1, P.length - 1)]);
+      tmp.fromArray(P[k]); vd.copy(tmp).sub(eyeC).normalize();
+      tan.copy(b).sub(a).normalize(); side.crossVectors(tan, vd).normalize().multiplyScalar(s.r[k]);
+      // pull the line 2.5 m towards the centre eye so it sits in front of its own surface
+      tmp.addScaledVector(vd, -2.5);
+      pos.push(tmp.x + side.x, tmp.y + side.y, tmp.z + side.z, tmp.x - side.x, tmp.y - side.y, tmp.z - side.z);
+      for (let j = 0; j < 2; j++) { colr.push(c.r, c.g, c.b); alpha.push(s.o[k]); uu.push(len ? L[k] / len : 0, si); }
+      if (k) { const i0 = base + (k - 1) * 2; idx.push(i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2); }
+    }
+    si++;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+  g.setAttribute('alpha', new THREE.Float32BufferAttribute(alpha, 1));
+  g.setAttribute('su', new THREE.Float32BufferAttribute(uu, 2));
+  g.setIndex(idx);
+  const im = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uDraw: { value: 1 }, uN: { value: si } },
+    vertexShader: `attribute vec3 color; attribute float alpha; attribute vec2 su; varying vec3 vC; varying float vA; varying vec2 vS;
+      void main(){ vC=color; vA=alpha; vS=su; gl_Position = projectionMatrix*viewMatrix*vec4(position,1.); }`,
+    fragmentShader: `varying vec3 vC; varying float vA; varying vec2 vS; uniform float uDraw; uniform float uN;
+      void main(){ float t0 = fract(sin(vS.y*12.9898)*43758.5453)*.6; float k = clamp((uDraw - t0)/.4, 0., 1.);
+        if (vS.x > k) discard; gl_FragColor = vec4(pow(vC, vec3(1./2.2)), vA); }`,
+  });
+  const inkMesh = new THREE.Mesh(g, im); inkMesh.frustumCulled = false; inkMesh.renderOrder = 2; scene.add(inkMesh);
+  window.__ink = inkMesh;
+  console.log('ink verts', pos.length / 3, 'strokes', si);
+}
+
+// viewer camera: the centre camera turned around the vertical axis through the dome
+const cj = cams[0];
+const pivot = new THREE.Vector3(...(cj.pts.dome_centre || cj.target));
+const view = new THREE.PerspectiveCamera(10, 2, 300, 6000); view.matrixAutoUpdate = false;
+const st = { az: +(q.get('az') || 0), zoom: +(q.get('zoom') || 1), fovH: +(q.get('fov') || 17), fx: 0.72, fy: 0.45, maxAz: 8 };
+const mC = pcams[0].matrixWorld.clone();
+function place() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  const R = new THREE.Matrix4().makeTranslation(pivot.x, pivot.y, 0).multiply(new THREE.Matrix4().makeRotationZ(st.az * Math.PI / 180)).multiply(new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, 0));
+  view.matrix.multiplyMatrices(R, mC); view.matrixWorld.copy(view.matrix); view.matrixWorldInverse.copy(view.matrix).invert();
+  // keep the vertical angle of the 21:9 master on any screen, never wider than the master
+  const tanH = Math.tan(st.fovH * Math.PI / 360) / st.zoom;
+  const tanV21 = tanH * 2743 / 6400;
+  const aspect = w / h;
+  const tV = Math.min(tanV21, tanH / aspect) , tHh = tV * aspect;
+  // lens shift so that the dome sits at (fx, fy)
+  const d = pivot.clone().applyMatrix4(view.matrixWorldInverse);
+  const nx = (d.x / -d.z) / tHh, ny = (d.y / -d.z) / tV;
+  const sx = nx - (st.fx * 2 - 1), sy = ny - (1 - st.fy * 2);
+  const n = 300, f = 6000;
+  view.projectionMatrix.makePerspective((-1 + sx) * tHh * n, (1 + sx) * tHh * n, (1 + sy) * tV * n, (-1 + sy) * tV * n, n, f);
+  view.projectionMatrixInverse.copy(view.projectionMatrix).invert();
+}
+let dragging = false, lx = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => { if (!dragging) return; st.az = Math.max(-st.maxAz, Math.min(st.maxAz, st.az - (e.clientX - lx) * 0.02)); lx = e.clientX; });
+canvas.addEventListener('pointerup', () => dragging = false);
+canvas.addEventListener('wheel', e => { e.preventDefault(); st.zoom = Math.max(0.85, Math.min(1.6, st.zoom * Math.exp(-e.deltaY * 0.001))); }, { passive: false });
+window.__live = { st, renderer, mat };
+const hud = document.getElementById('hud');
+let fr = 0, t0 = performance.now();
+function loop() {
+  place();
+  renderer.render(scene, view);
+  if (++fr % 30 === 0) { const t = performance.now(); hud.textContent = `az ${st.az.toFixed(1)} zoom ${st.zoom.toFixed(2)} fps ${(30000 / (t - t0)).toFixed(0)} tris ${renderer.info.render.triangles}`; t0 = t; }
+  requestAnimationFrame(loop);
+}
+loop();
+document.title = 'live3d ready';
+</script>
+</body>
+</html>

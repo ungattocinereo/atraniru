@@ -280,3 +280,36 @@ None.
 ## Fit to show
 
 Yes: the day version is fit to show the owner on desktop and phone; what is left is polish.
+
+# Third pass (Judge R, 19 Dec 2026): r6 geometry, "Italian look"
+
+Build: state f80d847, desktop set 466 308 triangles. Looked at: desktop 1440x900 at az 0 (zoom 1), az −8 and +8 (zoom 0.9 and 1), time 20 s, with magnified views of the tower, the dome, the central town, the west quarter and the arcade; phone 390x844 at az 0, zoom 1.3; `before-desktop-1440x900.png` against the live page. Light and shadow direction were not judged (owner's decision). Not checked this round: phone az ±5, life layers at other times, desktop zoom 1.5, the `live_shot.mjs` script.
+
+## Verdict
+
+Fit to show the owner: **yes, with one open question for the owner (facade colour share) and one small must-fix (tower top).** The church, the tower, the arcade, the anchor and the beach are intact and the town is still Atrani from the waterline up to the piazza. Above the piazza the houses now read more like a generic colourful Italian town than like Atrani.
+
+| Item | Verdict | One line |
+|---|---|---|
+| Tower: 3 square + 2 octagonal tiers | pass | Holds at az −8, 0, +8 and on the phone. |
+| Tower: no clock | fix (must, small) | Top octagon: a pale disc with an ink ring and dark marks inside. On the phone it reads as an opening. On desktop, magnified, it reads as a clock face with hands. |
+| One church dome | pass | Yellow dome with green lattice, alone. House domes are small, white and low; none reads as a second church dome at any angle. |
+| Arcade, tunnel, anchor, clock gable | pass | Central arcade 7 full + narrow + tunnel arch; anchor on its rock; San Salvatore gable with the clock on the piazza. West arcade and bridge unchanged from the second pass (not recounted arch by arch; a white house still stands in front of the west arcade). |
+| Turning ±8 | pass | No holes, floating parts or new towers. New roof parts have backs. |
+| Vault roofs, house domes, terraces | pass, with polish | The form is right for Atrani and the share is believable. Colour is warm sand, not white; two vaults are far too large. |
+| Facade colours | fix (owner to decide) | Too much salmon, rose and coral, in big blocks. Real Atrani is about 80 % white and cream (realism sheet). Here the upper and west quarters are mostly pink. |
+| Slopes | pass | Olive-yellow terraces read better than the former green. |
+| Phone framing | pass | Church and tower are the subject, title above them, nothing covered. |
+| Cloud | polish (as before) | At az 0 zoom 1 and az −8 zoom 0.9 the cloud lies on the top row of houses. |
+
+## Must-fixes
+
+1. **Tower top storey, the round mark (bake agent).** Paint each oculus as a plain dark round opening about 1 m across, with no ring and no marks inside, the same way as the arched openings below. Now: pale disc, ink ring, 3-4 dark flecks inside, on the faces seen at az −8, 0 and +8.
+2. **Facade colour share (bake agent; owner's call).** Bring white and cream to about 60 % of the facade area (now stated as about 38 %) and keep the colours as accents. Concretely: repaint to white or cream the four or five large salmon blocks at the top of the town (picture at az 0, zoom 1, 1280-wide screenshot: x 330-720, y 100-250) and the salmon and rose group on the west edge (x 170-330, y 240-330), leaving one pink house in each group. Keep ochre, lemon and the one mint house as they are. If the owner prefers the present colour, this item is closed; it is a likeness cost, not an error.
+
+## Nice-to-haves
+
+1. Vault roofs and flat roofs: lighten towards white-grey (lime plaster). Now they share the sand tone of the beach and the cream facades, so the roofscape merges into one warm mass; in photos the white roofs are the lightest thing in the town.
+2. Two oversized barrel vaults: the one in the centre of the upper town (az 0, about x 590-680, y 180-250) spans about 25 m, and the long one in the west part (about x 330-400, y 330-390) about 15 m. A house vault in Atrani spans 4-6 m. Split each into 3-4 parallel vaults or lower them.
+3. Cloud: 20-30 px higher at zoom 0.9-1 so it does not lie on the top houses.
+4. Earlier polish items still open: parked cars on the square at the arcade foot, ridge strips on the west slope.

@@ -249,3 +249,65 @@ Yes: the day version is fit to show the owner now. The one must-fix (cars too sm
 life-layer change and is better done before the showing, because cars are a thing the owner asked for by name.
 Not judged: smoothness of motion by eye for gulls, walkers, foam and umbrella sway (only frozen frames and the
 timed intro replay were checked).
+
+---
+
+# Third pass: "Italian look" on r6 geometry (state f80d847)
+
+Checked: `live3d-shots/before-*.png` against `after-*.png` (desktop 1440×900, phone 390×844), the live page at
+az −8, 0, +8 and zoom 1.5 on desktop. Phone was judged from the shot only. Positions are CSS px of the 1440×900
+view at az 0.
+
+## Verdict
+
+**Fit to show the owner as a direction; two things should be fixed first (items 1 and 2), because he will see
+them at once.** It is still the Gaku look: broken colour, lilac-cobalt short shadows, navy `#14203A` hand line,
+no black, no brown in the town. The town no longer sinks into shadow; houses separate by facade colour (coral,
+rose, lemon, mint, white) and it reads as an Italian coast town. Green is clearly reduced. Turning ±8° holds:
+no seams, no smears, ink stays on the walls.
+
+Measured, before → after: east slope `#C4C57F` → `#CCC489`, west slope `#ABBB67` → `#C7BB6B`, mid slope
+`#ABAE5E` → `#D3C184`; sea `#457AB8` → `#527DA2`; church wall `#DDD5BD` → `#C2C6BA`. Dark share (below 25%
+grey) unchanged at 0.4%.
+
+## Must-fix (bake agent unless noted)
+
+1. **Beach arcade arches are lime green inside.** Five of the eight arches (x 500–760, y 495–520) are filled
+   yellow-green with window dabs of the houses behind showing in them. Before they were peach walls in lilac
+   shade. Make the arch interiors a shaded recess again: back wall peach `#E9C9A8` under a lilac-cobalt glaze
+   `#8FA0D6` at about 50%, no window pattern, no green. This is the most recognisable piece of Atrani in the
+   frame.
+
+2. **The piazza quarter merges into one yellow mass.** At x 430–760, y 400–500 the lemon building, the flat and
+   vault roofs, the ground and the sand are all the same ochre-yellow (about `#F2D79A`). Roofs carry the houses'
+   separation now that shadows are short, so they must differ from walls:
+   - vault, dome and terrace roofs: whitewash, near paper `#FBF4E4` with a pale lilac `#C9CDEB` shade side
+     (this is also the true Atrani roof);
+   - keep facades coloured; move the large piazza building from lemon to a paler cream or to rose so two lemon
+     blocks do not touch;
+   - piazza ground a shade cooler and paler than the sand (`#F3E6CC`).
+
+3. **Sea has gone grey.** `#457AB8` → `#527DA2`: less saturated and greener; at ±8° the lower sea reads
+   grey-teal. With a brighter town the sea must stay the strongest cool colour. Bring the deep water back to
+   about `#3F78C0` and the shallows to `#35C2C6`; keep the foam.
+
+4. **Slopes drift from green to khaki.** Less green is right, but the mid slope is now `#D3C184` (ochre) and on
+   the phone shot there is an orange-brown blotch on the hill above the church (phone x 280–320, y 400–440).
+   That is the edge of the "no brown" rule. Keep the slopes pale but on the green side of yellow: base about
+   `#C9CC86`, terrace walls pale lilac-grey, no ochre patches. Also remove the smeared band along the west gorge
+   edge (x 150–230, y 230–380), where the terraces dissolve into blurred streaks, and the acid-lime bar at the
+   left frame edge (x 0–35, y 295).
+
+5. **Church has turned cool grey** (`#DDD5BD` → `#C2C6BA`). It is the focus and is now the dullest object in a
+   coloured town. Return it to warm paper, about `#F6EBCF`, with the lilac shade side; roof and dome are fine.
+
+## Nice-to-have
+
+- Bougainvillea is violet (about `#8F55D0`) and reads as grapes. Use magenta `#D6338A` with a few `#F06AA8`
+  dabs; two or three larger masses on walls, fewer single blobs.
+- Pergola and awning discs on roofs are acid lime; tone to leaf green `#8FBF5A`.
+- Eaves in the centre carry two or three parallel ink lines each; at zoom 1 the piazza quarter gets dense.
+  Thin the roof-edge strokes there by about a third (drop the innermost line).
+- West terrace houses (x 30–230, y 470–590): now rose and white, good; give two of them green shutters or a
+  laundry line so they belong to the same town.
+- Shutters, laundry, striped umbrellas and bright boats read well; no change.

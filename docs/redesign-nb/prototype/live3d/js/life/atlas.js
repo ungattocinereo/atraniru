@@ -63,7 +63,7 @@ export function buildAtlas(THREE) {
     ctx.setLineDash([lw * 9, lw * 0.9, lw * 5, lw * 0.7, lw * 12, lw * 1.2]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
   const TIP = '#2B3A63', SHADE = '#C9D3EE';
-  cell('gullWing', 256, 96, (ctx, w, h) => {
+  const drawWing = (ctx, k) => {
     const top = [[4, 58], [50, 38], [108, 24], [160, 32], [214, 46], [252, 56]];
     const bot = [[252, 56], [222, 64], [192, 66], [172, 74], [140, 70], [112, 78], [74, 76], [34, 72], [4, 66]];
     const poly = top.concat(bot.slice(1));
@@ -73,19 +73,21 @@ export function buildAtlas(THREE) {
     ctx.fillStyle = 'rgba(120,150,215,0.5)'; ctx.beginPath(); ctx.ellipse(120, 92, 150, 26, -0.05, 0, 7); ctx.fill();
     ctx.fillStyle = TIP; ctx.globalAlpha = 0.92; ctx.beginPath(); ctx.moveTo(196, 30); ctx.lineTo(256, 44); ctx.lineTo(256, 70); ctx.lineTo(206, 66); ctx.quadraticCurveTo(198, 50, 196, 30); ctx.fill(); ctx.globalAlpha = 1;
     ctx.restore();
-    shape(ctx, poly, true, 0.7); inkB(ctx, 6);
-  });
-  cell('gullBody', 128, 72, (ctx) => {
-    shape(ctx, [[6, 36], [30, 30], [40, 42], [30, 50], [8, 46]], true, 0.6); ctx.fillStyle = C.cream; ctx.fill(); inkB(ctx, 4);
+    shape(ctx, poly, true, 0.7); inkB(ctx, 6 * k);
+  };
+  cell('gullWing', 256, 96, (ctx) => drawWing(ctx, 1));
+  const drawBody = (ctx, k) => {
+    shape(ctx, [[6, 36], [30, 30], [40, 42], [30, 50], [8, 46]], true, 0.6); ctx.fillStyle = C.cream; ctx.fill(); inkB(ctx, 4 * k);
     const body = [[22, 38], [48, 24], [82, 25], [100, 34], [88, 50], [56, 56], [30, 50]];
     ctx.fillStyle = grad(ctx, 0, 22, 0, 58, [[0, C.white], [0.6, C.cream], [1, SHADE]]);
     shape(ctx, body, true, 0.7); ctx.fill();
     ctx.save(); shape(ctx, body, true, 0); ctx.clip(); ctx.fillStyle = 'rgba(130,155,215,0.45)'; ctx.beginPath(); ctx.ellipse(62, 58, 44, 12, 0, 0, 7); ctx.fill(); ctx.restore();
-    shape(ctx, body, true, 0.7); inkB(ctx, 4.5);
-    ctx.beginPath(); ctx.arc(104, 31, 12, 0, 7); ctx.fillStyle = C.white; ctx.fill(); inkB(ctx, 4);
+    shape(ctx, body, true, 0.7); inkB(ctx, 4.5 * k);
+    ctx.beginPath(); ctx.arc(104, 31, 12, 0, 7); ctx.fillStyle = C.white; ctx.fill(); inkB(ctx, 4 * k);
     ctx.beginPath(); ctx.moveTo(114, 28); ctx.lineTo(127, 33); ctx.lineTo(114, 38); ctx.closePath(); ctx.fillStyle = C.amber; ctx.fill();
     ctx.beginPath(); ctx.arc(106, 28, 2.4, 0, 7); ctx.fillStyle = NAVY; ctx.fill();
-  });
+  };
+  cell('gullBody', 128, 72, (ctx) => drawBody(ctx, 1));
   cell('gullPerch', 100, 112, (ctx) => {
     ctx.beginPath(); ctx.moveTo(44, 78); ctx.lineTo(42, 104); ctx.moveTo(56, 78); ctx.lineTo(58, 104); inkB(ctx, 4);
     const body = [[22, 66], [28, 44], [48, 34], [70, 38], [78, 56], [66, 78], [44, 84], [26, 78]];
@@ -182,6 +184,10 @@ export function buildAtlas(THREE) {
     ctx.strokeStyle = gr; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(254, 20); ctx.lineTo(20, 5); ctx.moveTo(254, 20); ctx.lineTo(20, 35); ctx.stroke();
   });
 
+
+  // foreground gulls (true size, ~25 px on screen): half-resolution cells with a heavier line so it still reads ~1.2 px after minification
+  cell('gullWingN', 128, 48, (ctx) => { ctx.scale(0.5, 0.5); drawWing(ctx, 2.2); });
+  cell('gullBodyN', 64, 36, (ctx) => { ctx.scale(0.5, 0.5); drawBody(ctx, 2.2); });
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.NoColorSpace; tex.premultiplyAlpha = true; tex.generateMipmaps = true;

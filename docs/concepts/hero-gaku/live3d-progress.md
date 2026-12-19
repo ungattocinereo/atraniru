@@ -49,3 +49,12 @@ Plan: `live3d-plan.md`. Preview server: `python3 -m http.server 4361` in `docs/r
 - Checked by the lead at 1440×900, azimuth −8 / 0 / +8: clean, 61 fps, 6 draw calls.
 - Sizes: desktop set 4.9 MB (paint 3.8, geometry 0.65, ink 0.37), phone set 1.7 MB (paint 1.2, geometry 0.34, ink 0.18).
 - Open: gulls are not readable at normal zoom (fix in work); second pass of the judges.
+
+## Checkpoint 4 (19 Dec, 12:29 Italy time): day version ready for a first look
+
+- Page: http://localhost:4361/hero-gaku-live.html
+- Gulls fixed: four readable gulls in the foreground over the shore on desktop (26–42 px wingspan), two on phone,
+  plus a small flock near the town. Phone now really runs the reduced life set (it was running the desktop one).
+- Checked by the lead after the last changes: desktop 1440×900 and phone 390×844 at the centre view; console clean.
+- Not done yet: second pass of both judges on the fixed version; test on a real phone; tablet check; the old SS163
+  through the town has no exported centre line (cars use a hand-made one); cloud shadow on the hill.

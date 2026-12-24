@@ -198,7 +198,7 @@ export function mountCookieBite(banner: HTMLElement) {
         animate(note, [{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }], 300),
       ]);
     }
-    await pause(1800);
+    await pause(1100);
     if (current === generation) close();
   }
 

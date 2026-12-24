@@ -23,13 +23,13 @@ const metaTitle = post.og_title || post.meta_title || `${post.title} — Atrani.
 const metaDescription = createMetaDescription(post);
 
 // OG image
-const ogImage = rewriteGhostUrl(post.og_image || post.feature_image) || '/meta.webp';
+const ogImage = rewriteGhostUrl(post.og_image || post.feature_image) || '/images/og/atrani-night.jpg';
 const schemaImage = new URL(ogImage, siteUrl).href;
 
 // Twitter-specific overrides (Ghost allows separate twitter fields)
 const twitterTitle = post.twitter_title || metaTitle;
 const twitterDescription = post.twitter_description || metaDescription;
-const twitterImage = rewriteGhostUrl(post.twitter_image || post.og_image || post.feature_image) || '/meta.webp';
+const twitterImage = rewriteGhostUrl(post.twitter_image || post.og_image || post.feature_image) || '/images/og/atrani-night.jpg';
 
 // Author twitter handle
 const authorTwitter = post.primary_author?.twitter

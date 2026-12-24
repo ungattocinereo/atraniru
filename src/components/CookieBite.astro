@@ -26,19 +26,19 @@ import '../styles/cookie-bite.css';
         </svg>
         <span class="cookie-bite-crumbs" data-cookie-crumbs></span>
       </div>
-      <div>
-        <h2 id="cookie-bite-title">Разрешить cookie аналитики?</h2>
-        <p>Они помогают понять, какие статьи и экскурсии интересуют гостей.</p>
-        <a href="/privacy-policy">Политика конфиденциальности</a>
+      <div class="cookie-bite-text">
+        <h2 id="cookie-bite-title">Cookie<span class="cookie-bite-announcement"> для аналитики</span>?</h2>
+        <a href="/privacy-policy" aria-label="Подробнее: политика конфиденциальности">Подробнее</a>
+        <p class="cookie-bite-announcement">Они помогают понять, какие статьи и экскурсии интересуют гостей.</p>
       </div>
     </div>
     <div class="cookie-bite-actions">
-      <button type="button" data-cookie-choice="essential">Без аналитики</button>
-      <button type="button" data-cookie-choice="optional">Разрешить</button>
+      <button type="button" data-cookie-choice="essential" aria-label="Нет, без аналитики">Нет</button>
+      <button type="button" data-cookie-choice="optional" aria-label="Да, разрешить аналитику">Да</button>
     </div>
   </div>
   <p class="cookie-bite-note" data-cookie-note hidden>
-    <Icon name="check-circle" size={21} />
+    <Icon name="check-circle" size={18} />
     <span></span>
   </p>
   <span class="cookie-bite-announcement" role="status" aria-live="polite"></span>

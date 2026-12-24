@@ -22,6 +22,8 @@
   --rule-light: #D5DBE8;
   --rule-dark: rgb(255 255 255 / 16%);
   --photo-ground-light: #D9DFEA;
+  --watercolor-paper: #F6F2E6;
+  --watercolor-indigo: #111E3A;
 
   /* Effects */
   --on-lantern: var(--white);

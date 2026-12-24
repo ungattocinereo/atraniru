@@ -1,0 +1,137 @@
+/* The live 3D hero (AtraniHero.astro). The word, the controls and their colours come from paper-scene.css.
+   Posters: "wide" keeps the full height, "mid" the full width, exactly as the camera frames the town. */
+.paper-scene.hero3d { background: var(--night); }
+.paper-scene.hero3d .paper-viewport { background: none; }
+.hero3d-poster {
+  --shot: start;
+  position: absolute;
+  inset: 0;
+  background: var(--poster) center / auto 100% no-repeat;
+}
+.hero3d { --poster-start: url('/images/atrani-hero/start-wide-day.webp'); --poster-end: url('/images/atrani-hero/end-wide-day.webp'); }
+[data-theme='dark'] .hero3d { --poster-start: url('/images/atrani-hero/start-wide-night.webp'); --poster-end: url('/images/atrani-hero/end-wide-night.webp'); }
+@media (max-aspect-ratio: 3/2) {
+  .hero3d { --poster-start: url('/images/atrani-hero/start-mid-day.webp'); --poster-end: url('/images/atrani-hero/end-mid-day.webp'); }
+  [data-theme='dark'] .hero3d { --poster-start: url('/images/atrani-hero/start-mid-night.webp'); --poster-end: url('/images/atrani-hero/end-mid-night.webp'); }
+  .hero3d-poster { background-size: 100% auto; }
+}
+@media (max-aspect-ratio: 4/5) {
+  .hero3d { --poster-start: url('/images/atrani-hero/start-tall-day.webp'); --poster-end: url('/images/atrani-hero/end-tall-day.webp'); }
+  [data-theme='dark'] .hero3d { --poster-start: url('/images/atrani-hero/start-tall-night.webp'); --poster-end: url('/images/atrani-hero/end-tall-night.webp'); }
+  .hero3d-poster { background-size: cover; }
+}
+@media (min-aspect-ratio: 64/27) { .hero3d-poster { background-size: cover; } }
+.hero3d-poster { --poster: var(--poster-start); }
+.paper-viewport[data-state='still'] .hero3d-poster { --poster: var(--poster-end); }
+
+.paper-scene.hero3d canvas { transition: opacity .7s var(--ease-out); }
+.paper-viewport[data-state='ready'] .hero3d-poster { visibility: hidden; transition: visibility 0s .7s; }
+
+/* The picture is no longer needed under the live town. */
+.paper-viewport[data-state='ready'][data-live] .hero3d-poster { --poster: none; }
+
+.paper-scene.hero3d .paper-dock [data-hero-fireworks]:disabled { opacity: .5; cursor: default; }
+
+/* The word stays clear of the reindeer as the camera passes over the square. */
+.paper-scene.hero3d .paper-scene-caption h1 { font-size: clamp(56px, 6.6vw, 124px); opacity: 1; text-shadow: 0 2px 30px color-mix(in srgb, var(--night) 45%, transparent); }
+:root[data-theme='dark'] .paper-scene.hero3d .paper-scene-caption h1 { filter: none; }
+
+/* Two buttons in the lower right corner: fireworks on navy glass, day and night on the lantern. */
+.paper-scene.hero3d .paper-dock { flex-direction: row; align-items: center; gap: 12px; margin-bottom: 0; }
+.paper-scene.hero3d .paper-dock button { box-shadow: 0 10px 28px color-mix(in srgb, var(--night) 38%, transparent); }
+.paper-scene.hero3d .paper-dock button:active { transform: scale(.94); }
+.hero3d-fw { position: relative; display: grid; }
+.paper-scene.hero3d .paper-dock [data-hero-fireworks] { --liquid-edge: color-mix(in srgb, var(--white) 34%, transparent); }
+.paper-scene.hero3d .paper-dock [data-hero-fireworks][aria-pressed='true'] {
+  --liquid-face: var(--lantern);
+  --liquid-edge: var(--lantern);
+  --liquid-type: var(--on-lantern);
+  --liquid-ink: var(--terracotta);
+  --liquid-active-text: var(--on-lantern);
+}
+/* The show runs: a ring round the button drains with it. */
+.hero3d-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); rotate: -90deg; pointer-events: none; opacity: 0; }
+.hero3d-ring circle { fill: none; stroke: var(--white); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 100 100; }
+.hero3d-fw[data-busy] .hero3d-ring { opacity: .95; }
+.hero3d-fw[data-busy] .hero3d-ring circle { animation: hero3d-drain var(--show, 8s) linear forwards; }
+@keyframes hero3d-drain { to { stroke-dashoffset: 100; } }
+/* Without the live town the fireworks have nothing to do; day and night still swaps the poster. */
+.paper-scene.hero3d:has(.paper-viewport[data-state='still']) .paper-dock { display: flex; }
+.paper-scene.hero3d:has(.paper-viewport[data-state='still']) .hero3d-fw { display: none; }
+
+/* The one hint, after the camera has drawn back. */
+.hero3d-hint {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: clamp(108px, 17vh, 190px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 18px 10px 14px;
+  border-radius: 999px;
+  background: var(--glass-night);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--white);
+  font: 700 15px/1.2 var(--font-text);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 8px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s var(--ease-out), translate .5s var(--ease-out), visibility 0s .5s;
+}
+.hero3d-hint.is-on { opacity: 1; visibility: visible; translate: -50% 0; transition-delay: 0s; }
+.hero3d-hand { display: grid; width: 24px; height: 24px; }
+.hero3d-hand svg, .hero3d-cue svg { width: 100%; height: 100%; fill: currentColor; }
+.hero3d-hint.is-on .hero3d-hand { animation: hero3d-sway 1.6s ease-in-out infinite; }
+@keyframes hero3d-sway { 0%, 100% { translate: -5px 0; rotate: -8deg; } 50% { translate: 5px 0; rotate: 8deg; } }
+
+/* A small sign at the foot of the screen that the page goes on. */
+.hero3d-cue {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  color: var(--white);
+  filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--night) 80%, transparent));
+  pointer-events: none;
+  animation: hero3d-nudge 2.4s ease-in-out infinite;
+}
+@keyframes hero3d-nudge { 0%, 100% { translate: 0 0; opacity: .65; } 50% { translate: 0 4px; opacity: 1; } }
+
+/* The cookie strip has its own place: on wide screens just above the two buttons, on phones between the bottom bar
+   and the word, which always stands above that strip, so nothing moves when the notice comes or goes. */
+@media (min-width: 900px) {
+  main:has(> .hero3d) > .cookie-bite[data-at-panorama] { top: calc(100svh - 112px); translate: 0 -100%; }
+}
+
+/* Phones: the word on the left, the two buttons in a column on the right. */
+@media (max-width: 899px) {
+  .paper-scene.hero3d .paper-scene-caption h1 { font-size: clamp(44px, 13vw, 96px); }
+  .paper-scene.hero3d[data-paper-scene='home'] .paper-scene-edge {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: calc(var(--panorama-bottom) + 46px);
+  }
+  .paper-scene.hero3d .paper-dock { flex-direction: column; align-items: center; gap: 14px; }
+  .hero3d-hint { bottom: calc(var(--panorama-bottom) + 200px); }
+  /* The cookie strip stands where the scroll cue is; the cue comes back with the choice. */
+  main:has(> .cookie-bite:not([hidden])) > .hero3d .hero3d-cue { visibility: hidden; }
+  .hero3d-cue { bottom: calc(var(--panorama-bottom) - 12px); width: 20px; height: 20px; margin-left: -10px; }
+  main:has(> .hero3d) > .cookie-bite[data-at-panorama] { top: calc(100svh - var(--panorama-bottom) + 4px); translate: 0 -100%; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .paper-scene.hero3d .paper-dock { flex-direction: row; }
+  .hero3d-hint { bottom: calc(var(--panorama-bottom, 0px) + 92px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero3d-cue, .hero3d-hand { animation: none; }
+}

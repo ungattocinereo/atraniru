@@ -1,0 +1,72 @@
+---
+// The wait for the live town: a small paper Atrani that is built from what has really arrived. Each part grows with its
+// own file (--land, --town, --light, --decor), and the bus on the viaduct is the slider: it carries the overall progress (--part).
+const houses = [ // x, width, height, colour; the order is the order of building
+  [40, 24, 34, 'cream'], [262, 22, 30, 'cream'], [62, 22, 46, 'rose'], [242, 24, 40, 'ochre'], [84, 24, 38, 'paper'],
+  [104, 22, 58, 'ochre'], [218, 26, 50, 'paper'], [124, 24, 48, 'rose'], [146, 18, 64, 'cream'],
+] as const;
+const base = 92;
+const names = { land: 'Горы', town: 'Дома', light: 'Свет', decor: 'Праздник' };
+---
+<div class="hero-loader" data-hero-load>
+  <svg class="hero-loader-town" viewBox="0 0 320 128" aria-hidden="true" focusable="false">
+    <!-- the plan, drawn in pencil from the first moment: what will stand here -->
+    <g class="hl-plan">
+      <path d={`M0 52 34 26 62 40 96 10 138 44 176 28 226 60 320 ${base}`} />
+      {houses.map(([x, w, h]) => <rect x={x} y={base - h} width={w} height={h} />)}
+      <path d={`M166 ${base}V${base - 74}l6-9 6 9v74M180 ${base}v-44h38v44M190 ${base - 53}a9 9 0 0 1 18 0`} />
+      <path d="M14 34Q150 30 176 14" /><circle cx="272" cy="30" r="13" />
+    </g>
+    <circle class="hl-sun" cx="272" cy="30" r="13" />
+    <g class="hl-land">
+      <path class="hl-far" d={`M0 ${base}L0 52 34 26 62 40 96 10 138 44 176 28 226 60 320 ${base}z`} />
+      <path class="hl-near" d={`M0 ${base}L0 68 26 50 58 66 92 42 130 70 320 ${base}z`} />
+    </g>
+    {houses.map(([x, w, h, tone], i) => (
+      <g class="hl-house" style={`--i:${i}`}>
+        <rect class={`hl-${tone}`} x={x} y={base - h} width={w} height={h} />
+        <rect class="hl-side" x={x + w - 4} y={base - h} width="4" height={h} />
+        {Array.from({ length: Math.floor((h - 8) / 12) }, (_, r) => [0, 1].map(c => (
+          <rect class="hl-window" x={x + 4 + c * ((w - 12) / 2 + 1)} y={base - h + 6 + r * 12} width="3.6" height="6" />
+        )))}
+      </g>
+    ))}
+    <g class="hl-house" style="--i:9">
+      <rect class="hl-terracotta" x="166" y={base - 74} width="12" height="74" />
+      <path class="hl-green" d={`M165 ${base - 74}h14l-7-9z`} />
+      <rect class="hl-window" x="169.500" y={base - 66} width="5" height="8" />
+    </g>
+    <g class="hl-house" style="--i:10">
+      <rect class="hl-paper" x="180" y={base - 44} width="38" height="44" />
+      <path class="hl-terracotta" d={`M177 ${base - 44}h44l-9-9h-26z`} />
+      <path class="hl-green" d={`M190 ${base - 53}a9 9 0 0 1 18 0z`} />
+      {[186, 197, 208].map(x => <path class="hl-window" d={`M${x} ${base - 22}v-8a2.500 2.500 0 0 1 5 0v8z`} />)}
+    </g>
+    <g class="hl-decor">
+      <path class="hl-wire" d="M14 34Q150 30 176 14" />
+      <path class="hl-star" d="m92 18 2.600 6.400 6.900.500-5.300 4.500 1.700 6.700-5.900-3.700-5.900 3.700 1.700-6.700-5.300-4.500 6.900-.500z" />
+    </g>
+    <!-- the viaduct: the arches light up behind the bus -->
+    <path class="hl-stone" d={`M0 ${base}h320v30H0z`} />
+    {['off', 'on'].map(kind => (
+      <g class={`hl-arches is-${kind}`}>
+        {Array.from({ length: 10 }, (_, i) => <path d={`M${i * 32 + 6} 122v-13a10 10 0 0 1 20 0v13z`} />)}
+      </g>
+    ))}
+    <g class="hl-bus">
+      <rect class="hl-white" x="-30" y={base - 14} width="30" height="11" rx="2.500" />
+      <rect class="hl-blue" x="-30" y={base - 7} width="30" height="4" rx="1.500" />
+      {[-27, -20, -13, -6].map(x => <rect class="hl-glass" x={x} y={base - 12} width="4.500" height="4" rx=".800" />)}
+      <circle class="hl-wheel" cx="-24" cy={base - 2.4} r="2.600" /><circle class="hl-wheel" cx="-7" cy={base - 2.4} r="2.600" />
+    </g>
+  </svg>
+  <div class="hero-loader-row">
+    <span data-hero-load-text>Собираем Атрани</span>
+    <span class="hero-loader-number" data-hero-load-number aria-hidden="true">0%</span>
+    <button type="button" data-hero-retry hidden>Повторить</button>
+  </div>
+  <ul class="hero-loader-parts" aria-hidden="true">
+    {Object.entries(names).map(([key, name]) => <li data-hero-part={key}><i><svg viewBox="0 0 10 10"><path d="m2 5.300 2.200 2.200L8 3" /></svg></i>{name}</li>)}
+  </ul>
+  <span class="paper-visually-hidden" role="progressbar" data-hero-load-bar aria-label="Загрузка трёхмерного города" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
+</div>

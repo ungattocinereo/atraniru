@@ -22,11 +22,12 @@ interface Props {
 const {
   title,
   description = 'Атрани — аутентичный отдых на Амальфитанском побережье. Эно-гастро-туры, фото прогулки, апартаменты.',
-  ogImage = '/meta.webp',
+  ogImage = '/images/og/atrani-day.jpg',
   ogType = 'website',
-  ogImageWidth,
-  ogImageHeight,
-  ogImageAlt,
+  // The renders of the 3D town in /images/og are all 1200x630.
+  ogImageWidth = ogImage.startsWith('/images/og/') ? 1200 : undefined,
+  ogImageHeight = ogImage.startsWith('/images/og/') ? 630 : undefined,
+  ogImageAlt = ogImage === '/images/og/atrani-day.jpg' ? 'Атрани на закате: 3D-рендер города, церкви Маддалены и виадука у моря' : undefined,
   twitterSite = '@atraniru',
   twitterCreator,
   twitterTitle,
@@ -138,6 +139,7 @@ const absoluteTwitterImage = twitterImage
 <meta property="og:image" content={absoluteOgImage} />
 {ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
 {ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
+{ogImage.startsWith('/images/og/') && <meta property="og:image:type" content="image/jpeg" />}
 {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
 <meta property="og:locale" content="ru_RU" />
 
@@ -146,6 +148,7 @@ const absoluteTwitterImage = twitterImage
 <meta name="twitter:title" content={twitterTitle || title} />
 <meta name="twitter:description" content={twitterDescription || description} />
 <meta name="twitter:image" content={absoluteTwitterImage} />
+{ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
 {twitterSite && <meta name="twitter:site" content={twitterSite} />}
 {twitterCreator && <meta name="twitter:creator" content={twitterCreator} />}
 

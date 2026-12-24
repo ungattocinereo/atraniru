@@ -1,6 +1,6 @@
 ---
 import PaperLayout from '../layouts/PaperLayout.astro';
-import PaperScene from '../components/preview/PaperScene.astro';
+import AtraniHero from '../components/AtraniHero.astro';
 import PaperHomeContent from '../components/preview/PaperHomeContent.astro';
 import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, TELEGRAM_CHAT_URL } from '../data/site.mjs';
 
@@ -66,10 +66,10 @@ const travelAgencySchema = {
 <PaperLayout
   title="Атрани и Амальфитанское побережье — апартаменты и экскурсии | Atrani.ru"
   description="Отдых на Амальфитанском побережье с русскоязычным гидом: апартаменты от собственника в Атрани, экскурсии, фотосессии, трансферы и гастрономия."
-  ogImage="/images/atrani-with-3-bikes-no-plates.webp"
-  ogImageAlt="Солнечный Атрани — самый маленький город Италии на Амальфитанском побережье"
+  ogImage="/images/og/atrani-day.jpg"
+  ogImageAlt="Атрани на закате: 3D-рендер города, церкви Маддалены и виадука у моря"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(travelAgencySchema)} />
-  <PaperScene />
+  <AtraniHero />
   <PaperHomeContent />
 </PaperLayout>

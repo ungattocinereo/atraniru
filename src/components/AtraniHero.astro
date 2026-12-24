@@ -1,0 +1,187 @@
+---
+// The home hero: the live town of Atrani (src/scripts/atrani-hero, built from the lab page by
+// scripts/atrani-blender/port-hero.py). The poster is the first frame of the flight, so the live picture takes over
+// without a jump. Without WebGL 2, with "save data" or reduced motion on, the poster of the last frame stays instead.
+// Two buttons only (day or night, fireworks); the town itself is turned by dragging it.
+import hand from '@phosphor-icons/core/assets/regular/hand-grabbing.svg?raw';
+import caret from '@phosphor-icons/core/assets/regular/caret-down.svg?raw';
+import HeroLoader from './HeroLoader.astro';
+import { homeIcon } from './preview/night-home-icons';
+import './preview/paper-scene.css';
+import '../styles/atrani-hero.css';
+import '../styles/hero-loader.css';
+
+const siteDark = 'Включить тёмную тему сайта';
+const siteLight = 'Включить светлую тему сайта';
+---
+<section id="panorama" class="paper-scene hero3d" data-paper-scene="home" aria-labelledby="panorama-heading">
+  <div class="paper-viewport" data-hero-view data-state="loading">
+    <script is:inline>
+      (() => {
+        const view = document.currentScript.parentElement;
+        const c = navigator.connection;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData) || navigator.deviceMemory <= 2 || !('WebGL2RenderingContext' in window)) view.dataset.state = 'still';
+        else view.dataset.js = '';
+      })();
+    </script>
+    <div class="hero3d-poster" role="img" aria-label="Атрани с моря: церковь Святой Марии Магдалины, арки набережной и пляж"></div>
+    <canvas data-hero-canvas tabindex="-1" aria-hidden="true" aria-label="Трёхмерный Атрани" aria-describedby="hero3d-help"></canvas>
+  </div>
+  <div class="paper-scrim" aria-hidden="true"></div>
+  <span id="hero3d-help" class="paper-visually-hidden">Потяните город мышью или пальцем в сторону, чтобы повернуть его; так же работают стрелки. Клавиши плюс и минус приближают и отдаляют, двойное нажатие или Home возвращают исходный вид, пробел останавливает движение.</span>
+
+  <HeroLoader />
+  <p class="hero3d-hint" data-hero-hint aria-hidden="true"><span class="hero3d-hand"><Fragment set:html={hand} /></span>Поверните город</p>
+  <span class="hero3d-cue" aria-hidden="true"><Fragment set:html={caret} /></span>
+
+  <div class="paper-scene-edge">
+    <div class="paper-scene-caption">
+      <h1 id="panorama-heading">Атрани</h1>
+      <p class="paper-visually-hidden">Амальфитанское побережье, Италия</p>
+    </div>
+    <div class="paper-dock" role="group" aria-label="Управление панорамой">
+      <span class="hero3d-fw">
+        <button data-liquid="icon" type="button" class="paper-dock-round" data-hero-fireworks disabled aria-pressed="false" title="Запустить салют" aria-label="Запустить салют"><Fragment set:html={homeIcon('confetti', 24)} /></button>
+        <svg class="hero3d-ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" pathLength="100" /></svg>
+      </span>
+      <button data-liquid="icon" type="button" class="paper-dock-round paper-dock-lantern" data-blender-theme data-theme-toggle aria-pressed="false" aria-label={siteDark} title={siteDark} data-dark-label={siteDark} data-light-label={siteLight}>
+        <Fragment set:html={homeIcon('moon', 24, 'data-city-glyph="moon"')} />
+        <Fragment set:html={homeIcon('sun', 24, 'data-city-glyph="sun"')} />
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const view = document.querySelector<HTMLElement>('[data-hero-view]');
+  const canvas = view?.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+  if (view && canvas && view.dataset.state === 'loading') {
+    const root = document.documentElement;
+    const section = view.closest('section')!;
+    const load = section.querySelector<HTMLElement>('[data-hero-load]')!;
+    const loadText = load.querySelector<HTMLElement>('[data-hero-load-text]')!;
+    const loadNumber = load.querySelector<HTMLElement>('[data-hero-load-number]')!;
+    const loadBar = load.querySelector<HTMLElement>('[data-hero-load-bar]')!;
+    const retry = load.querySelector<HTMLButtonElement>('[data-hero-retry]')!;
+    const WORK: Record<string, string> = { land: 'Поднимаем горы', town: 'Ставим дома', light: 'Проводим свет', decor: 'Вешаем звезду' };
+    // part: all files together, 0 to 1. pieces: the same for the land, the town, the light and the festive things.
+    const progress = (part: number, pieces: Record<string, number>) => {
+      const percent = Math.floor(part * 100);
+      load.style.setProperty('--part', part.toFixed(3));
+      loadNumber.textContent = `${percent}%`;
+      loadBar.setAttribute('aria-valuenow', String(percent));
+      for (const [name, value] of Object.entries(pieces)) {
+        load.style.setProperty(`--${name}`, value.toFixed(3));
+        const label = load.querySelector(`[data-hero-part="${name}"]`);
+        label?.classList.toggle('is-coming', value > 0 && value < 1);
+        label?.classList.toggle('is-here', value === 1);
+      }
+      // the line names the part that is being built: the first one that is not whole yet
+      const now = Object.keys(WORK).find((name) => pieces[name] < 1);
+      if (part < 1) { if (part > 0 && now) loadText.textContent = WORK[now]; return; }
+      loadText.textContent = 'Зажигаем окна';
+      load.classList.add('is-last');
+    };
+    // The network let us down: say so and offer another try. A device that is too slow simply keeps the picture.
+    const missing = () => {
+      loadText.textContent = 'Город не загрузился';
+      loadText.setAttribute('role', 'status');
+      loadNumber.hidden = true;
+      retry.hidden = false;
+      load.classList.add('is-missing');
+    };
+    retry.addEventListener('click', () => location.reload());
+    const still = () => {
+      view.dataset.state = 'still';
+      canvas.tabIndex = -1;
+      canvas.setAttribute('aria-hidden', 'true');
+    };
+    const start = async () => {
+      try {
+        const { mountScene } = await import('../scripts/atrani-hero/scene.js');
+
+        const fireworks = section.querySelector<HTMLButtonElement>('[data-hero-fireworks]')!;
+
+        // One quiet hint once the camera has drawn back: gone after four seconds or at the first turn, and never shown to someone who has already turned.
+        const hint = section.querySelector<HTMLElement>('[data-hero-hint]')!;
+        let turned = false;
+        let hintTimer = 0;
+        const hideHint = () => { hint.classList.remove('is-on'); window.clearTimeout(hintTimer); };
+
+        const scene = mountScene({
+          host: view,
+          canvas,
+          night: root.dataset.theme === 'dark',
+          onProgress: progress,
+          onReady: () => {
+            view.dataset.state = 'ready';
+            fireworks.disabled = false;
+            // The picture has done its work: without this a change of theme would download its night twin for nothing.
+            window.setTimeout(() => { view.dataset.live = ''; }, 1000);
+            canvas.tabIndex = 0;
+            canvas.removeAttribute('aria-hidden');
+          },
+          onFail: (error: Error & { load?: boolean }) => { still(); if (error.load) missing(); },
+          onTouch: () => { turned = true; hideHint(); },
+          onLanded: () => {
+            if (turned) return;
+            hint.classList.add('is-on');
+            hintTimer = window.setTimeout(hideHint, 4000);
+          },
+        });
+
+        new MutationObserver(() => scene.setNight(root.dataset.theme === 'dark')).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        // Out of sight the scene does not draw at all, so the rest of the page scrolls freely.
+        new IntersectionObserver(entries => scene.setSeen(entries[entries.length - 1].isIntersecting)).observe(view);
+
+        let paused = false;
+        const setPaused = (value: boolean) => {
+          paused = value;
+          scene.setPaused(value);
+          section.toggleAttribute('data-paused', value);
+        };
+
+        // While the show runs the button stays lit and its ring runs down; a second press starts the show again.
+        const wrap = fireworks.parentElement!;
+        let watch = 0;
+        const follow = () => {
+          if (scene.showing() > 0) return;
+          window.clearInterval(watch);
+          fireworks.setAttribute('aria-pressed', 'false');
+          wrap.removeAttribute('data-busy');
+        };
+        fireworks.addEventListener('click', () => {
+          setPaused(false);
+          scene.fireworks();
+          window.clearInterval(watch);
+          wrap.removeAttribute('data-busy');
+          void wrap.offsetWidth; // restarts the ring
+          wrap.style.setProperty('--show', `${scene.showing().toFixed(1)}s`);
+          wrap.setAttribute('data-busy', '');
+          fireworks.setAttribute('aria-pressed', 'true');
+          watch = window.setInterval(follow, 300);
+        });
+
+        const keys: Record<string, () => void> = {
+          ArrowLeft: () => scene.turn(-.18, 0), ArrowRight: () => scene.turn(.18, 0),
+          ArrowUp: () => scene.turn(0, .1), ArrowDown: () => scene.turn(0, -.1),
+          '+': () => scene.zoom(.82), '=': () => scene.zoom(.82), '-': () => scene.zoom(1.2),
+          Home: () => scene.home(), ' ': () => setPaused(!paused),
+        };
+        canvas.addEventListener('keydown', event => {
+          if (event.ctrlKey || event.metaKey || event.altKey || !keys[event.key]) return;
+          event.preventDefault();
+          keys[event.key]();
+        });
+      } catch (error) {
+        console.error(error);
+        still();
+        missing();
+      }
+    };
+    // The page itself comes first: the scene starts to load once the text and the poster are in, without waiting for the pictures further down.
+    const poster = new Image();
+    poster.src = getComputedStyle(view.querySelector('.hero3d-poster')!).backgroundImage.replace(/^url\(["']?|["']?\)$/g, '');
+    void Promise.all([poster.decode().catch(() => {}), document.fonts.ready]).then(start);
+  }
+</script>

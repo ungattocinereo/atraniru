@@ -1,0 +1,19 @@
+---
+// Goes into <head> of a page with the live town: until the town is ready only the loader is on screen, and nothing else of the page is laid out,
+// so its pictures do not compete with the town. The content stays in the HTML. No gate for visitors who get the still picture, for crawlers, for a link
+// to a section and for a step back in history. The timer is the way out if the scripts never come.
+---
+<script is:inline>
+  (() => {
+    const root = document.documentElement, c = navigator.connection, step = performance.getEntriesByType('navigation')[0];
+    if (location.hash || (step && step.type === 'back_forward') || /bot|crawl|spider|slurp|preview|facebookexternalhit|lighthouse/i.test(navigator.userAgent)
+      || matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData) || navigator.deviceMemory <= 2 || !('WebGL2RenderingContext' in window)) return;
+    root.dataset.heroWait = '';
+    window.heroOpen = () => {
+      if (!('heroWait' in root.dataset)) return;
+      delete root.dataset.heroWait;
+      dispatchEvent(new Event('resize')); // what was hidden can measure itself now
+    };
+    setTimeout(window.heroOpen, 25000);
+  })();
+</script>

@@ -53,6 +53,8 @@ const siteLight = 'Включить светлую тему сайта';
 </section>
 
 <script>
+  import { createProgress } from '../scripts/hero-progress.js';
+
   const view = document.querySelector<HTMLElement>('[data-hero-view]');
   const canvas = view?.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
   if (view && canvas && view.dataset.state === 'loading') {
@@ -62,39 +64,73 @@ const siteLight = 'Включить светлую тему сайта';
     const loadText = load.querySelector<HTMLElement>('[data-hero-load-text]')!;
     const loadNumber = load.querySelector<HTMLElement>('[data-hero-load-number]')!;
     const loadBar = load.querySelector<HTMLElement>('[data-hero-load-bar]')!;
-    const retry = load.querySelector<HTMLButtonElement>('[data-hero-retry]')!;
-    const WORK: Record<string, string> = { land: 'Поднимаем горы', town: 'Ставим дома', light: 'Проводим свет', decor: 'Вешаем звезду' };
-    // part: all files together, 0 to 1. pieces: the same for the land, the town, the light and the festive things.
-    const progress = (part: number, pieces: Record<string, number>) => {
-      const percent = Math.floor(part * 100);
-      load.style.setProperty('--part', part.toFixed(3));
-      loadNumber.textContent = `${percent}%`;
-      loadBar.setAttribute('aria-valuenow', String(percent));
-      for (const [name, value] of Object.entries(pieces)) {
-        load.style.setProperty(`--${name}`, value.toFixed(3));
-        const label = load.querySelector(`[data-hero-part="${name}"]`);
-        label?.classList.toggle('is-coming', value > 0 && value < 1);
-        label?.classList.toggle('is-here', value === 1);
+    const houses = load.querySelectorAll('[data-hl-house]');
+    const arches = load.querySelectorAll<SVGPathElement>('[data-hl-arch]');
+    let from = 0, span = 360;
+    const waiting = () => 'heroWait' in root.dataset;
+    const open = () => (window as Window & { heroOpen?: () => void }).heroOpen?.();
+
+    // The scale. The scene tells how much of the files is here and how much of its preparation is done; hero-progress turns that into an even number.
+    const TIME = 'atrani-hero-prep';
+    const known = Number((() => { try { return localStorage.getItem(TIME); } catch { return 0; } })());
+    const scale = createProgress({ prepGuess: known || (matchMedia('(pointer: coarse)').matches ? 4.5 : 2.5) });
+    // Each part of the paper town has its place on the scale and is never ahead of its own files.
+    const PLACE = { land: [0, .2], town: [.14, .54], light: [.46, .62], decor: [.58, .7], windows: [.68, .98] } as const;
+    const WORK = { land: 'Поднимаем горы', town: 'Ставим дома', light: 'Проводим свет', decor: 'Вешаем звезду', windows: 'Зажигаем окна' };
+    type Piece = keyof typeof PLACE;
+    const here: Record<Piece, number> = { land: 0, town: 0, light: 0, decor: 0, windows: 0 };
+    const labels = Object.fromEntries((Object.keys(PLACE) as Piece[]).map(name => [name, load.querySelector(`[data-hero-part="${name}"]`)!])) as Record<Piece, Element>;
+    let ready = () => {};
+    let last = performance.now();
+    let seenPercent = -1;
+    const draw = (now: number) => {
+      const v = scale.step((now - last) / 1000);
+      last = now;
+      const percent = Math.floor(v * 100);
+      // the picture changes once per percent: it must not take time from the town
+      if (percent !== seenPercent) {
+        seenPercent = percent;
+        load.style.setProperty('--part', v.toFixed(3));
+        loadNumber.textContent = `${percent}%`;
+        loadBar.setAttribute('aria-valuenow', String(percent));
+        const bus = from + 26 + v * (span - 26);
+        arches.forEach(arch => arch.classList.toggle('is-lit', bus - 13 > Number(arch.dataset.hlArch)));
+        let work = '';
+        for (const name of Object.keys(PLACE) as Piece[]) {
+          const [from, to] = PLACE[name];
+          const k = Math.min(v >= 1 ? 1 : here[name], Math.max(0, Math.min(1, (v - from) / (to - from))));
+          load.style.setProperty(`--${name}`, k.toFixed(3));
+          labels[name].classList.toggle('is-coming', k > 0 && k < 1);
+          labels[name].classList.toggle('is-here', k === 1);
+          if (k > 0 && k < 1) work = WORK[name];
+          if (name === 'windows') houses.forEach((house, i) => house.classList.toggle('is-lit', k * houses.length > i + .5));
+        }
+        if (work && loadText.textContent !== work) loadText.textContent = work;
       }
-      // the line names the part that is being built: the first one that is not whole yet
-      const now = Object.keys(WORK).find((name) => pieces[name] < 1);
-      if (part < 1) { if (part > 0 && now) loadText.textContent = WORK[now]; return; }
-      loadText.textContent = 'Зажигаем окна';
-      load.classList.add('is-last');
+      if (v >= 1) return ready();
+      if (waiting()) requestAnimationFrame(draw);
     };
+    // the stretch of road on this screen, in the units of the drawing: the bus is the slider from edge to edge
+    const road = () => {
+      const width = load.querySelector('svg.hero-loader-town')!.getBoundingClientRect().width;
+      if (!width) return;
+      span = 360 * innerWidth / width;
+      from = (360 - span) / 2;
+      load.style.setProperty('--from', String(from));
+      load.style.setProperty('--span', String(span));
+    };
+    if (waiting()) { road(); addEventListener('resize', road); requestAnimationFrame(draw); }
+    const progress = (part: number, pieces: Record<string, number>, prep: number) => { Object.assign(here, pieces, { windows: prep }); scale.set(part, prep); };
+    load.querySelector('[data-hero-skip]')!.addEventListener('click', open);
+
     // The network let us down: say so and offer another try. A device that is too slow simply keeps the picture.
-    const missing = () => {
-      loadText.textContent = 'Город не загрузился';
-      loadText.setAttribute('role', 'status');
-      loadNumber.hidden = true;
-      retry.hidden = false;
-      load.classList.add('is-missing');
-    };
-    retry.addEventListener('click', () => location.reload());
+    const missing = () => { section.querySelector<HTMLElement>('[data-hero-missing]')!.hidden = false; };
+    section.querySelector('[data-hero-retry]')!.addEventListener('click', () => location.reload());
     const still = () => {
       view.dataset.state = 'still';
       canvas.tabIndex = -1;
       canvas.setAttribute('aria-hidden', 'true');
+      open();
     };
     const start = async () => {
       try {
@@ -114,10 +150,18 @@ const siteLight = 'Включить светлую тему сайта';
           night: root.dataset.theme === 'dark',
           onProgress: progress,
           onReady: () => {
-            view.dataset.state = 'ready';
             fireworks.disabled = false;
-            // The picture has done its work: without this a change of theme would download its night twin for nothing.
-            window.setTimeout(() => { view.dataset.live = ''; }, 1000);
+            const show = () => { view.dataset.state = 'ready'; };
+            if (waiting()) {
+              try { localStorage.setItem(TIME, Math.min(20, scale.prepared()).toFixed(1)); } catch {}
+              view.dataset.live = ''; // the picture was never on screen, so it is not even downloaded
+              ready = () => { removeEventListener('resize', road); show(); open(); };
+              scale.finish();
+            } else {
+              show();
+              // The picture has done its work: without this a change of theme would download its night twin for nothing.
+              window.setTimeout(() => { view.dataset.live = ''; }, 1000);
+            }
             canvas.tabIndex = 0;
             canvas.removeAttribute('aria-hidden');
           },
@@ -179,9 +223,12 @@ const siteLight = 'Включить светлую тему сайта';
         missing();
       }
     };
-    // The page itself comes first: the scene starts to load once the text and the poster are in, without waiting for the pictures further down.
-    const poster = new Image();
-    poster.src = getComputedStyle(view.querySelector('.hero3d-poster')!).backgroundImage.replace(/^url\(["']?|["']?\)$/g, '');
-    void Promise.all([poster.decode().catch(() => {}), document.fonts.ready]).then(start);
+    // Behind the loader the town starts at once. Without it the page comes first: the scene waits for the text and the picture.
+    if (waiting()) void start();
+    else {
+      const poster = new Image();
+      poster.src = getComputedStyle(view.querySelector('.hero3d-poster')!).backgroundImage.replace(/^url\(["']?|["']?\)$/g, '');
+      void Promise.all([poster.decode().catch(() => {}), document.fonts.ready]).then(start);
+    }
   }
 </script>

@@ -11,14 +11,17 @@ import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {makeLife} from './life.js';
 
 const BASE='/models/atrani-hero/';
-/** Builds the live town in `canvas`, sized to `host`. onReady: the first picture is drawn; onProgress: how much of the files is here, 0 to 1 (1: all here, the picture is being prepared), and the same for its four pieces; onFail: show the poster instead (error.load: a file did not come); onTouch: the visitor took the camera; onLanded: the flight has drawn back to its last shot. */
+/** Builds the live town in `canvas`, sized to `host`. onReady: the first picture is drawn; onProgress: how much of the files is here, 0 to 1, the same for its four pieces, and how much of the preparation is done, 0 to 1; onFail: show the poster instead (error.load: a file did not come); onTouch: the visitor took the camera; onLanded: the flight has drawn back to its last shot. */
 export function mountScene({host,canvas,night=false,onProgress=()=>{},onReady=()=>{},onFail=()=>{},onTouch=()=>{},onLanded=()=>{}}){
 let dead=false,seen=true,paused=false,begun=false,revealed=false,drawn=0,raf=0,slow=0,told=false,cost=0,landedOK,carsOK;const px1=new Uint8Array(4);const landed=new Promise(r=>landedOK=r);const carsP=new Promise(r=>carsOK=r);
 // Loading. SIZE holds the plain size of each file, because the server may send it packed. Files asked for later (vehicles, night) are not counted.
 const SIZE={"decor-2026-reindeer.glb":307292,"gi-day.bin":1349476,"gi-night.bin":350644,"lights.json":18873,"terrain-m.glb":762604,"terrain.glb":1109204,"town-m.glb":2778664,"town.glb":2914464,"vehicles.glb":131716,"world.json":460381};const jobs=[];let counting=true,share=0;
+// Preparation after the download: STEPS holds the usual share of each step, measured on a phone and in Safari.
+const STEPS={unpack:.1,shape:.2,town:.3,mirror:.06,finish:.06,grade:.02,draw:.17,frames:.09};const at={};let opened=0,ready01=0;
+const prep=(step,k)=>{at[step]=Math.max(at[step]||0,k);if(dead)return;if(import.meta.env.DEV)(window.__prep=window.__prep||[]).push([Math.round(performance.now()),step,+k.toFixed(2)]);let v=0;for(const n in STEPS)v+=STEPS[n]*(at[n]||0);if(v>ready01){ready01=v;onProgress(share,pieces(),v)}};
 const pieces=()=>{const o={};for(const k of['land','town','light','decor']){const l=jobs.filter(j=>j.piece===k);o[k]=l.length?Math.min(1,l.reduce((s,j)=>s+Math.min(j.n,j.size),0)/l.reduce((s,j)=>s+j.size,0)):1}return o};
 async function get(u){const name=u.slice(BASE.length).split('?')[0],j={n:0,size:SIZE[name]||1,piece:/^town/.test(name)?'town':/^terrain/.test(name)?'land':/^decor/.test(name)?'decor':'light'};if(counting)jobs.push(j);
-  const tell=()=>{if(dead)return;let a=0,b=0;for(const x of jobs){a+=Math.min(x.n,x.size);b+=x.size}const p=Math.min(.99,a/b);if(p>share){share=p;onProgress(p,pieces())}};
+  const tell=()=>{if(dead)return;let a=0,b=0;for(const x of jobs){a+=Math.min(x.n,x.size);b+=x.size}const p=a/b;if(p>share){share=p;onProgress(p,pieces(),ready01)}};
   for(let go=0;;go++)try{j.n=0;const res=await fetch(u);if(!res.ok)throw new Error(u+' '+res.status);
     const parts=[],rd=res.body.getReader();let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;j.n=n;tell()}
     const all=new Uint8Array(n);n=0;for(const x of parts){all.set(x,n);n+=x.length}return all.buffer}
@@ -190,8 +193,9 @@ sea.position.y=-.2;scene.add(sea);
 const mScene=new THREE.Scene(),mCam=new THREE.PerspectiveCamera(),mScale=MOBILE?.34:.5;mCam.matrixAutoUpdate=false;let mRT=null,mTown=null,mN=0;const mPts=[];
 // colours for the materials whose look is made in the skin's own code, not in the file
 const MCOL={game_rubble:[.24,.20,.16],game_rock_sea:[.42,.38,.31],game_cliff:[.34,.31,.23],game_brick:[.31,.16,.11],game_dome:[.20,.27,.13],game_niche:[.42,.38,.31],game_niche_peel:[.55,.51,.44]};
-function buildMirror(root){const P=[],N=[],Cc=[],I=[];let base=0;const v=new THREE.Vector3(),c=new THREE.Color(),nm3=new THREE.Matrix3();
-  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material))return;const m=o.material,g=o.geometry,name=o.name||'',ter=/^terrain/.test(name),kind=detOf(m.name);
+async function buildMirror(root){const P=[],N=[],Cc=[],I=[];let base=0;const v=new THREE.Vector3(),c=new THREE.Color(),nm3=new THREE.Matrix3();
+  const all=[];root.traverse(o=>all.push(o));
+  const take=o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material))return;const m=o.material,g=o.geometry,name=o.name||'',ter=/^terrain/.test(name),kind=detOf(m.name);
     const tri=(g.index?g.index.count:g.attributes.position.count)/3;
     if(m.transparent||/^game_thin|leaf|cloth|skin|hair|iron|searail|post|boat|gull|deco/.test(m.name)||(kind==='detail'&&tri>6000))return;
     if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius<3&&!/lamp|glass/.test(m.name))return;
@@ -202,7 +206,8 @@ function buildMirror(root){const P=[],N=[],Cc=[],I=[];let base=0;const v=new THR
       if(map){const key=((v.x/cell|0)+700)*2250000+((v.y/cell|0)+100)*1500+(v.z/cell|0)+700,h=map.get(key);if(h!==undefined){id[i]=h;continue}map.set(key,base+cnt)}
       id[i]=base+cnt++;P.push(v.x,v.y,v.z);v.fromBufferAttribute(nor,i).applyMatrix3(nm3).normalize();N.push(v.x*127,v.y*127,v.z*127,0);
       if(fix)c.setRGB(...fix);else{c.copy(m.color);if(col)c.multiply(new THREE.Color(col.getX(i),col.getY(i),col.getZ(i)))}Cc.push(Math.sqrt(c.r)*255,Math.sqrt(c.g)*255,Math.sqrt(c.b)*255,glowing*255)}
-    base+=cnt;const n=tri*3;for(let i=0;i<n;i+=3){const a=id[g.index?g.index.getX(i):i],b=id[g.index?g.index.getX(i+1):i+1],d=id[g.index?g.index.getX(i+2):i+2];if(a!==b&&b!==d&&a!==d&&!(P[a*3+1]<-1&&P[b*3+1]<-1&&P[d*3+1]<-1))I.push(a,b,d)}});
+    base+=cnt;const n=tri*3;for(let i=0;i<n;i+=3){const a=id[g.index?g.index.getX(i):i],b=id[g.index?g.index.getX(i+1):i+1],d=id[g.index?g.index.getX(i+2):i+2];if(a!==b&&b!==d&&a!==d&&!(P[a*3+1]<-1&&P[b*3+1]<-1&&P[d*3+1]<-1))I.push(a,b,d)}};
+  for(const o of all){take(o);await air()}prep('shape',.9);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(N),4,true));g.setAttribute('col',new THREE.BufferAttribute(new Uint8Array(Cc),4,true));g.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));
   mTown=new THREE.Mesh(g,mirrorMat('col'));mTown.frustumCulled=false;mScene.add(mTown);MB.mirrorTris=I.length/3;
   const d=skyU,sm=sky.material.clone();sm.uniforms={...d,uSun:{value:new THREE.Vector3(0,-1,0)}};sm.fragmentShader=sm.fragmentShader.replace('gl_FragColor=vec4(c,1.);','gl_FragColor=vec4(c,.0002);').replace(/#include <\w+>/g,'');
@@ -440,8 +445,8 @@ reflectedLight.directDiffuse+=directionalLights[0].color*tl*diffuseColor.rgb*(.4
   const SBIAS=.9/(sun.shadow.camera.far-sun.shadow.camera.near);
   // Cut edges: every flat board learns how far each of its points is from its own edges (four distances, exact inside a triangle or a quad).
   // An edge counts only if the sheet really turns outwards there; joints inside one wall and inner corners stay clean.
-  function edges(root){const t0=performance.now(),todo=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)&&!/^game_thin/.test(o.material.name)&&!IRON.test(o.material.name)&&/^(wall|detail|game_tiles)$/.test(detOf(o.material.name))&&o.geometry.index&&!o.geometry.attributes.cut)todo.push(o)});
-    for(const o of todo){const g=o.geometry,ix=g.index.array,p=g.attributes.position.array,nr=g.attributes.normal,nv=p.length/3,nt=ix.length/3|0,deg=new Uint8Array(nv),t1=new Int32Array(nv).fill(-1),t2=new Int32Array(nv).fill(-1);
+  async function edges(root){let did=0;const t0=performance.now(),todo=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)&&!/^game_thin/.test(o.material.name)&&!IRON.test(o.material.name)&&/^(wall|detail|game_tiles)$/.test(detOf(o.material.name))&&o.geometry.index&&!o.geometry.attributes.cut)todo.push(o)});
+    for(const o of todo){prep('shape',.35+.35*did++/todo.length);await air();const g=o.geometry,ix=g.index.array,p=g.attributes.position.array,nr=g.attributes.normal,nv=p.length/3,nt=ix.length/3|0,deg=new Uint8Array(nv),t1=new Int32Array(nv).fill(-1),t2=new Int32Array(nv).fill(-1);
       for(let i=0;i<nt*3;i++){const v=ix[i];if(deg[v]<250)deg[v]++;if(t1[v]<0)t1[v]=i/3|0;else if(t2[v]<0)t2[v]=i/3|0}
       const id=new Int32Array(nv);{let z=1024;while(z<nv*2)z*=2;const tb=new Int32Array(z).fill(-1),c=new Int32Array(nv*3);for(let i=0;i<nv*3;i++)c[i]=Math.round(p[i]*100);      // same place (to 1 cm) = same number
         for(let v=0;v<nv;v++){const x=c[v*3],y=c[v*3+1],w=c[v*3+2];let k=(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(w,83492791));k=Math.imul(k^k>>>16,73244475);k=(k^k>>>15)&z-1;for(;;){const u=tb[k];if(u<0){tb[k]=v;id[v]=v;break}if(c[u*3]===x&&c[u*3+1]===y&&c[u*3+2]===w){id[v]=u;break}k=k+1&z-1}}}
@@ -521,12 +526,15 @@ function patchAll(){if(!GI.uDay.value)return;scene.traverse(o=>{const m=o.materi
   scene.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh))return;for(const m of [].concat(o.material)){if(!m.isMeshStandardMaterial||patched.has(m))continue;patched.add(m);
   let r=o;while(r.parent&&!r.userData.still)r=r.parent;skin(m,!r.userData.still)}});renderer.shadowMap.needsUpdate=true}
 const failed=e=>{if(!dead){console.error(e);api.dispose();onFail(e)}};
+[townP,dataP,giP].forEach(p=>p.then(()=>prep('unpack',++opened/3)).catch(()=>{}));
 Promise.all([townP,dataP,giP]).then(()=>{patchAll();begin();if(!night)return landed.then(nightP)}).then(()=>{if(import.meta.env.DEV)window.__nightReady=1}).catch(failed);
 // ground height under a point (Blender x, y), from the terrain grid of the live page
 function groundAt(x,y){const h=HM;if(!h)return 0;const i=(x-h.x0)/h.st,j=(y-h.y0)/h.st;if(i<0||j<0||i>=h.nx-1||j>=h.ny-1)return 0;
   const i0=i|0,j0=j|0,fx=i-i0,fy=j-j0,z=h.z,n=h.nx;return (z[j0*n+i0]*(1-fx)+z[j0*n+i0+1]*fx)*(1-fy)+(z[(j0+1)*n+i0]*(1-fx)+z[(j0+1)*n+i0+1]*fx)*fy}
+// The town's own arithmetic goes in portions: after some 20 ms of work the page gets a turn, so the loader and the finger never wait for long.
+let airT=0;const air=async()=>{if(performance.now()-airT>20){await new Promise(r=>setTimeout(r));airT=performance.now()}};
 const load=u=>get(u).then(b=>new GLTFLoader().setDRACOLoader(draco).parseAsync(b,BASE));
-Promise.all([load(MOBILE?BASE+'town-m.glb?v=59a24bcfb8':BASE+'town.glb?v=0af693832a'),load(MOBILE?BASE+'terrain-m.glb?v=30a62f853c':BASE+'terrain.glb?v=d931239180')]).then(([g,tg])=>{
+Promise.all([load(MOBILE?BASE+'town-m.glb?v=59a24bcfb8':BASE+'town.glb?v=0af693832a'),load(MOBILE?BASE+'terrain-m.glb?v=30a62f853c':BASE+'terrain.glb?v=d931239180')]).then(async([g,tg])=>{
   const drop=[];
   g.scene.traverse(o=>{if(!o.isMesh)return;const nm=(o.name||'')+' '+(o.parent?o.parent.name:'');
     if(HIDE.test(o.name)||HIDE.test(o.parent&&o.parent.name||'')){drop.push(o);return}
@@ -536,8 +544,10 @@ Promise.all([load(MOBILE?BASE+'town-m.glb?v=59a24bcfb8':BASE+'town.glb?v=0af6938
   drop.forEach(o=>o.removeFromParent());
   while(tg.scene.children.length)g.scene.add(tg.scene.children[0]);   // the mountain and the ground: one clean skin (terrain.py)
   // the mountain: smooth shading instead of facets, so the low sun draws soft folds and not a crumpled sheet
-  g.scene.traverse(o=>{if(o.isMesh&&/^(terrain|shore)/.test(o.name)){const gg=o.geometry.clone();gg.deleteAttribute('normal');if(gg.attributes.uv)gg.deleteAttribute('uv');
-    const m=mergeVertices(gg,.05);m.computeVertexNormals();o.geometry=m;MB.smooth=(MB.smooth||0)+1}});
+  const soft=[];g.scene.traverse(o=>{if(o.isMesh&&/^(terrain|shore)/.test(o.name))soft.push(o)});
+  for(const o of soft){await air();const gg=o.geometry.clone();gg.deleteAttribute('normal');if(gg.attributes.uv)gg.deleteAttribute('uv');
+    const m=mergeVertices(gg,.05);await air();m.computeVertexNormals();o.geometry=m;MB.smooth=(MB.smooth||0)+1}
+  prep('shape',.35);await air();
   // trees stay only in and around the town; up the mountain they would be a field of dots
   g.scene.updateMatrixWorld(true);const wp=new THREE.Vector3();
   g.scene.traverse(o=>{const n=(o.name||'')+'|'+(o.parent&&o.parent.name||'');if(o.isMesh&&/t_(lemon|oak|pine|cyp|bush)/.test(n)){o.getWorldPosition(wp);
@@ -556,7 +566,7 @@ Promise.all([load(MOBILE?BASE+'town-m.glb?v=59a24bcfb8':BASE+'town.glb?v=0af6938
   // the ground, roads and shore carry Blender's baked night light (_nl) and occlusion (_ao): their own material copy reads it
   const bakedMat=new Map();if(0)root.traverse(o=>{if(o.isMesh&&o.geometry.attributes._nl&&!/^houses|^gk_/.test(o.name)&&!Array.isArray(o.material)){let m=bakedMat.get(o.material);
     if(!m){m=o.material.clone();m.defines=Object.assign({},m.defines,{BAKED:1});bakedMat.set(o.material,m)}o.material=m}});
-  root.userData.still=1;PAPER.edges(root);scene.add(root);buildMirror(root);townOK(root);
+  root.userData.still=1;await PAPER.edges(root);scene.add(root);await buildMirror(root);prep('shape',1);townOK(root);
   
   MB.loaded=performance.now();renderer.shadowMap.needsUpdate=true;
 }).catch(failed);
@@ -624,14 +634,16 @@ const tgt=new THREE.Vector3(),tmp=new THREE.Vector3();
 // ---------------------------------------------------------------- what the camera must not enter: the height of everything solid, on a 2.5 m grid,
 // widened and softened so that going over a roof is a gentle rise
 const FG={x0:-190,y0:-180,st:2.5,nx:164,ny:148,h:null};
-function buildField(root){const t0=performance.now();root.updateMatrixWorld(true);const {x0,y0,st,nx,ny}=FG,raw=new Float32Array(nx*ny).fill(-9),M=new THREE.Matrix4(),M2=new THREE.Matrix4();
+async function buildField(root){const t0=performance.now();root.updateMatrixWorld(true);const {x0,y0,st,nx,ny}=FG,raw=new Float32Array(nx*ny).fill(-9),M=new THREE.Matrix4(),M2=new THREE.Matrix4();
   const put=(x,y,z)=>{const i=Math.round((x-x0)/st),j=Math.round((y-y0)/st);if(i>=0&&j>=0&&i<nx&&j<ny&&z>raw[j*nx+i])raw[j*nx+i]=z};
-  root.traverse(o=>{if(!o.isMesh||!o.visible)return;const g=o.geometry,pos=g.attributes.position,ix=g.index,n=(ix?ix.count:pos.count)/3,v=new Float32Array(pos.count*3),p=new THREE.Vector3();
+  const all=[];root.traverse(o=>all.push(o));
+  const take=o=>{if(!o.isMesh||!o.visible)return;const g=o.geometry,pos=g.attributes.position,ix=g.index,n=(ix?ix.count:pos.count)/3,v=new Float32Array(pos.count*3),p=new THREE.Vector3();
     for(let c=0;c<(o.isInstancedMesh?o.count:1);c++){M.copy(o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(c,M2);M.multiply(M2)}
       for(let i=0;i<pos.count;i++){p.fromBufferAttribute(pos,i).applyMatrix4(M);v[i*3]=p.x;v[i*3+1]=-p.z;v[i*3+2]=p.y}
       for(let f=0;f<n;f++){const a=3*(ix?ix.getX(f*3):f*3),b=3*(ix?ix.getX(f*3+1):f*3+1),d=3*(ix?ix.getX(f*3+2):f*3+2);
         const e=Math.max(Math.abs(v[b]-v[a]),Math.abs(v[b+1]-v[a+1]),Math.abs(v[d]-v[a]),Math.abs(v[d+1]-v[a+1]),Math.abs(v[d]-v[b]),Math.abs(v[d+1]-v[b+1])),k=Math.min(40,Math.max(1,Math.ceil(e/st)));
-        for(let q=0;q<=k;q++)for(let r=0;r<=k-q;r++){const u=q/k,w=r/k;put(v[a]*(1-u-w)+v[b]*u+v[d]*w,v[a+1]*(1-u-w)+v[b+1]*u+v[d+1]*w,v[a+2]*(1-u-w)+v[b+2]*u+v[d+2]*w)}}}});
+        for(let q=0;q<=k;q++)for(let r=0;r<=k-q;r++){const u=q/k,w=r/k;put(v[a]*(1-u-w)+v[b]*u+v[d]*w,v[a+1]*(1-u-w)+v[b+1]*u+v[d+1]*w,v[a+2]*(1-u-w)+v[b+2]*u+v[d+2]*w)}}}};
+  for(const o of all){take(o);await air()}
   const pass=(src,fn)=>{const out=new Float32Array(nx*ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)out[j*nx+i]=fn(src,i,j);return out};
   const near=(src,i,j,r,f,s)=>{for(let y=Math.max(0,j-r);y<=Math.min(ny-1,j+r);y++)for(let x=Math.max(0,i-r);x<=Math.min(nx-1,i+r);x++)s=f(s,src[y*nx+x]);return s};
   let h=pass(raw,(s,i,j)=>near(s,i,j,2,Math.max,-9));
@@ -813,14 +825,14 @@ const composer={passes:[{enabled:true},...(ao?[ao]:[]),bloom,{enabled:true},grad
   dispose(){for(const q of SET){q.s.dispose();q.c.dispose()}if(ao)ao.dispose();bloom.dispose();tone.material.dispose();tone.dispose();grade.dispose()}};
 // Every shader the first frame needs, built one group after another while the page stays free: town, mirror in the water, shadows, finishing steps.
 // Without it Safari builds them all inside the first frame and the page does not answer for seconds.
-async function buildShaders(){const go=(sc,c,target)=>{renderer.setRenderTarget(target);const p=renderer.compileAsync(sc,c);renderer.setRenderTarget(null);return p.then(settle)};
+async function buildShaders(){const go=(sc,c,target,step)=>{renderer.setRenderTarget(target);const p=renderer.compileAsync(sc,c);renderer.setRenderTarget(null);return p.then(()=>{prep(step,.5);return settle(step)})};
   // a finished shader still costs Safari some 40 ms when it is first asked about: one at a time, with a breath in between
-  const done=new Set(),settle=async()=>{for(const p of renderer.info.programs.slice()){if(done.has(p))continue;done.add(p);p.getUniforms();p.getAttributes();await new Promise(r=>setTimeout(r))}};
-  await go(scene,cam,SET[0].s);
-  if(mTown&&GI.uDay.value&&Q.get('mir')!=='0'){mirrorReady();await go(mScene,mCam,mRT)}
+  const done=new Set(),settle=async step=>{const l=renderer.info.programs.filter(p=>!done.has(p));for(let i=0;i<l.length;i++){const p=l[i];done.add(p);p.getUniforms();p.getAttributes();prep(step,.5+.5*(i+1)/l.length);await new Promise(r=>setTimeout(r))}prep(step,1)};
+  await go(scene,cam,SET[0].s,'town');
+  if(mTown&&GI.uDay.value&&Q.get('mir')!=='0'){mirrorReady();await go(mScene,mCam,mRT,'mirror')}
   const quads=l=>{const q=new THREE.Scene(),g=new THREE.PlaneGeometry(2,2).deleteAttribute('normal');/* corners and uv only, as three's full-screen pictures have them: anything else would build a second version */for(const m of l)q.add(new THREE.Mesh(g,m));return q};
-  await go(quads([...(ao?[ao.gtaoMaterial,ao.pdMaterial]:[]),bloom.materialHighPassFilter,...bloom.separableBlurMaterials,bloom.compositeMaterial,tone.material]),cam,SET[0].c);
-  await go(quads([grade.material]),cam,null);await firstDraw()}
+  await go(quads([...(ao?[ao.gtaoMaterial,ao.pdMaterial]:[]),bloom.materialHighPassFilter,...bloom.separableBlurMaterials,bloom.compositeMaterial,tone.material]),cam,SET[0].c,'finish');
+  await go(quads([grade.material]),cam,null,'grade');await firstDraw()}
 // The first drawing of a material is the other long wait: the graphics chip sets it up then. So one object of each material is drawn into the hidden
 // picture, a few at a time; getError waits for just that portion, and the page breathes in between.
 async function firstDraw(){const g=renderer.getContext(),breath=()=>{g.getError();return new Promise(r=>setTimeout(r))},all=[],one=new Map();
@@ -831,7 +843,7 @@ async function firstDraw(){const g=renderer.getContext(),breath=()=>{g.getError(
   const part=(some,shadows)=>{for(const a of all){a[0].layers.mask=0}for(const o of some){o.layers.mask=1;o.frustumCulled=false}
     renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=shadows;renderer.setRenderTarget(SET[0].s);renderer.render(scene,cam);renderer.setRenderTarget(null);
     for(const [o,l,f] of all){o.layers.mask=l;o.frustumCulled=f}renderer.shadowMap.autoUpdate=sh};
-  for(let i=0;i<list.length;i+=4){part(list.slice(i,i+4),i===0);await breath()}
+  for(let i=0;i<list.length;i+=4){part(list.slice(i,i+4),i===0);await breath();prep('draw',Math.min(1,(i+4)/list.length))}
   drawMirror();await breath();renderer.shadowMap.needsUpdate=true}
 // Quick sharpness: the smaller pictures while the view moves or the fireworks run, the full ones again a quarter of a second after it comes to rest.
 // Rest is judged by the camera itself. The change is only a change of set, and the last soft picture dissolves into the sharp one, so the eye sees no step.
@@ -884,7 +896,7 @@ function frame(ts){raf=0;if(dead||!seen||!begun)return;const real=last===null?0:
     if(t>8&&PR===PR_MIN&&f<24){if(++slow===3){if(ao)ao.enabled=false;bloom.enabled=false}else if(slow>=9&&f<12){api.dispose();onFail(new Error('slow'));return}}else slow=Math.max(0,slow-1)}
   // behind the poster: a few frames to warm up, then ten are timed to the last pixel; no headroom means one step less sharp and another try,
   // so nothing has to change in flight and a frame has room to spare
-  if(!revealed){if(++drawn>6){const g=renderer.getContext();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px1);cost+=performance.now()-c0}
+  if(!revealed){if(++drawn>6&&(prep('frames',drawn/16),1)){const g=renderer.getContext();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px1);cost+=performance.now()-c0}
     if(drawn===16){if(import.meta.env.DEV)window.__cost=cost/10;if(cost/10>(PR>1.5?11:15)&&PR>PR_MIN){PR=PR_MAX=Math.max(PR_MIN,PR-.25);resize();drawn=0;cost=0}else{revealed=true;onReady()}}}
   if(st>FLY)landedOK();
   if(!told&&revealed&&st>FLY-.6){told=true;onLanded()}
@@ -892,7 +904,7 @@ function frame(ts){raf=0;if(dead||!seen||!begun)return;const real=last===null?0:
   wake()}
 function wake(){if(!raf&&!dead&&seen&&begun)raf=nextFrame(frame)}
 // the shaders are built before the first frame, so the flight does not stumble over them
-function begin(){onProgress(1,{land:1,town:1,light:1,decor:1});Promise.race([Promise.all([decorP,carsP]),new Promise(r=>setTimeout(r,4000))]).then(()=>{if(dead)return;patchAll();placeCam(0,0);return buildShaders()}).then(()=>{begun=true;wake()}).catch(failed)}
+function begin(){Promise.race([Promise.all([decorP,carsP]),new Promise(r=>setTimeout(r,4000))]).then(()=>{if(dead)return;patchAll();placeCam(0,0);return buildShaders()}).then(()=>{begun=true;wake()}).catch(failed)}
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 const api={
   setNight(v){NGOAL=v?1:0;if(v)landedOK();wake()},

@@ -1,28 +1,31 @@
-/* The wait for the live town (HeroLoader.astro). Shown from half a second on, so a quick visit does not see it flash. */
+/* The wait for the live town (HeroLoader.astro, HeroGate.astro). While html[data-hero-wait] is there the loader is the whole page. */
+html[data-hero-wait] body > :not(main), html[data-hero-wait] main > :not(.hero3d) { display: none !important; }
+html[data-hero-wait] .hero3d > :not(.hero-loader):not(.paper-viewport) { visibility: hidden; }
+html[data-hero-wait] .hero3d-poster { background: none; }
+html[data-hero-wait] .paper-scene.hero3d canvas { transition: none; }
+
 .hero-loader {
-  --part: 0; --land: 0; --town: 0; --light: 0; --decor: 0;
+  --part: 0; --land: 0; --town: 0; --light: 0; --decor: 0; --windows: 0;
+  --bus: calc(var(--from, 0) * 1px + 26px + var(--part) * (var(--span, 360) - 26) * 1px); /* the bus drives from edge to edge of the screen */
   position: absolute;
-  z-index: 1;
-  right: var(--gutter);
-  bottom: 162px; /* clear of the two buttons and of the cookie strip above them (its top is 148px from the edge) */
-  display: none;
-  width: 400px;
+  z-index: 3;
+  inset: 0;
   overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--glass-night);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-panel);
+  background: color-mix(in srgb, var(--watercolor-indigo) 70%, var(--night));
   color: var(--white);
-  font: 700 15px/1.2 var(--font-text);
-  transition: opacity .6s var(--ease-out), translate .6s var(--ease-out), visibility 0s .6s;
+  font: 700 17px/1.2 var(--font-text);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .8s var(--ease-out), visibility 0s .8s;
 }
-.paper-viewport[data-js] ~ .hero-loader { display: block; animation: hl-appear .45s .5s var(--ease-out) backwards; }
-.paper-viewport:not([data-state='loading']) ~ .hero-loader:not(.is-missing) { opacity: 0; visibility: hidden; translate: 0 12px; }
-.hero-loader-town { display: block; width: 100%; height: auto; }
-.hero-loader-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 0; white-space: nowrap; }
-.hero-loader-number { font-variant-numeric: tabular-nums; }
-.hero-loader-parts { display: flex; justify-content: space-between; margin: 0; padding: 10px 20px 16px; list-style: none; font-size: 14px; font-weight: 600; color: var(--ink-muted-dark); }
+html[data-hero-wait] .hero-loader { opacity: 1; visibility: visible; transition: none; }
+.hero-loader { --shore: 60%; }
+/* The water line stands at --shore; the town above it, the words on the sea below. */
+.hero-loader-town { position: absolute; left: 50%; bottom: calc(100% - var(--shore)); width: min(150vw, 113svh); height: auto; translate: -50% 0; overflow: visible; }
+.hero-loader-sheet { position: absolute; top: calc(var(--shore) + 12px); left: 50%; width: min(88vw, 560px); translate: -50% 0; }
+.hero-loader-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 22px 0 0; white-space: nowrap; }
+.hero-loader-number { font: 800 clamp(34px, 9vw, 52px)/1 var(--font-heading); font-variant-numeric: tabular-nums; }
+.hero-loader-parts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 10px; margin: 0; padding: 16px 0 0; list-style: none; font-size: 14px; font-weight: 600; color: var(--ink-muted-dark); }
 .hero-loader-parts li { display: flex; align-items: center; gap: 6px; transition: color .3s; }
 .hero-loader-parts i { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--white) 30%, transparent); transition: background-color .3s, scale .3s; }
 .hero-loader-parts .is-coming i { background: var(--lemon); animation: hl-pulse .8s ease-in-out infinite alternate; }
@@ -30,11 +33,28 @@
 .hero-loader-parts .is-here i { background: var(--lantern); }
 .hero-loader-parts svg { width: 10px; opacity: 0; fill: none; stroke: var(--on-lantern); stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; }
 .hero-loader-parts .is-here svg { opacity: 1; }
+/* the way out for those who will not wait */
+.hero-loader-skip { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--white) 14%, transparent); color: var(--white); font: 600 15px/1.2 var(--font-text); white-space: nowrap; cursor: pointer; animation: hl-late .5s 6s both; }
+.hero-loader-skip:focus-visible, .hero-missing button:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+.hero-missing { position: absolute; z-index: 2; top: 96px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 14px; margin: 0; padding: 8px 8px 8px 20px; border-radius: 999px; background: var(--night); color: var(--white); font: 700 15px/1.2 var(--font-text); white-space: nowrap; }
+.hero-missing[hidden] { display: none; }
+.hero-missing button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--lantern); color: var(--on-lantern); font: inherit; cursor: pointer; }
 
-/* cut paper: every piece has its own light and a small shadow */
-.hl-land, .hl-house, .hl-bus { filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--night) 55%, transparent)); }
+/* cut paper, flat colours only: shadows and endless movement here would take time from the town itself on a slow phone */
 .hl-far { fill: color-mix(in srgb, var(--ink-faint) 62%, var(--night)); }
-.hl-near { fill: color-mix(in srgb, var(--apt-villa-ravello) 42%, var(--watercolor-indigo)); }
+.hl-near { fill: color-mix(in srgb, var(--lantern-light) 34%, var(--ink-muted)); }
+.hl-bush { fill: color-mix(in srgb, var(--apt-harmony-suite) 46%, var(--watercolor-indigo)); opacity: .8; }
+.hl-church { fill: color-mix(in srgb, var(--lantern-light) 30%, var(--watercolor-paper)); }
+.hl-red { fill: var(--terracotta); }
+.hl-trim { fill: color-mix(in srgb, var(--lantern-light) 60%, var(--watercolor-paper)); }
+.hl-line { fill: none; stroke: var(--lemon); stroke-width: 1; }
+.hl-main { fill: none; stroke: color-mix(in srgb, var(--white) 88%, transparent); stroke-width: 1; stroke-linejoin: round; }
+.hl-bastion { fill: color-mix(in srgb, var(--terracotta) 38%, var(--ink-muted)); }
+.hl-road { fill: color-mix(in srgb, var(--watercolor-paper) 62%, var(--ink-muted)); }
+.hl-rock { fill: color-mix(in srgb, var(--ink-muted) 80%, var(--lantern-light)); }
+.hl-sand { fill: color-mix(in srgb, var(--lantern-light) 48%, var(--ink-muted)); }
+.hl-sea { fill: color-mix(in srgb, var(--apt-central-room) 34%, var(--night)); }
+.hl-foam { fill: none; stroke: color-mix(in srgb, var(--white) 46%, transparent); stroke-width: 1; stroke-linecap: round; }
 .hl-paper { fill: var(--watercolor-paper); }
 .hl-cream { fill: color-mix(in srgb, var(--lemon) 26%, var(--watercolor-paper)); }
 .hl-ochre { fill: color-mix(in srgb, var(--lantern-light) 48%, var(--watercolor-paper)); }
@@ -48,8 +68,9 @@
 .hl-blue { fill: var(--apt-central-room); }
 .hl-glass { fill: var(--watercolor-indigo); }
 .hl-wheel { fill: var(--night-deep); }
-.hl-arches.is-off { fill: color-mix(in srgb, var(--night) 72%, var(--ink-muted)); }
-.hl-arches.is-on { fill: var(--lantern-light); clip-path: inset(0 calc(100% - var(--part) * 100%) 0 0); clip-path: polygon(0 0, calc(var(--part) * 320px) 0, calc(var(--part) * 320px) 128px, 0 128px); }
+.hl-arches path { fill: color-mix(in srgb, var(--night) 72%, var(--ink-muted)); transition: fill .4s; }
+.hl-arches .is-big { stroke: var(--terracotta); stroke-width: 2.400; }
+.hl-arches .is-lit { fill: var(--lantern-light); }
 .hl-wire { fill: none; stroke: var(--ink-muted-dark); stroke-width: .8; }
 .hl-star { fill: var(--lemon); }
 
@@ -57,30 +78,15 @@
 
 /* growing */
 .hl-land { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--land)); transition: transform .4s var(--ease-out); }
-.hl-house { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(clamp(0, calc(var(--town) * 11 - var(--i)), 1)); transition: transform .45s cubic-bezier(.3, 1.5, .6, 1); }
-.hl-sun { fill: var(--lemon); transform: translateY(calc((1 - var(--light)) * 78px)); transition: transform .5s var(--ease-out); }
+.hl-house { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(clamp(0, calc(var(--town) * 18 - var(--i)), 1)); transition: transform .45s cubic-bezier(.3, 1.5, .6, 1); }
+.hl-sun { fill: var(--lemon); opacity: min(1, calc(var(--light) * 8)); transform: translateY(calc((1 - var(--light)) * 60px)); transition: transform .5s var(--ease-out); }
 .hl-decor { opacity: var(--decor); transition: opacity .4s; }
-.hl-bus { transform: translateX(calc(var(--part) * 320px + (1 - var(--part)) * 30px)); transition: transform .35s linear; animation: hl-ride .42s ease-in-out infinite alternate; }
-/* everything is here, the picture is being prepared: the windows light up */
-.hero-loader.is-last .hl-window { fill: var(--lemon); }
-.hero-loader.is-last .hl-star { transform-box: fill-box; transform-origin: center; animation: hl-twinkle .7s ease-in-out infinite alternate; }
+/* the number moves by whole percents; the bus glides between them */
+.hl-bus { transform: translateX(var(--bus)); transition: transform .3s linear; }
+/* the files are here, the scene is being prepared: the windows light up house by house */
+.hl-house.is-lit .hl-window { fill: var(--lemon); }
 
-.hero-loader.is-missing .hero-loader-row { padding-bottom: 16px; }
-.hero-loader.is-missing .hero-loader-parts { display: none; }
-.hero-loader.is-missing .hl-bus { animation: none; }
-.hero-loader button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--lantern); color: var(--on-lantern); font: inherit; cursor: pointer; }
-.hero-loader button[hidden] { display: none; }
-.hero-loader button:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
-
-@keyframes hl-appear { from { opacity: 0; translate: 0 12px; } }
-@keyframes hl-ride { to { translate: 0 -1.200px; } }
+@keyframes hl-late { from { opacity: 0; visibility: hidden; } }
 @keyframes hl-pulse { to { opacity: .4; } }
-@keyframes hl-twinkle { to { scale: 1.35; } }
-@media (max-width: 899px) {
-  .hero-loader { right: 16px; left: 16px; bottom: calc(var(--panorama-bottom) + 196px); width: auto; max-width: 340px; margin-inline: auto; }
-  .hero-loader-row { padding-inline: 16px; }
-  .hero-loader-parts { padding-inline: 16px; font-size: 13px; }
-  .hero-loader-parts li { gap: 5px; }
-}
-@media (max-height: 480px) and (orientation: landscape) { .hero-loader { right: 16px; left: auto; bottom: auto; top: 72px; width: 280px; margin: 0; } }
-@media (prefers-reduced-motion: reduce) { .hero-loader, .hero-loader * { animation: none !important; transition: none !important; } }
+@media (max-width: 480px) { .hero-loader-parts { font-size: 13px; gap: 8px; } .hero-loader-parts li { gap: 4px; } }
+@media (max-height: 480px) and (orientation: landscape) { .hero-loader { --shore: 58%; } .hero-loader-row { padding-top: 6px; } .hero-loader-parts { display: none; } .hero-loader-skip { bottom: 10px; } }

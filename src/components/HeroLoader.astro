@@ -1,72 +1,93 @@
 ---
-// The wait for the live town: a small paper Atrani that is built from what has really arrived. Each part grows with its
-// own file (--land, --town, --light, --decor), and the bus on the viaduct is the slider: it carries the overall progress (--part).
-const houses = [ // x, width, height, colour; the order is the order of building
-  [40, 24, 34, 'cream'], [262, 22, 30, 'cream'], [62, 22, 46, 'rose'], [242, 24, 40, 'ochre'], [84, 24, 38, 'paper'],
-  [104, 22, 58, 'ochre'], [218, 26, 50, 'paper'], [124, 24, 48, 'rose'], [146, 18, 64, 'cream'],
+// The wait for the live town: the whole screen is a night sheet with a small paper Atrani that is built as the real one comes. Each part grows with
+// its own files (--land, --town, --light, --decor), the windows light up while the scene is prepared, and the bus on the viaduct is the slider (--part).
+// Traced from the first frame of the flight, Atrani from the water, so the paper town dissolves into the same view of the live one.
+// The drawing goes on past both sides of its box, to the edges of any screen: nothing fades out and nothing is cut in sight.
+const houses = [ // x, top, width, bottom, colour; the order is the order of building, the back rows first
+  [-196, 88, 20, 116, 'ochre'], [-150, 82, 18, 116, 'cream'], [-131, 92, 22, 116, 'rose'], [-96, 74, 17, 116, 'paper'], [-80, 84, 20, 116, 'ochre'], [-52, 70, 18, 116, 'rose'], [-35, 80, 19, 116, 'cream'], [-17, 72, 18, 116, 'paper'],
+  [0, 66, 16, 100, 'ochre'], [15, 74, 17, 102, 'rose'], [31, 82, 15, 104, 'cream'], [92, 78, 14, 104, 'rose'], [104, 71, 16, 104, 'paper'], [119, 66, 13, 104, 'ochre'],
+  [219, 56, 21, 112, 'paper'], [238, 65, 21, 112, 'cream'],
+  [0, 86, 22, 116, 'rose'], [21, 93, 18, 116, 'paper'], [38, 89, 17, 116, 'ochre'], [54, 96, 20, 116, 'cream'], [73, 91, 17, 116, 'rose'], [89, 97, 21, 116, 'paper'], [109, 88, 16, 116, 'cream'], [124, 95, 18, 116, 'ochre'],
 ] as const;
-const base = 92;
-const names = { land: 'Горы', town: 'Дома', light: 'Свет', decor: 'Праздник' };
+const far = 'M-620 60-420 40-260 48-150 26-90 34-40 14 0 20 26 8 52 12 74 26 96 44 118 58 134 54 150 66V116H-620z';
+const cliff = 'M132 80 146 56 156 34 168 18 186 11 208 14 232 9 262 17 292 26 324 38 360 54 410 50 470 66 540 62 640 78 980 70V116H132z';
+const green = 'M150 60 166 34 184 27 204 33 226 24 246 33 262 28 282 40 306 42 332 54 360 64 420 62 480 78 560 74 660 88 980 84V96L660 98 560 86 480 88 410 74 360 74 330 66 300 60 282 64 262 50 240 54 214 48 190 50 170 56z';
+const church = 'M141 116V84H146V61L172 53 205 61V79L219 82V116z';
+const tower = 'M203.500 82V50H202.500V47H205V38.500H204V36L207 33 208 35 210.800 31.500 213.500 35 214.500 33 217.500 36V38.500H216.500V47H219V50H218V82z';
+const dome = 'M165.500 54.500C165.500 47 168.500 44 172 42.500C175.500 44 178.500 47 178.500 54.500z';
+const bigArches = [[131, 17], [171, 21]] as const;
+const names = { land: 'Горы', town: 'Дома', light: 'Свет', decor: 'Праздник', windows: 'Окна' };
 ---
 <div class="hero-loader" data-hero-load>
-  <svg class="hero-loader-town" viewBox="0 0 320 128" aria-hidden="true" focusable="false">
-    <!-- the plan, drawn in pencil from the first moment: what will stand here -->
+  <svg class="hero-loader-town" viewBox="0 0 360 178" aria-hidden="true" focusable="false">
+    <!-- the plan, drawn in pencil from the first moment: Atrani from the water -->
     <g class="hl-plan">
-      <path d={`M0 52 34 26 62 40 96 10 138 44 176 28 226 60 320 ${base}`} />
-      {houses.map(([x, w, h]) => <rect x={x} y={base - h} width={w} height={h} />)}
-      <path d={`M166 ${base}V${base - 74}l6-9 6 9v74M180 ${base}v-44h38v44M190 ${base - 53}a9 9 0 0 1 18 0`} />
-      <path d="M14 34Q150 30 176 14" /><circle cx="272" cy="30" r="13" />
+      <path d={far} /><path d={cliff} />
+      {houses.map(([x, y, w, b]) => <rect x={x} y={y} width={w} height={b - y} />)}
+      <circle cx="116" cy="24" r="10" /><path d="M212 33Q236 40 264 19" />
     </g>
-    <circle class="hl-sun" cx="272" cy="30" r="13" />
-    <g class="hl-land">
-      <path class="hl-far" d={`M0 ${base}L0 52 34 26 62 40 96 10 138 44 176 28 226 60 320 ${base}z`} />
-      <path class="hl-near" d={`M0 ${base}L0 68 26 50 58 66 92 42 130 70 320 ${base}z`} />
-    </g>
-    {houses.map(([x, w, h, tone], i) => (
-      <g class="hl-house" style={`--i:${i}`}>
-        <rect class={`hl-${tone}`} x={x} y={base - h} width={w} height={h} />
-        <rect class="hl-side" x={x + w - 4} y={base - h} width="4" height={h} />
-        {Array.from({ length: Math.floor((h - 8) / 12) }, (_, r) => [0, 1].map(c => (
-          <rect class="hl-window" x={x + 4 + c * ((w - 12) / 2 + 1)} y={base - h + 6 + r * 12} width="3.6" height="6" />
+    <circle class="hl-sun" cx="116" cy="24" r="10" />
+    <g class="hl-land"><path class="hl-far" d={far} /><path class="hl-near" d={cliff} /><path class="hl-bush" d={green} /></g>
+    {houses.map(([x, y, w, b, tone], i) => (
+      <g class="hl-house" data-hl-house style={`--i:${i < 8 ? i * 2 : i - 8}`}>
+        <rect class={`hl-${tone}`} x={x} y={y} width={w} height={b - y} />
+        <rect class="hl-side" x={x + w - 3} y={y} width="3" height={b - y} />
+        {Array.from({ length: Math.min(4, Math.floor((b - y - 5) / 9)) }, (_, r) => [0, 1].map(c => (
+          <rect class="hl-window" x={x + 3 + c * ((w - 8) / 2 + .500)} y={y + 5 + r * 9} width="2.400" height="4" />
         )))}
       </g>
     ))}
-    <g class="hl-house" style="--i:9">
-      <rect class="hl-terracotta" x="166" y={base - 74} width="12" height="74" />
-      <path class="hl-green" d={`M165 ${base - 74}h14l-7-9z`} />
-      <rect class="hl-window" x="169.500" y={base - 66} width="5" height="8" />
+    <g class="hl-house" data-hl-house style="--i:16">
+      <path class="hl-terracotta" d={tower} />
+      <path class="hl-window" d="M208.500 80v-6a2.300 2.300 0 0 1 4.600 0v6zM208.500 62v-6a2.300 2.300 0 0 1 4.600 0v6zM209 46v-3.500a1.800 1.800 0 0 1 3.600 0V46z" />
+      <path class="hl-trim" d="M202.500 47h16.500v2h-16.500zM203.500 66h14.500v1.500h-14.500zM204 37h13.500v1.200h-13.500z" />
     </g>
-    <g class="hl-house" style="--i:10">
-      <rect class="hl-paper" x="180" y={base - 44} width="38" height="44" />
-      <path class="hl-terracotta" d={`M177 ${base - 44}h44l-9-9h-26z`} />
-      <path class="hl-green" d={`M190 ${base - 53}a9 9 0 0 1 18 0z`} />
-      {[186, 197, 208].map(x => <path class="hl-window" d={`M${x} ${base - 22}v-8a2.500 2.500 0 0 1 5 0v8z`} />)}
+    <g class="hl-house" data-hl-house style="--i:17">
+      <path class="hl-church" d={church} />
+      <path class="hl-side" d="M205 61V116H219V82L205 79z" />
+      <path class="hl-red" d="M144 62.500 172 52.500 207 62.500zM205 78.500 221 82.500H205z" />
+      <path class="hl-green" d={dome} /><path class="hl-line" d="M172 42.500v-5M170.300 39.500h3.400" />
+      <path class="hl-side" d="M141 84h64v1.200h-64zM158 63.500h.800V84H158zM174 63.500h.800V84H174zM190 63.500h.800V84H190z" />
+      {[146, 153, 164, 171, 184, 191, 209].map(x => <path class="hl-window" d={`M${x} 97v-6a1.700 1.700 0 0 1 3.400 0v6zM${x} 110v-5.500h3.400v5.500z`} />)}
+      <path class="hl-window" d="M165 77v-7a1.700 1.700 0 0 1 3.400 0v7zM181 77v-7a1.700 1.700 0 0 1 3.400 0v7z" />
     </g>
+    <!-- the plan of the church stays readable from the very start -->
+    <path class="hl-main" d={`${church}${tower}${dome}`} />
     <g class="hl-decor">
-      <path class="hl-wire" d="M14 34Q150 30 176 14" />
-      <path class="hl-star" d="m92 18 2.600 6.400 6.900.500-5.300 4.500 1.700 6.700-5.900-3.700-5.900 3.700 1.700-6.700-5.300-4.500 6.900-.500z" />
+      <path class="hl-wire" d="M212 33Q236 40 264 19" />
+      <path class="hl-star" d="m240 25 2.400 5.800 6.200.500-4.700 4.100 1.400 6-5.300-3.200-5.300 3.200 1.400-6-4.700-4.100 6.200-.500z" />
     </g>
-    <!-- the viaduct: the arches light up behind the bus -->
-    <path class="hl-stone" d={`M0 ${base}h320v30H0z`} />
-    {['off', 'on'].map(kind => (
-      <g class={`hl-arches is-${kind}`}>
-        {Array.from({ length: 10 }, (_, i) => <path d={`M${i * 32 + 6} 122v-13a10 10 0 0 1 20 0v13z`} />)}
-      </g>
-    ))}
+    <!-- the road: the viaduct over the beach, the round bastion under the church, the way along the cliff; the arches light up behind the bus -->
+    <path class="hl-rock" d="M262 118H980V164H262z" />
+    <path class="hl-stone" d="M-620 116H130V151H-620z" />
+    <path class="hl-bastion" d="M126 116H266L262 154H128z" />
+    <g class="hl-arches">
+      {Array.from({ length: 34 }, (_, i) => (i - 26) * 15.6 + 4).map(x => <path data-hl-arch={x + 11} d={`M${x} 146v-13a5.500 5.500 0 0 1 11 0v13z`} />)}
+      {bigArches.map(([x, w]) => <path class="is-big" data-hl-arch={x + w} d={`M${x} 151v-16a${w / 2} ${w / 2} 0 0 1 ${w} 0v16z`} />)}
+    </g>
+    <path class="hl-road" d="M-620 114.500H980V118H-620z" />
+    <path class="hl-sand" d="M-620 146H140V163H-620z" />
+    {[-90, -76, -62, -48, -34, -20, -6, 8, 22, 36, 50, 64, 78, 92].map((x, i) => <path class={i % 2 ? 'hl-blue' : 'hl-terracotta'} d={`M${x} ${152 + i % 3}a5.500 5 0 0 1 11 0z`} />)}
+    <path class="hl-rock" d="M104 161 112 153 128 152 146 148 166 153 188 149 212 153 236 147 262 150 290 153 318 158 330 164H104z" />
+    <path class="hl-sea" d="M-620 158H0Q40 154 80 159T160 160 240 160 320 160 360 158H980V900H-620z" />
+    <path class="hl-foam" d="M20 167h26M70 172h34M140 166h30M206 171h38M276 167h26M322 173h24M-60 169h30M-130 173h22M392 169h34M450 174h20M96 182h22M250 184h30" />
     <g class="hl-bus">
-      <rect class="hl-white" x="-30" y={base - 14} width="30" height="11" rx="2.500" />
-      <rect class="hl-blue" x="-30" y={base - 7} width="30" height="4" rx="1.500" />
-      {[-27, -20, -13, -6].map(x => <rect class="hl-glass" x={x} y={base - 12} width="4.500" height="4" rx=".800" />)}
-      <circle class="hl-wheel" cx="-24" cy={base - 2.4} r="2.600" /><circle class="hl-wheel" cx="-7" cy={base - 2.4} r="2.600" />
+      <rect class="hl-white" x="-26" y="103" width="26" height="10" rx="2.200" />
+      <rect class="hl-blue" x="-26" y="109" width="26" height="3.600" rx="1.200" />
+      {[-23.5, -17.5, -11.5, -5.5].map(x => <rect class="hl-glass" x={x} y="104.800" width="4" height="3.600" rx=".700" />)}
+      <circle class="hl-wheel" cx="-20.500" cy="113" r="2.200" /><circle class="hl-wheel" cx="-6" cy="113" r="2.200" />
     </g>
   </svg>
+  <div class="hero-loader-sheet">
   <div class="hero-loader-row">
     <span data-hero-load-text>Собираем Атрани</span>
     <span class="hero-loader-number" data-hero-load-number aria-hidden="true">0%</span>
-    <button type="button" data-hero-retry hidden>Повторить</button>
   </div>
   <ul class="hero-loader-parts" aria-hidden="true">
     {Object.entries(names).map(([key, name]) => <li data-hero-part={key}><i><svg viewBox="0 0 10 10"><path d="m2 5.300 2.200 2.200L8 3" /></svg></i>{name}</li>)}
   </ul>
   <span class="paper-visually-hidden" role="progressbar" data-hero-load-bar aria-label="Загрузка трёхмерного города" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
+  </div>
+  <button type="button" class="hero-loader-skip" data-hero-skip>Открыть сайт без ожидания</button>
 </div>
+<p class="hero-missing" data-hero-missing role="status" hidden>Город не загрузился <button type="button" data-hero-retry>Повторить</button></p>

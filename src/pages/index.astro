@@ -1,5 +1,6 @@
 ---
 import PaperLayout from '../layouts/PaperLayout.astro';
+import HeroGate from '../components/HeroGate.astro';
 import AtraniHero from '../components/AtraniHero.astro';
 import PaperHomeContent from '../components/preview/PaperHomeContent.astro';
 import { SITE_URL, WHATSAPP_URL, WHATSAPP_DISPLAY, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, TELEGRAM_CHAT_URL } from '../data/site.mjs';
@@ -69,6 +70,7 @@ const travelAgencySchema = {
   ogImage="/images/og/atrani-day.jpg"
   ogImageAlt="Атрани на закате: 3D-рендер города, церкви Маддалены и виадука у моря"
 >
+  <HeroGate slot="head" />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(travelAgencySchema)} />
   <AtraniHero />
   <PaperHomeContent />

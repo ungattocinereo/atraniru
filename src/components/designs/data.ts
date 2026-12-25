@@ -28,6 +28,7 @@ export const stays = apartments.map(a => ({
   title: a.title,
   description: a.description,
   image: a.image,
+  guests: a.guests,
   place: a.id === 'villa-ravello' ? 'Равелло' : 'Атрани',
   facts: `${guests(a.guests)}, ${beds(a.beds)}`,
   href: '/apartments#apt-' + a.id,

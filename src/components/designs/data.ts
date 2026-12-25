@@ -9,9 +9,9 @@ import { telegramChat } from '../preview/PaperNavigationData';
 export { telegramChat, TELEGRAM_CHANNEL_URL, EMAIL, EMAIL_URL };
 
 export const trips = [
-  { name: 'Фотопрогулки', href: '/photos', detail: 'Улочки Атрани, сады Равелло или террасы Позитано в вашем фотоальбоме.', image: '/images/index/photoshootings.webp', price: 'от €200', focus: '65% center' },
-  { name: 'Лодочные туры', href: '/tours-boat', detail: 'Вдоль берега к гротам и бухтам, где можно бросить якорь и искупаться.', image: '/images/atlante/boat.webp', price: 'По запросу', focus: 'center' },
-  { name: 'Гастротуры', href: '/tours-gastronomy', detail: 'На машине в горные деревни Трамонти за местным вином и моцареллой.', image: '/images/atlante/wine.webp', price: 'от €450', focus: 'center' },
+  { name: 'Фотопрогулки', href: '/photos', detail: 'Улочки Атрани, сады Равелло или террасы Позитано в вашем фотоальбоме.', image: '/images/index/photoshootings.webp', video: '/index/photoshootings.mp4', price: 'от €200', focus: '65% center' },
+  { name: 'Лодочные туры', href: '/tours-boat', detail: 'Вдоль берега к гротам и бухтам, где можно бросить якорь и искупаться.', image: '/images/atlante/boat.webp', video: '/index/boat.mp4', price: 'По запросу', focus: 'center' },
+  { name: 'Гастротуры', href: '/tours-gastronomy', detail: 'На машине в горные деревни Трамонти за местным вином и моцареллой.', image: '/images/atlante/wine.webp', video: '/index/gastronomy.mp4', price: 'от €450', focus: 'center' },
 ];
 export const kinds = [
   { label: 'По морю', href: '/tours-boat', image: '/images/atlante/boat.webp', focus: '50% 40%' },
@@ -29,6 +29,8 @@ export const stays = apartments.map(a => ({
   description: a.description,
   image: a.image,
   guests: a.guests,
+  beds: a.beds,
+  kitchen: a.kitchen as boolean | 'floor',
   place: a.id === 'villa-ravello' ? 'Равелло' : 'Атрани',
   facts: `${guests(a.guests)}, ${beds(a.beds)}`,
   href: '/apartments#apt-' + a.id,

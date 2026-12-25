@@ -3,6 +3,7 @@
 // The default slot is the design's own drawing.
 import Brand from '../Brand.astro';
 import ThemeToggle from '../ThemeToggle.astro';
+const { liquid = false } = Astro.props;
 import { footerGroups, socials, telegramChat } from './data';
 ---
 <footer class="df" id="site-directory">
@@ -10,8 +11,8 @@ import { footerGroups, socials, telegramChat } from './data';
     <h2>Увидимся в&nbsp;Атрани?</h2>
     <p>Расскажите, когда приезжаете и&nbsp;сколько вас. Поможем выбрать жильё и&nbsp;спланировать дни у&nbsp;моря.</p>
     <div class="df-actions">
-      <a class="d-btn" href="/contacts#contact-form">Написать нам</a>
-      <a class="d-btn d-btn--line" href={telegramChat.href} translate="no">{telegramChat.handle}</a>
+      <a class={liquid ? 'n-btn n-btn--lantern' : 'd-btn'} data-liquid={liquid ? 'lantern' : undefined} href="/contacts#contact-form">Написать нам</a>
+      <a class={liquid ? 'n-btn n-btn--outline' : 'd-btn d-btn--line'} data-liquid={liquid ? 'on-dark' : undefined} href={telegramChat.href} translate="no">{telegramChat.handle}</a>
     </div>
   </div>
   <div class="df-art" aria-hidden="true"><slot /></div>

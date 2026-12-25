@@ -1,0 +1,17 @@
+---
+// The lemon banner and the newsletter of the live home page, unchanged: the owner set their look.
+import PaperNewsletter from '../preview/PaperNewsletter.astro';
+import { homeIcon } from '../preview/night-home-icons';
+import { TELEGRAM_CHANNEL_URL } from './data';
+---
+<div class="night-home s-letters"><section class="nh-letters nh-wrap" id="telegram-news">
+  <div class="nh-lemon-card">
+    <div class="nh-lemon-art" aria-hidden="true"><img src="/images/paper-preview/amalfi-lemons-1180.webp" alt="" width="1180" height="1180" loading="lazy" decoding="async" /></div>
+    <div class="nh-lemon-copy">
+      <h2>Меж двух <span class="nh-keep">лимонов</span></h2>
+      <p>Море, дороги и события глазами местных.</p>
+      <a class="n-btn n-btn--night nh-lemon-link" data-liquid href={TELEGRAM_CHANNEL_URL}><Fragment set:html={homeIcon('telegram-logo', 22)} />Читать в Telegram</a>
+    </div>
+  </div>
+  <div class="nh-newsletter"><PaperNewsletter /></div>
+</section></div>

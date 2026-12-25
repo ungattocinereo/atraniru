@@ -2,7 +2,7 @@
 // Only for the review: jumps between the proposals and the current site. Not a part of any design.
 interface Props { current: string }
 const { current } = Astro.props;
-const list = [['zontiki', '1', 'Зонтики'], ['fasady', '2', 'Фасады'], ['illuminaciya', '3', 'Иллюминация'], ['kadr', '4', 'Кадр'], ['mozaika', '5', 'Мозаика'], ['vozduh', '6', 'Воздух']];
+const list = [['zontiki', '1', 'Зонтики'], ['fasady', '2', 'Фасады'], ['illuminaciya', '3', 'Иллюминация'], ['kadr', '4', 'Кадр'], ['mozaika', '5', 'Мозаика'], ['vozduh', '6', 'Воздух'], ['scena', '7', 'Сцена'], ['podbor', '8', 'Подбор'], ['afisha', '9', 'Афиша']];
 ---
 <nav class="design-switch" aria-label="Варианты оформления">
   {list.map(([id, number, name]) => <a href={`/design/${id}`} title={name} aria-label={`Вариант ${number}, ${name}`} aria-current={id === current ? 'page' : undefined}>{number}</a>)}

@@ -1,0 +1,82 @@
+---
+// Proposal 9, «Афиша»: type as big as the screen, whole blocks of the brand colours, photographs that unfold.
+import PaperLayout from '../layouts/PaperLayout.astro';
+import HeroGate from '../components/HeroGate.astro';
+import AtraniHero from '../components/AtraniHero.astro';
+import PaperGallery from '../components/preview/PaperGallery.astro';
+import GhostImage from '../components/GhostImage.astro';
+import DesignFooter from '../components/designs/DesignFooter.astro';
+import DesignSwitch from '../components/designs/DesignSwitch.astro';
+import LemonLetters from '../components/designs/LemonLetters.astro';
+import { homeIcon } from '../components/preview/night-home-icons';
+import { trips, kinds, stays, getArticles } from '../components/designs/data';
+import '../components/preview/paper-home.css';
+import '../styles/designs/shared.css';
+import '../styles/designs/modern.css';
+import '../styles/designs/strong.css';
+import '../styles/designs/afisha.css';
+const articles = await getArticles(6);
+---
+<PaperLayout title="Вариант 9, «Афиша» | Atrani.ru" description="Предложение оформления atrani.ru" noindex design="afisha">
+  <HeroGate slot="head" />
+  <AtraniHero />
+  <DesignSwitch current="afisha" />
+  <div class="s-page">
+    <section class="f-coast d-wrap" id="coast">
+      <h2>В&nbsp;пяти <span class="f-pill" aria-hidden="true"><img src="/images/coast/road-to-atrani-780.webp" alt="" width="780" height="520" loading="lazy" /></span> минутах от&nbsp;Амальфи</h2>
+      <div><p>Атрани считается самым маленьким городом Италии. До&nbsp;Амальфи пять минут пешком, а&nbsp;за&nbsp;арками начинается пляж.</p><a class="n-link" href="/about">Побережье Атрани <Fragment set:html={homeIcon('arrow-right', 18)} /></a></div>
+      <PaperGallery />
+    </section>
+
+    <section class="f-day" id="experiences"><div class="d-wrap">
+      <header class="s-head"><h2 class="n-h2">Планы на&nbsp;день</h2><a class="n-link" href="/experience">Все впечатления <Fragment set:html={homeIcon('arrow-up-right', 18)} /></a></header>
+      <ul class="f-trips">{trips.map((trip, i) => <li><a href={trip.href} class={i === 0 ? 'is-on' : undefined} data-trip>
+        <span class="f-trip-photo"><img src={trip.image} alt="" width="800" height="1000" loading="lazy" style={`object-position:${trip.focus}`} /></span>
+        <strong>{trip.name}</strong><span class="f-trip-text">{trip.detail}</span><em class="n-tag">{trip.price}</em>
+      </a></li>)}</ul>
+      <nav class="s-chips" aria-label="Все виды впечатлений">{kinds.map(kind => <a class="n-chip" href={kind.href}>{kind.label}</a>)}</nav>
+    </div></section>
+
+    <section class="f-stays n-on-dark" id="apartments"><div class="d-wrap">
+      <header class="s-head"><h2 class="n-h2">Где остановиться</h2><a class="n-link" href="/apartments">Все апартаменты <Fragment set:html={homeIcon('arrow-up-right', 18)} /></a></header>
+      <ul class="f-fan" data-fan>{stays.map((stay, i) => <li class={i === 0 ? 'is-open' : undefined}>
+        <img src={stay.image} alt="" width="1200" height="800" loading="lazy" />
+        <button type="button" aria-expanded={i === 0 ? 'true' : 'false'}><span translate="no">{stay.title}</span></button>
+        <div class="f-stay"><strong translate="no">{stay.title}</strong><p>{stay.place}, {stay.facts}</p><a class="n-btn n-btn--lantern n-btn--sm" data-liquid="lantern" href={stay.href}>Посмотреть</a></div>
+      </li>)}</ul>
+    </div></section>
+
+    <section class="f-host" id="about">
+      <h2 class="s-greet" lang="it"><span class="d-day">Buon giorno</span><span class="d-night">Buona sera</span></h2>
+      <div class="d-wrap"><div class="n-arch s-face"><img src="/images/founder.webp" width="1500" height="1800" loading="lazy" decoding="async" alt="Гриша за штурвалом лодки у побережья" /></div><div class="f-bio"><p class="s-intro">Я&nbsp;Гриша, фотограф и&nbsp;ваш сосед на&nbsp;время отпуска.</p>
+        <p>Я&nbsp;переехал из&nbsp;Сочи в&nbsp;Италию, выучился на&nbsp;эногастронома и&nbsp;остался с&nbsp;семьёй в&nbsp;Атрани. Покажу дорогу к&nbsp;пляжу, проведу по&nbsp;деревням и&nbsp;расскажу, у&nbsp;кого сегодня обедать.</p>
+        <dl class="s-facts"><div><dt>С&nbsp;2006</dt><dd>года на&nbsp;побережье</dd></div><div><dt>2&nbsp;000+</dt><dd>гостей у&nbsp;нас побывали</dd></div></dl>
+        <a class="n-btn n-btn--lantern" data-liquid="lantern" href="/contacts#contact-form"><Fragment set:html={homeIcon('chat-circle', 22)} />Написать Грише</a></div></div>
+    </section>
+
+    <section class="f-journal d-wrap" id="journal">
+      <header class="s-head"><h2 class="n-h2">Бложенька</h2><a class="n-link" href="/blog">Все статьи <Fragment set:html={homeIcon('arrow-up-right', 18)} /></a></header>
+      <ul>{articles.map(post => <li><a href={post.href}>
+          <GhostImage src={post.image} alt="" width={1200} height={800} widths={[600, 1200]} sizes="(max-width: 899px) 80vw, 33vw" loading="lazy" />
+          <span><small>{post.date}</small><strong>{post.title}</strong></span>
+        </a></li>)}</ul>
+    </section>
+
+    <LemonLetters />
+  </div>
+  <DesignFooter slot="footer" liquid><div class="craq"></div><div class="glint"></div><p class="f-word" translate="no">АТРАНИ</p></DesignFooter>
+  <script>
+    import '../components/designs/strong';
+
+    const trips = document.querySelectorAll<HTMLElement>('[data-trip]');
+    const show = (on: HTMLElement) => trips.forEach(trip => trip.classList.toggle('is-on', trip === on));
+    trips.forEach(trip => { trip.addEventListener('pointerenter', () => show(trip)); trip.addEventListener('focus', () => show(trip)); });
+
+    const leaves = document.querySelectorAll<HTMLElement>('[data-fan] > li');
+    const unfold = (on: HTMLElement) => leaves.forEach(leaf => { leaf.classList.toggle('is-open', leaf === on); leaf.querySelector('button')!.setAttribute('aria-expanded', String(leaf === on)); });
+    leaves.forEach(leaf => {
+      leaf.querySelector('button')!.addEventListener('click', () => unfold(leaf));
+      leaf.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && innerWidth >= 900) unfold(leaf); });
+    });
+  </script>
+</PaperLayout>

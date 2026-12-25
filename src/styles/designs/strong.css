@@ -1,0 +1,46 @@
+/* Base of proposals 7 to 9: the fonts and colours of the live site, every value from night-tokens.css. */
+html:is([data-design='scena'], [data-design='podbor'], [data-design='afisha']) { --btn: var(--lantern); --foot: var(--night); --s-gap: clamp(76px, 9vw, 150px); }
+html:is([data-design='scena'], [data-design='podbor'], [data-design='afisha'])[data-theme='dark'] { --foot: var(--night-deep); }
+.s-page { overflow-x: clip; color: var(--text); background: var(--ground); font-size: 17px; }
+.s-page a { -webkit-tap-highlight-color: transparent; }
+.s-page :where(a:not(.n-btn, .n-chip)) { color: inherit; text-decoration: none; }
+:where(.s-page ul) { margin: 0; padding: 0; list-style: none; }
+.s-page .d-wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
+.s-page :where(img, video) { display: block; }
+.s-page :where(strong, h3) { font: 700 22px/1.15 var(--font-heading); letter-spacing: -.025em; }
+.s-page em { font-style: normal; }
+.s-page [hidden] { display: none !important; }
+html .s-page .n-h2 { font-size: clamp(34px, 5vw, 76px); line-height: 1; letter-spacing: -.04em; }
+.s-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; margin-bottom: clamp(28px, 3.6vw, 56px); }
+.s-head .n-link { white-space: nowrap; }
+.s-greet { font: 700 clamp(46px, 9.4vw, 148px)/.95 var(--font-heading); letter-spacing: -.05em; }
+.s-intro { font-size: clamp(21px, 1.9vw, 28px); font-weight: 700; line-height: 1.3; }
+.s-facts { display: flex; gap: clamp(28px, 4vw, 60px); margin: 28px 0 32px; }
+.s-facts dt { font: 700 clamp(24px, 2.6vw, 38px)/1.1 var(--font-heading); letter-spacing: -.03em; white-space: nowrap; }
+.s-facts dd { margin: 4px 0 0; color: var(--text-soft); font-size: 15px; }
+.s-face img { object-position: 50% 20%; }
+.s-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.s-steps { display: flex; align-items: center; gap: 8px; }
+.s-steps span { min-width: 72px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.s-steps button { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 1.5px solid var(--rule); border-radius: 50%; color: inherit; background: none; cursor: pointer; transition: color .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease; }
+.n-on-dark .s-steps button { border-color: color-mix(in srgb, var(--white) 36%, transparent); }
+.s-steps button:not(:disabled):hover { color: var(--on-lantern); background: var(--lantern); border-color: var(--lantern); }
+.s-steps button:disabled { opacity: .35; cursor: default; }
+.s-page .s-rail { --edge: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter))); position: relative; display: flex; gap: clamp(12px, 1.6vw, 24px); padding-inline: var(--edge); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+.s-rail::-webkit-scrollbar { display: none; }
+.s-rail > li { flex: none; scroll-snap-align: start; }
+.s-letters .nh-letters { padding-top: clamp(150px, 14vw, 210px); }
+html[data-design] .s-page .sheet-rail .thumbnails { flex-wrap: nowrap; min-width: 0; }
+.df > * { position: relative; }
+.df > .df-art { position: static; }
+.df .df-top h2 { letter-spacing: -.045em; }
+.df h3 { color: var(--lemon); font-family: var(--font-heading); letter-spacing: -.02em; }
+.df .site-brand-arches { color: var(--lantern); }
+@media (max-width: 899px) {
+  .s-page { font-size: 16px; }
+  .s-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
+  .s-page .s-chips.d-wrap { width: auto; margin-inline: 0; }
+  .s-chips::-webkit-scrollbar { display: none; }
+  .s-chips .n-chip { flex: none; }
+  .s-page .s-facts + .n-btn, .df-actions .n-btn { width: 100%; }
+}

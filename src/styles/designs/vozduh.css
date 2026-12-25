@@ -77,3 +77,4 @@ html[data-design='vozduh']:not([data-theme='dark']) :is(.paper-header .paper-wor
 html[data-design='vozduh'] { --watercolor-indigo: #175A80; } /* the loader's sheet */
 html[data-design='vozduh']:not([data-theme='dark']) { background: #FFD3B8; }
 [data-design='vozduh'] .paper-dock-round:not(.paper-dock-lantern), [data-design='vozduh'] .photo-zoom { --glass-night: rgb(11 58 87 / 78%); }
+html[data-design='vozduh'] .cookie-bite { --glass-night: rgb(11 58 87 / 84%); }

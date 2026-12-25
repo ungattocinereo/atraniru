@@ -31,7 +31,8 @@ test('the night tokens match the palette of the approved design', () => {
 });
 
 // Concept-only sources (src/local-pages and what only they import) are exempt.
-const archive = /^src\/styles\/(?:atrani-blender|atrani-live)\.css$/;
+// So are the design proposals (src/design-pages): each brings its own palette and none is in a release.
+const archive = /^src\/(?:styles\/(?:atrani-blender|atrani-live)\.css|(?:styles|components)\/designs\/.+)$/;
 
 function colorLiteral(node) {
   if (node.type === 'Hash') {

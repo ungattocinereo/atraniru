@@ -38,6 +38,13 @@ export default defineConfig({
               (process.env.ATRANI_RELEASE === '1' || config.outDir.href === new URL('./dist/', config.root).href)) {
             throw new Error('Blog samples require a separate --outDir and cannot be used in a release.');
           }
+          // The three design proposals (/design/...): dev server, or a separate preview build with ATRANI_DESIGNS=1.
+          if (command === 'dev' || (process.env.ATRANI_DESIGNS === '1' && process.env.ATRANI_RELEASE !== '1')) {
+            const designs = new URL('./src/design-pages/', import.meta.url);
+            for (const file of readdirSync(designs).filter(name => name.endsWith('.astro'))) {
+              injectRoute({ pattern: '/design/' + file.replace(/\.astro$/, ''), entrypoint: fileURLToPath(new URL(file, designs)) });
+            }
+          }
           if (command !== 'dev') return;
           const directory = new URL('./src/local-pages/', import.meta.url);
           for (const file of readdirSync(directory).filter(name => name.endsWith('.astro'))) {
@@ -50,6 +57,7 @@ export default defineConfig({
       filter: (page) =>
         !['/404', '/tours-vespa'].includes(new URL(page).pathname.replace(/\/$/, '')) &&
         !page.includes('/privacy-policy') &&
+        !page.includes('/design/') &&
         !page.match(/\/photosessions\/?$/) &&
         !page.endsWith('/edit') &&
         !page.endsWith('/edit/'),

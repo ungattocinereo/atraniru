@@ -14,11 +14,11 @@ import '../styles/night-components.css';
 
 // The one shell of every page: head, header with its menus, footer. Layout adds the legacy
 // sheets and the body class of pages that are not redesigned yet on top of it.
-type Props = ComponentProps<typeof SiteHead> & { preview?: boolean; bodyClass?: string; section?: string };
-const { preview = false, bodyClass, section, ...metadata } = Astro.props;
+type Props = ComponentProps<typeof SiteHead> & { preview?: boolean; bodyClass?: string; section?: string; design?: string };
+const { preview = false, bodyClass, section, design, ...metadata } = Astro.props;
 ---
 <!doctype html>
-<html lang="ru" class="paper-edition">
+<html lang="ru" class="paper-edition" data-design={design}>
   <head>
     <meta charset="UTF-8" />
     <SiteHead {...metadata} noindex={preview || metadata.noindex} />
@@ -37,7 +37,7 @@ const { preview = false, bodyClass, section, ...metadata } = Astro.props;
     <a class="paper-skip" href="#main">К содержанию</a>
     <SiteHeader preview={preview} />
     <main id="main" tabindex="-1"><slot /><CookieBite /></main>
-    <SiteFooter preview={preview} />
+    <slot name="footer"><SiteFooter preview={preview} /></slot>
     <script>
       import '../scripts/coastal-motion';
       import '../scripts/theme';

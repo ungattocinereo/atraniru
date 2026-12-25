@@ -1,0 +1,38 @@
+---
+// The footer of a design proposal: the links of SiteFooter in plain lists, the look comes from the design's own sheet.
+// The default slot is the design's own drawing.
+import Brand from '../Brand.astro';
+import ThemeToggle from '../ThemeToggle.astro';
+import { footerGroups, socials, telegramChat } from './data';
+---
+<footer class="df" id="site-directory">
+  <div class="df-top d-wrap">
+    <h2>Увидимся в&nbsp;Атрани?</h2>
+    <p>Расскажите, когда приезжаете и&nbsp;сколько вас. Поможем выбрать жильё и&nbsp;спланировать дни у&nbsp;моря.</p>
+    <div class="df-actions">
+      <a class="d-btn" href="/contacts#contact-form">Написать нам</a>
+      <a class="d-btn d-btn--line" href={telegramChat.href} translate="no">{telegramChat.handle}</a>
+    </div>
+  </div>
+  <div class="df-art" aria-hidden="true"><slot /></div>
+  <div class="df-links">
+    <div class="d-wrap df-grid">
+      <div class="df-brand">
+        <Brand class="df-word" label="Главная Atrani.ru" />
+        <p>На&nbsp;Амальфитанском побережье с&nbsp;2006&nbsp;года.</p>
+        <p class="df-social">{socials.map(([name, href]) => <a href={href} translate="no">{name}</a>)}</p>
+      </div>
+      {footerGroups.map(group => <nav aria-label={group.title}>
+        <h3>{group.title}</h3>
+        <ul>{group.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </nav>)}
+    </div>
+    <div class="d-wrap df-end">
+      <small>© 2006–{new Date().getFullYear()} <span translate="no">CristallPont S.R.L.</span></small>
+      <a href="/privacy-policy">Конфиденциальность</a>
+      <a href="https://cinereo.it">Разработка <span translate="no">Cinereo</span></a>
+      <label class="df-theme"><ThemeToggle size={18} tone="on-dark" />День и ночь</label>
+      <a href="#top">Наверх</a>
+    </div>
+  </div>
+</footer>

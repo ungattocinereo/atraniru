@@ -1,0 +1,96 @@
+---
+// Proposal 3, «Иллюминация»: the evening of the 3D hero. Coloured light in the arches and its reflection on the water.
+import PaperLayout from '../layouts/PaperLayout.astro';
+import HeroGate from '../components/HeroGate.astro';
+import AtraniHero from '../components/AtraniHero.astro';
+import PaperGallery from '../components/preview/PaperGallery.astro';
+import PaperNewsletter from '../components/preview/PaperNewsletter.astro';
+import GhostImage from '../components/GhostImage.astro';
+import DesignFooter from '../components/designs/DesignFooter.astro';
+import DesignSwitch from '../components/designs/DesignSwitch.astro';
+import { trips, kinds, stays, getArticles, TELEGRAM_CHANNEL_URL } from '../components/designs/data';
+import '../components/preview/paper-home.css';
+import '../styles/designs/shared.css';
+import '../styles/designs/illuminaciya.css';
+const articles = await getArticles(6);
+const lights = ['red', 'blue', 'violet', 'amber', 'green'];
+---
+<PaperLayout title="Вариант 3, «Иллюминация» | Atrani.ru" description="Предложение оформления atrani.ru" noindex design="illuminaciya">
+  <HeroGate slot="head" />
+  <AtraniHero />
+  <DesignSwitch current="illuminaciya" />
+  <div class="d-page">
+    <section class="i-coast d-wrap" id="coast">
+      <h2>В&nbsp;пяти минутах от&nbsp;Амальфи</h2>
+      <div class="i-coast-text">
+        <p>Атрани считается самым маленьким городом Италии. До&nbsp;Амальфи пять минут пешком, а&nbsp;за&nbsp;арками начинается пляж.</p>
+        <a class="d-more" href="/about">Побережье Атрани</a>
+      </div>
+      <PaperGallery />
+    </section>
+
+    <section class="i-arcade" id="experiences">
+      <header class="d-wrap d-head"><h2>Планы на&nbsp;день</h2><a class="d-more" href="/experience">Все впечатления</a></header>
+      <div class="i-arches d-rail">
+        {kinds.map((kind, i) => <a class={`i-arch light--${lights[i]}`} href={kind.href}>
+          <img src={kind.image} alt="" width="800" height="900" loading="lazy" style={`object-position:${kind.focus}`} />
+          <span>{kind.label}</span>
+        </a>)}
+      </div>
+      <div class="i-floor" aria-hidden="true">{lights.map(light => <i class={`light--${light}`}></i>)}</div>
+      <ul class="i-trips d-wrap">{trips.map(trip => <li><a href={trip.href}><h3>{trip.name}</h3><p>{trip.detail}</p><strong>{trip.price}</strong></a></li>)}</ul>
+    </section>
+
+    <section class="i-stays" id="apartments">
+      <header class="d-wrap d-head"><h2>Где остановиться</h2><a class="d-more" href="/apartments">Все апартаменты</a></header>
+      <ul class="i-rooms" data-rooms tabindex="0" aria-label="Апартаменты">
+        {stays.map(stay => <li><a href={stay.href}>
+          <span class="i-room"><img src={stay.image} alt="" width="900" height="600" loading="lazy" /><img class="i-reflection" src={stay.image} alt="" width="900" height="600" loading="lazy" /></span>
+          <h3 translate="no">{stay.title}</h3>
+          <p>{stay.place}, {stay.facts}</p>
+        </a></li>)}
+      </ul>
+      <div class="d-wrap i-steps"><button type="button" data-step="-1">Назад</button><button type="button" data-step="1">Дальше</button></div>
+    </section>
+
+    <section class="i-host" id="about">
+      <div class="d-wrap">
+        <div>
+          <h2 lang="it"><span class="d-day">Buon giorno</span><span class="d-night">Buona sera</span></h2>
+          <p class="i-lead">Я&nbsp;Гриша, фотограф и&nbsp;ваш сосед на&nbsp;время отпуска.</p>
+          <p>Я&nbsp;переехал из&nbsp;Сочи в&nbsp;Италию, выучился на&nbsp;эногастронома и&nbsp;остался с&nbsp;семьёй в&nbsp;Атрани. Покажу дорогу к&nbsp;пляжу, проведу по&nbsp;деревням и&nbsp;расскажу, у&nbsp;кого сегодня обедать.</p>
+          <p>На&nbsp;побережье с&nbsp;2006&nbsp;года, у&nbsp;нас побывали больше 2&nbsp;000&nbsp;гостей.</p>
+          <a class="d-btn" href="/contacts#contact-form">Написать Грише</a>
+        </div>
+        <div class="i-portrait"><img src="/images/founder.webp" width="1500" height="1800" loading="lazy" alt="Гриша за штурвалом лодки у побережья" /></div>
+      </div>
+    </section>
+
+    <section class="i-journal d-wrap" id="journal">
+      <header class="d-head"><h2>Бложенька</h2><a class="d-more" href="/blog">Все статьи</a></header>
+      <ul>{articles.map(post => <li><a href={post.href}>
+        <small>{post.date}</small><strong>{post.title}</strong>
+        <GhostImage src={post.image} alt="" width={700} height={470} widths={[600]} sizes="220px" loading="lazy" />
+      </a></li>)}</ul>
+    </section>
+
+    <section class="i-lemon" id="telegram-news">
+      <div class="d-wrap">
+        <img src="/images/paper-preview/amalfi-lemons-1180.webp" alt="" width="1180" height="1180" loading="lazy" />
+        <div>
+          <h2>Меж двух лимонов</h2>
+          <p>Море, дороги и&nbsp;события глазами местных.</p>
+          <a class="d-btn d-btn--lamp" href={TELEGRAM_CHANNEL_URL}>Читать в&nbsp;Telegram</a>
+        </div>
+      </div>
+    </section>
+    <section class="i-letter d-wrap"><PaperNewsletter /></section>
+  </div>
+  <DesignFooter slot="footer"><div class="i-viaduct">{[...lights, ...lights, 'red'].map(light => <i class={`light--${light}`}></i>)}</div></DesignFooter>
+  <script>
+    const rooms = document.querySelector<HTMLElement>('[data-rooms]')!;
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.i-steps [data-step]')) {
+      button.addEventListener('click', () => rooms.scrollBy({ left: Number(button.dataset.step) * rooms.querySelector('li')!.getBoundingClientRect().width, behavior: 'smooth' }));
+    }
+  </script>
+</PaperLayout>

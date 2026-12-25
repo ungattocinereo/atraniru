@@ -1,0 +1,166 @@
+/* Proposal 2, «Фасады». Colours of the houses, shutters and roofs of the 3D hero. */
+html[data-design='fasady'] {
+  --green: #0D4A3C; --green-dark: #083328; --coral: #F0855F; --yellow: #F7CC5E; --rose: #F6B7A2; --mint: #A9D6C1; --sky: #C5E0EA; --roof: #D43E27; --plaster: #FFFFFF; --asphalt: #48505A; --bus: #1F66B8;
+  --wall-ink: #0A3228; --glow: none;
+
+  --font-heading: 'Jost', 'Futura', sans-serif; --font-text: 'Jost', 'Futura', sans-serif;
+  --night: #0D4A3C; --night-sea: #115646; --night-deep: #083328;
+  --lantern: var(--roof); --lantern-soft: #FFAD94; --lantern-light: #E85D40; --lantern-deep: #B02E1A; --terracotta: #B02E1A;
+  --on-lantern-shadow: none; --lemon: var(--yellow);
+  --wash: #FFFFFF; --ink-muted: #3F5F56; --ink-faint: #71897F; --rule-light: #C9DBD4; --photo-ground-light: #DCE9E4;
+  --panel-tint: #EDF5F1; --glass-night: rgb(13 74 60 / 92%); --shadow-panel: 0 24px 60px rgb(8 51 40 / 38%);
+  --radius-photo: 0; --radius-card: 0; --radius-panel: 0; --radius-input: 0;
+}
+html[data-design='fasady'][data-theme='dark'] {
+  --coral: #A3323F; --yellow: #5B4190; --rose: #1D6A57; --mint: #23548F; --sky: #0F2140; --roof: #DB4730; --plaster: #0C2620; --asphalt: #232A35;
+  --hut: #A3323F; --wall-ink: #FFF6E6; --glow: 0 0 54px 4px rgb(255 205 110 / 42%);
+  --ground: #0C2620; --panel: #123A30; --panel-tint: #1A4A3E; --text: #FFF6E6; --text-soft: #C6D8D0; --text-accent: #FFB39B; --lemon: #F7CC5E;
+}
+[data-design='fasady'] :is(.d-page, .df) { font-size: 19px; }
+[data-design='fasady'] .d-page { color: var(--wall-ink); background: var(--plaster); }
+
+/* header: two enamel plates */
+[data-design='fasady'] :is(.paper-header .paper-wordmark, .paper-nav, .paper-menu-list::before, .paper-header .paper-shortcut, .paper-nav-item::before, .paper-dock-round, .d-btn, .paper-menu-popup, .paper-route, .paper-menu-card, .paper-menu-card-photo, .paper-menu-channel, .n-btn, .photo-zoom, .sheet-count, .paper-header .paper-disclosure) { border-radius: 0; }
+[data-design='fasady'] :is(.paper-header .paper-wordmark, .paper-nav) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 2px var(--green), inset 0 0 0 4px rgb(255 255 255 / 75%); background: var(--green); }
+[data-design='fasady'] .paper-nav { padding: 8px; }
+[data-design='fasady'] .paper-header .paper-shortcut { font-size: 17px; }
+[data-design='fasady'] .paper-header .paper-wordmark { min-height: 60px; font-size: 21px; font-weight: 600; letter-spacing: .03em; }
+[data-design='fasady'] .site-brand-domain { font-weight: 400; opacity: 1; }
+[data-design='fasady'] .site-brand-arches { color: #F7CC5E; }
+[data-design='fasady'] .paper-scene-caption h1 { font-weight: 600; letter-spacing: .01em; }
+
+[data-design='fasady'] :is(.d-page, .df) h2 { font-weight: 500; font-size: clamp(42px, 6.4vw, 96px); line-height: .94; letter-spacing: -.035em; }
+[data-design='fasady'] .d-page h3 { font-weight: 600; letter-spacing: -.015em; line-height: 1.1; }
+[data-design='fasady'] .d-btn { color: #fff; background: var(--roof); font-weight: 600; font-size: 19px; }
+[data-design='fasady'] .d-btn:hover { background: #B02E1A; }
+
+[data-design='fasady'] .d-page :is(.thumbnails a, .thumbnails a img, .newsletter-form) { border-radius: 0 !important; }
+html[data-design='fasady'] body.coastal-site #main form .newsletter-btn { border-radius: 0; }
+
+/* windows */
+.win { --w: 72%; position: relative; display: block; width: var(--w); margin-inline: auto; perspective: 900px; }
+.win-view { display: block; border: 8px solid #fff; border-bottom-width: 14px; background: #fff; box-shadow: 0 8px 0 rgb(10 50 40 / 22%), var(--glow); overflow: hidden; }
+.win-view img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s var(--ease-out); }
+a:hover > .win .win-view img { scale: 1.05; }
+.shutter { position: absolute; top: 0; bottom: 6px; width: 50%; border: solid #0D4A3C; border-width: 10px 8px; background: linear-gradient(#0D4A3C 0 0) 50% 52% / 100% 12px no-repeat, repeating-linear-gradient(#17634F 0 6px, #083328 6px 9px); transition: transform 1s cubic-bezier(.3, 1.15, .5, 1); }
+.shutter--l { right: 100%; transform-origin: 100% 50%; transform: rotateY(-68deg); }
+.shutter--r { left: 100%; transform-origin: 0 50%; transform: rotateY(68deg); }
+.is-shut > .shutter--l { transform: rotateY(-180deg); } .is-shut > .shutter--r { transform: rotateY(180deg); }
+.win--balcony::after { content: ''; position: absolute; z-index: 2; left: -9%; right: -9%; bottom: -10px; height: 25%; border: solid #12352C; border-width: 5px 3px 7px; background: repeating-linear-gradient(90deg, #12352C 0 3px, transparent 3px 14px); }
+
+/* coral wall */
+[data-design='fasady'] .f-coast { background: var(--coral); }
+[data-design='fasady'] .f-coast-grid { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(32px, 6vw, 88px); align-items: center; padding-block: clamp(80px, 9vw, 140px); }
+[data-design='fasady'] .f-coast p { max-width: 27em; margin: 28px 0 16px; font-size: clamp(19px, 1.6vw, 23px); }
+[data-design='fasady'] .photo-stage { border: 12px solid #fff; border-bottom-width: 22px; box-shadow: 0 10px 0 rgb(10 50 40 / 22%), var(--glow); }
+[data-design='fasady'] .f-coast .thumbnails a { border-width: 3px; padding: 0; }
+[data-design='fasady'] .f-coast .thumbnails a[aria-current] { border-color: var(--green); }
+
+/* three houses on the road */
+[data-design='fasady'] .f-street { padding-top: clamp(72px, 8vw, 120px); background: var(--sky); }
+[data-design='fasady'] .f-houses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; margin-top: 72px; }
+.house { position: relative; display: flex; flex-direction: column; padding: 56px clamp(24px, 3.2vw, 52px) 44px; color: var(--wall-ink); }
+/* cornice */
+.house::before { content: ''; position: absolute; left: -8px; right: -8px; top: -10px; height: 18px; background: #fff; box-shadow: 0 7px 0 rgb(10 50 40 / 20%); }
+.house--1 { min-height: 760px; background: var(--yellow); } .house--2 { z-index: 1; min-height: 890px; background: var(--rose); } .house--3 { min-height: 700px; background: var(--mint); }
+/* a small tiled house on the flat roof */
+.house--1::after { content: ''; position: absolute; left: 16%; bottom: 100%; width: 150px; height: 74px; margin-bottom: 10px; background: linear-gradient(var(--roof) 0 0) 0 0 / 100% 26px no-repeat, linear-gradient(var(--hut, #fff) 0 0) 50% 100% / 82% 48px no-repeat; clip-path: polygon(50% 0, 100% 26px, 91% 26px, 91% 100%, 9% 100%, 9% 26px, 0 26px); }
+.house .win-view { aspect-ratio: 4 / 5; }
+.house--2 .win-view { aspect-ratio: 3 / 4.6; }
+.house h3 { margin-top: auto; padding-top: 40px; font-size: clamp(28px, 2.7vw, 40px); }
+.house p { max-width: 24em; margin: 10px 0 22px; }
+.house strong { align-self: flex-start; padding: 7px 16px 8px; border: 3px solid var(--bus); outline: 4px solid #fff; background: #fff; color: #14467F; font-size: 21px; font-weight: 600; line-height: 1.2; }
+[data-design='fasady'] .f-road { position: relative; height: 92px; overflow: hidden; background: repeating-linear-gradient(90deg, #fff 0 48px, transparent 48px 96px) 0 66% / auto 5px repeat-x, linear-gradient(#E8E8E4 0 12px, var(--asphalt) 12px); }
+.f-bus { position: absolute; left: 56%; bottom: 12px; width: 176px; transition: translate 3.4s cubic-bezier(.2, .6, .2, 1); }
+.f-road.is-shut .f-bus { translate: -70vw 0; }
+.b-body { fill: #FBF7EC; } .b-low { fill: var(--bus); } .b-glass { fill: #27455C; } .f-bus circle { fill: #1B2229; } .f-bus .b-hub { fill: #C9D2D8; }
+[data-theme='dark'] .b-glass { fill: #FFD98A; }
+[data-design='fasady'] .f-kinds { padding-block: 14px; color: #fff; background: var(--green); }
+[data-design='fasady'] .f-kinds li { display: flex; flex-wrap: wrap; gap: 0 clamp(24px, 4vw, 60px); }
+[data-design='fasady'] .f-kinds a { display: inline-flex; align-items: center; min-height: 52px; font-size: 21px; font-weight: 500; }
+[data-design='fasady'] .f-kinds a:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+/* the big house with ten windows */
+[data-design='fasady'] .f-palazzo { padding-block: clamp(80px, 9vw, 130px); background: var(--yellow); }
+[data-design='fasady'] .f-rooms { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 72px 12px; margin-top: 64px; }
+[data-design='fasady'] .f-rooms .win { --w: 78%; }
+[data-design='fasady'] .f-rooms .win-view { aspect-ratio: 3 / 4.3; border-width: 6px; }
+[data-design='fasady'] .f-rooms .shutter { border-width: 7px 5px; }
+[data-design='fasady'] .f-rooms h3 { margin: 32px 0 4px; font-size: 24px; text-align: center; text-wrap: balance; }
+[data-design='fasady'] .f-rooms p { font-size: 17px; text-align: center; text-wrap: balance; }
+
+[data-design='fasady'] .f-host { background: var(--rose); }
+[data-design='fasady'] .f-host-grid { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(36px, 7vw, 100px); align-items: center; padding-block: clamp(80px, 9vw, 140px); }
+[data-design='fasady'] .win--big { --w: 66%; }
+[data-design='fasady'] .win--big .win-view { aspect-ratio: 3 / 4.2; border-width: 12px; }
+[data-design='fasady'] .win--big .win-view img { object-position: 50% 0; }
+[data-design='fasady'] .win--big::after { height: 21%; background-size: auto; }
+[data-design='fasady'] .f-host p { max-width: 33em; margin-top: 16px; }
+[data-design='fasady'] .f-host .f-lead { margin-top: 28px; font-size: clamp(24px, 2.3vw, 34px); font-weight: 500; line-height: 1.2; }
+[data-design='fasady'] .f-host .d-btn { margin-top: 32px; }
+
+/* a line with washing between two houses */
+[data-design='fasady'] .f-journal { padding-block: clamp(80px, 9vw, 130px); background: var(--plaster); }
+[data-design='fasady'] .f-post { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 4vw, 64px); align-items: center; margin-top: 44px; }
+[data-design='fasady'] .f-post img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+[data-design='fasady'] .f-post strong { display: block; font-size: clamp(28px, 3.1vw, 46px); font-weight: 500; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+[data-design='fasady'] .f-post em { display: -webkit-box; margin: 18px 0; overflow: hidden; font-style: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+[data-design='fasady'] .f-journal small { font-size: 16px; color: var(--text-soft); }
+[data-design='fasady'] .f-line { position: relative; margin-top: 64px; }
+[data-design='fasady'] .f-line > svg { position: absolute; left: 0; top: 0; width: 100%; height: 60px; overflow: visible; }
+[data-design='fasady'] .f-line path { fill: none; stroke: var(--wall-ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+[data-design='fasady'] .f-line ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; align-items: start; }
+[data-design='fasady'] .f-line li { position: relative; margin-top: 28px; transform-origin: 50% 0; transition: rotate .5s var(--ease-out); }
+[data-design='fasady'] .f-line li:nth-child(2), [data-design='fasady'] .f-line li:nth-child(3) { margin-top: 42px; }
+[data-design='fasady'] .f-line li:nth-child(odd) { rotate: 1.4deg; } [data-design='fasady'] .f-line li:nth-child(even) { rotate: -1.2deg; }
+[data-design='fasady'] .f-line li:hover { rotate: 0deg; }
+[data-design='fasady'] .f-line li::before { content: ''; position: absolute; z-index: 1; top: -12px; left: 26px; right: 26px; height: 30px; background: linear-gradient(var(--roof) 0 0) 0 0 / 9px 100% no-repeat, linear-gradient(var(--roof) 0 0) 100% 0 / 9px 100% no-repeat; }
+[data-design='fasady'] .f-line li a { display: block; min-height: 370px; padding: 14px 14px 22px; color: #0A3228; background: var(--sheet); box-shadow: 0 10px 22px rgb(8 51 40 / 16%); }
+[data-design='fasady'] .f-line li { --sheet: #CDE5EE; } [data-design='fasady'] .f-line li:nth-child(2) { --sheet: #FBDCD1; } [data-design='fasady'] .f-line li:nth-child(3) { --sheet: #FBE6AE; } [data-design='fasady'] .f-line li:nth-child(4) { --sheet: #CFE8DB; }
+[data-design='fasady'] .f-line img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+[data-design='fasady'] .f-line strong { display: block; margin: 16px 0 8px; font-size: 20px; font-weight: 600; line-height: 1.2; }
+[data-design='fasady'] .f-line small { color: #3F5F56; }
+
+[data-design='fasady'] .f-lemon { color: #fff; background: #C93A24; }
+[data-design='fasady'] .f-lemon > div { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px; }
+[data-design='fasady'] .f-lemon p { margin: 24px 0 32px; font-size: 22px; }
+[data-design='fasady'] .f-lemon img { width: 112%; max-width: none; height: auto; margin-block: -70px; rotate: -8deg; position: relative; z-index: 1; }
+[data-design='fasady'] .d-btn--plain { color: #0A3228; background: #fff; }
+[data-design='fasady'] .d-btn--plain:hover { color: #0A3228; background: #F7CC5E; }
+[data-design='fasady'] .f-letter { padding-block: 120px 90px; }
+[data-design='fasady'] .d-page .newsletter-title { font-size: clamp(32px, 3.6vw, 52px); }
+[data-design='fasady'] .newsletter-form { box-shadow: inset 0 0 0 2px var(--text); background: transparent; }
+
+/* footer: the viaduct, then the closed shutter */
+[data-design='fasady'] .df { color: var(--wall-ink); background: var(--mint); }
+[data-design='fasady'] .df-top { padding-block: clamp(80px, 9vw, 130px) 64px; }
+[data-design='fasady'] .df-top p { max-width: 28em; margin: 24px 0 32px; font-size: 21px; }
+[data-design='fasady'] .df .d-btn--line { color: #fff; background: #0D4A3C; }
+.f-arches { display: flex; gap: 26px; justify-content: center; height: 230px; padding: 44px 0 0; border-top: 16px solid #fff; background: var(--rose); box-shadow: inset 0 9px 0 rgb(10 50 40 / 20%); }
+.f-arches i { flex: none; width: 160px; border: 12px solid var(--roof); border-bottom: 0; border-radius: 90px 90px 0 0; background: linear-gradient(90deg, #083328 26%, #0D4A3C 26%); }
+[data-theme='dark'] .f-arches i { background: radial-gradient(circle at 50% 100%, #FFE09A, var(--l, #E0475B) 60%); }
+[data-theme='dark'] .f-arches i:nth-child(3n) { --l: #3F7DDA; } [data-theme='dark'] .f-arches i:nth-child(3n+1) { --l: #2F9B6C; }
+[data-design='fasady'] .df-links { padding-top: 64px; color: #fff; background: #0D4A3C; }
+[data-design='fasady'] .df-word { min-height: 44px; font-size: 36px; font-weight: 600; }
+[data-design='fasady'] .df-brand p { margin-top: 10px; }
+[data-design='fasady'] .df h3 { margin-bottom: 8px; font-size: 23px; font-weight: 600; }
+[data-design='fasady'] .df-end { margin-top: 40px; padding-block: 16px 24px; font-size: 16px; }
+
+@media (max-width: 899px) {
+  [data-design='fasady'] :is(.d-page, .df) { font-size: 17px; }
+  [data-design='fasady'] :is(.f-coast-grid, .f-host-grid, .f-post, .f-lemon > div) { grid-template-columns: minmax(0, 1fr); }
+  [data-design='fasady'] .d-page .d-head h2 { font-size: 40px; }
+  [data-design='fasady'] .f-houses { align-items: flex-end; padding: 90px 0 0 !important; margin: 0 !important; scroll-padding: 0 !important; }
+  .house { width: 306px; padding: 50px 22px 32px; }
+  .house--1 { min-height: 610px; } .house--2 { min-height: 680px; } .house--3 { min-height: 570px; }
+  .f-bus { left: 40%; width: 140px; }
+  [data-design='fasady'] .f-kinds a { font-size: 18px; }
+  [data-design='fasady'] .f-rooms { gap: 10px; margin-top: 36px; padding-bottom: 12px; }
+  [data-design='fasady'] .f-rooms li { width: 256px; }
+  [data-design='fasady'] .f-line ul { gap: 20px; padding-bottom: 28px; }
+  [data-design='fasady'] .f-line li { width: 250px; }
+  [data-design='fasady'] .f-lemon { padding-top: 64px; }
+  [data-design='fasady'] .f-lemon img { margin-block: -20px -70px; }
+  [data-design='fasady'] .f-lemon .d-btn { width: 100%; }
+  .f-arches { gap: 14px; height: 150px; padding-top: 28px; } .f-arches i { width: 100px; border-width: 8px; }
+}

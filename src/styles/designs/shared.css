@@ -1,0 +1,45 @@
+/* What the three proposals share: fonts, the page column, resets. No colours here. */
+@font-face { font-family: 'Rubik'; font-weight: 300 900; font-display: swap; src: url(/fonts/designs/rubik-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Rubik'; font-weight: 300 900; font-display: swap; src: url(/fonts/designs/rubik-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Geologica'; font-weight: 100 900; font-display: swap; src: url(/fonts/designs/geologica-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Geologica'; font-weight: 100 900; font-display: swap; src: url(/fonts/designs/geologica-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Jost'; font-weight: 100 900; font-display: swap; src: url(/fonts/designs/jost.ttf) format('truetype'); }
+
+.d-wrap, .d-page ul.d-wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
+.d-page a, .df a { color: inherit; text-decoration: none; }
+.d-page img { display: block; }
+:where(.d-page, .df) :where(ul) { padding: 0; list-style: none; }
+html[data-design] .photo-stage > img { border-radius: 0; }
+html[data-design] :is(.d-page, .df) { overflow-x: clip; }
+.d-page h2, .d-page h3, .df h2, .df h3 { font-family: var(--font-heading); }
+.d-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.d-more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; white-space: nowrap; text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: .3em; }
+.d-more:hover { text-decoration-thickness: 4px !important; }
+.d-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; font: 700 17px/1.2 var(--font-text); cursor: pointer; }
+:root:not([data-theme='dark']) .d-night, :root[data-theme='dark'] .d-day { display: none; }
+
+.df { position: relative; overflow: hidden; }
+.df-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.df-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
+.df li a, .df-end > *, .df-social a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.df li a:hover, .df-end a:hover, .df-social a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.df-social { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.df-end { display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 14px; }
+.df-end small { font-size: inherit; }
+.df-end > a:last-child { margin-left: auto; }
+.df-theme { cursor: pointer; }
+.d-rail { scrollbar-width: none; }
+.d-rail::-webkit-scrollbar { display: none; }
+@media (max-width: 899px) {
+  .df-grid { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
+  .df-brand { grid-column: 1 / -1; }
+  .df-end { padding-bottom: 100px !important; }
+  .d-page .d-head { flex-wrap: wrap; gap: 6px 20px; }
+  .df-actions .d-btn { flex: 1 1 100%; }
+  /* cards in a side-scrolling row */
+  .d-rail { display: flex !important; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
+  .d-rail > * { flex: none; scroll-snap-align: start; }
+}
+/* phone menu: light icons, the accent colours are too dark on these grounds */
+html[data-design] .night-menu-dot { color: #fff; }
+html[data-design='fasady'] :is(.night-menu-dot, .night-menu-tabs, .night-menu-tabs button, .night-menu-close, .night-menu-write, .night-menu-foot button) { border-radius: 0; }

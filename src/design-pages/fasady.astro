@@ -1,0 +1,114 @@
+---
+// Proposal 2, «Фасады»: the houses of the 3D hero. Every section is a painted wall, photos look out of windows with green shutters.
+import PaperLayout from '../layouts/PaperLayout.astro';
+import HeroGate from '../components/HeroGate.astro';
+import AtraniHero from '../components/AtraniHero.astro';
+import PaperGallery from '../components/preview/PaperGallery.astro';
+import PaperNewsletter from '../components/preview/PaperNewsletter.astro';
+import GhostImage from '../components/GhostImage.astro';
+import DesignFooter from '../components/designs/DesignFooter.astro';
+import DesignSwitch from '../components/designs/DesignSwitch.astro';
+import Window from '../components/designs/Window.astro';
+import { trips, kinds, stays, getArticles, TELEGRAM_CHANNEL_URL } from '../components/designs/data';
+import '../components/preview/paper-home.css';
+import '../styles/designs/shared.css';
+import '../styles/designs/fasady.css';
+const [lead, ...rest] = await getArticles(5);
+---
+<PaperLayout title="Вариант 2, «Фасады» | Atrani.ru" description="Предложение оформления atrani.ru" noindex design="fasady">
+  <HeroGate slot="head" />
+  <AtraniHero />
+  <DesignSwitch current="fasady" />
+  <div class="d-page">
+    <section class="f-coast" id="coast">
+      <div class="d-wrap f-coast-grid">
+        <div>
+          <h2>В&nbsp;пяти минутах от&nbsp;Амальфи</h2>
+          <p>Атрани считается самым маленьким городом Италии. До&nbsp;Амальфи пять минут пешком, а&nbsp;за&nbsp;арками начинается пляж.</p>
+          <a class="d-more" href="/about">Побережье Атрани</a>
+        </div>
+        <PaperGallery />
+      </div>
+    </section>
+
+    <section class="f-street" id="experiences">
+      <header class="d-wrap d-head"><h2>Планы на&nbsp;день</h2><a class="d-more" href="/experience">Все впечатления</a></header>
+      <div class="f-houses d-rail">
+        {trips.map((trip, i) => <a class={`house house--${i + 1}`} href={trip.href}>
+          <Window><img src={trip.image} alt="" width="800" height="900" loading="lazy" style={`object-position:${trip.focus}`} /></Window>
+          <h3>{trip.name}</h3>
+          <p>{trip.detail}</p>
+          <strong>{trip.price}</strong>
+        </a>)}
+      </div>
+      <div class="f-road" aria-hidden="true">
+        <svg class="f-bus" viewBox="0 0 220 92"><path class="b-body" d="M8 14Q8 6 16 6H196Q206 6 209 16L215 46V78H8Z"/><path class="b-low" d="M8 48H215V78H8Z"/><path class="b-glass" d="M18 17H48V42H18ZM54 17H84V42H54ZM90 17H120V42H90ZM126 17H156V42H126ZM162 17H176V72H162ZM182 17H198L205 42H182Z"/><circle cx="48" cy="78" r="13"/><circle cx="142" cy="78" r="13"/><circle class="b-hub" cx="48" cy="78" r="5"/><circle class="b-hub" cx="142" cy="78" r="5"/></svg>
+      </div>
+      <ul class="f-kinds"><li class="d-wrap">{kinds.map(kind => <a href={kind.href}>{kind.label}</a>)}</li></ul>
+    </section>
+
+    <section class="f-palazzo" id="apartments">
+      <div class="d-wrap">
+        <header class="d-head"><h2>Где остановиться</h2><a class="d-more" href="/apartments">Все апартаменты</a></header>
+        <ul class="f-rooms d-rail">
+          {stays.map(stay => <li><a href={stay.href}>
+            <Window class="win--balcony"><img src={stay.image} alt="" width="600" height="760" loading="lazy" /></Window>
+            <h3 translate="no">{stay.title}</h3>
+            <p>{stay.place}, {stay.facts}</p>
+          </a></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="f-host" id="about">
+      <div class="d-wrap f-host-grid">
+        <Window class="win--balcony win--big"><img src="/images/founder.webp" width="1500" height="1800" loading="lazy" alt="Гриша за штурвалом лодки у побережья" /></Window>
+        <div>
+          <h2 lang="it"><span class="d-day">Buon giorno</span><span class="d-night">Buona sera</span></h2>
+          <p class="f-lead">Я&nbsp;Гриша, фотограф и&nbsp;ваш сосед на&nbsp;время отпуска.</p>
+          <p>Я&nbsp;переехал из&nbsp;Сочи в&nbsp;Италию, выучился на&nbsp;эногастронома и&nbsp;остался с&nbsp;семьёй в&nbsp;Атрани. Покажу дорогу к&nbsp;пляжу, проведу по&nbsp;деревням и&nbsp;расскажу, у&nbsp;кого сегодня обедать.</p>
+          <p>На&nbsp;побережье с&nbsp;2006&nbsp;года, у&nbsp;нас побывали больше 2&nbsp;000&nbsp;гостей.</p>
+          <a class="d-btn" href="/contacts#contact-form">Написать Грише</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="f-journal" id="journal">
+      <div class="d-wrap">
+        <header class="d-head"><h2>Бложенька</h2><a class="d-more" href="/blog">Все статьи</a></header>
+        <a class="f-post" href={lead.href}>
+          <GhostImage src={lead.image} alt={lead.alt ?? ''} width={1200} height={800} widths={[600, 960, 1200]} sizes="(max-width: 899px) 100vw, 60vw" loading="lazy" />
+          <span><strong>{lead.title}</strong>{lead.excerpt && <em>{lead.excerpt}</em>}<small>{lead.date}</small></span>
+        </a>
+      </div>
+      <div class="f-line">
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q720 84 1440 8" /></svg>
+        <ul class="d-wrap d-rail">{rest.map(post => <li><a href={post.href}>
+          <GhostImage src={post.image} alt="" width={700} height={470} widths={[600]} sizes="300px" loading="lazy" />
+          <strong>{post.title}</strong><small>{post.date}</small>
+        </a></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="f-lemon" id="telegram-news">
+      <div class="d-wrap">
+        <div>
+          <h2>Меж двух лимонов</h2>
+          <p>Море, дороги и&nbsp;события глазами местных.</p>
+          <a class="d-btn d-btn--plain" href={TELEGRAM_CHANNEL_URL}>Читать в&nbsp;Telegram</a>
+        </div>
+        <img src="/images/paper-preview/amalfi-lemons-1180.webp" alt="" width="1180" height="1180" loading="lazy" />
+      </div>
+    </section>
+    <section class="f-letter"><div class="d-wrap"><PaperNewsletter /></div></section>
+  </div>
+  <DesignFooter slot="footer"><div class="f-arches">{Array.from({ length: 9 }, () => <i></i>)}</div></DesignFooter>
+  <script>
+    const seen = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.remove('is-shut'); seen.unobserve(entry.target); }
+    }, { threshold: .4 });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const target of document.querySelectorAll('.win, .f-road')) { target.classList.add('is-shut'); seen.observe(target); }
+    }
+  </script>
+</PaperLayout>

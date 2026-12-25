@@ -1,0 +1,12 @@
+---
+// A beach umbrella seen from above: eight panels with scalloped edges, as on the beach of the 3D hero.
+interface Props { tone: string }
+const { tone } = Astro.props;
+const at = (deg: number, r: number) => [100 + r * Math.cos(deg * Math.PI / 180), 100 + r * Math.sin(deg * Math.PI / 180)].map(n => n.toFixed(1)).join(' ');
+const panels = Array.from({ length: 8 }, (_, i) => `M100 100L${at(i * 45, 98)}Q${at(i * 45 + 22.5, 84)} ${at(i * 45 + 45, 98)}Z`);
+---
+<svg class={`umbrella umbrella--${tone}`} viewBox="0 0 200 200">
+  {panels.map((d, i) => <path d={d} class={i % 2 ? 'u-light' : 'u-tone'} />)}
+  {panels.map((d, i) => <path d={d} class="u-shade" style={`opacity:${[.0, .05, .13, .2, .17, .1, .03, 0][i]}`} />)}
+  <circle cx="100" cy="100" r="5" class="u-light" />
+</svg>

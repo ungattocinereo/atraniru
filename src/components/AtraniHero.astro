@@ -54,6 +54,7 @@ const siteLight = 'Включить светлую тему сайта';
 
 <script>
   import { createProgress } from '../scripts/hero-progress.js';
+  import { createDrawing } from '../scripts/hero-drawing.js';
 
   const view = document.querySelector<HTMLElement>('[data-hero-view]');
   const canvas = view?.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
@@ -64,9 +65,6 @@ const siteLight = 'Включить светлую тему сайта';
     const loadText = load.querySelector<HTMLElement>('[data-hero-load-text]')!;
     const loadNumber = load.querySelector<HTMLElement>('[data-hero-load-number]')!;
     const loadBar = load.querySelector<HTMLElement>('[data-hero-load-bar]')!;
-    const houses = load.querySelectorAll('[data-hl-house]');
-    const arches = load.querySelectorAll<SVGPathElement>('[data-hl-arch]');
-    let from = 0, span = 360;
     const waiting = () => 'heroWait' in root.dataset;
     const open = () => (window as Window & { heroOpen?: () => void }).heroOpen?.();
 
@@ -74,53 +72,49 @@ const siteLight = 'Включить светлую тему сайта';
     const TIME = 'atrani-hero-prep';
     const known = Number((() => { try { return localStorage.getItem(TIME); } catch { return 0; } })());
     const scale = createProgress({ prepGuess: known || (matchMedia('(pointer: coarse)').matches ? 4.5 : 2.5) });
-    // Each part of the paper town has its place on the scale and is never ahead of its own files.
-    const PLACE = { land: [0, .2], town: [.14, .54], light: [.46, .62], decor: [.58, .7], windows: [.68, .98] } as const;
-    const WORK = { land: 'Поднимаем горы', town: 'Ставим дома', light: 'Проводим свет', decor: 'Вешаем звезду', windows: 'Зажигаем окна' };
-    type Piece = keyof typeof PLACE;
-    const here: Record<Piece, number> = { land: 0, town: 0, light: 0, decor: 0, windows: 0 };
-    const labels = Object.fromEntries((Object.keys(PLACE) as Piece[]).map(name => [name, load.querySelector(`[data-hero-part="${name}"]`)!])) as Record<Piece, Element>;
+    // What is being coloured at the moment; the order is that of the picture (first-frame.py).
+    const WORK = [[0, 'Рисуем Атрани'], [.05, 'Наливаем море'], [.16, 'Поднимаем горы'], [.28, 'Ведём дорогу вдоль моря'], [.38, 'Красим дома'], [.7, 'Красим церковь'], [.96, 'Почти на месте']] as const;
+    const token = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const colour = (name: string) => {
+      token.fillStyle = getComputedStyle(root).getPropertyValue(name).trim();
+      token.fillRect(0, 0, 1, 1);
+      return [...token.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255);
+    };
+    const pictures = (window as Window & { heroPictures?: { plan: HTMLImageElement; shot: HTMLImageElement } }).heroPictures;
+    const drawing = waiting() && pictures
+      ? createDrawing(load.querySelector<HTMLCanvasElement>('[data-hero-drawing]')!, pictures, { night: colour('--night'), sheet: colour('--watercolor-indigo'), chalk: colour('--watercolor-paper'), brush: colour('--lantern-light') })
+      : null;
     let ready = () => {};
     let last = performance.now();
     let seenPercent = -1;
     const draw = (now: number) => {
-      const v = scale.step((now - last) / 1000);
+      const dt = Math.max(0, now - last) / 1000;
+      const v = scale.step(dt);
       last = now;
       const percent = Math.floor(v * 100);
-      // the picture changes once per percent: it must not take time from the town
       if (percent !== seenPercent) {
         seenPercent = percent;
-        load.style.setProperty('--part', v.toFixed(3));
         loadNumber.textContent = `${percent}%`;
         loadBar.setAttribute('aria-valuenow', String(percent));
-        const bus = from + 26 + v * (span - 26);
-        arches.forEach(arch => arch.classList.toggle('is-lit', bus - 13 > Number(arch.dataset.hlArch)));
-        let work = '';
-        for (const name of Object.keys(PLACE) as Piece[]) {
-          const [from, to] = PLACE[name];
-          const k = Math.min(v >= 1 ? 1 : here[name], Math.max(0, Math.min(1, (v - from) / (to - from))));
-          load.style.setProperty(`--${name}`, k.toFixed(3));
-          labels[name].classList.toggle('is-coming', k > 0 && k < 1);
-          labels[name].classList.toggle('is-here', k === 1);
-          if (k > 0 && k < 1) work = WORK[name];
-          if (name === 'windows') houses.forEach((house, i) => house.classList.toggle('is-lit', k * houses.length > i + .5));
-        }
-        if (work && loadText.textContent !== work) loadText.textContent = work;
+        const work = (WORK.findLast(([from]) => v >= from) ?? WORK[0])[1];
+        if (loadText.textContent !== work) loadText.textContent = work;
       }
-      if (v >= 1) return ready();
+      drawing?.frame(v, now);
+      if (v >= 1 && (!drawing || drawing.done())) return ready();
       if (waiting()) requestAnimationFrame(draw);
+      else drawing?.remove();
     };
-    // the stretch of road on this screen, in the units of the drawing: the bus is the slider from edge to edge
-    const road = () => {
-      const width = load.querySelector('svg.hero-loader-town')!.getBoundingClientRect().width;
-      if (!width) return;
-      span = 360 * innerWidth / width;
-      from = (360 - span) / 2;
-      load.style.setProperty('--from', String(from));
-      load.style.setProperty('--span', String(span));
+    // the number stands on the place of the word
+    const word = section.querySelector('h1')!;
+    const place = () => {
+      const box = word.getBoundingClientRect(), all = section.getBoundingClientRect();
+      if (!box.width) return;
+      load.style.setProperty('--word-left', `${box.left - all.left}px`);
+      load.style.setProperty('--word-bottom', `${all.bottom - box.bottom}px`);
+      load.style.setProperty('--word-size', getComputedStyle(word).fontSize);
     };
-    if (waiting()) { road(); addEventListener('resize', road); requestAnimationFrame(draw); }
-    const progress = (part: number, pieces: Record<string, number>, prep: number) => { Object.assign(here, pieces, { windows: prep }); scale.set(part, prep); };
+    if (waiting()) { place(); addEventListener('resize', place); requestAnimationFrame(draw); }
+    const progress = (part: number, _pieces: Record<string, number>, prep: number) => scale.set(part, prep);
     load.querySelector('[data-hero-skip]')!.addEventListener('click', open);
 
     // The network let us down: say so and offer another try. A device that is too slow simply keeps the picture.
@@ -155,7 +149,7 @@ const siteLight = 'Включить светлую тему сайта';
             if (waiting()) {
               try { localStorage.setItem(TIME, Math.min(20, scale.prepared()).toFixed(1)); } catch {}
               view.dataset.live = ''; // the picture was never on screen, so it is not even downloaded
-              ready = () => { removeEventListener('resize', road); show(); open(); };
+              ready = () => { removeEventListener('resize', place); show(); open(); window.setTimeout(() => drawing?.remove(), 1200); };
               scale.finish();
             } else {
               show();

@@ -9,6 +9,10 @@
     if (location.hash || (step && step.type === 'back_forward') || /bot|crawl|spider|slurp|preview|facebookexternalhit|lighthouse/i.test(navigator.userAgent)
       || matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData) || navigator.deviceMemory <= 2 || !('WebGL2RenderingContext' in window)) return;
     root.dataset.heroWait = '';
+    // the two pictures of the loader come first: which framing they need depends on the shape of the screen, as in atrani-hero.css
+    const shape = matchMedia('(max-aspect-ratio: 4/5)').matches ? 'tall' : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'mid' : 'wide';
+    const picture = name => Object.assign(new Image(), { fetchPriority: 'high', src: `/images/atrani-hero/${name}.webp` });
+    window.heroPictures = { plan: picture(`plan-${shape}`), shot: picture(`start-${shape}-${root.dataset.theme === 'dark' ? 'night' : 'day'}`) };
     window.heroOpen = () => {
       if (!('heroWait' in root.dataset)) return;
       delete root.dataset.heroWait;

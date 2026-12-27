@@ -9,7 +9,7 @@ const PER_FRAME = 2; // pins tested per frame, in turn
 
 /** pins: [{el, place}] with place.at = [x, y] and place.lift; layer: the element that holds them. */
 export function mountPlaces({layer, pins, floorAt, turn = () => {}, onSettle = () => {}}) {
-  let on = false, quiet = false, landed = false, cam = null, W = 0, H = 0, next = 0, aim = null, aimDir = 1, aimTurns = 0, steering = false;
+  let on = false, quiet = false, landed = false, cam = null, W = 0, H = 0, next = 0, aim = null, pending = null, aimDir = 1, aimTurns = 0, steering = false;
   const v = new Vector3(), c = new Vector3();
   const items = pins.map(({el, place}) => ({el, place, z: null, x: -1, y: -1, seen: null, behind: null}));
   const size = () => { W = layer.clientWidth; H = layer.clientHeight; };
@@ -84,11 +84,11 @@ export function mountPlaces({layer, pins, floorAt, turn = () => {}, onSettle = (
   if (import.meta.env.DEV) window.__placesProbe = (x, y, lift = 0) => { if (!cam) return null; const z = floorAt(x, y) + lift; v.set(x, z, -y).project(cam); return {x: (v.x * .5 + .5) * W, y: (-v.y * .5 + .5) * H, z, front: v.z < 1, cam: [cam.position.x, -cam.position.z, cam.position.y].map(Math.round)}; };
   return {
     /** called by the scene after each frame */
-    frame(camera, isLanded) { cam = camera; if (isLanded !== landed) { landed = isLanded; state(); } draw(); if (showing()) steer(); },
+    frame(camera, isLanded) { cam = camera; if (isLanded !== landed) { landed = isLanded; state(); } draw(); if (showing()) { if (pending !== null) { const i = pending; pending = null; this.aimAt(i); } steer(); } },
     /** turn the town until this pin is in the picture (index in pins) */
-    aimAt(index) { const it = items[index]; if (!cam || !showing()) return; if (inside(it)) { aim = null; onSettle(true); return; } aim = it; aimAt = performance.now(); aimEnd = aimAt + 16000; aimCheck = aimAt + 900; aimTurns = 0; was.copy(cam.position); aimDir = firstWay(it); },
+    aimAt(index) { const it = items[index]; if (!cam || !showing()) { pending = index; return; } pending = null; if (inside(it)) { aim = null; onSettle(true); return; } aim = it; aimAt = performance.now(); aimEnd = aimAt + 16000; aimCheck = aimAt + 900; aimTurns = 0; was.copy(cam.position); aimDir = firstWay(it); },
     /** the visitor took the town in hand: stop turning it for them */
-    release() { if (!steering) aim = null; },
+    release() { if (!steering) { aim = null; pending = null; } },
     setOn(value) { on = value; state(); draw(); },
     /** fireworks and the like: the pins step aside without being switched off */
     setQuiet(value) { if (quiet === value) return; quiet = value; state(); draw(); },

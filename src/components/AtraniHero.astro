@@ -2,9 +2,16 @@
 // The home hero: the live town of Atrani (src/scripts/atrani-hero, built from the lab page by
 // scripts/atrani-blender/port-hero.py). The poster is the first frame of the flight, so the live picture takes over
 // without a jump. Without WebGL 2, with "save data" or reduced motion on, the poster of the last frame stays instead.
-// Two buttons only (day or night, fireworks); the town itself is turned by dragging it.
+// Three buttons (places, fireworks, day or night); the town itself is turned by dragging it.
+// Places: restaurants, bars and parking from src/data/atrani-places.json, shown as pins over the town when the visitor asks for them.
 import hand from '@phosphor-icons/core/assets/regular/hand-grabbing.svg?raw';
 import caret from '@phosphor-icons/core/assets/regular/caret-down.svg?raw';
+import forkKnife from '@phosphor-icons/core/assets/regular/fork-knife.svg?raw';
+import martini from '@phosphor-icons/core/assets/regular/martini.svg?raw';
+import caretLeft from '@phosphor-icons/core/assets/regular/caret-left.svg?raw';
+import caretRight from '@phosphor-icons/core/assets/regular/caret-right.svg?raw';
+import closeX from '@phosphor-icons/core/assets/regular/x.svg?raw';
+import data from '../data/atrani-places.json';
 import HeroLoader from './HeroLoader.astro';
 import { homeIcon } from './preview/night-home-icons';
 import './preview/paper-scene.css';
@@ -13,6 +20,10 @@ import '../styles/hero-loader.css';
 
 const siteDark = 'Включить тёмную тему сайта';
 const siteLight = 'Включить светлую тему сайта';
+const places = data.places.filter(place => place.show);
+const KIND = { restaurant: 'Ресторан', bar: 'Бар', parking: 'Парковка' } as const;
+const placesOn = 'Показать, где поесть и где оставить машину';
+const placesOff = 'Убрать метки с города';
 ---
 <section id="panorama" class="paper-scene hero3d" data-paper-scene="home" aria-labelledby="panorama-heading">
   <div class="paper-viewport" data-hero-view data-state="loading">
@@ -28,6 +39,37 @@ const siteLight = 'Включить светлую тему сайта';
     <canvas data-hero-canvas tabindex="-1" aria-hidden="true" aria-label="Трёхмерный Атрани" aria-describedby="hero3d-help"></canvas>
   </div>
   <div class="paper-scrim" aria-hidden="true"></div>
+  <div class="hero3d-places" data-hero-places data-show="off">
+    {places.map(place => (
+      <button type="button" class="hero3d-pin" data-place={place.id} data-kind={place.kind} data-status={place.status} tabindex="-1" aria-label={`${KIND[place.kind as keyof typeof KIND]}: ${place.name}`}>
+        <span class="hero3d-pin-body">
+          <span class="hero3d-pin-dot" aria-hidden="true">
+            {place.kind === 'restaurant' && <Fragment set:html={forkKnife} />}
+            {place.kind === 'bar' && <Fragment set:html={martini} />}
+            {place.kind === 'parking' && <b>P</b>}
+          </span>
+          <span class="hero3d-pin-name" translate={place.kind === 'parking' ? undefined : 'no'} aria-hidden="true">{place.name}</span>
+        </span>
+      </button>
+    ))}
+  </div>
+  <aside class="hero3d-card" data-hero-card hidden aria-label="Место в Атрани">
+    <p class="hero3d-card-kind" data-card-kind></p>
+    <h2 class="hero3d-card-name" data-card-name></h2>
+    <p class="hero3d-card-line" data-card-line></p>
+    <p class="hero3d-card-address" data-card-address></p>
+    <p class="hero3d-card-out">Это место за кадром: камера туда не достаёт.</p>
+    <p class="hero3d-card-links">
+      <a data-card-map target="_blank" rel="noopener">Маршрут</a>
+      <a data-card-rules href="/parking#prices">Правила и цены</a>
+    </p>
+    <div class="hero3d-card-nav">
+      <button type="button" data-card-prev aria-label="Предыдущее место"><Fragment set:html={caretLeft} /></button>
+      <span data-card-count aria-hidden="true"></span>
+      <button type="button" data-card-next aria-label="Следующее место"><Fragment set:html={caretRight} /></button>
+      <button type="button" data-card-close aria-label="Закрыть"><Fragment set:html={closeX} /></button>
+    </div>
+  </aside>
   <span id="hero3d-help" class="paper-visually-hidden">Потяните город мышью или пальцем в сторону, чтобы повернуть его; так же работают стрелки. Клавиши плюс и минус приближают и отдаляют, двойное нажатие или Home возвращают исходный вид, пробел останавливает движение.</span>
 
   <HeroLoader />
@@ -40,6 +82,7 @@ const siteLight = 'Включить светлую тему сайта';
       <p class="paper-visually-hidden">Амальфитанское побережье, Италия</p>
     </div>
     <div class="paper-dock" role="group" aria-label="Управление панорамой">
+      <button data-liquid="icon" type="button" class="paper-dock-round" data-hero-places-toggle disabled aria-pressed="false" aria-label={placesOn} title={placesOn} data-on-label={placesOn} data-off-label={placesOff}><Fragment set:html={homeIcon('map-pin', 24)} /></button>
       <span class="hero3d-fw">
         <button data-liquid="icon" type="button" class="paper-dock-round" data-hero-fireworks disabled aria-pressed="false" title="Запустить салют" aria-label="Запустить салют"><Fragment set:html={homeIcon('confetti', 24)} /></button>
         <svg class="hero3d-ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" pathLength="100" /></svg>
@@ -128,9 +171,14 @@ const siteLight = 'Включить светлую тему сайта';
     };
     const start = async () => {
       try {
-        const { mountScene } = await import('../scripts/atrani-hero/scene.js');
+        const [{ mountScene }, { mountPlaces }, { default: placeData }] = await Promise.all([
+          import('../scripts/atrani-hero/scene.js'), import('../scripts/atrani-hero/places.js'), import('../data/atrani-places.json'),
+        ]);
+        type Place = (typeof placeData.places)[number];
+        let layer: ReturnType<typeof mountPlaces> | null = null;
 
         const fireworks = section.querySelector<HTMLButtonElement>('[data-hero-fireworks]')!;
+        const placesToggle = section.querySelector<HTMLButtonElement>('[data-hero-places-toggle]')!;
 
         // One quiet hint once the camera has drawn back: gone after four seconds or at the first turn, and never shown to someone who has already turned.
         const hint = section.querySelector<HTMLElement>('[data-hero-hint]')!;
@@ -143,8 +191,10 @@ const siteLight = 'Включить светлую тему сайта';
           canvas,
           night: root.dataset.theme === 'dark',
           onProgress: progress,
+          onFrame: (cam: unknown, landed: boolean) => layer?.frame(cam, landed),
           onReady: () => {
             fireworks.disabled = false;
+            placesToggle.disabled = false;
             const show = () => { view.dataset.state = 'ready'; };
             if (waiting()) {
               try { localStorage.setItem(TIME, Math.min(20, scale.prepared()).toFixed(1)); } catch {}
@@ -160,13 +210,60 @@ const siteLight = 'Включить светлую тему сайта';
             canvas.removeAttribute('aria-hidden');
           },
           onFail: (error: Error & { load?: boolean }) => { still(); if (error.load) missing(); },
-          onTouch: () => { turned = true; hideHint(); },
+          onTouch: () => { turned = true; hideHint(); layer?.release(); },
           onLanded: () => {
             if (turned) return;
             hint.classList.add('is-on');
             hintTimer = window.setTimeout(hideHint, 4000);
           },
         });
+
+        // Places: the visitor switches the pins on and off like a layer of a map. A pin opens its card; the arrows walk through all of them.
+        const pinsBox = section.querySelector<HTMLElement>('[data-hero-places]')!;
+        const card = section.querySelector<HTMLElement>('[data-hero-card]')!;
+        const part = <T extends HTMLElement>(name: string) => card.querySelector<T>(`[data-card-${name}]`)!;
+        const KIND: Record<string, string> = { restaurant: 'Ресторан', bar: 'Бар', parking: 'Парковка' };
+        const pins = [...pinsBox.querySelectorAll<HTMLButtonElement>('[data-place]')].map(el => ({ el, place: placeData.places.find(p => p.id === el.dataset.place)! as Place }));
+        layer = mountPlaces({ layer: pinsBox, pins, floorAt: scene.floorAt, turn: (x: number, y: number) => scene.turn(x, y), onSettle: (inside: boolean) => card.toggleAttribute('data-out', !inside) });
+        let shown = -1;
+        const showCard = (index: number) => {
+          shown = (index + pins.length) % pins.length;
+          const { el, place } = pins[shown];
+          pins.forEach(pin => pin.el.toggleAttribute('data-open', pin.el === el));
+          part('kind').textContent = [KIND[place.kind], 'season' in place ? place.season : ''].filter(Boolean).join(' · ');
+          const name = part('name');
+          name.textContent = place.name;
+          if (place.kind === 'parking') name.removeAttribute('translate'); else name.setAttribute('translate', 'no');
+          part('line').textContent = place.line;
+          part('address').textContent = place.address;
+          const map = part<HTMLAnchorElement>('map');
+          map.hidden = !('placeId' in place);
+          if ('placeId' in place) map.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} Atrani`)}&query_place_id=${place.placeId}`;
+          part('rules').hidden = place.kind !== 'parking';
+          part('count').textContent = `${shown + 1} / ${pins.length}`;
+          card.dataset.status = 'status' in place ? String(place.status) : '';
+          card.hidden = false;
+          card.removeAttribute('data-out');
+          layer!.aimAt(shown);
+        };
+        const hideCard = () => { shown = -1; card.hidden = true; pins.forEach(pin => pin.el.removeAttribute('data-open')); };
+        pins.forEach((pin, index) => pin.el.addEventListener('click', () => (shown === index ? hideCard() : showCard(index))));
+        part('prev').addEventListener('click', () => showCard(shown - 1));
+        part('next').addEventListener('click', () => showCard(shown + 1));
+        part('close').addEventListener('click', hideCard);
+        const setPlaces = (value: boolean) => {
+          layer!.setOn(value);
+          placesToggle.setAttribute('aria-pressed', String(value));
+          const label = value ? placesToggle.dataset.offLabel! : placesToggle.dataset.onLabel!;
+          placesToggle.setAttribute('aria-label', label);
+          placesToggle.title = label;
+          pins.forEach(pin => { pin.el.tabIndex = value ? 0 : -1; });
+          if (!value) hideCard();
+          // on a phone most of the town is out of the picture: start from the square, where most of the places are; the arrows lead to the rest
+          else if (matchMedia('(max-width: 640px)').matches) showCard(Math.max(0, pins.findIndex(pin => pin.place.id === 'birecto')));
+        };
+        placesToggle.addEventListener('click', () => setPlaces(!layer!.isOn()));
+        section.addEventListener('keydown', event => { if (event.key === 'Escape' && shown >= 0) hideCard(); });
 
         new MutationObserver(() => scene.setNight(root.dataset.theme === 'dark')).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
         // Out of sight the scene does not draw at all, so the rest of the page scrolls freely.
@@ -185,12 +282,15 @@ const siteLight = 'Включить светлую тему сайта';
         const follow = () => {
           if (scene.showing() > 0) return;
           window.clearInterval(watch);
+          layer?.setQuiet(false);
           fireworks.setAttribute('aria-pressed', 'false');
           wrap.removeAttribute('data-busy');
         };
         fireworks.addEventListener('click', () => {
           setPaused(false);
           scene.fireworks();
+          layer?.setQuiet(true);
+          hideCard();
           window.clearInterval(watch);
           wrap.removeAttribute('data-busy');
           void wrap.offsetWidth; // restarts the ring

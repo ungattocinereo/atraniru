@@ -135,3 +135,130 @@
 @media (prefers-reduced-motion: reduce) {
   .hero3d-cue, .hero3d-hand { animation: none; }
 }
+
+/* ---------------------------------------------------------------- Places: restaurants, bars and parking over the town.
+   The visitor switches the layer on with the map-pin button; each pin is a real button, placed by places.js. */
+.paper-scene.hero3d .paper-dock [data-hero-places-toggle]:disabled { opacity: .5; cursor: default; }
+.paper-scene.hero3d .paper-dock [data-hero-places-toggle] { --liquid-edge: color-mix(in srgb, var(--white) 34%, transparent); }
+.paper-scene.hero3d .paper-dock [data-hero-places-toggle][aria-pressed='true'] {
+  --liquid-face: var(--lantern);
+  --liquid-edge: var(--lantern);
+  --liquid-type: var(--on-lantern);
+  --liquid-ink: var(--terracotta);
+  --liquid-active-text: var(--on-lantern);
+}
+.hero3d-places { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; transition: opacity .35s var(--ease-out, ease-out), visibility 0s; }
+.hero3d-places[data-show='off'] { opacity: 0; visibility: hidden; transition: opacity .25s ease-out, visibility 0s .25s; }
+.hero3d-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--night);
+  font: 700 13px/1 var(--font-text);
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+.hero3d-pin[data-off] { display: none; }
+/* the body stands on a thin leg above the roof; the point of the leg is the place itself */
+.hero3d-pin-body {
+  position: absolute;
+  left: 0;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  translate: -14px 0;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--night) 34%, transparent);
+  transition: opacity .25s ease-out, scale .2s var(--ease-out, ease-out);
+  transform-origin: 14px calc(100% + 14px);
+}
+.hero3d-pin-body::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 100%;
+  width: 2px;
+  height: 14px;
+  border-radius: 0 0 2px 2px;
+  background: var(--white);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--night) 40%, transparent);
+}
+/* a finger needs more room than the capsule shows */
+.hero3d-pin-body::before { content: ''; position: absolute; inset: -9px -9px -16px; }
+.hero3d-pin-dot { display: grid; place-items: center; flex: none; width: 28px; height: 28px; }
+.hero3d-pin-dot svg { width: 17px; height: 17px; }
+.hero3d-pin-dot b { font: 800 13px/1 var(--font-heading); }
+.hero3d-pin-name { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .25s var(--ease-out, ease-out), opacity .2s ease-out, padding .25s var(--ease-out, ease-out); }
+.hero3d-pin:is(:hover, :focus-visible, [data-open]) { z-index: 2; }
+.hero3d-pin:is(:hover, :focus-visible, [data-open]) .hero3d-pin-name { max-width: 180px; padding-right: 12px; opacity: 1; }
+.hero3d-pin:focus-visible { outline: none; }
+.hero3d-pin:focus-visible .hero3d-pin-body { outline: 2px solid var(--lantern); outline-offset: 2px; }
+.hero3d-pin[data-open] .hero3d-pin-body { background: var(--lantern); color: var(--on-lantern); text-shadow: var(--on-lantern-shadow); }
+.hero3d-pin[data-open] .hero3d-pin-body::after { background: var(--lantern); }
+.hero3d-pin[data-behind]:not(:hover, :focus-visible, [data-open]) .hero3d-pin-body { opacity: .5; }
+/* parking: blue where a visitor may stand, terracotta with a stroke where not */
+.hero3d-pin[data-status='allowed']:not([data-open]) .hero3d-pin-body { background: var(--apt-central-room); color: var(--white); }
+.hero3d-pin[data-status='allowed']:not([data-open]) .hero3d-pin-body::after { background: var(--apt-central-room); }
+.hero3d-pin[data-status='forbidden']:not([data-open]) .hero3d-pin-body { background: var(--terracotta); color: var(--white); }
+.hero3d-pin[data-status='forbidden']:not([data-open]) .hero3d-pin-body::after { background: var(--terracotta); }
+.hero3d-pin[data-status='forbidden'] .hero3d-pin-dot { position: relative; }
+.hero3d-pin[data-status='forbidden'] .hero3d-pin-dot::after { content: ''; position: absolute; left: 5px; right: 5px; top: 13px; height: 2px; border-radius: 2px; background: currentColor; rotate: -45deg; }
+/* at night the pins are signs: dark glass, a warm glyph and a soft glow */
+:root[data-theme='dark'] .hero3d-pin:not([data-open], [data-status]) .hero3d-pin-body { background: var(--glass-dock); color: var(--lantern-soft); box-shadow: 0 0 0 1px color-mix(in srgb, var(--lantern-soft) 45%, transparent), 0 0 18px color-mix(in srgb, var(--lantern) 45%, transparent); }
+:root[data-theme='dark'] .hero3d-pin:not([data-open], [data-status]) .hero3d-pin-body::after { background: var(--lantern-soft); }
+
+.hero3d-card {
+  position: absolute;
+  z-index: 2;
+  top: clamp(92px, 12vh, 128px);
+  right: var(--panorama-right, var(--gutter));
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 2 * var(--gutter)));
+  padding: 20px 22px 16px;
+  border-radius: var(--radius-card);
+  background: var(--glass-dock);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-panel);
+  color: var(--white);
+  font: 500 15px/1.45 var(--font-text);
+  animation: hero3d-card-in .28s var(--ease-out, ease-out);
+}
+.hero3d-card[hidden] { display: none; }
+@keyframes hero3d-card-in { from { opacity: 0; translate: 0 -8px; } }
+.hero3d-card p { margin: 0; }
+.hero3d-card-kind { color: var(--lantern-soft); font-weight: 700; font-size: 14px; }
+.hero3d-card[data-status='allowed'] .hero3d-card-kind::after { content: ' · можно'; }
+.hero3d-card[data-status='forbidden'] .hero3d-card-kind::after { content: ' · нельзя'; }
+.hero3d-card-name { margin: 4px 0 8px; font: 700 24px/1.1 var(--font-heading); letter-spacing: -.025em; text-wrap: balance; }
+.hero3d-card-line { color: var(--ink-muted-dark-3); }
+.hero3d-card-address { margin-top: 6px !important; color: var(--ink-muted-dark); font-size: 14px; }
+.hero3d-card-out { display: none; margin-top: 6px !important; color: var(--lantern-soft); font-size: 14px; }
+.hero3d-card[data-out] .hero3d-card-out { display: block; }
+.hero3d-card-links { display: flex; gap: 18px; margin-top: 12px !important; }
+.hero3d-card-links a { color: var(--white); font-weight: 700; text-decoration: underline; text-decoration-color: var(--lantern); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.hero3d-card-links a[hidden] { display: none; }
+.hero3d-card-nav { display: flex; align-items: center; gap: 6px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule-dark); color: var(--ink-muted-dark); font-size: 14px; font-variant-numeric: tabular-nums; }
+.hero3d-card-nav button { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--white); cursor: pointer; }
+.hero3d-card-nav button:hover { background: var(--panel-tint, rgb(255 255 255 / 7%)); }
+.hero3d-card-nav button:focus-visible { outline: 2px solid var(--lantern); outline-offset: -2px; }
+.hero3d-card-nav button svg { width: 20px; height: 20px; }
+.hero3d-card-nav [data-card-prev] { margin-left: -12px; }
+.hero3d-card-nav [data-card-close] { margin-left: auto; margin-right: -12px; }
+/* Phone: the card sits low, over the sea, so the pins above it stay in sight; the word steps aside while it is open. */
+@media (max-width: 640px) {
+  .hero3d-card { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); left: var(--gutter); right: 84px; width: auto; padding: 14px 16px 6px; font-size: 14px; }
+  .hero3d-card-name { font-size: 20px; }
+  .hero3d-card-nav { margin-top: 8px; padding-top: 4px; }
+  .paper-scene.hero3d:has(.hero3d-card:not([hidden])) .paper-scene-caption h1 { opacity: 0; transition: opacity .2s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { .hero3d-card { animation: none; } .hero3d-pin-name, .hero3d-pin-body { transition: none; } }

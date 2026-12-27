@@ -12,7 +12,7 @@ import {makeLife} from './life.js';
 
 const BASE='/models/atrani-hero/';
 /** Builds the live town in `canvas`, sized to `host`. onReady: the first picture is drawn; onProgress: how much of the files is here, 0 to 1, the same for its four pieces, and how much of the preparation is done, 0 to 1; onFail: show the poster instead (error.load: a file did not come); onTouch: the visitor took the camera; onLanded: the flight has drawn back to its last shot. */
-export function mountScene({host,canvas,night=false,onProgress=()=>{},onReady=()=>{},onFail=()=>{},onTouch=()=>{},onLanded=()=>{}}){
+export function mountScene({host,canvas,night=false,onProgress=()=>{},onReady=()=>{},onFail=()=>{},onTouch=()=>{},onLanded=()=>{},onFrame=()=>{}}){
 let dead=false,seen=true,paused=false,begun=false,revealed=false,drawn=0,raf=0,slow=0,told=false,cost=0,landedOK,carsOK;const px1=new Uint8Array(4);const landed=new Promise(r=>landedOK=r);const carsP=new Promise(r=>carsOK=r);
 // Loading. SIZE holds the plain size of each file, because the server may send it packed. Files asked for later (vehicles, night) are not counted.
 const SIZE={"decor-2026-reindeer.glb":307292,"gi-day.bin":1349476,"gi-night.bin":350644,"lights.json":18873,"terrain-m.glb":762604,"terrain.glb":1109204,"town-m.glb":2778664,"town.glb":2914464,"vehicles.glb":131716,"world.json":460381};const jobs=[];let counting=true,share=0;
@@ -883,7 +883,7 @@ function frame(ts){raf=0;if(dead||!seen||!begun)return;const real=last===null?0:
   if(life){life.night=NIGHT;life.update(dt*run,t,cam);
     life.boats.forEach((o,i)=>{const p=o.g.position,a=o.g.rotation.y;seaU.uBt.value[i].set(p.x,p.z,Math.cos(a),-Math.sin(a));seaU.uBl.value[i].set(o.L,Math.min(1,.35+o.v*.07))})}
   if(!MOBILE&&life&&sun.intensity>.2&&(st>FLY*.62||!revealed)&&(fN%3===0))renderer.shadowMap.needsUpdate=true;    // moving cars and boats cast their shadows too (computer only)
-  const c0=performance.now();renderer.info.reset();motes.material.uniforms.t.value=t;motes.material.uniforms.n.value=NIGHT;pace(dt);GI.uVH.value=cur().s.height;PSU.value=PR/OUT;if(life&&life.fw){for(let i=0;i<2;i++){seaU.uFwP.value[i].copy(life.fw.p[i]);seaU.uFwC.value[i].copy(life.fw.c[i])}life.fw.size(cur().s.height)}drawMirror();PSU.value=cur().s.width/VW()/OUT;composer.render();
+  const c0=performance.now();renderer.info.reset();motes.material.uniforms.t.value=t;motes.material.uniforms.n.value=NIGHT;pace(dt);GI.uVH.value=cur().s.height;PSU.value=PR/OUT;if(life&&life.fw){for(let i=0;i<2;i++){seaU.uFwP.value[i].copy(life.fw.p[i]);seaU.uFwC.value[i].copy(life.fw.c[i])}life.fw.size(cur().s.height)}drawMirror();PSU.value=cur().s.width/VW()/OUT;composer.render();onFrame(cam,revealed&&st>FLY);   // the places layer (places.js) follows the camera
   fN++;fT+=dt;if(fT>1){const f=fN/fT;fN=0;fT=0;window.__fps=f;
     // slow computers: under ~45 fps everything gets a step softer, over ~55 a step sharper again. A step down that did not help (a browser that saves
     // power, another program's load) is taken back, and the way up always opens again: after 4 seconds, then 8, up to a minute
@@ -913,6 +913,7 @@ const api={
   turn(x,y){ctl.turn(-x,y);wake()},
   zoom(k){ctl.zoom(k);wake()},
   home(){ctl.home();wake()},
+  floorAt,
   fireworks(){landedOK();if(life)life.fireworks();wake()},
   showing(){return !life?0:!life.fw.shows()&&life.wantNight?9+(NIGHT<.74?4.5:.1):Math.max(0,life.showUntil-life.t)},
   dispose(){if(dead)return;dead=true;cancelAnimationFrame(raf);boxWatch.disconnect();draco.dispose();

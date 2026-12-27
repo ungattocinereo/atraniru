@@ -256,9 +256,9 @@
 .hero3d-card-nav [data-card-close] { margin-left: auto; margin-right: -12px; }
 /* Phone: the card sits low, over the sea, so the pins above it stay in sight; the word steps aside while it is open. */
 @media (max-width: 640px) {
-  .hero3d-card { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); left: var(--gutter); right: 84px; width: auto; padding: 14px 16px 6px; font-size: 14px; }
+  /* on a phone the card sits over the mountain, so that the pin it speaks of stays in sight on the square below */
+  .hero3d-card { top: calc(72px + env(safe-area-inset-top)); left: var(--gutter); right: var(--gutter); width: auto; padding: 14px 16px 6px; font-size: 14px; }
   .hero3d-card-name { font-size: 20px; }
   .hero3d-card-nav { margin-top: 8px; padding-top: 4px; }
-  .paper-scene.hero3d:has(.hero3d-card:not([hidden])) .paper-scene-caption h1 { opacity: 0; transition: opacity .2s ease-out; }
 }
 @media (prefers-reduced-motion: reduce) { .hero3d-card { animation: none; } .hero3d-pin-name, .hero3d-pin-body { transition: none; } }

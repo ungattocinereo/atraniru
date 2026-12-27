@@ -9,7 +9,7 @@ const PER_FRAME = 2; // pins tested per frame, in turn
 
 /** pins: [{el, place}] with place.at = [x, y] and place.lift; layer: the element that holds them. */
 export function mountPlaces({layer, pins, floorAt, turn = () => {}, onSettle = () => {}}) {
-  let on = false, quiet = false, landed = false, cam = null, W = 0, H = 0, next = 0, aim = null, aimLeft = 0, aimDir = 1, aimWas = 0, aimTurns = 0, steering = false;
+  let on = false, quiet = false, landed = false, cam = null, W = 0, H = 0, next = 0, aim = null, aimDir = 1, aimTurns = 0, steering = false;
   const v = new Vector3(), c = new Vector3();
   const items = pins.map(({el, place}) => ({el, place, z: null, x: -1, y: -1, seen: null, behind: null}));
   const size = () => { W = layer.clientWidth; H = layer.clientHeight; };
@@ -64,17 +64,20 @@ export function mountPlaces({layer, pins, floorAt, turn = () => {}, onSettle = (
     const middle = f.y < -.05 ? (cam.position.y - 20) / -f.y : 150;
     return (Math.sign(a) || 1) * (depth > middle ? -1 : 1);
   }
+  // paced by the clock, not by frames: a slow phone turns the town as far as a fast one.
+  // The town turns one way until the place is in the picture or the camera reaches the end of its arc, then once the other way.
+  let aimAt = 0, aimEnd = 0, aimCheck = 0;
+  const was = new Vector3();
   function steer() {
     if (!aim || !cam) return;
+    const now = performance.now(), dt = Math.min(.05, (now - aimAt) / 1000); aimAt = now;
     if (inside(aim)) { aim = null; onSettle(true); return; }
-    if (--aimLeft < 0) { aim = null; onSettle(false); return; }
-    const a = Math.abs(bearing(aim));
-    if (aimLeft % 30 === 0) {
-      // further away, or the town does not turn any more: try the other way round; after a few such tries leave the town where it is
-      if (a > aimWas + .01 || Math.abs(a - aimWas) < .004) { if (++aimTurns > 4) { aim = null; onSettle(false); return; } aimDir = -aimDir; }
-      aimWas = a;
+    if (now > aimEnd) { aim = null; onSettle(false); return; }
+    if (now > aimCheck) {
+      if (was.distanceTo(cam.position) < .6) { if (++aimTurns > 1) { aim = null; onSettle(false); return; } aimDir = -aimDir; }
+      was.copy(cam.position); aimCheck = now + 600;
     }
-    steering = true; turn(aimDir * .035, 0); steering = false;
+    steering = true; turn(aimDir * 2.1 * dt, 0); steering = false;
   }
   state();
   // the check picture (dev server only): where a point of the town falls on the screen, and how high the town is there
@@ -83,7 +86,7 @@ export function mountPlaces({layer, pins, floorAt, turn = () => {}, onSettle = (
     /** called by the scene after each frame */
     frame(camera, isLanded) { cam = camera; if (isLanded !== landed) { landed = isLanded; state(); } draw(); if (showing()) steer(); },
     /** turn the town until this pin is in the picture (index in pins) */
-    aimAt(index) { const it = items[index]; if (!cam || !showing()) return; if (inside(it)) { aim = null; onSettle(true); return; } aim = it; aimLeft = 599; aimTurns = 0; aimWas = Math.abs(bearing(it)); aimDir = firstWay(it); },
+    aimAt(index) { const it = items[index]; if (!cam || !showing()) return; if (inside(it)) { aim = null; onSettle(true); return; } aim = it; aimAt = performance.now(); aimEnd = aimAt + 16000; aimCheck = aimAt + 900; aimTurns = 0; was.copy(cam.position); aimDir = firstWay(it); },
     /** the visitor took the town in hand: stop turning it for them */
     release() { if (!steering) aim = null; },
     setOn(value) { on = value; state(); draw(); },
